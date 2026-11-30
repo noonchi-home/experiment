@@ -24,7 +24,7 @@ export interface Rule {
   check: (fsm: UserFsm, lists: Lists) => string[];
 }
 
-const isDoing = (id: string) => id.endsWith(DOING) && id.length > DOING.length;
+export const isDoing = (id: string) => id.endsWith(DOING) && id.length > DOING.length;
 const isDone = (id: string) => id.endsWith(DONE) && id.length > DONE.length;
 const activityOf = (id: string) => id.slice(0, -DOING.length);
 const edges = (fsm: UserFsm) => fsm.states.flatMap((s) => s.next.map((e, i) => ({ s, e, where: `${s.id}[${i}]` })));
