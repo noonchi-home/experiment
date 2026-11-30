@@ -27,61 +27,105 @@ const example = (): UserFsm => ({
 });
 
 const s = (sec: number) => sec * 1000;
+const cam = (sec: number, trigger: string, state?: string) => ({ t: s(sec), trigger, ...(state ? { state } : {}) });
 
 describe("사용자 FSM 움직이기", () => {
-  it("회의 예시: 대기에서 시작, 타이머 다시 안 켬, Timeout, 가전 트리거는 카메라 시각을 기다림, 이미 켜진 TV는 안 켬, 갈 곳 없으면 무시", () => {
+  it("회의 예시: LLM 상태 두 번으로 대기에서 나감, 타이머 다시 안 켬, Timeout, 가전 트리거는 카메라 시각을 기다림, 이미 켜진 TV는 안 켬, 화살표 없는 트리거는 무시", () => {
     const r = new UserFsmRunner(example());
     expect(r.state).toBe("대기");
-    expect(r.camera({ t: s(0), trigger: "물을 마심" })).toEqual([{ t: s(0), kind: "jump", trigger: "물을 마심", from: "대기", to: "음수 중" }]);
-    expect(r.camera({ t: s(4), trigger: "자리 떠남" })).toEqual([{ t: s(4), kind: "timer_start", trigger: "자리 떠남" }]);
-    expect(r.camera({ t: s(6), trigger: "자리 떠남" })).toEqual([{ t: s(6), kind: "skip", trigger: "자리 떠남", action: "Start_Timer" }]);
-    expect(r.camera({ t: s(16), trigger: "없음" })).toEqual([
+    expect(r.camera(cam(0, "물을 마심", "음수 중"))).toEqual([{ t: s(0), kind: "ignore", trigger: "물을 마심", from: "대기" }]);
+    expect(r.camera(cam(2, "없음", "음수 중"))).toEqual([{ t: s(2), kind: "align", trigger: "상태 맞춤", from: "대기", to: "음수 중" }]);
+    expect(r.camera(cam(4, "자리 떠남"))).toEqual([{ t: s(4), kind: "timer_start", trigger: "자리 떠남" }]);
+    expect(r.camera(cam(6, "자리 떠남"))).toEqual([{ t: s(6), kind: "skip", trigger: "자리 떠남", action: "Start_Timer" }]);
+    expect(r.camera(cam(16, "없음"))).toEqual([
       { t: s(14), kind: "action", trigger: "Timeout", action: "컵 치우기" },
       { t: s(14), kind: "move", trigger: "Timeout", from: "음수 중", to: "음수 끝" },
     ]);
     r.appliance({ t: s(19), trigger: "TV 켜짐" });
-    expect(r.camera({ t: s(18), trigger: "없음" })).toEqual([]);
-    expect(r.camera({ t: s(20), trigger: "없음" })).toEqual([
+    expect(r.camera(cam(18, "없음"))).toEqual([]);
+    expect(r.camera(cam(20, "없음"))).toEqual([
       { t: s(19), kind: "skip", trigger: "TV 켜짐", action: "TV 켜기" },
       { t: s(19), kind: "move", trigger: "TV 켜짐", from: "음수 끝", to: "TV시청 중" },
     ]);
-    expect(r.camera({ t: s(22), trigger: "휴대폰을 듦" })).toEqual([{ t: s(22), kind: "ignore", trigger: "휴대폰을 듦", from: "TV시청 중" }]);
+    expect(r.camera(cam(22, "휴대폰을 듦", "TV시청 중"))).toEqual([{ t: s(22), kind: "ignore", trigger: "휴대폰을 듦", from: "TV시청 중" }]);
     expect(r.state).toBe("TV시청 중");
   });
 
-  it("화살표가 없으면 그 트리거로 가는 「~ 중」으로만 가고 행동은 안 한다", () => {
-    const r = new UserFsmRunner(example());
-    r.camera({ t: s(0), trigger: "소파에 앉음" });
-    r.camera({ t: s(2), trigger: "자리 떠남" });
-    r.camera({ t: s(13), trigger: "없음" });
+  // TV시청 중으로 맞춘 뒤 0:04 자리 떠남, 0:14 Timeout → TV 끄기, TV시청 끝
+  const toTvEnd = (fsm = example()) => {
+    const r = new UserFsmRunner(fsm);
+    r.camera(cam(0, "없음", "TV시청 중"));
+    r.camera(cam(2, "없음", "TV시청 중"));
+    r.camera(cam(4, "자리 떠남"));
+    r.camera(cam(16, "없음"));
     expect(r.state).toBe("TV시청 끝");
-    expect(r.camera({ t: s(15), trigger: "물을 마심" })).toEqual([{ t: s(15), kind: "jump", trigger: "물을 마심", from: "TV시청 끝", to: "음수 중" }]);
+    return r;
+  };
+
+  it("LLM이 두 번 연속 말한 상태로 맞춘다. 화살표가 없으면 행동 없이 옮긴다", () => {
+    const r = toTvEnd();
+    expect(r.camera(cam(18, "물을 마심", "음수 중"))).toEqual([{ t: s(18), kind: "ignore", trigger: "물을 마심", from: "TV시청 끝" }]);
+    expect(r.camera(cam(20, "없음", "음수 중"))).toEqual([{ t: s(20), kind: "align", trigger: "상태 맞춤", from: "TV시청 끝", to: "음수 중" }]);
   });
 
-  // 심부름: TV시청 중, 0:02 자리 떠남(타이머 10초), 0:05~0:09 로봇이 자리를 못 봄 → 3초 센 채로 멈춤(남은 7초)
+  it("상태를 맞출 때 「지금 → 그 상태」 화살표가 있으면 그 행동을 한다", () => {
+    const fsm = example();
+    fsm.states[3]!.next.push({ on: ["컵을 듦"], action: "컵에 물 채워 주기", to: "음수 중" });
+    const r = toTvEnd(fsm);
+    r.camera(cam(18, "없음", "음수 중"));
+    expect(r.camera(cam(20, "없음", "음수 중"))).toEqual([
+      { t: s(20), kind: "action", trigger: "상태 맞춤", action: "컵에 물 채워 주기" },
+      { t: s(20), kind: "move", trigger: "상태 맞춤", from: "TV시청 끝", to: "음수 중" },
+    ]);
+  });
+
+  it("한 번만 말한 상태로는 옮기지 않고, FSM에 없는 상태는 기록만 한다", () => {
+    const r = new UserFsmRunner(example());
+    r.camera(cam(0, "없음", "음수 중"));
+    r.camera(cam(2, "없음", "음수 중"));
+    expect(r.camera(cam(4, "없음", "TV시청 중"))).toEqual([]);
+    expect(r.camera(cam(6, "없음", "음수 중"))).toEqual([]);
+    expect(r.state).toBe("음수 중");
+    r.camera(cam(8, "없음", "독서 중"));
+    expect(r.camera(cam(10, "없음", "독서 중"))).toEqual([{ t: s(10), kind: "unknown_state", trigger: "상태 맞춤", from: "음수 중", to: "독서 중" }]);
+    expect(r.state).toBe("음수 중");
+  });
+
+  it("첫날(빈 FSM)은 관찰만 한다: 상태도 행동도 없다", () => {
+    const r = new UserFsmRunner({ states: [] });
+    expect(r.camera(cam(0, "물을 마심", "음수 중"))).toEqual([{ t: s(0), kind: "ignore", trigger: "물을 마심", from: "대기" }]);
+    expect(r.camera(cam(2, "자리 떠남", "음수 중"))).toEqual([
+      { t: s(2), kind: "ignore", trigger: "자리 떠남", from: "대기" },
+      { t: s(2), kind: "unknown_state", trigger: "상태 맞춤", from: "대기", to: "음수 중" },
+    ]);
+    expect(r.state).toBe("대기");
+  });
+
+  // 심부름: TV시청 중, 0:04 자리 떠남(타이머 10초), 0:07~0:09 로봇이 자리를 못 봄 → 3초 센 채로 멈춤(남은 7초)
   const errand = () => {
     const r = new UserFsmRunner(example());
-    expect(r.camera({ t: s(0), trigger: "소파에 앉음" })).toEqual([{ t: s(0), kind: "jump", trigger: "소파에 앉음", from: "대기", to: "TV시청 중" }]);
-    r.camera({ t: s(2), trigger: "자리 떠남" });
-    expect(r.camera({ t: s(5), trigger: "자리 안 보임" })).toEqual([]);
-    expect(r.camera({ t: s(7), trigger: "자리 안 보임" })).toEqual([]);
+    r.camera(cam(0, "없음", "TV시청 중"));
+    r.camera(cam(2, "없음", "TV시청 중"));
+    expect(r.camera(cam(4, "자리 떠남"))).toEqual([{ t: s(4), kind: "timer_start", trigger: "자리 떠남" }]);
+    expect(r.camera(cam(7, "자리 안 보임"))).toEqual([]);
+    expect(r.camera(cam(9, "자리 안 보임"))).toEqual([]);
     return r;
   };
 
   it("심부름 뒤 다시 보니 사용자가 앉아 있으면 타이머만 끄고 TV는 그대로", () => {
     const r = errand();
-    expect(r.camera({ t: s(9), trigger: "소파에 앉음" })).toEqual([{ t: s(9), kind: "timer_stop", trigger: "소파에 앉음" }]);
-    expect(r.camera({ t: s(30), trigger: "없음" })).toEqual([]);
+    expect(r.camera(cam(11, "소파에 앉음", "TV시청 중"))).toEqual([{ t: s(11), kind: "timer_stop", trigger: "소파에 앉음" }]);
+    expect(r.camera(cam(30, "없음", "TV시청 중"))).toEqual([]);
     expect(r.state).toBe("TV시청 중");
   });
 
-  it("심부름 뒤 다시 보니 자리가 비어 있으면 남은 7초를 이어서 센다(멈추지 않았으면 0:12에 끝났을 것)", () => {
+  it("심부름 뒤 다시 보니 자리가 비어 있으면 남은 7초를 이어서 센다(멈추지 않았으면 0:14에 끝났을 것)", () => {
     const r = errand();
-    expect(r.camera({ t: s(9), trigger: "없음" })).toEqual([]);
-    expect(r.camera({ t: s(15), trigger: "없음" })).toEqual([]);
-    expect(r.camera({ t: s(17), trigger: "없음" })).toEqual([
-      { t: s(16), kind: "action", trigger: "Timeout", action: "TV 끄기" },
-      { t: s(16), kind: "move", trigger: "Timeout", from: "TV시청 중", to: "TV시청 끝" },
+    expect(r.camera(cam(11, "없음"))).toEqual([]);
+    expect(r.camera(cam(17, "없음"))).toEqual([]);
+    expect(r.camera(cam(19, "없음"))).toEqual([
+      { t: s(18), kind: "action", trigger: "Timeout", action: "TV 끄기" },
+      { t: s(18), kind: "move", trigger: "Timeout", from: "TV시청 중", to: "TV시청 끝" },
     ]);
   });
 });

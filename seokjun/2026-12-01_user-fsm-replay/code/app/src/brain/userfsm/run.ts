@@ -1,8 +1,10 @@
 // 사용자 FSM을 움직이는 코드(3단계). 트리거를 받아 상태를 옮기고, 로봇이 할 행동과 기록을 내놓는다. LLM은 부르지 않는다.
 // 시간은 트리거에 붙은 사진 시각(밀리초)으로 잰다. 「지금」은 카메라 결과(「없음」 포함)의 시각이다.
 // 가전 트리거는 카메라 시각이 그 시각을 지날 때까지 기다렸다가 시각 순서로 처리한다.
-// 트리거 하나: 지금 상태에 화살표가 있으면 탄다 → 없으면 그 트리거로 가는 「~ 중」이 하나일 때 그리로만 간다(행동 없음, 기록) → 못 정하면 무시.
-import { isDoing, START_TIMER, STOP_TIMER, TIMEOUT, type Edge, type State, type UserFsm } from "./fsm.js";
+// LLM은 2초마다 「지금 상태 + 트리거」를 말한다(2026-11-30 사용자 결정: 둘 다 쓴다).
+// 먼저 트리거로 지금 상태의 화살표를 탄다(없으면 무시하고 기록). 그다음 LLM이 두 번 연속 같은 상태를 말했는데 지금 상태와 다르면 그 상태로 맞춘다:
+// 「지금 → 그 상태」 화살표가 있으면 그 행동도 하고, 없으면 행동 없이 옮기고 기록한다(밤 자기반성 재료). FSM에 없는 상태면 무시하고 기록한다.
+import { START_TIMER, STOP_TIMER, TIMEOUT, type Edge, type State, type UserFsm } from "./fsm.js";
 
 /** 처음 상태. 맨 처음에만 있고 다시 돌아오지 않는다. */
 export const IDLE = "대기";
@@ -10,12 +12,17 @@ export const IDLE = "대기";
 export const NOTHING = "없음";
 /** 카메라 결과: 있던 자리가 안 보임. 그동안 타이머를 멈춘다. */
 export const SEAT_UNSEEN = "자리 안 보임";
+/** LLM이 말한 상태로 맞출 때 기록에 쓰는 트리거 이름. */
+export const ALIGN = "상태 맞춤";
 
 export interface Trigger { t: number; trigger: string }
+/** 카메라 결과: 트리거와, LLM이 말한 지금 상태(판단 못 하면 비움). */
+export interface CameraResult extends Trigger { state?: string }
 export interface Happened {
   t: number;
-  /** move 화살표로 이동, jump 화살표 없이 「~ 중」으로 이동, ignore 무시, action 로봇 행동, skip 이미 되어 있어 넘어감, timer_start·timer_stop 타이머. */
-  kind: "move" | "jump" | "ignore" | "action" | "skip" | "timer_start" | "timer_stop";
+  /** move 화살표로 이동, align 화살표 없이 LLM 상태로 이동, unknown_state LLM이 FSM에 없는 상태를 말함, ignore 무시,
+   *  action 로봇 행동, skip 이미 되어 있어 넘어감, timer_start·timer_stop 타이머. */
+  kind: "move" | "align" | "unknown_state" | "ignore" | "action" | "skip" | "timer_start" | "timer_stop";
   trigger: string;
   from?: string;
   to?: string;
@@ -37,6 +44,8 @@ export class UserFsmRunner {
   private timer: { left: number; since: number | null } | null = null;
   private waiting: Trigger[] = [];
   private devices = new Map<string, string>();
+  /** 바로 앞 카메라 결과에서 LLM이 말한 상태. */
+  private lastSaid: string | null = null;
 
   constructor(private readonly fsm: UserFsm) {}
 
@@ -45,8 +54,8 @@ export class UserFsmRunner {
     this.waiting.push(x);
   }
 
-  /** 카메라 결과(2초마다, 「없음」·「자리 안 보임」 포함). 이 시각까지 일어난 일을 시각 순서로 처리한다. */
-  camera(x: Trigger): Happened[] {
+  /** 카메라 결과(2초마다, 「없음」·「자리 안 보임」 포함). 이 시각까지 일어난 일을 시각 순서로 처리한 뒤 LLM 상태로 맞춘다. */
+  camera(x: CameraResult): Happened[] {
     const out: Happened[] = [];
     const due = this.waiting.filter((w) => w.t <= x.t).sort((a, b) => a.t - b.t);
     this.waiting = this.waiting.filter((w) => w.t > x.t);
@@ -58,7 +67,27 @@ export class UserFsmRunner {
     if (x.trigger === SEAT_UNSEEN) this.pause(x.t);
     else this.resume(x.t);
     if (x.trigger !== NOTHING && x.trigger !== SEAT_UNSEEN) this.handle(x, out);
+    this.align(x, out);
     return out;
+  }
+
+  /** LLM이 두 번 연속 같은 상태를 말했고 지금 상태와 다르면 그 상태로 맞춘다. */
+  private align(x: CameraResult, out: Happened[]): void {
+    const said = x.state ?? null;
+    const twice = said !== null && said === this.lastSaid;
+    this.lastSaid = said;
+    if (!twice || said === this.state) return;
+    if (!this.fsm.states.some((s) => s.id === said)) {
+      out.push({ t: x.t, kind: "unknown_state", trigger: ALIGN, from: this.state, to: said });
+      return;
+    }
+    const edge = this.current()?.next.find((e) => e.to === said);
+    if (edge) {
+      this.take(edge, { t: x.t, trigger: ALIGN }, out);
+      return;
+    }
+    out.push({ t: x.t, kind: "align", trigger: ALIGN, from: this.state, to: said });
+    this.enter(said);
   }
 
   private current(): State | undefined {
@@ -87,18 +116,8 @@ export class UserFsmRunner {
     const device = deviceOf(x.trigger);
     if (device) this.devices.set(device, x.trigger);
     const edge = this.current()?.next.find((e) => e.on.includes(x.trigger));
-    if (edge) {
-      this.take(edge, x, out);
-      return;
-    }
-    const targets = [...new Set(this.fsm.states.flatMap((s) => s.next).filter((e) => e.on.includes(x.trigger) && isDoing(e.to)).map((e) => e.to))];
-    const target = targets[0];
-    if (targets.length === 1 && target !== undefined && target !== this.state) {
-      out.push({ t: x.t, kind: "jump", trigger: x.trigger, from: this.state, to: target });
-      this.enter(target);
-    } else {
-      out.push({ t: x.t, kind: "ignore", trigger: x.trigger, from: this.state });
-    }
+    if (edge) this.take(edge, x, out);
+    else out.push({ t: x.t, kind: "ignore", trigger: x.trigger, from: this.state });
   }
 
   private take(edge: Edge, x: Trigger, out: Happened[]): void {
