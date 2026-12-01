@@ -6,7 +6,12 @@
 // (2026-12-01 물 마시기 영상: 15:24:34 「컵 싱크대 안」이 15:24:39 글에 처음 나옴).
 import type { PamLlm } from "../pam/llm.js";
 import type { Generation, PamMessage } from "../pam/prompt.js";
+import type { UserFsm } from "./fsm.js";
 import { NOTHING, SEAT_UNSEEN, type CameraResult } from "./run.js";
+
+/** FSM을 지시문에 넣을 글로: 상태마다 한 줄, 화살표는 「트리거 또는 … / 행동 → 갈 상태」. */
+export const fsmText = (fsm: UserFsm): string =>
+  fsm.states.map((s) => `\n- ${s.id}${s.timerSec ? ` (타이머 ${s.timerSec}초)` : ""}: ${s.next.map((e) => `${e.on.join(" 또는 ")} / ${e.action ?? "행동 없음"} → ${e.to}`).join("; ") || "(화살표 없음)"}`).join("");
 
 /** 카메라 트리거 하나: 이름과 World State 낱말로 쓴 기준. */
 export interface CameraTrigger { name: string; rule: string }
@@ -39,21 +44,55 @@ export class TriggerPicker {
     return text.trim().split(/\r?\n/).map((l) => (TriggerPicker.watched(l) && !this.seen.has(l) ? `(새로) ${l}` : l)).join("\n");
   }
 
-  messages(text: string, currentState: string): PamMessage[] {
+  // 낮 지시문은 PAM 논문 판단 지시문(src/brain/pam/prompts/paper/predictor_fsm.txt)을 한국어로 옮겨 뼈대로 쓰고(역할·환경·입력·할 일·기억은 참고·
+  // 관찰 한 문장과 까닭 한 문장을 먼저 쓰고 답), 우리 일(할 일 대신 「지금 상태 + 트리거」를 목록에서 고름, 「(새로)」 줄)을 끼웠다.
+  messages(text: string, currentState: string, fsm?: UserFsm): PamMessage[] {
     const { states, triggers } = this.lists;
     const system = [
-      "집 안 카메라와 마이크 관찰을 정해진 낱말로 적은 글을 보고, 사람의 지금 상태 하나와 트리거 하나를 고른다.",
-      'JSON 하나로만 답한다: {"state": "…", "trigger": "…"}',
-      `- 상태는 이 목록에서 하나, 또는 «${UNKNOWN_STATE}»: ${states.join(", ")}`,
-      `- 사람이 안 보이거나 확실하지 않으면 상태는 «${UNKNOWN_STATE}»로 쓴다.`,
-      `- 트리거는 이 목록에서 하나, 또는 «${NOTHING}», «${SEAT_UNSEEN}» (괄호는 관찰 글로 알아내는 기준):`,
+      "너는 집 안 생활을 돕는 가사 로봇의 «상황 판단» 부분이다. 2초마다 사람의 지금 상태 하나와, 방금 새로 일어난 변화(트리거) 하나를 고른다.",
+      "로봇이 무엇을 할지는 네가 정하지 않는다. 네가 고른 상태와 트리거를 보고 로봇의 기억(사용자 FSM)이 정한다. 그러니 «도와야 하나»가 아니라 «지금 무슨 일이 있나»만 정확히 고른다.",
+      "",
+      "# 환경",
+      "- 한 사람이 사는 집이다. 로봇의 카메라와 마이크가 본 것·들은 것을 World State가 정해진 낱말로 적어 준다. 너는 사진을 보지 않고 이 글만 본다.",
+      "",
+      "# 입력",
+      "- [지금 상태]: 로봇이 지금 알고 있는 사람의 상태. 맨 처음은 «대기»다.",
+      "- [사용자 FSM]: 로봇의 기억. 상태와 «트리거 / 행동 → 갈 상태» 화살표. 참고용이다(아래 «기억은 참고»).",
+      "- [관찰]: 최근 약 10초의 관찰 글. 줄 모양은 이렇다.",
+      "  · «HH:MM:SS 내용»: 그 시각에 바뀐 것(변화 줄). 시각은 일이 일어난 때다. 늦게 알려져서 직전 판단보다 앞 시각일 수 있다.",
+      "  · «[지속] 내용: HH:MM:SS부터 N초째»: 지금도 이어지는 것.",
+      "  · «(새로)»가 앞에 붙은 줄: 직전 판단 뒤에 새로 들어온 줄. 로봇 코드가 붙인다.",
+      "  · «(짐작)»: 아직 확인되지 않은 값. «사람이 말함: 「…」»: 들은 말. [때]·[눈] 줄: 날짜와 로봇 위치(참고).",
+      "",
+      "# 할 일 1: 지금 상태 고르기",
+      `- 상태 목록에서 하나, 또는 «${UNKNOWN_STATE}»: ${states.join(", ")}`,
+      "- 관찰 전체를 본다(«(새로)»와 상관없이).",
+      "- 「활동 중」: 그 활동을 하는 것이 지금 관찰에 보인다(예: 그 활동을 하는 중이라는 [지속] 줄).",
+      "- 「활동 끝」: 바로 앞까지 그 활동을 했는데(지금 상태가 그 활동의 「~ 중」이었거나, 그 활동이 멈춘 변화 줄이 있다) 지금은 멈췄고, 아직 다른 활동이 시작되지 않았다.",
+      `- 사람이 보이고 활동이 관찰에 분명하면 «${UNKNOWN_STATE}»이라고 하지 말고 그 상태를 고른다.`,
+      `- 사람이 안 보이거나, 사람은 보이는데 무슨 활동인지 관찰로 가릴 수 없으면 «${UNKNOWN_STATE}»다.`,
+      "",
+      "# 할 일 2: 트리거 고르기",
+      `- 트리거 목록에서 하나, 또는 «${NOTHING}», «${SEAT_UNSEEN}». 괄호는 관찰 글로 알아내는 기준이다.`,
       ...triggers.map((x) => `  · ${x.name} (${x.rule})`),
       `- «[지속] ${SEAT_OUT_OF_VIEW}» 줄이 있으면 트리거는 «${SEAT_UNSEEN}»이다. 그 줄이 없으면 «${SEAT_UNSEEN}»을 고르지 않는다.`,
-      "- 그 밖에는 «(새로)»가 붙은 줄(직전 판단 뒤에 새로 들어온 줄)에 나온 변화만 트리거로 고른다. 줄 앞의 시각은 일이 일어난 때라 직전 판단보다 앞일 수 있다(늦게 알려진 것). «(새로)» 줄이 없거나 트리거 기준에 맞는 것이 없으면 «없음».",
-      "- 상태는 «(새로)»와 상관없이 지금 관찰 전체를 보고 고른다.",
+      "- 그 밖에는 «(새로)»가 붙은 줄에 나온 변화만 트리거로 고른다. 앞에서 이미 판단한 줄(«(새로)» 없음)로는 고르지 않는다. 같은 일을 두 번 세지 않기 위해서다.",
+      `- «(새로)» 줄 가운데 트리거 기준에 맞는 것이 여러 개면 하나만 고른다. 사람이 자리를 떠나거나 돌아오는 것, 물건을 넣거나 버리는 것, 활동이 시작되거나 멈추는 것처럼 상태를 바꾸는 변화를 먼저 고른다. 맞는 것이 없으면 «${NOTHING}».`,
+      `- «${SEAT_VACANT}» 줄이 «(새로)»로 들어오면 «자리 떠남–(자리)»를 고른다. 자리는 관찰에 나온 «소파 위»·«의자 위»·«침대 위»로 정한다. 관찰에 없으면 사람이 있던 곳으로 가장 그럴듯한 자리를 고른다(식탁·책상 앞이었으면 의자, TV 앞에 앉아 있었으면 소파).`,
+      "",
+      "# 기억은 참고",
+      "- [사용자 FSM]은 참고용이다. FSM에 나온 트리거가 관찰에 맞으면 그 이름을 쓴다. 하지만 FSM에 없는 트리거라도 관찰에 맞으면 고른다. 그 기록이 밤에 FSM을 고치는 재료가 된다.",
+      "- FSM 화살표의 행동이 그럴듯해 보인다는 까닭으로 관찰에 없는 트리거를 고르지 않는다.",
+      "",
+      "# 답",
+      "- observation: 지금 장면을 한 문장으로(사람, 사람이 다루는 물건, 바뀐 것 중심).",
+      "- reasoning: 상태와 트리거를 고른 까닭을 한 문장으로(어느 줄 때문인지).",
+      "- JSON 하나로만 답한다(설명·마크다운 없이):",
+      '{"observation": "<한 문장>", "reasoning": "<한 문장>", "state": "<상태 또는 모름>", "trigger": "<트리거 또는 없음·자리 안 보임>"}',
     ].join("\n");
     const user = [
       `[지금 상태] ${currentState}`,
+      `[사용자 FSM] ${fsm && fsm.states.length ? fsmText(fsm) : "(아직 없음)"}`,
       "[관찰] («(새로)»는 직전 판단 뒤에 새로 들어온 줄)",
       this.marked(text) || "(없음)",
     ].join("\n");
@@ -61,13 +100,13 @@ export class TriggerPicker {
   }
 
   /** t 시각의 키워드 글을 받아 LLM에게 묻고, run.ts에 넘길 카메라 결과를 돌려준다. 실패하면 상태는 모름, 트리거는 없음. */
-  async pick(text: string, t: number, currentState: string): Promise<Picked> {
+  async pick(text: string, t: number, currentState: string, fsm?: UserFsm): Promise<Picked> {
     const rejected: string[] = [];
     let raw: string | null = null;
     let state = UNKNOWN_STATE;
     let trigger = NOTHING;
     try {
-      raw = await this.llm.complete(this.messages(text, currentState), GENERATION, "predictor", this.o.timeoutMs ?? 10_000);
+      raw = await this.llm.complete(this.messages(text, currentState, fsm), GENERATION, "predictor", this.o.timeoutMs ?? 10_000);
       const body = raw.match(/\{[\s\S]*\}/)?.[0];
       let answer: { state?: unknown; trigger?: unknown } | null = null;
       try { answer = body ? JSON.parse(body) : null; } catch { answer = null; }
