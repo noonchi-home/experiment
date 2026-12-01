@@ -1,0 +1,307 @@
+[
+  {
+    "take": "02",
+    "schema": "A",
+    "effort": "low",
+    "n": 9,
+    "errors": 0,
+    "latency": {
+      "median": 3038,
+      "p90": 3587
+    },
+    "outputTokens": {
+      "median": 183,
+      "p90": 192
+    },
+    "reasoningTokens": {
+      "median": 0
+    },
+    "events": {
+      "tvOff": [
+        20.37
+      ],
+      "tvOnPhotos": "8/9"
+    },
+    "stableSame": "0/0",
+    "extraCups": []
+  },
+  {
+    "take": "02",
+    "schema": "B",
+    "effort": "low",
+    "n": 9,
+    "errors": 0,
+    "latency": {
+      "median": 2036,
+      "p90": 2410
+    },
+    "outputTokens": {
+      "median": 77,
+      "p90": 77
+    },
+    "reasoningTokens": {
+      "median": 0
+    },
+    "events": {
+      "tvOff": [
+        16.77,
+        20.37
+      ],
+      "tvOnPhotos": "7/9"
+    },
+    "stableSame": "0/0",
+    "extraCups": []
+  },
+  {
+    "take": "02",
+    "schema": "A",
+    "effort": "none",
+    "n": 9,
+    "errors": 0,
+    "latency": {
+      "median": 2881,
+      "p90": 3402
+    },
+    "outputTokens": {
+      "median": 183,
+      "p90": 193
+    },
+    "reasoningTokens": {
+      "median": 0
+    },
+    "events": {
+      "tvOff": [
+        20.37
+      ],
+      "tvOnPhotos": "8/9"
+    },
+    "stableSame": "0/0",
+    "extraCups": []
+  },
+  {
+    "take": "02",
+    "schema": "B",
+    "effort": "none",
+    "n": 9,
+    "errors": 0,
+    "latency": {
+      "median": 1873,
+      "p90": 2181
+    },
+    "outputTokens": {
+      "median": 77,
+      "p90": 77
+    },
+    "reasoningTokens": {
+      "median": 0
+    },
+    "events": {
+      "tvOff": [
+        16.77,
+        20.37
+      ],
+      "tvOnPhotos": "7/9"
+    },
+    "stableSame": "0/0",
+    "extraCups": []
+  },
+  {
+    "take": "04",
+    "schema": "A",
+    "effort": "low",
+    "n": 21,
+    "errors": 0,
+    "latency": {
+      "median": 4471,
+      "p90": 5439
+    },
+    "outputTokens": {
+      "median": 352,
+      "p90": 421
+    },
+    "reasoningTokens": {
+      "median": 0
+    },
+    "events": {
+      "drinking": 29.97,
+      "leave": 38.77
+    },
+    "stableSame": "1/5",
+    "extraCups": []
+  },
+  {
+    "take": "04",
+    "schema": "B",
+    "effort": "low",
+    "n": 21,
+    "errors": 0,
+    "latency": {
+      "median": 2160,
+      "p90": 3034
+    },
+    "outputTokens": {
+      "median": 103,
+      "p90": 127
+    },
+    "reasoningTokens": {
+      "median": 0
+    },
+    "events": {
+      "drinking": 29.54,
+      "leave": 38.77
+    },
+    "stableSame": "2/5",
+    "extraCups": []
+  },
+  {
+    "take": "04",
+    "schema": "A",
+    "effort": "none",
+    "n": 21,
+    "errors": 0,
+    "latency": {
+      "median": 4796,
+      "p90": 5768
+    },
+    "outputTokens": {
+      "median": 366,
+      "p90": 436
+    },
+    "reasoningTokens": {
+      "median": 0
+    },
+    "events": {
+      "drinking": 29.97,
+      "leave": 38.77
+    },
+    "stableSame": "1/5",
+    "extraCups": []
+  },
+  {
+    "take": "04",
+    "schema": "B",
+    "effort": "none",
+    "n": 21,
+    "errors": 0,
+    "latency": {
+      "median": 2337,
+      "p90": 2720
+    },
+    "outputTokens": {
+      "median": 101,
+      "p90": 126
+    },
+    "reasoningTokens": {
+      "median": 0
+    },
+    "events": {
+      "drinking": 29.97,
+      "leave": 38.77
+    },
+    "stableSame": "2/5",
+    "extraCups": []
+  },
+  {
+    "take": "07",
+    "schema": "A",
+    "effort": "low",
+    "n": 28,
+    "errors": 0,
+    "latency": {
+      "median": 4536,
+      "p90": 5526
+    },
+    "outputTokens": {
+      "median": 346,
+      "p90": 419
+    },
+    "reasoningTokens": {
+      "median": 0
+    },
+    "events": {
+      "returned": 50.27,
+      "reuse": 68.41
+    },
+    "stableSame": "0/3",
+    "extraCups": [
+      64.51
+    ]
+  },
+  {
+    "take": "07",
+    "schema": "B",
+    "effort": "low",
+    "n": 28,
+    "errors": 0,
+    "latency": {
+      "median": 2291,
+      "p90": 3072
+    },
+    "outputTokens": {
+      "median": 126,
+      "p90": 149
+    },
+    "reasoningTokens": {
+      "median": 0
+    },
+    "events": {
+      "returned": 51.74,
+      "reuse": 68.41
+    },
+    "stableSame": "3/3",
+    "extraCups": [
+      50.27,
+      51.74
+    ]
+  },
+  {
+    "take": "07",
+    "schema": "A",
+    "effort": "none",
+    "n": 28,
+    "errors": 0,
+    "latency": {
+      "median": 4311,
+      "p90": 4753
+    },
+    "outputTokens": {
+      "median": 343,
+      "p90": 368
+    },
+    "reasoningTokens": {
+      "median": 0
+    },
+    "events": {
+      "returned": 50.27,
+      "reuse": 68.41
+    },
+    "stableSame": "0/3",
+    "extraCups": [
+      64.51
+    ]
+  },
+  {
+    "take": "07",
+    "schema": "B",
+    "effort": "none",
+    "n": 28,
+    "errors": 0,
+    "latency": {
+      "median": 2295,
+      "p90": 2806
+    },
+    "outputTokens": {
+      "median": 127,
+      "p90": 151
+    },
+    "reasoningTokens": {
+      "median": 0
+    },
+    "events": {
+      "returned": 51.74,
+      "reuse": 68.41
+    },
+    "stableSame": "2/3",
+    "extraCups": []
+  }
+]
