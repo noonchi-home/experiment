@@ -81,7 +81,12 @@ export class UserFsmRunner {
       out.push({ t: x.t, kind: "unknown_state", trigger: ALIGN, from: this.state, to: said });
       return;
     }
-    const edge = this.current()?.next.find((e) => e.to === said);
+    // 「시간 다 됨」 화살표는 「기다렸다가」 돕는 화살표라 상태 맞추기로 타지 않는다(2026-12-01 실험: 낮 AI가 「음수 끝」을 두 번 말하자
+    // 「시간 다 됨 / 컵 치우기」를 기다림 없이 해서 사람이 직접 치우려던 컵을 치움). 타이머가 돌고 있고 그 화살표가 가는 상태를 말했으면
+    // 맞추지 않고 타이머를 기다린다(그냥 옮기면 타이머가 꺼져 사람이 컵을 두고 갔을 때 영영 안 치운다).
+    const next = this.current()?.next ?? [];
+    if (this.timer && next.some((e) => e.on.includes(TIMEOUT) && e.to === said)) return;
+    const edge = next.find((e) => e.to === said && !e.on.includes(TIMEOUT));
     if (edge) {
       this.take(edge, { t: x.t, trigger: ALIGN }, out);
       return;

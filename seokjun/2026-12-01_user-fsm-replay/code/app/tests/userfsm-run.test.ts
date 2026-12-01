@@ -91,6 +91,45 @@ describe("사용자 FSM 움직이기", () => {
     expect(r.state).toBe("음수 중");
   });
 
+  // 2026-12-01 5차 실험 버그: 「음수 끝」을 두 번 말하자 「시간 다 됨 / 컵 치우기」를 기다림 없이 했다
+  const drinkingThenLeft = () => {
+    const r = new UserFsmRunner(example());
+    r.camera(cam(0, "없음", "음수 중"));
+    r.camera(cam(2, "없음", "음수 중"));
+    expect(r.camera(cam(4, "자리 떠남"))).toEqual([{ t: s(4), kind: "timer_start", trigger: "자리 떠남" }]);
+    return r;
+  };
+
+  it("타이머가 도는 동안 낮 AI가 「~ 끝」을 두 번 말해도 상태를 맞추지 않고 타이머를 기다린다(기다림 없이 컵 치우기 안 함)", () => {
+    const r = drinkingThenLeft();
+    expect(r.camera(cam(6, "없음", "음수 끝"))).toEqual([]);
+    expect(r.camera(cam(8, "없음", "음수 끝"))).toEqual([]);
+    expect(r.state).toBe("음수 중");
+    expect(r.camera(cam(14, "없음", "음수 끝"))).toEqual([
+      { t: s(14), kind: "action", trigger: "Timeout", action: "컵 치우기" },
+      { t: s(14), kind: "move", trigger: "Timeout", from: "음수 중", to: "음수 끝" },
+    ]);
+  });
+
+  it("타이머가 안 돌 때 「~ 끝」을 두 번 말하면 「시간 다 됨」 화살표의 행동 없이 상태만 옮긴다", () => {
+    const r = new UserFsmRunner(example());
+    r.camera(cam(0, "없음", "음수 중"));
+    r.camera(cam(2, "없음", "음수 중"));
+    r.camera(cam(4, "없음", "음수 끝"));
+    expect(r.camera(cam(6, "없음", "음수 끝"))).toEqual([{ t: s(6), kind: "align", trigger: "상태 맞춤", from: "음수 중", to: "음수 끝" }]);
+  });
+
+  it("타이머가 돌아도 다른 활동을 두 번 말하면 바로 돕는 화살표(TV 켜짐 / 컵 치우기)로 맞춘다", () => {
+    const r = drinkingThenLeft();
+    r.camera(cam(6, "없음", "TV시청 중"));
+    expect(r.camera(cam(8, "없음", "TV시청 중"))).toEqual([
+      { t: s(8), kind: "action", trigger: "상태 맞춤", action: "컵 치우기" },
+      { t: s(8), kind: "move", trigger: "상태 맞춤", from: "음수 중", to: "TV시청 중" },
+    ]);
+    // 상태가 바뀌어 타이머가 꺼졌으니 0:14에 시간 다 됨이 나오지 않는다
+    expect(r.camera(cam(20, "없음", "TV시청 중"))).toEqual([]);
+  });
+
   it("첫날(빈 FSM)은 관찰만 한다: 상태도 행동도 없다", () => {
     const r = new UserFsmRunner({ states: [] });
     expect(r.camera(cam(0, "물을 마심", "음수 중"))).toEqual([{ t: s(0), kind: "ignore", trigger: "물을 마심", from: "대기" }]);
