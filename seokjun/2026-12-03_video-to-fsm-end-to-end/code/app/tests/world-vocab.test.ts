@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { DOC_PATH, renderDoc } from "../scripts/world-vocab-doc.js";
 import { COCO_LABELS } from "../src/observe/detector.js";
-import { SCENE_JSON_SCHEMA, SCENE_PROMPT, SCENE_STATES as SCENE_ENUM } from "../src/observe/scene.js";
+import { FACTS_SCENE_JSON_SCHEMA, FACTS_SCENE_PROMPT, SCENE_JSON_SCHEMA, SCENE_PROMPT, SCENE_STATES as SCENE_ENUM } from "../src/observe/scene.js";
 import { CONDITION_KINDS } from "../src/world/conditions.js";
 import { OBJECT_NAME, STATE_TEXT } from "../src/world/labels.js";
 import { WorldState } from "../src/world/state/world.js";
@@ -39,7 +39,26 @@ describe("World State 낱말 표", () => {
     const vlmKeys = stateKeys.filter((k) => !(STATES[k as keyof typeof STATES] as { pose?: true }).pose);
     expect(vlmKeys).toEqual((SCENE_STATES as readonly string[]).filter((k) => k in STATES));
     expect(vlmKeys.length).toBeLessThan(stateKeys.length);
-    for (const k of vlmKeys) expect(SCENE_PROMPT, k).toMatch(new RegExp(`\\b${k}\\b`));
+    // 「입에 대고 있음」(at_mouth)은 사진 한 장 사실 모드 지시문에만 있다(기본 지시문은 그대로)
+    for (const k of vlmKeys) expect(k === "at_mouth" ? FACTS_SCENE_PROMPT : SCENE_PROMPT, k).toMatch(new RegExp(`\\b${k}\\b`));
+    expect(SCENE_PROMPT).not.toMatch(/\bat_mouth\b/);
+  });
+
+  it("사진 한 장 사실 모드는 하는 일·순간 동작을 묻지 않는다", () => {
+    // 관찰 값 enum만 본다(「unknown」은 household 칸에도 있다)
+    const s = FACTS_SCENE_JSON_SCHEMA as { properties: { observations: { items: { properties: { state: { enum: string[] } } } } } };
+    const schema = JSON.stringify(s.properties.observations.items.properties.state.enum);
+    for (const k of stateKeys) {
+      const facet = STATES[k as keyof typeof STATES].facet;
+      if (facet === "activity" || facet === "moment") {
+        expect(schema, k).not.toContain(`"${k}"`);
+        // 값 목록은 「값 (설명)」 꼴이다. 「drinking」은 컵 종류 설명(drinking glass)에도 나오므로 낱말만으로는 보지 않는다
+        if ((STATES[k as keyof typeof STATES] as { hint?: string }).hint) expect(FACTS_SCENE_PROMPT, k).not.toContain(`${k} (`);
+      }
+    }
+    expect(FACTS_SCENE_PROMPT).not.toMatch(/\b(Activity|Moment|moment),/);
+    expect(schema).toContain('"at_mouth"');
+    expect(FACTS_SCENE_PROMPT).toContain("at_mouth (");
   });
 
   it("감지기는 사람·물건·가전 설비 종류만 내고 가구·나머지 COCO 종류는 거른다", () => {

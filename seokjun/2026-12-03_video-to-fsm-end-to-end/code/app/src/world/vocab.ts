@@ -136,6 +136,8 @@ export const STATES = {
   lying: { facet: "posture", label: "누워 있음", for: ["person"], hint: "the body is horizontal on a bed, sofa or the floor" },
   fall_suspected: { facet: "posture", label: "쓰러짐 의심", for: ["person"], pose: true },
   holding_object: { facet: "holding", label: "물건을 들고 있음", for: ["person"], hint: "any object is held in the person's hand in the latest photo" },
+  // 사진 한 장 사실 모드(VLM_FACTS_ONLY=1, 키워드 실험)에서만 VLM에 묻는다: 여러 장을 봐야 하는 「마시는 중」 대신 사진 한 장에 보이는 것(2026-12-02 사용자 결정)
+  at_mouth: { facet: "holding", label: "입에 대고 있음", for: ["person"], hint: "a cup, glass, bottle or can touches the person's lips in the latest photo" },
   eating: { facet: "activity", label: "먹는 중", for: ["person"], hint: "food is going into the mouth or being chewed, or utensils are used on food in front of the person" },
   drinking: { facet: "activity", label: "마시는 중", for: ["person"], hint: "a cup, glass, bottle or can is raised to the mouth in at least one photo; pouring into a cup is not drinking" },
   cooking: { facet: "activity", label: "요리하는 중", for: ["person"], hint: "handling food or cookware at a stove, counter or microwave to prepare a meal" },

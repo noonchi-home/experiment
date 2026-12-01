@@ -97,6 +97,7 @@ A fact belongs to a facet such as location, contents, posture or activity. Use t
 | `lying` | 누워 있음 | Posture | Person | Pose and VLM, Pose cue: torso angled more than 60° from vertical. | A person is lying on the floor. |
 | `fall_suspected` | 쓰러짐 의심 | Posture | Person | Pose, A rapid change from standing to a horizontal torso and thighs within two seconds persists for three seconds. Furniture and scene evidence can identify a bed or sofa. | Someone fell and has not stood up. |
 | `holding_object` | 물건을 들고 있음 | Holding | Person | VLM, The scene observation describes a held object. | A person's hands are empty. |
+| `at_mouth` | 입에 대고 있음 | Holding | Person | VLM, Asked only in facts-only mode (VLM_FACTS_ONLY=1). The latest photo shows a drink container at the lips. | A person lifts a mug to the lips. |
 | `eating` | 먹는 중 | Activity | Person | VLM | A person is eating at the dining table. |
 | `drinking` | 마시는 중 | Activity | Person | VLM | A person drank and then put down the cup. |
 | `cooking` | 요리하는 중 | Activity | Person | VLM | A person is cooking and the cooktop is on. |

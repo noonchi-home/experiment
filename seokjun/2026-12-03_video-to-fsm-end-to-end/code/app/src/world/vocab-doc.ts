@@ -78,6 +78,7 @@ export const STATE_DOC: Record<StateKey, { how?: string; example: string }> = {
   lying: { how: "Pose cue: torso angled more than 60° from vertical.", example: "A person is lying on the floor." },
   fall_suspected: { how: "A rapid change from standing to a horizontal torso and thighs within two seconds persists for three seconds. Furniture and scene evidence can identify a bed or sofa.", example: "Someone fell and has not stood up." },
   holding_object: { how: "The scene observation describes a held object.", example: "A person's hands are empty." },
+  at_mouth: { how: "Asked only in facts-only mode (VLM_FACTS_ONLY=1). The latest photo shows a drink container at the lips.", example: "A person lifts a mug to the lips." },
   eating: { example: "A person is eating at the dining table." },
   drinking: { example: "A person drank and then put down the cup." },
   cooking: { example: "A person is cooking and the cooktop is on." },
