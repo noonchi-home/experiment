@@ -59,11 +59,14 @@ export const APPLIANCE_TRIGGERS = [
 /** 트리거 65개(카메라 52 + 말 5 + 가전 8). Timeout은 fsm 규칙이 따로 더하므로 넣지 않는다. 「없음」「자리 안 보임」은 트리거가 아니다. */
 export const TRIGGERS = [...Object.keys(CAMERA_TRIGGERS), ...Object.keys(SPEECH_TRIGGERS), ...APPLIANCE_TRIGGERS];
 
-/** 활동 6개. World State 하는 일 값이 있는 것만, 실험 장면에 없는 것도 섞었다
- *  (마시는 중·먹는 중·TV 보는 중·휴대폰 쓰는 중·노트북 쓰는 중·설거지하는 중). */
-export const ACTIVITIES = ["음수", "밥먹기", "TV시청", "휴대폰보기", "노트북작업", "설거지"] as const;
+/** 활동 17개: 트리거의 하는 일 17개(ACTIVITY_WORDS)와 같은 범위(2026-12-01 사용자 「1」). 이름 안에는 띄어쓰기를 두지 않는다.
+ *  음수=마시는 중, 밥먹기=먹는 중, TV시청=TV 보는 중, 휴대폰보기=휴대폰 쓰는 중, 노트북작업=노트북 쓰는 중, 독서=읽는 중, 대화=이야기하는 중,
+ *  약복용=약 먹는 중, 씻기=씻거나 단장하는 중, 옷갈아입기=옷을 입거나 벗는 중, 쉬기=쉬거나 자는 중, 나머지는 이름 그대로. */
+export const ACTIVITIES = [
+  "음수", "밥먹기", "요리", "설거지", "청소", "빨래", "정리", "TV시청", "휴대폰보기", "노트북작업", "독서", "대화", "약복용", "운동", "씻기", "옷갈아입기", "쉬기",
+] as const;
 
-/** 상태 12개: 「활동 이름 + 띄어쓰기 + 중/끝」. 처음 상태 「대기」는 fsm 쪽이 따로 둔다. */
+/** 상태 34개: 「활동 이름 + 띄어쓰기 + 중/끝」. 처음 상태 「대기」는 fsm 쪽이 따로 둔다. */
 export const STATES = ACTIVITIES.flatMap((a) => [`${a} 중`, `${a} 끝`]);
 
 /** 로봇 행동 12개: src/act/tasks.ts에서 「알려 주기」 둘을 뺀 10개 + TV 켜기·끄기. Start_Timer·Stop_Timer는 fsm 규칙이 따로 더한다. */
