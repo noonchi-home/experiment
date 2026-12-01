@@ -4,11 +4,14 @@
 // 판단(PAM)은 부르지 않는다: PAM 주소를 막힌 주소(OpenRouter)로 둬서 준비 안 됨으로 끝난다. 계획 AI도 열쇠를 주지 않는다.
 // VLM은 이 셸의 VLM_BASE_URL·VLM_MODEL·VLM_API_KEY·VLM_EXTRA_BODY를 그대로 넘긴다(열쇠는 찍지 않는다).
 // 영상은 공용 runtime/videos에서 읽고, 화면 없는 크롬의 폰 페이지(영상 모드)가 틀어 엔진 프레임으로 보낸다(scripts/video-check.ts와 같은 길).
+// 변화 줄: 노드 통로의 /world/changes를 그룹 「localize」로 받는다(이 토픽을 받는 기존 그룹 brain·act·goal·recorder와 겹치지 않아 가로채지 않는다).
+// 결과: <clip>.keywords.md(사람이 읽는 것)와 <clip>.keywords.jsonl(한 줄에 {"t": 한국 시각 ISO, "text": 키워드 글}, fsm 쪽 scripts/userfsm-replay.ts 입력 모양).
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import type { WorldView } from "../src/contract/world.js";
+import { openBus, type Bus } from "../src/bus/index.js";
+import type { WorldChange, WorldView } from "../src/contract/world.js";
 import { keywordText } from "../src/brain/keyword/text.js";
 import { startServer } from "../src/server/start.js";
 import { chromePath, closeChrome, devtoolsPort, launchChrome, openPage, type Chrome } from "./twin3d/cdp.js";
@@ -37,6 +40,7 @@ async function main(): Promise<number> {
   const a = argsOf(process.argv.slice(2));
   const runtimeDir = mkdtempSync(join(tmpdir(), "keyword-video-"));
   const logs: string[] = [];
+  let bus: Bus | null = null;
   const srv = await startServer({
     env: {
       HUB: "memory", PORT: "0", HOST: "127.0.0.1", HOME_ID: HOME, RUNTIME_DIR: runtimeDir, PHONE_PORT: "0", PHONE_HOST: "127.0.0.1",
@@ -45,7 +49,12 @@ async function main(): Promise<number> {
       PAM_LLM_BASE_URL: "https://openrouter.ai/api/v1", OPENAI_API_KEY: "",
     },
     log: (line) => { logs.push(line); if (logs.length > 300) logs.shift(); },
+    openBus: async (env, o) => (bus = await openBus(env, o)),
   });
+  // 변화 줄: 이 시점 뒤에 낸 /world/changes부터 받는다
+  const changes: WorldChange[] = [];
+  const sub = await bus!.subscribe("/world/changes", "localize", async (e) => { changes.push(...e.body.changes); return "ack"; });
+  sub.start();
   let chrome: Chrome | null = null;
   try {
     if (srv.hubKind !== "memory") throw new Error(`허브가 ${srv.hubKind}로 떴어요. 실제 가전에 닿을 수 있어 멈춥니다.`);
@@ -71,7 +80,7 @@ async function main(): Promise<number> {
       await sleep(250);
     }
     console.log("[keyword-video] 재생 시작");
-    const rows: { sec: number; text: string }[] = [];
+    const rows: { sec: number; at: number; text: string }[] = [];
     let endedAt: number | null = null;
     while (endedAt === null || Date.now() - endedAt < a.tailMs) {
       await sleep(a.everyMs);
@@ -79,8 +88,9 @@ async function main(): Promise<number> {
       if (v.ended && endedAt === null) endedAt = Date.now();
       const w = await fetch(`${srv.url}/api/world`).then((r) => (r.ok ? (r.json() as Promise<{ world: WorldView }>) : null)).catch(() => null);
       if (!w) continue;
-      const text = keywordText(w.world, [], { nowMs: Date.now(), offsetMinutes: 540 });
-      rows.push({ sec: v.time ?? -1, text });
+      const at = Date.now();
+      const text = keywordText(w.world, changes, { nowMs: at, offsetMinutes: 540 });
+      rows.push({ sec: v.time ?? -1, at, text });
       console.log(`[keyword-video] ${(v.time ?? -1).toFixed(1)}초 · ${text.split("\n").length}줄`);
     }
     const brain = await fetch(`${srv.url}/api/brain`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -88,9 +98,14 @@ async function main(): Promise<number> {
       ...rows.flatMap((r, i) => (i > 0 && rows[i - 1]!.text === r.text ? [`- 영상 ${r.sec.toFixed(1)}초: 앞과 같음`] : [`## 영상 ${r.sec.toFixed(1)}초`, "```", r.text || "(빈 글)", "```"])),
       "", "## 관찰 흐름 상태(GET /api/brain)", "```json", JSON.stringify(brain, null, 2).slice(0, 4000), "```", "", "## 서버 기록 마지막 40줄", "```", ...logs.slice(-40), "```"];
     writeFileSync(a.out, md.join("\n"));
-    console.log(`[keyword-video] 저장 ${a.out}`);
+    // 다시 돌리기 입력: 한 줄에 {"t": 한국 시각 ISO, "text": 키워드 글}
+    const iso = (ms: number) => new Date(ms + 540 * 60_000).toISOString().replace("Z", "+09:00");
+    const jsonl = `${a.out.replace(/\.md$/, "")}.jsonl`;
+    writeFileSync(jsonl, rows.map((r) => JSON.stringify({ t: iso(r.at), text: r.text })).join("\n") + "\n");
+    console.log(`[keyword-video] 저장 ${a.out} · ${jsonl} · 변화 ${changes.length}개`);
     return 0;
   } finally {
+    await sub.stop().catch(() => {});
     if (chrome) await closeChrome(chrome);
     await srv.close?.().catch(() => {});
     for (let i = 0; i < 10; i++) { try { rmSync(runtimeDir, { recursive: true, force: true }); break; } catch { await sleep(300); } }
