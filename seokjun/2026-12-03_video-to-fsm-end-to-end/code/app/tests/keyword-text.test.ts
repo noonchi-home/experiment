@@ -1,4 +1,4 @@
-// 트리거 판단용 키워드 글: World State 관찰 텍스트에서 문장 줄(VLM 요약·들은 말)을 빼고 사람 자리 줄을 더한다.
+// 트리거 판단용 키워드 글: World State 관찰 텍스트에서 VLM 요약 문장 줄을 빼고(들은 말은 남김) 사람 자리 줄을 더한다.
 import { describe, expect, it } from "vitest";
 import type { WorldChange, WorldPerson, WorldView } from "../src/contract/world.js";
 import { keywordText, SEAT_OUT_OF_VIEW, SEAT_VACANT } from "../src/brain/keyword/text.js";
@@ -19,12 +19,12 @@ describe("키워드 글", () => {
     c("person_gone", T(21, 0, 8), "사람 안 보임"),
   ];
 
-  it("VLM 문장 줄과 들은 말 줄은 빼고 키워드 줄만 남긴다", () => {
+  it("VLM 문장 줄은 빼고, 키워드 줄과 들은 말 줄은 남긴다", () => {
     const text = keywordText(view(), recent, { nowMs: NOW, offsetMinutes: 540 });
     expect(text).toContain("21:00:02 사람 소파 위");
     expect(text).toContain("21:00:08 사람 안 보임");
     expect(text).not.toContain("VLM:");
-    expect(text).not.toContain("아 덥다");
+    expect(text).toContain("21:00:04 사람이 말함: 「아 덥다」");
   });
 
   it("사람이 있던 자리가 화면 안인데 사람이 없으면 그 줄을 더한다", () => {
