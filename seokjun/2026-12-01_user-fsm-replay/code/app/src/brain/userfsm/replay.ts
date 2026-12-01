@@ -3,12 +3,12 @@
 import type { PamLlm } from "../pam/llm.js";
 import type { Lists, UserFsm } from "./fsm.js";
 import { buildFsm, type Built } from "./night.js";
-import { TriggerPicker, type CameraTrigger, type Picked } from "./pick.js";
+import { TriggerPicker, type ActivityPair, type CameraTrigger, type Picked } from "./pick.js";
 import { UserFsmRunner, type CameraResult, type Happened } from "./run.js";
 
 /** 하루치 입력 한 줄: 카메라 키워드 글(2초마다) 또는 가전 트리거. t는 밀리초. */
 export type DayInput = { t: number; text: string } | { t: number; appliance: string };
-export interface ReplayLists { states: string[]; cameraTriggers: CameraTrigger[]; applianceTriggers: string[]; actions: string[] }
+export interface ReplayLists { states: string[]; cameraTriggers: CameraTrigger[]; applianceTriggers: string[]; actions: string[]; activities?: ActivityPair[] }
 export interface DayResult { picked: (Picked & { text: string })[]; happened: Happened[]; night: Built }
 
 export const fsmLists = (l: ReplayLists): Lists => ({ states: l.states, signals: [...l.cameraTriggers.map((x) => x.name), ...l.applianceTriggers], actions: l.actions });
@@ -16,7 +16,7 @@ export const fsmLists = (l: ReplayLists): Lists => ({ states: l.states, signals:
 /** 하루를 돌리고 밤에 FSM을 만든다. */
 export async function replayDay(llm: Pick<PamLlm, "complete">, lists: ReplayLists, fsm: UserFsm, inputs: readonly DayInput[], o: { offsetMinutes?: number } = {}): Promise<DayResult> {
   const runner = new UserFsmRunner(fsm);
-  const picker = new TriggerPicker(llm, { states: lists.states, triggers: lists.cameraTriggers }, o);
+  const picker = new TriggerPicker(llm, { states: lists.states, triggers: lists.cameraTriggers, ...(lists.activities ? { activities: lists.activities } : {}) }, o);
   const picked: DayResult["picked"] = [];
   const happened: Happened[] = [];
   const day: CameraResult[] = [];
