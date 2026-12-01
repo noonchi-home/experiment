@@ -1,5 +1,6 @@
 // 영상 하나를 World State에 넣어 2초마다 트리거 판단용 키워드 글(src/brain/keyword/text.ts)을 남긴다.
-//   npx tsx scripts/keyword-video.ts --clip kw-water.mp4 [--start-at cup|tv|microwave|kitchen] [--every 2000] [--tail 6] [--out runtime/videos/<clip>.keywords.md]
+//   npx tsx scripts/keyword-video.ts --clip kw-water.mp4 [--start-at cup|tv|microwave|kitchen] [--every 2000] [--tail 6] [--out runtime/videos/<clip>.keywords.md] [--facts-only]
+// --facts-only: VLM에 사진 한 장 사실만 묻는다(VLM_FACTS_ONLY=1, 하는 일·순간 동작 없음, 「입에 대고 있음」 더함. 2026-12-02 사용자 결정).
 // 서버는 이 프로세스 안에서 띄운다: HUB=memory(가짜 허브라 실제 가전에 명령이 나가지 않는다), 집 한양목련, 새 임시 RUNTIME_DIR, BRAIN=1.
 // 판단(PAM)은 부르지 않는다: PAM 주소를 막힌 주소(OpenRouter)로 둬서 준비 안 됨으로 끝난다. 계획 AI도 열쇠를 주지 않는다.
 // VLM은 이 셸의 VLM_BASE_URL·VLM_MODEL·VLM_API_KEY·VLM_EXTRA_BODY를 그대로 넘긴다(열쇠는 찍지 않는다).
@@ -33,6 +34,7 @@ function argsOf(argv: string[]) {
   return {
     clip, startAt: get("--start-at") as DemoScene | undefined, everyMs: Number(get("--every") ?? 2000), tailMs: Number(get("--tail") ?? 6) * 1000,
     out: get("--out") ?? join(ROOT, "runtime", "videos", `${clip.replace(/\.[^.]+$/, "")}.keywords.md`),
+    factsOnly: argv.includes("--facts-only"),
   };
 }
 
@@ -47,6 +49,7 @@ async function main(): Promise<number> {
       PHONE_VIDEO_DIR: join(ROOT, "runtime", "videos"), BRAIN: "1", REFLECT_AT: "off",
       VLM_BASE_URL: process.env.VLM_BASE_URL, VLM_MODEL: process.env.VLM_MODEL, VLM_API_KEY: process.env.VLM_API_KEY, VLM_EXTRA_BODY: process.env.VLM_EXTRA_BODY,
       PAM_LLM_BASE_URL: "https://openrouter.ai/api/v1", OPENAI_API_KEY: "",
+      ...(a.factsOnly ? { VLM_FACTS_ONLY: "1" } : {}),
     },
     log: (line) => { logs.push(line); if (logs.length > 300) logs.shift(); },
     openBus: async (env, o) => (bus = await openBus(env, o)),
@@ -58,7 +61,7 @@ async function main(): Promise<number> {
   let chrome: Chrome | null = null;
   try {
     if (srv.hubKind !== "memory") throw new Error(`허브가 ${srv.hubKind}로 떴어요. 실제 가전에 닿을 수 있어 멈춥니다.`);
-    console.log(`[keyword-video] 허브 ${srv.hubKind} · 서버 ${srv.url}`);
+    console.log(`[keyword-video] 허브 ${srv.hubKind} · 서버 ${srv.url}${a.factsOnly ? " · 사진 한 장 사실 모드" : ""}`);
     if (a.startAt) {
       const why = await sendStartPose(srv.url, a.startAt, HOME);
       if (why) throw new Error(why);
