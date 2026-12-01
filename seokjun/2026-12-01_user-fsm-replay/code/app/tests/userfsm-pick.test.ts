@@ -35,26 +35,37 @@ const say = (state: string, trigger: string) => JSON.stringify({ state, trigger 
 const sitting = "21:04:00 사람 앉아 있음\n21:04:00 사람 소파 위\n21:04:00 사람 TV 보는 중";
 
 describe("트리거 고르기", () => {
-  it("지시문에 지금 상태·직전 판단·관찰 글·목록·기준·규칙을 넣는다. 행동 이름은 넣지 않는다", async () => {
+  it("지시문에 지금 상태·관찰 글·목록·기준·규칙을 넣는다. 행동 이름은 넣지 않는다", async () => {
     const llm = fakeLlm([say("모름", "없음")]);
     await new TriggerPicker(llm, lists).pick(sitting, s(2), "대기");
     const m = llm.seen[0]!;
-    expect(userText(m)).toBe(`[지금 상태] 대기\n[직전 판단] 없음\n[관찰]\n${sitting}`);
+    expect(userText(m)).toBe(`[지금 상태] 대기\n[관찰] («(새로)»는 직전 판단 뒤에 새로 들어온 줄)\n${sitting.split("\n").map((l) => `(새로) ${l}`).join("\n")}`);
+    expect(systemText(m)).toContain("카메라와 마이크 관찰");
     expect(systemText(m)).toContain("밥먹기 중");
     expect(systemText(m)).toContain("소파에 앉음 (사람 「소파 위」와 「앉아 있음」이 됨)");
-    expect(systemText(m)).toContain("«[지속] 사람 있던 자리 화면 밖» 줄이 있으면 트리거는 «자리 안 보임»");
-    expect(systemText(m)).toContain("[직전 판단] 시각보다 뒤에 생긴 변화만");
+    expect(systemText(m)).toContain("그 줄이 없으면 «자리 안 보임»을 고르지 않는다");
+    expect(systemText(m)).toContain("«(새로)»가 붙은 줄(직전 판단 뒤에 새로 들어온 줄)에 나온 변화만");
     expect(systemText(m)).not.toContain("컵 치우기");
   });
 
-  it("직전 판단은 마지막으로 성공한 판단의 시각이다(실패한 판단은 세지 않는다)", async () => {
-    const llm = fakeLlm([say("TV시청 중", "소파에 앉음"), new Error("시간 초과"), say("TV시청 중", "없음")]);
+  it("직전에 성공한 판단의 글에 없던 줄에만 (새로)를 붙인다. 시각이 앞이어도 늦게 들어온 줄은 새로다. 실패한 판단은 세지 않는다", async () => {
+    const llm = fakeLlm([say("음수 중", "없음"), new Error("시간 초과"), say("모름", "없음")]);
     const p = new TriggerPicker(llm, lists);
-    await p.pick(sitting, s(2), "대기");
-    await p.pick(sitting, s(4), "대기");
-    await p.pick(sitting, s(6), "대기");
-    expect(userText(llm.seen[1]!)).toContain("[직전 판단] 21:04:02");
-    expect(userText(llm.seen[2]!)).toContain("[직전 판단] 21:04:02");
+    const t1 = "15:24:32 사람 안 보임\n[지속] 사람 안 보임: 15:24:32부터 5초째\n[지속] 사람 있던 자리 보임, 사람 없음: 15:24:32부터";
+    const t2 = "15:24:32 사람 안 보임\n15:24:34 컵 cup_4 싱크대 안\n[지속] 사람 안 보임: 15:24:32부터 7초째\n[지속] 사람 있던 자리 보임, 사람 없음: 15:24:32부터";
+    await p.pick(t1, s(37), "음수 중");
+    await p.pick(t2, s(39), "음수 중");
+    await p.pick(t2, s(41), "음수 중");
+    const expected = "15:24:32 사람 안 보임\n(새로) 15:24:34 컵 cup_4 싱크대 안\n[지속] 사람 안 보임: 15:24:32부터 7초째\n[지속] 사람 있던 자리 보임, 사람 없음: 15:24:32부터";
+    expect(userText(llm.seen[1]!)).toContain(expected);
+    expect(userText(llm.seen[2]!)).toContain(expected);
+  });
+
+  it("«자리 화면 밖» 줄이 없는데 «자리 안 보임»을 고르면 없음으로 바꾼다", async () => {
+    const p = new TriggerPicker(fakeLlm([say("모름", "자리 안 보임"), say("모름", "자리 안 보임")]), lists);
+    expect(await p.pick("[지속] 사람 있던 자리 보임, 사람 없음: 15:24:32부터", s(0), "음수 중"))
+      .toMatchObject({ result: { t: s(0), trigger: "없음" }, rejected: ["«사람 있던 자리 화면 밖» 줄이 없는데 고른 «자리 안 보임»"] });
+    expect((await p.pick("[지속] 사람 있던 자리 화면 밖", s(2), "음수 중")).result).toEqual({ t: s(2), trigger: "자리 안 보임" });
   });
 
   it("목록 밖 답·JSON 아닌 답·LLM 실패는 상태 모름, 트리거 없음으로 바꾸고 까닭을 남긴다", async () => {
@@ -74,13 +85,14 @@ describe("트리거 고르기", () => {
     const p = new TriggerPicker(fakeLlm([
       say("TV시청 중", "소파에 앉음"), say("TV시청 중", "없음"), say("모름", "자리 떠남–소파"), say("모름", "자리 안 보임"), say("모름", "없음"),
     ]), lists);
-    const step = async (sec: number) => r.camera((await p.pick(sitting, s(sec), r.state)).result);
+    const outOfView = "[지속] 사람 있던 자리 화면 밖";
+    const step = async (sec: number, text = sitting) => r.camera((await p.pick(text, s(sec), r.state)).result);
     await step(0);
     expect(await step(2)).toEqual([{ t: s(2), kind: "align", trigger: "상태 맞춤", from: "대기", to: "TV시청 중" }]);
     expect(await step(4)).toEqual([{ t: s(4), kind: "timer_start", trigger: "자리 떠남–소파" }]);
-    expect(await step(6)).toEqual([]);
+    expect(await step(6, outOfView)).toEqual([]);
     // 0:06~0:16은 멈춰 있었으니 0:16에 다시 세면 남은 8초 → 0:24에 끝난다
-    expect(await step(16)).toEqual([]);
+    expect(await step(16, outOfView)).toEqual([]);
     expect(r.camera({ t: s(24), trigger: "없음" })).toEqual([
       { t: s(24), kind: "action", trigger: "Timeout", action: "TV 끄기" },
       { t: s(24), kind: "move", trigger: "Timeout", from: "TV시청 중", to: "TV시청 끝" },
