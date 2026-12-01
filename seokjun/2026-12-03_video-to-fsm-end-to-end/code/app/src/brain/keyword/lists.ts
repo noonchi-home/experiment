@@ -2,7 +2,7 @@
 // fsm 쪽(src/brain/userfsm/fsm.ts Lists)은 읽어서 쓰기만 한다.
 // 세 목록은 서로 연결하지 않는다: 어느 트리거로 어느 상태에 가고 무슨 행동을 하는지는 밤에 LLM이 정한다(정답 누설 막기, 사용자 「왜 우릭 정답을 만들고있는거임?」).
 // 키워드는 World State 낱말(src/world/vocab.ts)이다(2026-12-01 사용자 「월드스테이트들의 결과가 키워드일거 아니냐 그럼 그 키워드들로만 판단을 해야지」).
-// 트리거는 World State가 적는 낱말에서 체계적으로 뽑았다(2026-12-01 넓힌 목록 66개). 판단 글은 src/brain/keyword/text.ts가 만든다.
+// 트리거는 World State가 적는 낱말에서 체계적으로 뽑았다(2026-12-01 넓힌 목록 65개). 판단 글은 src/brain/keyword/text.ts가 만든다.
 
 /** 하는 일 17개: 트리거 이름 → World State 하는 일 글(STATES activity label). 걷는 중·다른 일·모름은 뺐다(너무 자주 바뀌거나 뜻이 없음). */
 const ACTIVITY_WORDS = {
@@ -12,7 +12,7 @@ const ACTIVITY_WORDS = {
   "쉬기·자기": "쉬거나 자는 중",
 } as const;
 
-/** 카메라 트리거 53개와 World State 키워드로 알아내는 기준(「」 안은 World State 글 그대로). fsm 쪽 LLM이 최근 키워드를 보고 고른다. */
+/** 카메라 트리거 52개와 World State 키워드로 알아내는 기준(「」 안은 World State 글 그대로). fsm 쪽 LLM이 최근 키워드를 보고 고른다. */
 export const CAMERA_TRIGGERS: Readonly<Record<string, string>> = {
   // 사람 오가기
   "사람 나타남": "「사람 보임」이 됨",
@@ -56,7 +56,7 @@ export const APPLIANCE_TRIGGERS = [
   "TV 켜짐", "TV 꺼짐", "냉장고 열림", "냉장고 닫힘", "조명 켜짐", "조명 꺼짐", "에어컨 켜짐", "에어컨 꺼짐",
 ] as const;
 
-/** 트리거 66개(카메라 53 + 말 5 + 가전 8). Timeout은 fsm 규칙이 따로 더하므로 넣지 않는다. 「없음」「자리 안 보임」은 트리거가 아니다. */
+/** 트리거 65개(카메라 52 + 말 5 + 가전 8). Timeout은 fsm 규칙이 따로 더하므로 넣지 않는다. 「없음」「자리 안 보임」은 트리거가 아니다. */
 export const TRIGGERS = [...Object.keys(CAMERA_TRIGGERS), ...Object.keys(SPEECH_TRIGGERS), ...APPLIANCE_TRIGGERS];
 
 /** 활동 6개. World State 하는 일 값이 있는 것만, 실험 장면에 없는 것도 섞었다
