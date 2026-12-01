@@ -79,6 +79,9 @@ describe("밤에 FSM 만들기", () => {
     expect(update).toContain("# 고치는 법");
     expect(update).not.toContain("# 만드는 법");
     expect(update).toContain("상태나 화살표는 분명히 틀렸을 때만 지운다");
+    // 논문의 «적게보다 많이 쪽» 줄은 뺐다(2026-12-01 사용자 결정: 고치는 밤마다 사람이 하지 않은 도움을 지어냄)
+    expect(update).toContain("더하는 화살표의 행동도 오늘 사람이 직접 한 일이어야 한다. 애매하면 더하지 않는다.");
+    expect(update).not.toContain("망설여지면 더하는 쪽");
     for (const m of [build, update]) {
       expect(m).toContain("사람이 직접 한 일을 하나씩 다시 적는다");
       expect(m).toContain("그럴듯해 보여도 사람이 하지 않은 도움은 넣지 않는다");
