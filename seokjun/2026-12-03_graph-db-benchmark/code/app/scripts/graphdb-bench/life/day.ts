@@ -77,7 +77,7 @@ const INSIDE: [string, string][] = [
   ["dining_table", "room:kitchen"], ["kitchen_counter", "room:kitchen"], ["sink", "room:kitchen"], ["fridge", "room:kitchen"], ["cupboard", "room:kitchen"],
   ["wall_shelf", "room:kitchen"], ["dish_rack", "kitchen_counter"], ["trash_bin", "room:kitchen"],
   ["bed", "room:bedroom"], ["wardrobe", "room:bedroom"], ["nightstand_drawer", "room:bedroom"], ["box_b", "wardrobe"], ["box_c", "box_b"],
-  ["bathroom_shelf", "room:bathroom"], ["bathroom_drawer", "bathroom_shelf"], ["basket", "room:bathroom"],
+  ["bathroom_shelf", "room:bathroom"], ["bathroom_drawer", "bathroom_shelf"], ["basket", "room:bathroom"], ["washer", "room:bathroom"], ["dryer", "room:bathroom"],
   ["desk", "room:small_room"], ["desk_drawer", "desk"], ["bag", "room:small_room"],
 ];
 const PLACED0: [string, string][] = [
@@ -206,7 +206,7 @@ function close(d: Ctx, run: OpenRun | null, canSwitch = false): void {
   const { s } = d;
   if (!run || !s.c.open.includes(run)) return;
   if (DEF[run.name].help && s.r.chance(s.h.leaveBehindP)) { s.disengage(run); return; }
-  if (canSwitch && s.r.chance(0.25)) { s.stop(run); return; }
+  if (canSwitch && !DEF[run.name].help && s.r.chance(0.25)) { s.stop(run); return; } // 넘어가며 멈춤은 도움 없는 활동만
   s.finish(run);
 }
 
@@ -481,7 +481,7 @@ function night(d: Ctx, latest: Ms): void {
   if (!late() && want(d, "reading", 0.4)) {
     const run = begin(d, "reading", { spot: "bed", pose: "sit" });
     live(d, Math.min(mins(d, [10, 30]), Math.max(1, (latest - s.t) / 60_000 - 5)));
-    if (run && s.c.open.includes(run)) { if (s.r.chance(0.5)) s.stop(run); else close(d, run); }
+    if (run && s.c.open.includes(run)) close(d, run); // 책은 덮거나(마무리) 침대에 둔 채 잔다
   } else if (!late() && want(d, "using_phone", 0.2)) {
     const run = begin(d, "using_phone", { spot: "bed", pose: "sit" });
     live(d, s.r.int(5, 20));
@@ -593,12 +593,21 @@ function lunch(d: Ctx): void {
   else { const run = begin(d, "eating"); live(d, mins(d, [10, 20])); close(d, run); }
 }
 
+/** 빨래 개기: 건조기의 빨래를 꺼내 개고 옷장에 넣는다 */
+function fold(d: Ctx): void {
+  const { s } = d;
+  const fromDryer = s.w.placed.get("laundry_1") === "dryer";
+  if (fromDryer) { s.goTo("dryer", "stand"); s.pick("laundry_1"); }
+  act(d, "folding_laundry");
+  if (s.c.holding.includes("laundry_1")) { s.goTo("wardrobe", "stand"); s.put("laundry_1", "wardrobe"); }
+}
+
 /** 주말 집안일: 하루에 많아야 두 가지 */
 function chores(d: Ctx): void {
   const { s } = d;
   let n = 0;
   const more = () => n++ < 2;
-  if (want(d, "doing_laundry", 1.5) && more()) { act(d, "doing_laundry"); if (follow(d, "doing_laundry") === "folding_laundry") act(d, "folding_laundry"); }
+  if (want(d, "doing_laundry", 1.5) && more()) { act(d, "doing_laundry"); if (follow(d, "doing_laundry") === "folding_laundry") fold(d); }
   if (want(d, "cleaning", 1.5) && more()) {
     const run = begin(d, "cleaning");
     for (const spot of ["coffee_table", "kitchen_counter", "bed", "desk", "bathroom_shelf"]) {

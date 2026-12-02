@@ -27,7 +27,7 @@ const WITH_HELP: [string, string, string, number][] = [
   ["working_from_home", "turned off desk lamp", "turn off lamp", 600],
   ["eating_delivery", "put delivery box aside", "clear delivery box", 600],
   ["unpacking_parcel", "threw parcel box away", "clear parcel box", 600],
-  ["doing_laundry", "laundry finished in washer", "move laundry to dryer", 300],
+  ["doing_laundry", "took laundry out of washer", "move laundry to dryer", 300],
   ["folding_laundry", "put laundry basket away", "put away laundry basket", 600],
   ["watering_plants", "put watering can away", "put away watering can", 300],
   ["exercising", "rolled up yoga mat", "put away mat", 600],
@@ -67,6 +67,7 @@ export const CATALOG: Catalog = {
     { id: "box_a", kind: "box" }, { id: "box_b", kind: "box" }, { id: "box_c", kind: "box" }, { id: "small_box_a", kind: "box" },
     { id: "small_box_b", kind: "box" }, { id: "basket", kind: "basket" }, { id: "bag", kind: "bag" },
     { id: "dish_rack", kind: "rack" }, { id: "trash_bin", kind: "bin" }, { id: "balcony_chair", kind: "chair" },
+    { id: "washer", kind: "appliance" }, { id: "dryer", kind: "appliance" },
   ],
   objects: [
     { id: "glass_1", kind: "glass" }, { id: "glass_2", kind: "glass" }, { id: "mug_1", kind: "mug" }, { id: "mug_2", kind: "mug" },

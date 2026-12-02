@@ -109,7 +109,7 @@ export const PROF: Record<string, Prof> = {
   working_from_home: { room: "small_room", spot: "desk", pose: "sit", verb: "using", target: "laptop_1", obj: "lamp", fixed: true, prop: "laptop_1", move: 0, min: [90, 180] },
   eating_delivery: { room: "living_room", spot: "sofa", pose: "sit", verb: "eating_from", obj: "delivery_box", fresh: "table", doneTo: "trash_bin", move: 0.05, min: [15, 35] },
   unpacking_parcel: { room: "living_room", spot: "coffee_table", pose: "stand", verb: "opening", obj: "parcel_box", fresh: "table", doneTo: "trash_bin", move: 0.4, min: [4, 12] },
-  doing_laundry: { room: "bathroom", spot: "basket", pose: "stand", verb: "touching", target: "basket", obj: "laundry", fixed: true, move: 0.35, min: [5, 12] },
+  doing_laundry: { room: "bathroom", spot: "washer", pose: "stand", verb: "touching", target: "washer", obj: "laundry", src: ["basket", "wardrobe", "dryer"], doneTo: "dryer", move: 0.35, min: [5, 12] },
   folding_laundry: { room: "bedroom", spot: "bed", pose: "sit", verb: "folding_from", obj: "laundry_basket", src: ["wardrobe", "bed"], doneTo: "wardrobe", prop: "towel_1", move: 0.3, min: [10, 20] },
   watering_plants: { room: "living_room", spot: "balcony_chair", pose: "stand", verb: "using", obj: "watering_can", src: ["wall_shelf", "balcony_chair"], doneTo: "wall_shelf", move: 0.5, min: [3, 8] },
   exercising: { room: "living_room", spot: "tv_stand", pose: "stand", verb: "using", obj: "mat", src: ["wardrobe", "sofa"], doneTo: "wardrobe", move: 0.2, min: [20, 45] },
@@ -138,7 +138,7 @@ export const PROF: Record<string, Prof> = {
 /** 자리에 앉으면 물건을 내려놓는 칸 */
 export const TABLE: Record<string, string> = {
   sofa: "coffee_table", desk: "desk", dining_table: "dining_table", bed: "bed", balcony_chair: "balcony_chair",
-  kitchen_counter: "kitchen_counter", tv_stand: "sofa", coffee_table: "coffee_table", bathroom_shelf: "bathroom_shelf", basket: "basket", sink: "kitchen_counter",
+  kitchen_counter: "kitchen_counter", washer: "washer", dryer: "dryer", tv_stand: "sofa", coffee_table: "coffee_table", bathroom_shelf: "bathroom_shelf", basket: "basket", sink: "kitchen_counter",
 };
 const SIT_REL: Record<string, string> = { desk: "sitting_at", dining_table: "sitting_at" };
 const TRANSIENT = ["near", "looking_at", "reaching_toward", "walking_past", "facing", "touching"];
@@ -312,15 +312,17 @@ export class Sim {
       x.taking = true;
       if (x.object && !PROF[x.name].fixed && this.w.placed.get(x.object) === (PROF[x.name].useAt ?? TABLE[spot])) this.pick(x.object);
     }
-    if (pose === "sit") this.off("person", SIT_REL[spot] ?? "sitting_on", spot);
-    else if (pose === "lie") this.off("person", "lying_on", spot);
-    else this.off("person", "standing_at", spot);
-    this.c.spot = null;
-    this.c.pose = null;
-    if (pose !== "stand" || here.length) {
-      this.c.leftRoom = room;
-      this.signal("left seat");
-    }
+    this.step(() => {
+      if (pose === "sit") this.off("person", SIT_REL[spot] ?? "sitting_on", spot);
+      else if (pose === "lie") this.off("person", "lying_on", spot);
+      else this.off("person", "standing_at", spot);
+      this.c.spot = null;
+      this.c.pose = null;
+      if (pose !== "stand" || here.length) {
+        this.c.leftRoom = room;
+        this.signal("left seat");
+      }
+    });
     for (const x of here) {
       if (x.taking) continue;
       x.away = true;
@@ -339,16 +341,21 @@ export class Sim {
     if (room && room !== this.c.room) {
       if (this.c.room) this.off("person", "in", ROOM_PREFIX + this.c.room);
       this.motion(this.r.int(3, 8));
-      this.c.room = room;
-      this.on("person", "in", ROOM_PREFIX + room);
-      if (this.c.leftRoom === room) { this.c.leftRoom = null; this.signal("person appeared"); }
+      this.step(() => {
+        this.c.room = room;
+        this.on("person", "in", ROOM_PREFIX + room);
+        if (this.c.leftRoom === room) { this.c.leftRoom = null; this.signal("person appeared"); }
+      });
     } else this.motion(this.r.int(1, 4));
     this.c.spot = spot;
     this.c.pose = pose;
     if (pose === "sit") {
-      this.on("person", SIT_REL[spot] ?? "sitting_on", spot);
-      this.c.leftRoom = null;
-      this.signal("sat down");
+      // 앉는 장면과 「앉음」 신호 사이에 로봇 타이머가 끼어들지 않게 한 덩어리로 낸다
+      this.step(() => {
+        this.on("person", SIT_REL[spot] ?? "sitting_on", spot);
+        this.c.leftRoom = null;
+        this.signal("sat down");
+      });
     } else if (pose === "lie") this.on("person", "lying_on", spot);
     else this.on("person", "standing_at", spot);
     // 그 자리에서 하던 일로 돌아온다
@@ -368,8 +375,10 @@ export class Sim {
   arriveHome(room = "living_room"): void {
     this.c.home = true;
     this.c.room = room;
-    this.on("person", "in", ROOM_PREFIX + room);
-    if (this.c.leftRoom === room) { this.c.leftRoom = null; this.signal("person appeared"); }
+    this.step(() => {
+      this.on("person", "in", ROOM_PREFIX + room);
+      if (this.c.leftRoom === room) { this.c.leftRoom = null; this.signal("person appeared"); }
+    });
     this.motion(this.r.int(10, 30));
   }
 
@@ -449,9 +458,10 @@ export class Sim {
     this.signal(DEF[run.name].help?.finishSignal ?? DEF[run.name].stopSignal, run.object);
     this.endRun(run, how);
   }
-  /** 마무리하지 않고 다른 일로 넘어가며 멈춘다: 멈춤 신호 → 끝 줄. */
+  /** 마무리하지 않고 다른 일로 넘어가며 멈춘다: 멈춤 신호 → 끝 줄. 도움 있는 활동은 「끝」 = 마무리라서 마무리로 끝낸다. */
   stop(run: OpenRun): void {
     if (!this.c.open.includes(run)) return;
+    if (DEF[run.name].help) { this.finish(run); return; }
     this.signal(DEF[run.name].stopSignal, run.object);
     this.endRun(run, "switched");
   }
@@ -467,14 +477,17 @@ export class Sim {
   // ── 신호와 로봇 ──
   /** 신호 줄을 내고, 로봇 지도에서 울리는 화살표를 탄다. only가 있으면 그 활동의 화살표만 본다. */
   signal(name: string, object?: string, only?: string): Line {
-    const s = this.emit({ kind: "signal", name, ...(object ? { object } : {}) });
-    const hits = (this.bySignal.get(name) ?? []).filter((a) => {
+    let s!: Line;
+    // 신호 줄과 그 울림 줄들은 같은 시각에 한 덩어리로 낸다(그사이 로봇 타이머가 끼어들지 않는다)
+    this.step(() => { s = this.emit({ kind: "signal", name, ...(object ? { object } : {}) }); this.fireArrows(name, s, only); });
+    return s;
+  }
+  /** 활동마다 「ongoing/done」 상태를 보고 울리는 화살표를 탄다. 앞 화살표가 상태를 바꿨을 수 있어 화살표마다 다시 본다. */
+  private fireArrows(name: string, s: Line, only?: string): void {
+    for (const a of this.bySignal.get(name) ?? []) {
       const act = a.from.slice(0, a.from.lastIndexOf(" "));
-      if (only && act !== only) return false;
-      return a.from === `${act} ${this.open(act) ? "ongoing" : "done"}`;
-    });
-    for (const a of hits) {
-      const act = a.from.slice(0, a.from.lastIndexOf(" "));
+      if (only && act !== only) continue;
+      if (a.from !== `${act} ${this.open(act) ? "ongoing" : "done"}`) continue;
       this.emit({ kind: "fire", signal: name, arrow: a.key, version: this.w.version, cause: s.id });
       if (a.action === "Start_Timer") {
         const sec = a.timerSec ?? this.w.robotFsm.find((b) => b.from === a.from && b.signal === "Timeout")?.timerSec;
@@ -488,15 +501,18 @@ export class Sim {
         if (run) this.robot(run, a);
       }
     }
-    return s;
   }
   private timeout(act: string): void {
     const run = this.open(act);
     if (run) this.signal("Timeout", run.object, act);
   }
-  /** 로봇이 화살표대로 마무리한다: 로봇 줄 → 물건 옮김 → 활동 끝(두고 떠남). */
+  /**
+   * 로봇이 화살표대로 움직인다: 로봇 줄을 낸다. 그 활동의 도움 행동이고 도착 상태가 「그 활동 done」일 때만
+   * 물건을 옮기고 활동을 끝낸다(두고 떠남). 아니면(잘못된 화살표) 줄만 남고 활동은 그대로다 → 질문 F의 헛울림 재료.
+   */
   private robot(run: OpenRun, a: Arrow): void {
     this.emit({ kind: "robot", action: a.action!, arrow: a.key, ...(run.object ? { object: run.object } : {}) });
+    if (a.to !== `${run.name} done` || a.action !== DEF[run.name].help?.action) return;
     const to = PROF[run.name].doneTo;
     if (run.object && to && !PROF[run.name].fixed) {
       if (this.c.holding.includes(run.object)) this.put(run.object, TABLE[this.c.spot ?? ""] ?? to);

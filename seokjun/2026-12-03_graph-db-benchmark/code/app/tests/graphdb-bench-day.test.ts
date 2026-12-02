@@ -142,12 +142,24 @@ describe("graphdb-bench 하루 흉내", () => {
   });
 
   it("robot does nothing while the person sits", () => {
+    let robots = 0;
     for (const { out } of SAMPLE) {
-      for (const rl of out.lines.filter((l) => l.kind === "robot")) {
-        const last = out.lines.filter((l) => l.t <= rl.t && l.id < rl.id && l.kind === "signal" && (l.name === "sat down" || l.name === "left seat")).at(-1);
-        expect(last && last.kind === "signal" && last.name, `robot @${rl.id}`).toBe("left seat");
+      // 앉은 장면(sitting_on/sitting_at)이 열려 있으면 앉아 있는 것으로 본다
+      const sitting = new Set<string>();
+      let lastSeat: string | null = null;
+      for (const l of out.lines) {
+        if (l.kind === "scene" && l.subject === "person" && (l.relation === "sitting_on" || l.relation === "sitting_at")) {
+          if (l.edge === "start") sitting.add(l.target); else sitting.delete(l.target);
+        }
+        if (l.kind === "signal" && (l.name === "sat down" || l.name === "left seat")) lastSeat = l.name;
+        if (l.kind === "robot") {
+          robots++;
+          expect(sitting.size, `robot @${l.id} while sitting on ${[...sitting]}`).toBe(0);
+          expect(lastSeat, `robot @${l.id}`).toBe("left seat");
+        }
       }
     }
+    expect(robots).toBeGreaterThan(0);
   });
 
   it("fire lines point at an existing arrow and a cause line", () => {
@@ -166,8 +178,94 @@ describe("graphdb-bench 하루 흉내", () => {
         expect(cause!.id).toBeLessThan(f.id);
         expect(f.arrow.split("|")[1]).toBe(f.signal);
       }
+      // 울린 화살표의 출발 상태가 그 순간 활동 상태(켜짐 = ongoing, 꺼짐 = done)와 같다
+      const on = new Set<string>();
+      for (const l of out.lines) {
+        if (l.kind === "activity") { if (l.edge === "start") on.add(l.activity); else on.delete(l.activity); }
+        if (l.kind === "fire") {
+          const from = l.arrow.split("|")[0];
+          const act = from.slice(0, from.lastIndexOf(" "));
+          expect(from, `fire @${l.id}`).toBe(`${act} ${on.has(act) ? "ongoing" : "done"}`);
+        }
+      }
     }
     expect(fires).toBeGreaterThan(0);
+  });
+
+  it("a help activity ends only by its finish signal or its robot action", () => {
+    for (const { out } of SAMPLE) {
+      for (const end of out.lines) {
+        if (end.kind !== "activity" || end.edge !== "end") continue;
+        const help = helpOf(end.activity);
+        if (!help) continue;
+        const ok = `${end.activity} ongoing|Timeout|${end.activity} done|${help.action}`;
+        // 그 실행 안에서 끝 줄 바로 앞의 마무리 신호 또는 로봇 줄
+        const start = out.lines.filter((l) => l.id < end.id && l.kind === "activity" && l.edge === "start" && l.activity === end.activity).at(-1);
+        const cause = out.lines.filter((l) => l.id < end.id && (!start || l.id > start.id) &&
+          ((l.kind === "signal" && l.name === help.finishSignal) || (l.kind === "robot" && l.arrow.startsWith(`${end.activity} ongoing|`)))).at(-1);
+        expect(cause, `${end.activity} end @${end.id}`).toBeDefined();
+        if (cause!.kind === "robot") expect(cause!.arrow).toBe(ok);
+        // 원인과 끝 줄 사이에 다른 신호가 없다(로봇이 그릇을 여러 개 옮기는 장면 줄은 있을 수 있다)
+        expect(out.lines.some((l) => l.id > cause!.id && l.id < end.id && l.kind === "signal"), `${end.activity} end @${end.id}`).toBe(false);
+      }
+    }
+  });
+
+  it("robot moves a movable object to its put-away place (laundry goes to the dryer)", () => {
+    let moved = 0;
+    for (const { out } of SAMPLE) {
+      for (const rl of out.lines) {
+        if (rl.kind !== "robot") continue;
+        const act = rl.arrow.split(" ")[0];
+        const p = PROF[act];
+        if (p.fixed || !p.doneTo) continue;
+        const near = out.lines.filter((l) => l.id > rl.id && l.id < rl.id + 12);
+        const placed = near.find((l) => l.kind === "scene" && l.edge === "start" && l.relation === "placed_at" && l.subject === rl.object);
+        expect(placed && placed.kind === "scene" && placed.target, `${rl.action} @${rl.id}`).toBe(p.doneTo);
+        moved++;
+      }
+    }
+    expect(moved).toBeGreaterThan(0);
+    expect(PROF.doing_laundry.doneTo).toBe("dryer");
+    expect(PROF.doing_laundry.fixed).toBeFalsy();
+  });
+
+  it("follows a wrong arrow: records fire and robot lines but does not end the activity", () => {
+    // 맥주의 Timeout 화살표에 TV 끄기를 잘못 붙이고, TV에 「자리 떠남이면 끝」이라는 잘못된 화살표를 더한다
+    const fsm = fullFsm().map((a) => a.from === "drinking_beer ongoing" && a.signal === "Timeout"
+      ? { ...a, action: "turn off tv", key: arrowKey({ ...a, action: "turn off tv" }) } : a);
+    const wrongTv = { from: "watching_tv ongoing", signal: "left seat", to: "watching_tv done" };
+    fsm.push({ ...wrongTv, key: arrowKey(wrongTv), evidence: [] });
+    let wrongRobot = 0, wrongFire = 0;
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      const w = newWorld(fsm);
+      const out = simulateDay(START, "weekend", DEFAULT_HABITS, w, rng(seed));
+      /** 바로 뒤에 그 활동 끝 줄이 있으면, 그 앞에 사람의 마무리 신호가 먼저 있어야 한다 */
+      const endedWithoutFinish = (from: number, act: string, finish: string) => {
+        const next = out.lines.filter((x) => x.id > from && x.id <= from + 20);
+        const end = next.find((x) => x.kind === "activity" && x.edge === "end" && x.activity === act);
+        return !!end && !next.some((x) => x.id < end.id && x.kind === "signal" && x.name === finish);
+      };
+      for (const l of out.lines) {
+        if (l.kind === "robot" && l.arrow.startsWith("drinking_beer ongoing|Timeout|")) {
+          wrongRobot++;
+          expect(l.action).toBe("turn off tv");
+          expect(endedWithoutFinish(l.id, "drinking_beer", "threw beer can away"), `beer ended by wrong action @${l.id}`).toBe(false);
+          expect(endedWithoutFinish(l.id, "watching_tv", "turned off tv"), `tv ended by beer's arrow @${l.id}`).toBe(false);
+        }
+        if (l.kind === "fire" && l.arrow === arrowKey(wrongTv)) {
+          wrongFire++;
+          expect(endedWithoutFinish(l.id, "watching_tv", "turned off tv"), `tv ended by wrong fire @${l.id}`).toBe(false);
+        }
+      }
+      // 잘못된 화살표가 있어도 도움 활동의 끝은 마무리 신호나 올바른 로봇 행동으로만 난다
+      for (const run of out.truth.runs) if (run.activity === "drinking_beer" && run.end !== null) {
+        const before = out.lines.filter((x) => x.t <= run.end! && x.t >= run.start && x.kind === "signal" && x.name === "threw beer can away");
+        expect(before.length, `beer @${run.start}`).toBeGreaterThan(0);
+      }
+    }
+    expect(wrongRobot).toBeGreaterThan(0);
+    expect(wrongFire).toBeGreaterThan(0);
   });
 
   it("robot and signal objects are known objects; scene names are known", () => {
