@@ -116,7 +116,7 @@ I went back over my experiments with fixed criteria. Original numbers are kept; 
 - **Four-day routine videos (11-04):** 0.41 / 0.04 are single runs. Reruns with three runs per condition are planned.
 - **Inferring intent (11-06):** a pilot, not evidence. The 15 scenes were written and graded by an AI, and 10 vs 6 out of 15 is not a significant difference (Fisher's exact test, p = 0.27). Dropping inverse planning rested on this weak result.
 - **Synthetic logs (11-14, 11-15):** code checks. The answer key was fed in place of the AI, so matching the answer key shows the calculation code is correct, not that the method works.
-- **Beer (11-22):** run on an unmerged branch with a 1% chance threshold, and the exact commit of each run was not recorded. Three reruns with the fixed code are planned.
+- **Beer (11-22):** run on an unmerged branch with a 1% chance threshold, and the exact commit of each run was not recorded. Rerun three times with the fixed code on 12-03: 1 of 3 learned both Saturday 18–21h rules, the same rate as before the fixes, but with no connection failures and 69 minutes per night instead of 1.3–7 hours.
 
 ## Open problems
 
@@ -146,7 +146,7 @@ I went back over my experiments with fixed criteria. Original numbers are kept; 
 | 11-14 | Synthetic logs, 7 days | Text logs | All 84 cells from the calculation code matched the answer key (code check: answer key fed in place of the AI) | [2026-11-14_synthetic-logs-7-days](2026-11-14_synthetic-logs-7-days/) |
 | 11-15 | Synthetic logs, 5 weekdays | Text logs | All 60 cells matched the answer key (code check) | [2026-11-15_synthetic-logs-5-weekdays](2026-11-15_synthetic-logs-5-weekdays/) |
 | 11-16 | Synthetic logs, 1 morning hour | Text logs + real AI | Filtered out 10 weak signals; 3 of 6 → 4 of 6 + 1 half | [2026-11-16_synthetic-logs-morning-1-hour](2026-11-16_synthetic-logs-morning-1-hour/) |
-| 11-22–25 | Saturday evening, TV and beer (weekday/time context) | 3 weeks of synthetic evening logs + real AI (Qwen3.5-27B) | 2 of 12 runs learned both rules for Saturday 18–21h; chunking failed in every run | [2026-11-22_beer-saturday-context](2026-11-22_beer-saturday-context/) |
+| 11-22–25 | Saturday evening, TV and beer (weekday/time context) | 3 weeks of synthetic evening logs + real AI (Qwen3.5-27B) | 2 of 12 runs learned both rules for Saturday 18–21h; chunking failed in every run. Rerun ×3 with fixed code (12-03): 1 of 3 | [2026-11-22_beer-saturday-context](2026-11-22_beer-saturday-context/) |
 | **Prepared but stopped** | | | | |
 | 11-02 | Drink-handoff reaction videos (for inverse planning) | 10 videos I designed and filmed | Stopped before the video experiment because inverse planning scored lowest in the text-scene comparison | Only the video list file is included (videos not uploaded) |
 | 11-10 | Appliance signals, 4 weeks | 28 days of logs and an answer key | Not yet run through the model | [2026-11-10_appliance-signals-4-weeks](2026-11-10_appliance-signals-4-weeks/) |

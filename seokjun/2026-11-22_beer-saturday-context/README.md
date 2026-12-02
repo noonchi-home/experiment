@@ -97,4 +97,20 @@ Each run folder under `runs/` holds what the runner wrote:
 
 - These runs used the branch `feat/context-rules`, where the chance threshold was lowered from 0.1% to 1% on 11-22 (commit 703e8087). noonchi `main` still uses 0.1%. The branch is not merged.
 - The activity-chunking step was removed only on this branch (11-26); `main` still has it.
-- The configuration changed between runs, and most runs stopped on errors, so the success rate of a real-AI night cannot be estimated from these 12 runs. Planned: three reruns with the fixed code under one setup.
+- The configuration changed between runs, and most runs stopped on errors, so the success rate of a real-AI night could not be estimated from those 12 runs.
+
+### Three reruns with the fixed code (2026-12-03)
+
+Same setup for all three, started at the same time: branch `feat/context-rules` at f84f3e2e (all fixes of 11-25 and 11-26), Qwen3.5-27B on OpenRouter (all 22 or 4 calls served by Alibaba), night 10-31 only, real timestamp finding (no ground-truth marking). Price checked on 12-03: $0.26 input / $2.60 output per million tokens.
+
+| Run | Outcome | Time | Cost (reported by OpenRouter) |
+|---|---|---|---|
+| `rerun-2026-12-03-1` | Learned **both** rules with **Saturday 18–21h**: "sits on the sofa and turns on the TV → bring a beer" and "turns off the TV → clear the can" (3 of 3 each, chance 0.25%) | 69 min | $0.255 |
+| `rerun-2026-12-03-2` | Ran through, nothing learned. The beer candidate was "gets up and walks to the fridge" (followed 0 of 3: this is the person already fetching the beer). The can candidate "turns off the TV and stands up" was followed 2 of 22 (chance 2%) and no context passed | 69 min | $0.248 |
+| `rerun-2026-12-03-3` | Failed: the meaning check rejected the candidate "getting ready to rest" twice as not an observable fact, so the night stopped before timestamp finding | 17 min | $0.052 |
+
+- **Success rate is still 1 of 3**, the same as the three real-marking runs before the fixes (realmark-1 to 3).
+- **What the fixes did change:** no connection failures (two HTTP 429 answers were retried and went through), and each full night took 69 minutes instead of 1.3–7 hours.
+- **What still fails:** the reflection sometimes writes a candidate that is not an observable fact (run 3) or that is the task itself (run 2). Both happen before the adoption test, which then correctly rejects or never sees them.
+- Total reported cost $0.555. The OpenRouter balance fell from $31.89 to $29.59 during these runs, but other sessions were using the same key at the time.
+- Records: `runs/rerun-2026-12-03-1` to `-3`, each with a `run.json` (commit, command, model, price, cost).

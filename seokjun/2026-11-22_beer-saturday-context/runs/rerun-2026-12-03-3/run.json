@@ -1,0 +1,26 @@
+{
+  "experiment": "2026-11-22_beer-saturday-context",
+  "run": "rerun-2026-12-03-3",
+  "started": "2026-12-03T01:40:05+09:00",
+  "code": {
+    "repo": "noonchi-home/noonchi",
+    "branch": "feat/context-rules",
+    "commit": "f84f3e2e",
+    "dirty": false
+  },
+  "command": "npx tsx scripts/beer-experiment.ts --real --openrouter --only 2026-10-31 --max-usd 3 --out <this folder>",
+  "model": {
+    "provider": "OpenRouter",
+    "name": "qwen/qwen3.5-27b"
+  },
+  "price_per_1m_usd_checked_2026-12-03": {
+    "input": 0.26,
+    "output": 2.6
+  },
+  "balance_before_usd": 31.89,
+  "note": "three reruns started at the same time with the same code and setup",
+  "finished_seconds": 1034,
+  "cost_usd_reported_by_openrouter": 0.0522,
+  "balance_after_all_three_usd": 29.59,
+  "balance_note": "the balance fell by $2.30 while the three runs reported $0.555 in total; other sessions on the same OpenRouter key were also running"
+}
