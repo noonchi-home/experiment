@@ -10,8 +10,9 @@ import type { QName, Row } from "../scripts/graphdb-bench/questions";
 import { pickParams } from "../scripts/graphdb-bench/params";
 import { BUDGET_MS, codeLength, parseDockerMem, summarize, timeQuestion, type Sample } from "../scripts/graphdb-bench/measure";
 import { writeReport, type Meta, type Resource, type SameAnswer } from "../scripts/graphdb-bench/report";
-import { runBench } from "../scripts/graphdb-bench/run";
+import { runBench, settingBytes } from "../scripts/graphdb-bench/run";
 import { eventsStore } from "../scripts/graphdb-bench/stores/events";
+import { freshCommands, resetNeo4j } from "../scripts/graphdb-bench/stores/neo4j";
 import type { Store } from "../scripts/graphdb-bench/stores/store";
 
 const QS: QName[] = ["A", "B", "C", "D", "E", "F", "G", "H"];
@@ -109,26 +110,61 @@ describe("graphdb-bench 측정: 시작점, 시간 재기, 보고서", () => {
       writeFileSync(join(dir, "samples.jsonl"), rows.map((x) => JSON.stringify(x)).join("\n") + "\n");
       const same: SameAnswer[] = [3, 12].map((months) => ({ months, days: months === 3 ? 91 : 365, ok: true, stores: ["events"], checked: 1, mismatches: [] }));
       writeFileSync(join(dir, "same-answer.json"), JSON.stringify(same));
-      const res: Resource[] = [{ store: "events", months: 12, loadMs: 1_500, diskBytes: 10 * 2 ** 20, rssBytes: 60 * 2 ** 20, baseRssBytes: 48 * 2 ** 20 }];
+      const res: Resource[] = [
+        { store: "events", months: 12, loadMs: 1_500, diskBytes: 10 * 2 ** 20, rssBytes: 60 * 2 ** 20, baseRssBytes: 48 * 2 ** 20 },
+        { store: "neo4j", months: 3, loadMs: 2_000, diskBytes: 32 * 2 ** 20, rssBytes: null, baseRssBytes: null },
+        { store: "neo4j", months: 12, loadMs: 3_000, diskBytes: 128 * 2 ** 20, rssBytes: 900 * 2 ** 20, baseRssBytes: null },
+      ];
       writeFileSync(join(dir, "resources.json"), JSON.stringify(res));
       writeFileSync(join(dir, "code-length.json"), "[]");
       const meta: Meta = {
         seed: 1, lineCount: 100, genDays: 365, periods: [{ months: 3, days: 91, lines: 10 }, { months: 12, days: 365, lines: 40 }],
-        stores: ["events"], count: 20, warmup: 20, n: 200, machine: { cores: 8, mhz: 1000, memGB: 16, os: "os", node: "v22" }, neo4jMemory: null,
+        stores: ["events", "neo4j"], count: 20, warmup: 20, n: 200, machine: { cores: 8, mhz: 1000, memGiB: 16, os: "os", node: "v22" },
+        neo4jMemory: "설정", neo4jPageCacheBytes: 512 * 2 ** 20, neo4jFresh: true,
         sets: [{ months: 12, q: "G", depth: null, count: 20, distinct: 3, empty: 20 }],
       };
-      writeFileSync(join(dir, "meta.json"), JSON.stringify(meta));
+      writeFileSync(join(dir, "run-meta.json"), JSON.stringify(meta));
       writeReport(dir);
       const md = readFileSync(join(dir, "report.md"), "utf8");
       expect(md).toContain("| A: 기간별 가운데 값 (밀리초), 3→12달 몇 배 | 3달 2.00 · 12달 6.00 (×3.0) | — | — |");
       expect(md).toContain("| B: 칸 사슬 길이별 가운데 값 (밀리초, 12달), 2→6 몇 배 | 2: 1.00 · 6: 4.00 (×4.0) | — | — |");
       expect(md).toContain("| G: 거슬러 간 판본 수별 가운데 값 (밀리초, 12달), 2→6 몇 배 | 2: 10.0 · 6: 50.0 (×5.0) | — | — |");
       expect(md).toContain("| H: 예산 50밀리초 안에 든 비율 (%, 12달) | 80.0 | — | — |");
-      expect(md).toContain("| 넣는 시간 (초), 디스크 (MiB), 메모리 (MiB), 12달 | 1.5초, 10.0MiB, 60.0MiB (빈 node 48.0 빼면 12.0) | — | — |");
+      expect(md).toContain("| 넣는 시간 (초), 디스크 (MiB), 메모리 (MiB), 12달 | 1.5초, 10.0MiB, 60.0MiB (빈 node 48.0 빼면 12.0) | — | 3.0초, 128.0MiB, 900.0MiB |");
+      // 메모리를 견줄 때의 주의, 기간마다 Neo4j 저장 파일과 페이지 캐시
+      expect(md).toContain("SQLite rss에는 SQLite가 기대는 OS 파일 캐시가 들어 있지 않고, Neo4j 컨테이너 메모리에는 Neo4j가 직접 잡는 페이지 캐시(설정 512.0MiB)가 쓴 만큼 들어 있다.");
+      expect(md).toContain("- Neo4j 저장 파일 / 페이지 캐시 512.0MiB: 3달 32.0MiB (6%), 12달 128.0MiB (25%).");
+      expect(md).toContain("Neo4j는 기간마다 저장 파일과 거래 기록을 지운 빈 저장소에 넣었다.");
+      expect(md).toContain("메모리 16GiB,");
       expect(md).toContain("(12달, 0개 묶음은 재지 않음): G 20/3/20.");
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it("settingBytes reads Neo4j memory setting values", () => {
+    expect(settingBytes("512.00MiB")).toBe(512 * 2 ** 20);
+    expect(settingBytes("2.00GiB")).toBe(2 * 2 ** 30);
+    expect(settingBytes("512m")).toBe(512 * 2 ** 20);
+    expect(settingBytes("1000")).toBe(1000);
+    expect(settingBytes("")).toBeNull();
+    expect(settingBytes(null)).toBeNull();
+  });
+
+  it("Neo4j fresh store: stop, delete the neo4j store files and transactions from the volume, start", async () => {
+    // 실제 컨테이너는 건드리지 않는다: 명령을 돌리는 함수를 바꿔 끼워 순서와 인자만 본다
+    const calls: [string, string[]][] = [];
+    await resetNeo4j("bench-c", async (cmd, args) => { calls.push([cmd, args]); });
+    expect(calls).toEqual([
+      ["docker", ["stop", "bench-c"]],
+      ["docker", ["run", "--rm", "--volumes-from", "bench-c", "--entrypoint", "rm", "neo4j:5.26", "-rf", "/data/databases/neo4j", "/data/transactions/neo4j"]],
+      ["docker", ["start", "bench-c"]],
+    ]);
+    expect(freshCommands("bench-c")).toEqual(calls.map(([, a]) => a));
+    // 한 명령이 실패하면 다음 명령을 돌리지 않는다(멈춘 채 지우지 않고, 지우다 만 채 켜지 않는다)
+    const after: string[] = [];
+    await expect(resetNeo4j("bench-c", async (_c, args) => { after.push(args[0]); if (args[0] === "stop") throw new Error("멈추기 실패"); })).rejects.toThrow("멈추기 실패");
+    expect(after).toEqual(["stop"]);
   });
 
   describe("run.ts", () => {
@@ -163,7 +199,10 @@ describe("graphdb-bench 측정: 시작점, 시간 재기, 보고서", () => {
         }
       }
       // 시작점 묶음 기록: 20일에는 도움 화살표를 뺀 판본이 아직 없어 G는 모두 빈 답으로 채운다(보고서에 보인다)
-      const meta = JSON.parse(readFileSync(join(out, "meta.json"), "utf8")) as Meta;
+      // 실행 조건은 run-meta.json에 쓴다(생성 폴더의 meta.json과 이름이 겹치지 않는다)
+      expect(existsSync(join(out, "meta.json"))).toBe(false);
+      const meta = JSON.parse(readFileSync(join(out, "run-meta.json"), "utf8")) as Meta;
+      expect(meta).toMatchObject({ neo4jMemory: null, neo4jPageCacheBytes: null, neo4jFresh: false });
       expect(meta.sets).toHaveLength(8 + 6 + 5);
       expect(meta.sets.find((x) => x.q === "A" && x.depth === null)).toMatchObject({ months: 0, count: 20, distinct: 20, empty: 0 });
       expect(meta.sets.find((x) => x.q === "G" && x.depth === null)).toMatchObject({ count: 20, empty: 20 });
@@ -179,6 +218,21 @@ describe("graphdb-bench 측정: 시작점, 시간 재기, 보고서", () => {
         expect(r.rssBytes).toBeGreaterThan(0);
       }
     }, 300_000);
+
+    it("calls a bench's fresh step before each load, outside the load time", async () => {
+      const out = join(tmp, "fresh");
+      const real = eventsStore(join(tmp, "fresh.db"));
+      const order: string[] = [];
+      const store: Store = { ...real, load: async (l, c) => { order.push("load"); return real.load(l, c); } };
+      try {
+        await runBench({ gen, out, benches: [{ store, fresh: async () => { order.push("fresh"); } }], days: 20, warmup: 1, n: 1 });
+      } finally {
+        await real.close();
+      }
+      expect(order).toEqual(["fresh", "load"]);
+      const meta = JSON.parse(readFileSync(join(out, "run-meta.json"), "utf8")) as Meta;
+      expect(meta.neo4jFresh).toBe(false); // fresh가 있어도 Neo4j 저장소가 아니면 false
+    }, 120_000);
 
     it("a crash while timing still writes this period's files and the report", async () => {
       const out = join(tmp, "crash");

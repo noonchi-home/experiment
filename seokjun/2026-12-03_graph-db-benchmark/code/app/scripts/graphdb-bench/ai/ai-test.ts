@@ -6,8 +6,10 @@
  * 질문마다 시작점 하나(pickParams의 첫 시작점)를 모든 저장소·모든 번째에 똑같이 쓴다.
  *
  * 실행(돈이 든다. 먼저 --estimate로 예상 비용을 보고 허락을 받는다):
- *   npx tsx scripts/graphdb-bench/ai/ai-test.ts --gen <생성 폴더> --out runs/graphdb/<폴더> (--months M | --days N)
+ *   npx tsx scripts/graphdb-bench/ai/ai-test.ts --gen <생성 폴더> --out <run.ts의 실행 폴더> (--months M | --days N)
  *     --price-in <입력 100만 토큰당 달러> --price-out <출력 100만 토큰당 달러> [--stores events,graph-sqlite,neo4j] [--tries 10] [--estimate]
+ * --out은 run.ts의 --out과 같은 실행 폴더다: 끝나면 ai.json(저장소·질문별 맞힌 수)을 쓰고 그 폴더의 report.md를 다시 만든다.
+ *   부를 때마다의 기록은 ai.jsonl에 남는다.
  * --estimate는 AI를 부르지 않고 프롬프트 글자 수로 예상 비용만 보인다. 열쇠는 OPENAI_API_KEY 환경변수로만 읽는다.
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -19,6 +21,7 @@ import { oracle } from "../oracle";
 import { pickParams } from "../params";
 import { COLUMNS, sameAnswer, toAnswer, type Answers, type Params, type QName, type Row } from "../questions";
 import type { Line } from "../records";
+import { writeReport, type AiResult } from "../report";
 import { PERIOD_DAYS } from "../run";
 import { eventsStore } from "../stores/events";
 import { graphSqliteStore } from "../stores/graph-sqlite";
@@ -168,7 +171,10 @@ export interface AiTestOptions {
   log?: (row: AiRow) => void;
 }
 
-/** 저장소마다 기록을 넣고, 질문 8개 × tries번 AI에게 질문 글을 받아 채점한다. 한 번마다 out/ai.jsonl에 한 줄을 더한다 */
+/**
+ * 저장소마다 기록을 넣고, 질문 8개 × tries번 AI에게 질문 글을 받아 채점한다. 한 번마다 out/ai.jsonl에 한 줄을 더하고,
+ * 다 끝나면 저장소·질문별 맞힌 수를 out/ai.json(report.ts가 읽는 AiResult[])에 쓴다
+ */
 export async function runAiTest(o: AiTestOptions): Promise<void> {
   const tries = o.tries ?? 10, timeoutMs = o.timeoutMs ?? 60_000;
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new Error(`제한 시간은 유한한 양수다: ${timeoutMs}`);
@@ -212,6 +218,19 @@ export async function runAiTest(o: AiTestOptions): Promise<void> {
       }
     }
   }
+  writeFileSync(join(o.out, "ai.json"), JSON.stringify(aiResults(file), null, 2));
+}
+
+/** ai.jsonl → 저장소·질문마다 맞힌 수와 부른 수 */
+export function aiResults(file: string): AiResult[] {
+  const out: AiResult[] = [];
+  for (const r of readFileSync(file, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as AiRow)) {
+    let x = out.find((y) => y.store === r.store && y.q === r.q);
+    if (!x) out.push((x = { store: r.store, q: r.q, correct: 0, tries: 0 }));
+    x.tries++;
+    if (r.ok) x.correct++;
+  }
+  return out;
 }
 
 // ── 명령 ──
@@ -264,7 +283,7 @@ async function main(): Promise<void> {
   const input = positive("price-in"), output = positive("price-out");
   const tries = positiveInt("tries") ?? 10;
   if (!gen || !out || (months === undefined) === (days === undefined) || input === undefined || output === undefined) {
-    console.error("사용법: ai-test.ts --gen <생성 폴더> --out <폴더> (--months M | --days N) --price-in <달러> --price-out <달러> [--stores events,graph-sqlite,neo4j] [--tries 10] [--estimate]");
+    console.error("사용법: ai-test.ts --gen <생성 폴더> --out <run.ts의 실행 폴더> (--months M | --days N) --price-in <달러> --price-out <달러> [--stores events,graph-sqlite,neo4j] [--tries 10] [--estimate]");
     process.exit(1);
   }
   const price = { input, output };
@@ -305,14 +324,17 @@ async function main(): Promise<void> {
   mkdirSync(out, { recursive: true });
   const stores = names.map((name): Store => {
     switch (name) {
-      case "events": return eventsStore(join(out, "events.db"));
-      case "graph-sqlite": return graphSqliteStore(join(out, "graph-sqlite.db"));
+      // run.ts가 같은 폴더에 만든 DB 파일을 덮어쓰지 않게 이름을 달리 한다
+      case "events": return eventsStore(join(out, "ai-events.db"));
+      case "graph-sqlite": return graphSqliteStore(join(out, "ai-graph-sqlite.db"));
       case "neo4j": return neo4jStore(process.env.GRAPHDB_BENCH_NEO4J ?? "bolt://127.0.0.1:7687", NEO4J_CONTAINER);
       default: throw new Error(`모르는 저장소: ${String(name)}`);
     }
   });
   try {
     await runAiTest({ stores, client, lines, catalog, seed: genMeta.seed, out, tries, log: (r) => log(`${r.store} ${r.q} ${r.try + 1}번째: ${r.reason}`) });
+    // run.ts 실행 폴더면 보고서에 AI 줄을 넣어 다시 만든다
+    if (existsSync(join(out, "run-meta.json"))) writeReport(out);
   } finally {
     for (const s of stores) await s.close();
     // 도중에 멈춰도 그때까지의 줄로 요약과 비용을 보인다

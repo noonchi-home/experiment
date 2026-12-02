@@ -4,8 +4,8 @@
  *   same-answer.json 기간마다 같은 답 검사(SameAnswer[])
  *   resources.json  저장소·기간마다 넣는 시간, 디스크, 메모리(Resource[])
  *   code-length.json 저장소·질문마다 질문 글 길이(CodeLen[])
- *   ai.json         AI가 짠 질문으로 맞힌 횟수(AiResult[], 있으면)
- *   meta.json       조건(Meta)
+ *   ai.json         AI가 짠 질문으로 맞힌 횟수(AiResult[], 있으면). ai/ai-test.ts가 끝날 때 쓴다: ai-test의 --out에 이 실행 폴더를 준다
+ *   run-meta.json   조건(Meta). 생성 폴더의 meta.json과 이름을 달리 해 --out이 생성 폴더여도 덮어쓰지 않는다
  * 보고서에는 컴퓨터 경로를 적지 않는다.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -28,9 +28,14 @@ export interface Meta {
   periods: { months: number; days: number; lines: number }[];
   stores: StoreName[];
   count: number; warmup: number; n: number;
-  machine: { cores: number; mhz: number; memGB: number; os: string; node: string };
+  /** memGiB: 메모리(2^30바이트 단위로 반올림) */
+  machine: { cores: number; mhz: number; memGiB: number; os: string; node: string };
   /** Neo4j 메모리 설정 글. Neo4j를 재지 않았으면 null */
   neo4jMemory: string | null;
+  /** Neo4j 페이지 캐시 설정(바이트). Neo4j를 재지 않았거나 설정 값을 읽지 못했으면 null */
+  neo4jPageCacheBytes: number | null;
+  /** 기간마다 넣기 전에 Neo4j를 새 저장소로 되돌렸나(--neo4j-fresh) */
+  neo4jFresh: boolean;
   /** 기간·질문·깊이마다 시작점 묶음: 개수(0이면 재지 못함), 서로 다른 개수, 정답이 빈 답(답 없음, 0, 빈 목록)인 개수. 저장소와 상관없다 */
   sets: { months: number; q: QName; depth: number | null; count: number; distinct: number; empty: number }[];
 }
@@ -73,7 +78,7 @@ export function writeReport(dir: string): void {
   const res = readJson<Resource[]>(join(dir, "resources.json"));
   const code = readJson<CodeLen[]>(join(dir, "code-length.json"));
   const ai = existsSync(join(dir, "ai.json")) ? readJson<AiResult[]>(join(dir, "ai.json")) : null;
-  const meta = readJson<Meta>(join(dir, "meta.json"));
+  const meta = readJson<Meta>(join(dir, "run-meta.json"));
 
   const label = (months: number): string => (months > 0 ? `${months}달` : `${meta.periods.find((p) => p.months === months)?.days ?? "?"}일`);
   // 잰 값을 (저장소, 질문, 기간, 깊이)로 묶는다
@@ -186,10 +191,17 @@ export function writeReport(dir: string): void {
     `- 잰 방법: 질문마다 시작점 ${meta.count}개를 돌려 쓰고, 처음 ${meta.warmup}번은 버리고 ${meta.n}번을 잰다. 저장소를 닫았다 다시 열고(Neo4j는 컨테이너 재시작) 3번 반복한다. 세 저장소에 같은 시작점을 준다(시드 ${meta.seed}).`,
     "- 시간은 로봇 쪽에서 묻고 답을 받기까지다. 「3번」은 3번 각각의 가운데 값 중 가장 빠른 값~가장 느린 값, 「안쪽」은 Neo4j가 스스로 알려 주는 계산 시간의 가운데 값이다.",
     "- 3→12달 몇 배 = 12달 가운데 값 ÷ 3달 가운데 값. 2→6 몇 배 = 깊이 6 가운데 값 ÷ 깊이 2 가운데 값. 예산 안 비율 = 잰 값 중 예산 이하의 비율(3번을 합침).",
-    "- 디스크: SQLite는 DB 파일(체크포인트 뒤라 -wal은 0바이트), Neo4j는 데이터베이스 저장 파일(거래 기록 제외).",
+    `- 디스크: 체크포인트 뒤에 잰다. SQLite는 넣기 끝(넣는 시간 안)에 체크포인트한 DB 파일(-wal은 0바이트), Neo4j는 넣은 뒤 컨테이너를 다시 켜(정상 종료 때 체크포인트, 넣는 시간 밖) 잰 데이터베이스 저장 파일(거래 기록 제외). ${meta.neo4jFresh ? "Neo4j는 기간마다 저장 파일과 거래 기록을 지운 빈 저장소에 넣었다." : "Neo4j는 기간마다 빈 저장소로 되돌리지 않았다(--neo4j-fresh 없음): 지운 앞 자료만큼 저장 파일이 남아 있을 수 있다."}`,
     "- 메모리: SQLite는 그 저장소 파일만 연 별도 프로세스에서 질문마다 시작점을 한 번씩 돌린 뒤의 rss(파일을 열기 전 빈 node 프로세스의 rss가 들어 있어, 그것을 뺀 값을 괄호에 적는다), Neo4j는 `docker stats --no-stream`의 컨테이너 메모리. MiB = 2^20바이트.",
+    `- 메모리를 견줄 때: SQLite rss에는 SQLite가 기대는 OS 파일 캐시가 들어 있지 않고, Neo4j 컨테이너 메모리에는 Neo4j가 직접 잡는 페이지 캐시(설정 ${meta.neo4jPageCacheBytes === null ? "모름" : `${mib(meta.neo4jPageCacheBytes)}MiB`})가 쓴 만큼 들어 있다.`,
     "- 질문 코드 길이: 설명을 지우고 앞뒤 빈칸을 자르고 빈칸 여러 개를 하나로 줄인 뒤, 빈 줄이 아닌 줄 수와 글자 수.",
   ];
+  // 기간마다 Neo4j 저장 파일이 페이지 캐시에 다 들어가는가
+  const neoDisk = res.filter((r) => r.store === "neo4j");
+  if (neoDisk.length && meta.neo4jPageCacheBytes !== null) {
+    const pc = meta.neo4jPageCacheBytes;
+    notes.push(`- Neo4j 저장 파일 / 페이지 캐시 ${mib(pc)}MiB: ${neoDisk.map((r) => `${label(r.months)} ${mib(r.diskBytes)}MiB (${((100 * r.diskBytes) / pc).toFixed(0)}%)`).join(", ")}.`);
+  }
   const skipped = same.filter((p) => !p.ok).map((p) => label(p.months));
   if (skipped.length) notes.push(`- 같은 답이 아니어서 시간을 재지 않은 기간: ${skipped.join(", ")}.`);
   // 시작점 묶음: 빈 답·겹친 시작점으로 채운 묶음이 보이게 모두 적는다(0개 묶음은 재지 않았다)
@@ -203,7 +215,7 @@ export function writeReport(dir: string): void {
     "# 그래프 DB 비교: 결과 한 장",
     "",
     `**이상적 조건에서, 1인 가정.** 기록 ${lineInfo} (만든 기록 전체 ${meta.genDays}일 ${meta.lineCount.toLocaleString("en-US")}줄).`,
-    `컴퓨터: 논리 코어 ${m.cores}개 ${m.mhz}MHz, 메모리 ${m.memGB}GB, ${m.os}, Node ${m.node}. Neo4j 메모리 설정: ${meta.neo4jMemory ?? "Neo4j를 재지 않음"}.`,
+    `컴퓨터: 논리 코어 ${m.cores}개 ${m.mhz}MHz, 메모리 ${m.memGiB}GiB, ${m.os}, Node ${m.node}. Neo4j 메모리 설정: ${meta.neo4jMemory ?? "Neo4j를 재지 않음"}.`,
     "",
     "이상적 조건(된다고 치는 것):",
     "",

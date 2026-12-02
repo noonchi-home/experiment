@@ -58,7 +58,29 @@ function fromNeo(v: unknown): unknown {
 }
 const ms = (v: unknown): number => (neo4j.isInt(v) ? v.toNumber() : Number(v ?? 0));
 
-export function neo4jStore(url: string, container: string): Store {
+/** 명령 하나를 돌린다(시험에서 바꿔 끼운다) */
+export type Exec = (cmd: string, args: string[]) => Promise<unknown>;
+/** 컨테이너와 같은 이미지. 지우기 컨테이너를 돌리는 데 쓴다(이미 받아 둔 이미지라 새로 받지 않는다) */
+export const NEO4J_IMAGE = "neo4j:5.26";
+
+/**
+ * 새 저장소로 되돌리는 docker 명령들. 컨테이너를 멈추고, 같은 볼륨을 붙인 임시 컨테이너로
+ * neo4j 데이터베이스의 저장 파일과 거래 기록을 지우고, 다시 켠다(system 데이터베이스는 둔다).
+ * 켜지면 Neo4j가 빈 neo4j 데이터베이스를 새로 만든다.
+ */
+export function freshCommands(container: string): string[][] {
+  return [
+    ["stop", container],
+    ["run", "--rm", "--volumes-from", container, "--entrypoint", "rm", NEO4J_IMAGE, "-rf", "/data/databases/neo4j", "/data/transactions/neo4j"],
+    ["start", container],
+  ];
+}
+/** freshCommands를 차례로 돌린다. Bolt가 답할 때까지 기다리는 것은 부르는 쪽(저장소의 fresh)이 한다 */
+export async function resetNeo4j(container: string, exec: Exec = (cmd, args) => run(cmd, args)): Promise<void> {
+  for (const args of freshCommands(container)) await exec("docker", args);
+}
+
+export function neo4jStore(url: string, container: string): Store & { fresh(): Promise<void> } {
   let driver: Driver | null = null;
 
   /** 접속될 때까지 기다린다(컨테이너를 막 켠 뒤에는 몇 초 걸린다) */
@@ -76,6 +98,12 @@ export function neo4jStore(url: string, container: string): Store {
     return (driver = d);
   };
   const shut = async (): Promise<void> => { const d = driver; driver = null; await d?.close(); };
+  /** 컨테이너를 다시 켜고 접속될 때까지 기다린다 */
+  const reopen = async (): Promise<void> => {
+    await shut();
+    await run("docker", ["restart", container]);
+    await conn();
+  };
 
   /** 묶음 5,000개씩 UNWIND로 넣는다 */
   async function batches(s: Session, text: string, rows: unknown[]): Promise<void> {
@@ -164,16 +192,27 @@ export function neo4jStore(url: string, container: string): Store {
       }
     },
 
-    async reopen() {
-      await shut();
-      await run("docker", ["restart", container]);
-      await conn();
-    },
+    reopen,
 
     async close() { await shut(); },
 
-    /** 데이터베이스 저장 파일만 잰다. 거래 기록(/data/transactions)은 넣고 지울 때마다 쌓여 자료 크기와 상관없이 커진다 */
+    /**
+     * 빈 저장소에서 다시 시작한다: 접속을 끊고 resetNeo4j로 저장 파일·거래 기록을 지운 뒤 Bolt가 답할 때까지 기다린다.
+     * DETACH DELETE로는 저장 파일이 줄지 않아 디스크가 앞 자료에 따라 달라진다. 지우는 시간이라 넣는 시간에 넣지 않는다.
+     */
+    async fresh() {
+      await shut();
+      await resetNeo4j(container);
+      await conn();
+    },
+
+    /**
+     * 데이터베이스 저장 파일만 잰다. 거래 기록(/data/transactions)은 넣고 지울 때마다 쌓여 자료 크기와 상관없이 커진다.
+     * 재기 전에 컨테이너를 다시 켠다: 정상 종료 때 체크포인트를 해서 바뀐 페이지가 저장 파일에 쓰인다
+     * (SQLite의 TRUNCATE 체크포인트에 해당. Community 판에는 db.checkpoint()가 없다). 넣는 시간에 들어가지 않는다.
+     */
     async size() {
+      await reopen();
       const { stdout } = await run("docker", ["exec", container, "du", "-sb", "/data/databases/neo4j"]);
       return { diskBytes: Number(stdout.trim().split(/\s+/)[0]) };
     },

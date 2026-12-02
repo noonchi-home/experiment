@@ -17,7 +17,7 @@ type Rng = ReturnType<typeof rng>;
 
 /** 같은 기록 배열의 정답 계산기는 한 번만 만든다(질문·깊이마다 pickParams를 부른다) */
 const oracles = new WeakMap<Line[], Oracle>();
-function oracleOf(lines: Line[], catalog: Catalog): Oracle {
+export function oracleOf(lines: Line[], catalog: Catalog): Oracle {
   let o = oracles.get(lines);
   if (!o) oracles.set(lines, (o = oracle(lines, catalog)));
   return o;

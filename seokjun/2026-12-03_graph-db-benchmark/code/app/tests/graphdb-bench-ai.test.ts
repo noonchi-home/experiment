@@ -15,6 +15,7 @@ import type { Store, StoreName } from "../scripts/graphdb-bench/stores/store";
 import { MAX_ROWS, neo4jStore } from "../scripts/graphdb-bench/stores/neo4j";
 import { runWithTimeout } from "../scripts/graphdb-bench/stores/sqlite-worker";
 import { buildPrompt, estimateCost, extractQuery, runAiTest, type ChatClient } from "../scripts/graphdb-bench/ai/ai-test";
+import { writeReport, type AiResult, type Meta } from "../scripts/graphdb-bench/report";
 
 const QS: QName[] = ["A", "B", "C", "D", "E", "F", "G", "H"];
 const STORES: StoreName[] = ["events", "graph-sqlite", "neo4j"];
@@ -69,6 +70,15 @@ describe("graphdb-bench AI 질문 짜기 시험", () => {
     const dir = mkdtempSync(join(tmpdir(), "graphdb-bench-ai-"));
     dirs.push(dir);
     await expectFiveScores(graphSqliteStore(join(dir, "graph-sqlite.db")), dir, SQL_FAKES);
+    // ai-test의 --out이 run.ts 실행 폴더면 보고서의 AI 줄에 ai.json의 맞힌 수가 나온다
+    const meta: Meta = {
+      seed: 2, lineCount: 1, genDays: 20, periods: [{ months: 0, days: 20, lines: 1 }], stores: ["graph-sqlite"], count: 20, warmup: 1, n: 1,
+      machine: { cores: 1, mhz: 1, memGiB: 1, os: "os", node: "v22" }, neo4jMemory: null, neo4jPageCacheBytes: null, neo4jFresh: false, sets: [],
+    };
+    writeFileSync(join(dir, "run-meta.json"), JSON.stringify(meta));
+    for (const f of ["same-answer.json", "resources.json", "code-length.json"]) writeFileSync(join(dir, f), "[]");
+    writeReport(dir);
+    expect(readFileSync(join(dir, "report.md"), "utf8")).toContain("| AI가 질문을 짜서 맞힌 비율 (%) | — | 16.7 (8/48) | — |");
   }, 60_000);
 
   it("refuses to start when ai.jsonl already exists", async () => {
@@ -168,6 +178,9 @@ async function expectFiveScores(store: Store, dir: string, f: Fakes): Promise<vo
   expect(rows.find((r) => r.q === "A" && r.try === 0).usage).toEqual({ prompt: 100, completion: 20 });
   // 같은 질문은 10번(여기서는 6번) 모두 같은 시작점
   for (const q of QS) expect(new Set(rows.filter((r) => r.q === q).map((r) => JSON.stringify(r.params))).size).toBe(1);
+  // 끝나면 ai.json에 저장소·질문별 맞힌 수를 쓴다(report.ts가 읽는다)
+  const ai = JSON.parse(readFileSync(join(dir, "ai.json"), "utf8")) as AiResult[];
+  expect(ai).toEqual(QS.map((q) => ({ store: store.name, q, correct: 1, tries: 6 })));
 }
 
 // Neo4j가 떠 있을 때만 돈다: GRAPHDB_BENCH_NEO4J=bolt://127.0.0.1:7687

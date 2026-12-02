@@ -1,9 +1,11 @@
 /**
  * 측정 실행:
  *   npx tsx scripts/graphdb-bench/run.ts --gen <생성 폴더> --out runs/graphdb/<폴더>
- *     [--stores events,graph-sqlite,neo4j] [--months 3,6,9,12] [--days N] [--warmup 20] [--n 200]
+ *     [--stores events,graph-sqlite,neo4j] [--months 3,6,9,12] [--days N] [--warmup 20] [--n 200] [--neo4j-fresh]
  * --days N은 시험용이다: N일 기간 하나만 재고 기간 이름을 months 0으로 적는다.
- * 기간마다: 기록 자르기 → 저장소마다 넣기(넣는 시간, 디스크) → 같은 답 검사(다르면 그 기간은 재지 않는다)
+ * --neo4j-fresh는 기간마다 넣기 전에 Neo4j 컨테이너를 멈추고 neo4j 데이터베이스의 저장 파일과 거래 기록을 지운 뒤 다시 켠다
+ *   (stores/neo4j.ts freshCommands. 컨테이너 자료를 지우므로 허락받은 실행에서만 쓴다. 지우는 시간은 넣는 시간에 넣지 않는다).
+ * 기간마다: 기록 자르기 → 저장소마다 (새 저장소로 되돌리기 →) 넣기(넣는 시간, 디스크) → 같은 답 검사(다르면 그 기간은 재지 않는다)
  *   → 3번 반복(반복마다 다시 열기) 시간 재기(B·G는 깊이별로도) → 메모리.
  * 결과 파일은 report.ts 맨 위 설명에 있다. 기간이 끝날 때마다 파일을 쓰고 보고서를 다시 만든다.
  */
@@ -13,8 +15,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Catalog } from "./catalog";
 import { codeLength, dockerMem, sqliteRss, timeQuestion, usedParams, type Sample } from "./measure";
-import { oracle } from "./oracle";
-import { filled, pickParams } from "./params";
+import { filled, oracleOf, pickParams } from "./params";
 import { sameAnswer, type Answers, type Params, type QName } from "./questions";
 import type { Line } from "./records";
 import { writeReport, type CodeLen, type Meta, type Mismatch, type Resource, type SameAnswer } from "./report";
@@ -23,8 +24,11 @@ import { graphSqliteStore } from "./stores/graph-sqlite";
 import { neo4jStore } from "./stores/neo4j";
 import { ask, type Store, type StoreName } from "./stores/store";
 
-/** 저장소 하나. file은 SQLite 파일(메모리를 재는 별도 프로세스가 연다), container는 Neo4j 컨테이너 이름 */
-export interface Bench { store: Store; file?: string; container?: string }
+/**
+ * 저장소 하나. file은 SQLite 파일(메모리를 재는 별도 프로세스가 연다), container는 Neo4j 컨테이너 이름,
+ * fresh는 기간마다 넣기 전에 부르는 「새 저장소로 되돌리기」(넣는 시간에 넣지 않는다)
+ */
+export interface Bench { store: Store; file?: string; container?: string; fresh?: () => Promise<void> }
 export interface RunOptions { gen: string; out: string; benches: Bench[]; months?: number[]; days?: number; warmup?: number; n?: number }
 
 /** 기간(달) → 날 수 */
@@ -37,8 +41,15 @@ const NEO4J_CONTAINER = "noonchi-neo4j-bench";
 const readJson = <T>(f: string): T => JSON.parse(readFileSync(f, "utf8")) as T;
 const log = (msg: string): void => { console.log(`[${new Date().toTimeString().slice(0, 8)}] ${msg}`); };
 
-/** Neo4j 메모리 설정(힙, 페이지 캐시. 정하지 않은 값은 「기본값」)과 JVM이 실제로 쓰는 최대 힙 */
-async function neo4jMemory(s: Store): Promise<string> {
+/** 설정 값 글(512.00MiB, 512m 등) → 바이트. 읽지 못하면 null */
+export function settingBytes(v: unknown): number | null {
+  const m = /^\s*([\d.]+)\s*([kmgt]?)(?:i?b)?\s*$/i.exec(String(v ?? ""));
+  if (!m) return null;
+  return Number(m[1]) * 1024 ** (m[2] ? "kmgt".indexOf(m[2].toLowerCase()) + 1 : 0);
+}
+
+/** Neo4j 메모리 설정(힙, 페이지 캐시. 정하지 않은 값은 「기본값」)과 JVM이 실제로 쓰는 최대 힙, 페이지 캐시 바이트 */
+async function neo4jMemory(s: Store): Promise<{ text: string; pageCacheBytes: number | null }> {
   const { rows } = await s.runRaw(
     "SHOW SETTINGS YIELD name, value WHERE name IN ['server.memory.heap.initial_size', 'server.memory.heap.max_size', 'server.memory.pagecache.size'] RETURN name, value ORDER BY name",
     {}, Infinity);
@@ -46,7 +57,11 @@ async function neo4jMemory(s: Store): Promise<string> {
   const heap = await s.runRaw(
     "CALL dbms.queryJmx('java.lang:type=Memory') YIELD attributes RETURN attributes.HeapMemoryUsage.value.properties.max AS max", {}, Infinity);
   const max = Number(heap.rows[0]?.max);
-  return `${settings}, 실제 최대 힙 ${max.toLocaleString("en-US")}바이트(${(max / 2 ** 30).toFixed(2)}GiB)`;
+  const page = rows.find((r) => r.name === "server.memory.pagecache.size");
+  return {
+    text: `${settings}, 실제 최대 힙 ${max.toLocaleString("en-US")}바이트(${(max / 2 ** 30).toFixed(2)}GiB)`,
+    pageCacheBytes: settingBytes(page?.value),
+  };
 }
 
 export async function runBench(o: RunOptions): Promise<void> {
@@ -71,14 +86,17 @@ export async function runBench(o: RunOptions): Promise<void> {
   const code: CodeLen[] = o.benches.flatMap((b) =>
     QS.map((q) => ({ store: b.store.name, q, ...codeLength(b.store.queryText(q), b.store.name === "neo4j" ? "//" : "--") })));
   const neo = o.benches.find((b) => b.store.name === "neo4j");
+  const neoMem = neo ? await neo4jMemory(neo.store) : null;
   const meta: Meta = {
     seed: genMeta.seed, lineCount: genMeta.lineCount, genDays: genMeta.days, periods: [], stores,
     count: COUNT, warmup, n,
     machine: {
-      cores: cpus().length, mhz: cpus()[0]?.speed ?? 0, memGB: Math.round(totalmem() / 2 ** 30),
+      cores: cpus().length, mhz: cpus()[0]?.speed ?? 0, memGiB: Math.round(totalmem() / 2 ** 30),
       os: `${osType()} ${release()}`, node: process.version,
     },
-    neo4jMemory: neo ? await neo4jMemory(neo.store) : null,
+    neo4jMemory: neoMem?.text ?? null,
+    neo4jPageCacheBytes: neoMem?.pageCacheBytes ?? null,
+    neo4jFresh: !!neo?.fresh,
     sets: [],
   };
   /** 지금까지의 결과를 파일로 쓰고 보고서를 다시 만든다 */
@@ -86,7 +104,7 @@ export async function runBench(o: RunOptions): Promise<void> {
     writeFileSync(join(o.out, "same-answer.json"), JSON.stringify(same, null, 2));
     writeFileSync(join(o.out, "resources.json"), JSON.stringify(res, null, 2));
     writeFileSync(join(o.out, "code-length.json"), JSON.stringify(code, null, 2));
-    writeFileSync(join(o.out, "meta.json"), JSON.stringify(meta, null, 2));
+    writeFileSync(join(o.out, "run-meta.json"), JSON.stringify(meta, null, 2));
     writeReport(o.out);
   };
 
@@ -98,7 +116,7 @@ export async function runBench(o: RunOptions): Promise<void> {
       log(`기간 ${months > 0 ? `${months}달` : `${days}일`}: ${cut.length.toLocaleString("en-US")}줄`);
 
       // 시작점: 세 저장소에 같은 것을 준다. 묶음마다 개수, 서로 다른 개수, 정답이 빈 답인 개수를 적는다(대체로 채운 묶음이 보이게)
-      const or = oracle(cut, catalog);
+      const or = oracleOf(cut, catalog); // pickParams와 같은 정답 계산기(같은 cut 배열이면 한 번만 만든다)
       const sets: { q: QName; depth: number | null; ps: Params[QName][] }[] = [];
       for (const q of QS) sets.push({ q, depth: null, ps: pickParams(q, cut, catalog, genMeta.seed, COUNT) });
       for (const [q, ds] of DEPTHS) for (const d of ds) sets.push({ q, depth: d, ps: pickParams(q, cut, catalog, genMeta.seed, COUNT, d) });
@@ -113,6 +131,7 @@ export async function runBench(o: RunOptions): Promise<void> {
 
       // 넣기: 넣는 시간과 디스크
       for (const b of o.benches) {
+        if (b.fresh) await b.fresh();
         const { ms } = await b.store.load(cut, catalog);
         const { diskBytes } = await b.store.size();
         res.push({ store: b.store.name, months, loadMs: ms, diskBytes, rssBytes: null, baseRssBytes: null });
@@ -185,7 +204,7 @@ const num = (name: string): number | undefined => {
 async function main(): Promise<void> {
   const gen = arg("gen"), out = arg("out");
   if (!gen || !out) {
-    console.error("사용법: run.ts --gen <생성 폴더> --out <폴더> [--stores events,graph-sqlite,neo4j] [--months 3,6,9,12] [--days N] [--warmup 20] [--n 200]");
+    console.error("사용법: run.ts --gen <생성 폴더> --out <폴더> [--stores events,graph-sqlite,neo4j] [--months 3,6,9,12] [--days N] [--warmup 20] [--n 200] [--neo4j-fresh]");
     process.exit(1);
   }
   mkdirSync(out, { recursive: true });
@@ -193,7 +212,11 @@ async function main(): Promise<void> {
     switch (name as StoreName) {
       case "events": { const file = join(out, "events.db"); return { store: eventsStore(file), file }; }
       case "graph-sqlite": { const file = join(out, "graph-sqlite.db"); return { store: graphSqliteStore(file), file }; }
-      case "neo4j": return { store: neo4jStore(process.env.GRAPHDB_BENCH_NEO4J ?? "bolt://127.0.0.1:7687", NEO4J_CONTAINER), container: NEO4J_CONTAINER };
+      case "neo4j": {
+        const store = neo4jStore(process.env.GRAPHDB_BENCH_NEO4J ?? "bolt://127.0.0.1:7687", NEO4J_CONTAINER);
+        // 컨테이너 자료를 지우므로 --neo4j-fresh를 줄 때만 기간마다 새 저장소로 되돌린다
+        return { store, container: NEO4J_CONTAINER, fresh: process.argv.includes("--neo4j-fresh") ? () => store.fresh() : undefined };
+      }
       default: throw new Error(`모르는 저장소: ${name}`);
     }
   });
