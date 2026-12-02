@@ -3,6 +3,7 @@ import { CATALOG } from "../scripts/graphdb-bench/catalog";
 import { rng } from "../scripts/graphdb-bench/rng";
 import { arrowKey, DAY_MS, ROOM_PREFIX, type Arrow, type Line } from "../scripts/graphdb-bench/records";
 import { simulateDay, newWorld, DEFAULT_HABITS, type DayKind, type DayOut, type TruthRun } from "../scripts/graphdb-bench/life/day";
+import { PROF } from "../scripts/graphdb-bench/life/day-engine";
 
 const START = Date.UTC(2026, 0, 5) - 9 * 3600_000; // 2026-01-05(월) 00:00 서울 시각
 const TIMER: Record<string, number> = Object.fromEntries(CATALOG.activities.filter((a) => a.help).map((a) => [a.name, a.help!.timerSec]));
@@ -181,6 +182,36 @@ describe("graphdb-bench 하루 흉내", () => {
         }
       }
     }
+  });
+
+  it("every help activity has a catalog object kind", () => {
+    const kinds = new Set(CATALOG.objects.map((o) => o.kind));
+    for (const a of CATALOG.activities.filter((x) => x.help)) {
+      expect(PROF[a.name].obj, a.name).toBeDefined();
+      expect(kinds.has(PROF[a.name].obj!), a.name).toBe(true);
+    }
+  });
+
+  it("every finish signal line and robot line carries a known object of that activity", () => {
+    const kindOf = new Map(CATALOG.objects.map((o) => [o.id, o.kind]));
+    const byFinish = new Map(CATALOG.activities.filter((a) => a.help).map((a) => [a.help!.finishSignal, a.name]));
+    const seen = new Set<string>();
+    for (const { out } of SAMPLE) {
+      for (const l of out.lines) {
+        if (l.kind === "signal" && byFinish.has(l.name)) {
+          const act = byFinish.get(l.name)!;
+          seen.add(act);
+          expect(l.object, l.name).toBeDefined();
+          expect(kindOf.get(l.object!), `${l.name} ${l.object}`).toBe(PROF[act].obj);
+        }
+        if (l.kind === "robot") {
+          const act = l.arrow.split(" ")[0];
+          expect(l.object, l.arrow).toBeDefined();
+          expect(kindOf.get(l.object!), `${l.arrow} ${l.object}`).toBe(PROF[act].obj);
+        }
+      }
+    }
+    expect(seen.size).toBeGreaterThanOrEqual(15);
   });
 
   it("never picks a thrown-away object back out of the trash bin", () => {

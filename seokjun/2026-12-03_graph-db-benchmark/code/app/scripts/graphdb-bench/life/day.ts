@@ -9,7 +9,10 @@
 import type { Arrow, Line, Ms } from "../records";
 import { DAY_MS, ROOM_PREFIX } from "../records";
 import type { rng } from "../rng";
+import { CATALOG } from "../catalog";
 import { DEF, PROF, Sim, TABLE, type Carry, type OpenRun, type Pose } from "./day-engine";
+
+const CATALOG_KIND = new Map(CATALOG.objects.map((o) => [o.id, o.kind]));
 
 export type DayKind = "workday" | "remote" | "weekend" | "away" | "sick" | "late";
 
@@ -83,6 +86,9 @@ const PLACED0: [string, string][] = [
   ["glasses_1", "coffee_table"], ["phone_1", "bed"], ["laptop_1", "desk"], ["book_1", "bookshelf"], ["book_2", "desk_drawer"],
   ["keys_1", "bag"], ["wallet_1", "bag"], ["controller_1", "tv_stand_drawer"], ["medicine_1", "small_box_b"], ["watering_can_1", "wall_shelf"],
   ["yoga_mat_1", "wardrobe"], ["towel_1", "bathroom_shelf"], ["charger_1", "desk_drawer"], ["headphones_1", "box_c"],
+  ["tv_1", "tv_stand"], ["bathroom_light_1", "bathroom_shelf"], ["desk_lamp_1", "desk"], ["speaker_1", "bookshelf"], ["aircon_1", "tv_stand"],
+  ["pan_1", "cupboard"], ["dish_tub_1", "sink"], ["snack_bag_1", "cupboard"], ["delivery_box_1", "trash_bin"], ["parcel_box_1", "trash_bin"],
+  ["laundry_1", "basket"], ["laundry_basket_1", "wardrobe"], ["oven_tray_1", "cupboard"], ["vacuum_1", "wardrobe"],
 ];
 
 /** 빈 세계. 첫 simulateDay가 칸·물건의 처음 놓임 줄을 낸다. 사람은 침대에 누워 있다. */
@@ -118,7 +124,7 @@ export function simulateDay(dayStart: Ms, kind: DayKind, habits: Habits, world: 
 // ── 일과 ──
 
 /** 날 종류별 움직임 배율: 주말은 늘어지고 출근날 저녁은 바쁘다(제 판단) */
-const PACE: Record<DayKind, number> = { workday: 1.1, remote: 0.95, weekend: 0.8, away: 1, sick: 1, late: 1 };
+const PACE: Record<DayKind, number> = { workday: 1.25, remote: 0.95, weekend: 0.8, away: 1, sick: 1, late: 1 };
 
 interface Ctx { s: Sim; kind: DayKind; day0: Ms; showered: boolean }
 /** 그날 h시(소수 가능)부터 h2시 사이 아무 시각 */
@@ -167,21 +173,32 @@ function begin(d: Ctx, name: string, where?: { spot: string; pose: Pose }): Open
   const p = PROF[name];
   const dest = where ?? (p.side && s.c.spot && s.c.pose ? { spot: s.c.spot, pose: s.c.pose } : { spot: p.spot, pose: p.pose });
   let obj: string | undefined;
+  const useAt = p.useAt ?? TABLE[dest.spot];
   if (p.obj) {
+    if (p.fresh) renew(d, p.obj, p.fresh === "table" ? useAt : p.fresh);
     obj = s.freeObject(p.obj, p.src);
     if (!obj) return null;
-    if (s.w.placed.get(obj) !== TABLE[dest.spot]) {
+    if (!p.fixed && s.w.placed.get(obj) !== useAt) {
       s.goTo(s.w.placed.get(obj)!, "stand");
       s.pick(obj);
     }
   }
   s.goTo(dest.spot, dest.pose);
-  if (obj && s.c.holding.includes(obj)) s.put(obj, TABLE[dest.spot]);
+  if (obj && s.c.holding.includes(obj)) s.put(obj, useAt);
   if (p.prop) bring(d, p.prop);
   if (name === "watching_tv" && s.r.chance(0.6)) bring(d, "glasses_1"); // 리모컨과 안경은 늘 같이 있다
   const run = s.start(name, obj);
   if (run && obj) run.until = s.t + mins(d, p.min) * 60_000;
   return run;
+}
+
+/** 쓰고 버린 물건(쓰레기통 안)이면 새것이 그 칸에 생긴다. 이름은 그대로 쓴다(이상적 조건 ①). */
+function renew(d: Ctx, kind: string, at: string): void {
+  const { s } = d;
+  for (const o of s.w.placed.keys()) {
+    if (s.w.placed.get(o) !== "trash_bin" || s.c.open.some((x) => x.object === o)) continue;
+    if (CATALOG_KIND.get(o) === kind) { s.place(o, at); return; }
+  }
 }
 
 /** 활동을 닫는다: 마무리하거나, 두고 떠나거나(도움 있는 것만), 멈추고 넘어간다. */
@@ -280,11 +297,9 @@ function live(d: Ctx, minutes: number, move = 0): void {
       }
       break;
     }
-    // 물건 없는 곁들이기(폰, 통화, 음악 등)는 정한 시각이 되면 끝낸다
+    // 물건 없는 곁들이기(폰, 통화)는 정한 시각이 되면 끝낸다. 물건 있는 것(음악·에어컨 포함)은 위에서 손만 뗀다.
     for (const x of [...s.c.open]) {
       if (!PROF[x.name].side || PROF[x.name].obj || x.until === null || x.until > s.t) continue;
-      if (DEF[x.name].help && x.name !== "snacking") { x.until = null; s.disengage(x); continue; } // 음악·에어컨은 켜 둔 채 손을 뗀다
-      if (x.name === "snacking") { s.disengage(x); continue; }
       if (s.r.chance(0.3)) s.stop(x); else s.finish(x);
     }
     if (s.r.chance(Math.min(0.9, (pd(d, "using_toilet") / 600) * stepMin))) trip(d, true);

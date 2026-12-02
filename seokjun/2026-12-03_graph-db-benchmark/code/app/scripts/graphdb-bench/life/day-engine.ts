@@ -76,6 +76,12 @@ export interface Prof {
   src?: string[];
   /** 장면에만 나오는 소품(물건 id) */
   prop?: string;
+  /** 붙박이 물건(TV, 조명 등): 옮기지 않고 신호·로봇 줄에만 붙는다 */
+  fixed?: boolean;
+  /** 쓰고 버리는 물건(과자 봉지, 배달·택배 상자): 쓰레기통에 있으면 새것이 이 칸에 생긴다(이름은 그대로, 이상적 조건 ①). "table"이면 자리 앞 칸 */
+  fresh?: string;
+  /** 쓰는 동안 물건을 두는 칸(없으면 자리 앞 칸) */
+  useAt?: string;
   /** 마무리하면 물건이 가는 칸(물건이 없으면 버리러 가는 칸) */
   doneTo?: string;
   /** 하는 동안 움직이는 비율 0~1 */
@@ -92,26 +98,26 @@ export const PROF: Record<string, Prof> = {
   drinking_beer: { room: "kitchen", spot: "dining_table", pose: "sit", verb: "drinking", obj: "beer_can", src: ["fridge"], doneTo: "trash_bin", move: 0, min: [20, 80], side: true },
   drinking_tea: { room: "kitchen", spot: "dining_table", pose: "sit", verb: "drinking", obj: "teacup", src: ["cupboard", "dish_rack"], doneTo: "sink", move: 0, min: [10, 40], side: true },
   eating: { room: "kitchen", spot: "dining_table", pose: "sit", verb: "eating_from", obj: "plate", src: ["cupboard", "dish_rack"], doneTo: "sink", move: 0.1, min: [12, 30] },
-  snacking: { room: "living_room", spot: "sofa", pose: "sit", doneTo: "trash_bin", move: 0, min: [8, 30], side: true },
-  cooking: { room: "kitchen", spot: "kitchen_counter", pose: "stand", verb: "cooking_at", target: "kitchen_counter", move: 0.3, min: [12, 35] },
-  washing_dishes: { room: "kitchen", spot: "sink", pose: "stand", verb: "washing_at", target: "sink", move: 0.4, min: [5, 15] },
-  watching_tv: { room: "living_room", spot: "sofa", pose: "sit", verb: "watching", target: "tv_stand", prop: "remote_1", move: 0, min: [30, 120] },
+  snacking: { room: "living_room", spot: "sofa", pose: "sit", verb: "eating_from", obj: "snack_bag", src: ["cupboard"], fresh: "cupboard", doneTo: "trash_bin", move: 0, min: [8, 30], side: true },
+  cooking: { room: "kitchen", spot: "kitchen_counter", pose: "stand", verb: "cooking_at", target: "kitchen_counter", obj: "pan", src: ["cupboard", "dish_rack", "kitchen_counter"], doneTo: "sink", move: 0.3, min: [12, 35] },
+  washing_dishes: { room: "kitchen", spot: "sink", pose: "stand", verb: "washing_at", target: "sink", obj: "dish_tub", fixed: true, move: 0.4, min: [5, 15] },
+  watching_tv: { room: "living_room", spot: "sofa", pose: "sit", verb: "watching", obj: "tv", fixed: true, prop: "remote_1", move: 0, min: [30, 120] },
   using_laptop: { room: "living_room", spot: "sofa", pose: "sit", verb: "using", obj: "laptop", src: ["desk", "coffee_table", "sofa"], doneTo: "desk", move: 0, min: [20, 90] },
   reading: { room: "living_room", spot: "sofa", pose: "sit", verb: "reading", obj: "book", src: ["bookshelf", "bed", "coffee_table"], doneTo: "bookshelf", prop: "glasses_1", move: 0, min: [15, 60] },
-  grooming: { room: "bathroom", spot: "bathroom_shelf", pose: "stand", prop: "towel_1", move: 0.35, min: [4, 12] },
+  grooming: { room: "bathroom", spot: "bathroom_shelf", pose: "stand", obj: "light", fixed: true, prop: "towel_1", move: 0.35, min: [4, 12] },
   gaming: { room: "living_room", spot: "sofa", pose: "sit", verb: "playing_with", obj: "controller", src: ["tv_stand_drawer", "coffee_table", "sofa"], doneTo: "tv_stand_drawer", move: 0.03, min: [30, 100] },
-  working_from_home: { room: "small_room", spot: "desk", pose: "sit", verb: "using", prop: "laptop_1", move: 0, min: [90, 180] },
-  eating_delivery: { room: "living_room", spot: "sofa", pose: "sit", doneTo: "trash_bin", move: 0.05, min: [15, 35] },
-  unpacking_parcel: { room: "living_room", spot: "coffee_table", pose: "stand", doneTo: "trash_bin", move: 0.4, min: [4, 12] },
-  doing_laundry: { room: "bathroom", spot: "basket", pose: "stand", verb: "touching", target: "basket", move: 0.35, min: [5, 12] },
-  folding_laundry: { room: "bedroom", spot: "bed", pose: "sit", prop: "towel_1", move: 0.3, min: [10, 20] },
+  working_from_home: { room: "small_room", spot: "desk", pose: "sit", verb: "using", target: "laptop_1", obj: "lamp", fixed: true, prop: "laptop_1", move: 0, min: [90, 180] },
+  eating_delivery: { room: "living_room", spot: "sofa", pose: "sit", verb: "eating_from", obj: "delivery_box", fresh: "table", doneTo: "trash_bin", move: 0.05, min: [15, 35] },
+  unpacking_parcel: { room: "living_room", spot: "coffee_table", pose: "stand", verb: "opening", obj: "parcel_box", fresh: "table", doneTo: "trash_bin", move: 0.4, min: [4, 12] },
+  doing_laundry: { room: "bathroom", spot: "basket", pose: "stand", verb: "touching", target: "basket", obj: "laundry", fixed: true, move: 0.35, min: [5, 12] },
+  folding_laundry: { room: "bedroom", spot: "bed", pose: "sit", verb: "folding_from", obj: "laundry_basket", src: ["wardrobe", "bed"], doneTo: "wardrobe", prop: "towel_1", move: 0.3, min: [10, 20] },
   watering_plants: { room: "living_room", spot: "balcony_chair", pose: "stand", verb: "using", obj: "watering_can", src: ["wall_shelf", "balcony_chair"], doneTo: "wall_shelf", move: 0.5, min: [3, 8] },
   exercising: { room: "living_room", spot: "tv_stand", pose: "stand", verb: "using", obj: "mat", src: ["wardrobe", "sofa"], doneTo: "wardrobe", move: 0.2, min: [20, 45] },
-  listening_music: { room: "living_room", spot: "sofa", pose: "sit", move: 0, min: [20, 60], side: true },
+  listening_music: { room: "living_room", spot: "sofa", pose: "sit", obj: "speaker", fixed: true, move: 0, min: [20, 60], side: true },
   taking_medicine: { room: "kitchen", spot: "kitchen_counter", pose: "stand", verb: "drinking", obj: "glass", src: ["cupboard", "dish_rack"], doneTo: "sink", prop: "medicine_1", move: 0.3, min: [1, 3] },
-  cooling_down: { room: "living_room", spot: "sofa", pose: "sit", move: 0, min: [30, 90], side: true },
-  baking: { room: "kitchen", spot: "kitchen_counter", pose: "stand", verb: "baking_at", target: "kitchen_counter", move: 0.2, min: [40, 80] },
-  cleaning: { room: "living_room", spot: "coffee_table", pose: "stand", move: 0.6, min: [20, 40] },
+  cooling_down: { room: "living_room", spot: "sofa", pose: "sit", obj: "aircon", fixed: true, move: 0, min: [30, 90], side: true },
+  baking: { room: "kitchen", spot: "kitchen_counter", pose: "stand", verb: "baking_at", target: "kitchen_counter", obj: "tray", src: ["cupboard", "dish_rack"], doneTo: "cupboard", move: 0.2, min: [40, 80] },
+  cleaning: { room: "living_room", spot: "coffee_table", pose: "stand", verb: "using", obj: "vacuum", src: ["wardrobe"], useAt: "sofa", doneTo: "wardrobe", move: 0.6, min: [20, 40] },
   sleeping: { room: "bedroom", spot: "bed", pose: "lie", move: 0, min: [400, 480] },
   napping: { room: "living_room", spot: "sofa", pose: "lie", move: 0, min: [20, 80] },
   showering: { room: "bathroom", spot: "bathroom_shelf", pose: "stand", move: 0.2, min: [8, 18] },
@@ -147,6 +153,7 @@ export class Sim {
   /** 움직이는 시간 배율(날 종류별, 제 판단: 하루 1,000~3,000줄을 맞춘다). 1분에 17~47줄인 비율은 그대로다. */
   pace = 1;
   private flushing = false;
+  private quiet = 0;
   private bySignal = new Map<string, Arrow[]>();
 
   constructor(readonly w: World, readonly h: Habits, readonly r: Rng, t0: Ms) {
@@ -183,8 +190,14 @@ export class Sim {
   emit(body: Body): Line {
     const line = { id: this.w.nextLineId++, t: this.t, ...body } as Line;
     this.lines.push(line);
-    if (!this.flushing) this.tick(this.t + this.r.int(150, 700));
+    if (!this.flushing && !this.quiet) this.tick(this.t + this.r.int(150, 700));
     return line;
+  }
+  /** 물건 하나를 들고 놓는 줄들은 같은 시각에 한 번에 낸다. 그사이 로봇 타이머가 끼어들어 놓임이 엇갈리지 않게 한다. */
+  private step(fn: () => void): void {
+    this.quiet++;
+    try { fn(); } finally { this.quiet--; }
+    if (!this.quiet && !this.flushing) this.tick(this.t + this.r.int(150, 700));
   }
 
   // ── 장면 ──
@@ -203,22 +216,29 @@ export class Sim {
   place(obj: string, cont: string): void {
     const old = this.w.placed.get(obj);
     if (old === cont) return;
-    this.endState(obj);
-    if (old) this.emit({ kind: "scene", edge: "end", subject: obj, relation: PLACED, target: old });
-    this.w.placed.set(obj, cont);
-    this.emit({ kind: "scene", edge: "start", subject: obj, relation: PLACED, target: cont });
+    this.step(() => {
+      this.endState(obj);
+      this.w.placed.set(obj, cont);
+      if (old) this.emit({ kind: "scene", edge: "end", subject: obj, relation: PLACED, target: old });
+      this.emit({ kind: "scene", edge: "start", subject: obj, relation: PLACED, target: cont });
+    });
   }
   pick(obj: string, who = "person"): void {
-    const old = this.w.placed.get(obj);
-    this.endState(obj);
-    if (old) { this.emit({ kind: "scene", edge: "end", subject: obj, relation: PLACED, target: old }); this.w.placed.delete(obj); }
-    this.on(who, "holding", obj);
-    if (who === "person" && !this.c.holding.includes(obj)) this.c.holding.push(obj);
+    this.step(() => {
+      const old = this.w.placed.get(obj);
+      this.endState(obj);
+      this.w.placed.delete(obj);
+      if (who === "person" && !this.c.holding.includes(obj)) this.c.holding.push(obj);
+      if (old) this.emit({ kind: "scene", edge: "end", subject: obj, relation: PLACED, target: old });
+      this.on(who, "holding", obj);
+    });
   }
   put(obj: string, cont: string, who = "person"): void {
-    this.off(who, "holding", obj);
-    this.c.holding = this.c.holding.filter((x) => x !== obj);
-    this.place(obj, cont);
+    this.step(() => {
+      this.c.holding = this.c.holding.filter((x) => x !== obj);
+      this.off(who, "holding", obj);
+      this.place(obj, cont);
+    });
   }
   setState(obj: string, rel: string): void {
     const at = this.w.placed.get(obj);
@@ -290,7 +310,7 @@ export class Sim {
     const take = here.filter((x) => x.idle && !x.taking && !x.away && (x.object || PROF[x.name].doneTo) && this.r.chance(1 - this.h.leaveBehindP));
     for (const x of take) {
       x.taking = true;
-      if (x.object && this.w.placed.get(x.object) === TABLE[spot]) this.pick(x.object);
+      if (x.object && !PROF[x.name].fixed && this.w.placed.get(x.object) === (PROF[x.name].useAt ?? TABLE[spot])) this.pick(x.object);
     }
     if (pose === "sit") this.off("person", SIT_REL[spot] ?? "sitting_on", spot);
     else if (pose === "lie") this.off("person", "lying_on", spot);
@@ -378,7 +398,7 @@ export class Sim {
       idle: false, away: false, left: false, taking: false, until: null, verb: null,
     };
     this.c.open.push(run);
-    const target = object ?? p.target ?? p.prop;
+    const target = p.target ?? object ?? p.prop;
     if (p.verb && target) { run.verb = ["person", p.verb, target]; this.on(...run.verb); }
     return run;
   }
@@ -414,7 +434,7 @@ export class Sim {
     if (!this.c.open.includes(run)) return;
     const p = PROF[run.name];
     run.taking = true;
-    if (run.object && p.doneTo) {
+    if (run.object && p.doneTo && !p.fixed) {
       if (!this.c.holding.includes(run.object)) {
         const at = this.w.placed.get(run.object);
         if (at && at !== TABLE[this.c.spot ?? ""]) this.goTo(at, "stand");
@@ -438,7 +458,7 @@ export class Sim {
   /** 싱크대의 그릇을 건조대로 옮긴다(설거지 마무리). */
   private rackDishes(who: string): void {
     for (const [o, at] of [...this.w.placed]) {
-      if (at !== "sink") continue;
+      if (at !== "sink" || KIND[o] === "dish_tub") continue;
       this.pick(o, who);
       this.put(o, "dish_rack", who);
     }
@@ -478,7 +498,7 @@ export class Sim {
   private robot(run: OpenRun, a: Arrow): void {
     this.emit({ kind: "robot", action: a.action!, arrow: a.key, ...(run.object ? { object: run.object } : {}) });
     const to = PROF[run.name].doneTo;
-    if (run.object && to) {
+    if (run.object && to && !PROF[run.name].fixed) {
       if (this.c.holding.includes(run.object)) this.put(run.object, TABLE[this.c.spot ?? ""] ?? to);
       this.pick(run.object, "robot");
       this.put(run.object, to, "robot");
