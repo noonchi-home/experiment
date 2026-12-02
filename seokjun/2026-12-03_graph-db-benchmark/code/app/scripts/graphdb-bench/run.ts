@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import type { Catalog } from "./catalog";
 import { codeLength, dockerMem, sqliteRss, timeQuestion, usedParams, type Sample } from "./measure";
 import { oracle } from "./oracle";
-import { pickParams } from "./params";
+import { filled, pickParams } from "./params";
 import { sameAnswer, type Answers, type Params, type QName } from "./questions";
 import type { Line } from "./records";
 import { writeReport, type CodeLen, type Meta, type Mismatch, type Resource, type SameAnswer } from "./report";
@@ -37,12 +37,16 @@ const NEO4J_CONTAINER = "noonchi-neo4j-bench";
 const readJson = <T>(f: string): T => JSON.parse(readFileSync(f, "utf8")) as T;
 const log = (msg: string): void => { console.log(`[${new Date().toTimeString().slice(0, 8)}] ${msg}`); };
 
-/** Neo4j 메모리 설정(힙, 페이지 캐시). 정하지 않은 값은 「기본값」 */
+/** Neo4j 메모리 설정(힙, 페이지 캐시. 정하지 않은 값은 「기본값」)과 JVM이 실제로 쓰는 최대 힙 */
 async function neo4jMemory(s: Store): Promise<string> {
   const { rows } = await s.runRaw(
     "SHOW SETTINGS YIELD name, value WHERE name IN ['server.memory.heap.initial_size', 'server.memory.heap.max_size', 'server.memory.pagecache.size'] RETURN name, value ORDER BY name",
     {}, Infinity);
-  return rows.map((r) => `${String(r.name)} ${r.value === null || r.value === "" ? "기본값" : String(r.value)}`).join(", ");
+  const settings = rows.map((r) => `${String(r.name)} ${r.value === null || r.value === "" ? "기본값" : String(r.value)}`).join(", ");
+  const heap = await s.runRaw(
+    "CALL dbms.queryJmx('java.lang:type=Memory') YIELD attributes RETURN attributes.HeapMemoryUsage.value.properties.max AS max", {}, Infinity);
+  const max = Number(heap.rows[0]?.max);
+  return `${settings}, 실제 최대 힙 ${max.toLocaleString("en-US")}바이트(${(max / 2 ** 30).toFixed(2)}GiB)`;
 }
 
 export async function runBench(o: RunOptions): Promise<void> {
@@ -75,7 +79,7 @@ export async function runBench(o: RunOptions): Promise<void> {
       os: `${osType()} ${release()}`, node: process.version,
     },
     neo4jMemory: neo ? await neo4jMemory(neo.store) : null,
-    noParams: [],
+    sets: [],
   };
   /** 지금까지의 결과를 파일로 쓰고 보고서를 다시 만든다 */
   const flush = (): void => {
@@ -93,11 +97,18 @@ export async function runBench(o: RunOptions): Promise<void> {
       meta.periods.push({ months, days, lines: cut.length });
       log(`기간 ${months > 0 ? `${months}달` : `${days}일`}: ${cut.length.toLocaleString("en-US")}줄`);
 
-      // 시작점: 세 저장소에 같은 것을 준다
+      // 시작점: 세 저장소에 같은 것을 준다. 묶음마다 개수, 서로 다른 개수, 정답이 빈 답인 개수를 적는다(대체로 채운 묶음이 보이게)
+      const or = oracle(cut, catalog);
       const sets: { q: QName; depth: number | null; ps: Params[QName][] }[] = [];
       for (const q of QS) sets.push({ q, depth: null, ps: pickParams(q, cut, catalog, genMeta.seed, COUNT) });
       for (const [q, ds] of DEPTHS) for (const d of ds) sets.push({ q, depth: d, ps: pickParams(q, cut, catalog, genMeta.seed, COUNT, d) });
-      for (const s of sets.filter((x) => !x.ps.length)) meta.noParams.push({ months, q: s.q, depth: s.depth });
+      for (const { q, depth, ps } of sets) {
+        meta.sets.push({
+          months, q, depth, count: ps.length,
+          distinct: new Set(ps.map((p) => JSON.stringify(p))).size,
+          empty: ps.filter((p) => !filled(q, or.ask(q, p as never) as Answers[QName])).length,
+        });
+      }
       const usable = sets.filter((x) => x.ps.length);
 
       // 넣기: 넣는 시간과 디스크
@@ -105,11 +116,10 @@ export async function runBench(o: RunOptions): Promise<void> {
         const { ms } = await b.store.load(cut, catalog);
         const { diskBytes } = await b.store.size();
         res.push({ store: b.store.name, months, loadMs: ms, diskBytes, rssBytes: null, baseRssBytes: null });
-        log(`  ${b.store.name} 넣기 ${(ms / 1000).toFixed(1)}초, 디스크 ${(diskBytes / 2 ** 20).toFixed(1)}MB`);
+        log(`  ${b.store.name} 넣기 ${(ms / 1000).toFixed(1)}초, 디스크 ${(diskBytes / 2 ** 20).toFixed(1)}MiB`);
       }
 
       // 같은 답 검사: 잴 시작점 모두를 정답 계산기와 비교한다
-      const or = oracle(cut, catalog);
       const mismatches: Mismatch[] = [];
       let checked = 0;
       for (const b of o.benches) {
@@ -154,8 +164,9 @@ export async function runBench(o: RunOptions): Promise<void> {
       }
       flush();
     }
-    flush();
   } finally {
+    // 도중에 멈춰도 그때까지의 결과(지금 기간의 넣는 시간·디스크·같은 답 포함)와 보고서를 남긴다
+    try { flush(); } catch (e) { console.error("결과 파일을 쓰지 못했다:", e); }
     for (const b of o.benches) await b.store.close();
   }
 }

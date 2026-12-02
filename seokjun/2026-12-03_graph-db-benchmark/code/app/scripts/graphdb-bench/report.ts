@@ -31,8 +31,8 @@ export interface Meta {
   machine: { cores: number; mhz: number; memGB: number; os: string; node: string };
   /** Neo4j 메모리 설정 글. Neo4j를 재지 않았으면 null */
   neo4jMemory: string | null;
-  /** 시작점을 하나도 못 찾아 재지 못한 깊이 */
-  noParams: { months: number; q: QName; depth: number | null }[];
+  /** 기간·질문·깊이마다 시작점 묶음: 개수(0이면 재지 못함), 서로 다른 개수, 정답이 빈 답(답 없음, 0, 빈 목록)인 개수. 저장소와 상관없다 */
+  sets: { months: number; q: QName; depth: number | null; count: number; distinct: number; empty: number }[];
 }
 
 const STORES: StoreName[] = ["events", "graph-sqlite", "neo4j"];
@@ -64,7 +64,8 @@ function fmt(x: number): string {
   return x.toFixed(3);
 }
 const times = (r: number): string => `×${r.toFixed(1)}`;
-const mb = (b: number): string => (b / 2 ** 20).toFixed(1);
+/** MiB(2^20바이트) */
+const mib = (b: number): string => (b / 2 ** 20).toFixed(1);
 
 export function writeReport(dir: string): void {
   const samples = readJsonl<Sample>(join(dir, "samples.jsonl"));
@@ -168,28 +169,34 @@ export function writeReport(dir: string): void {
 
   // 8. 넣는 시간, 디스크, 메모리: 기준 기간(못 쟀으면 가장 긴 기간)
   const resAt = main ?? Math.max(...meta.periods.map((p) => p.months));
-  row(`넣는 시간 (초), 디스크 (MB), 메모리 (MB), ${label(resAt)}`, (s) => {
+  row(`넣는 시간 (초), 디스크 (MiB), 메모리 (MiB), ${label(resAt)}`, (s) => {
     const r = res.find((x) => x.store === s && x.months === resAt);
     if (!r) return "—";
-    return `${(r.loadMs / 1000).toFixed(1)}초, ${mb(r.diskBytes)}MB, ${r.rssBytes === null ? "—" : `${mb(r.rssBytes)}MB`}`;
+    // SQLite 메모리에는 빈 node 프로세스의 rss가 들어 있다: 뺀 값을 괄호에 같이 적는다
+    const mem = r.rssBytes === null ? "—"
+      : r.baseRssBytes === null ? `${mib(r.rssBytes)}MiB`
+      : `${mib(r.rssBytes)}MiB (빈 node ${mib(r.baseRssBytes)} 빼면 ${mib(r.rssBytes - r.baseRssBytes)})`;
+    return `${(r.loadMs / 1000).toFixed(1)}초, ${mib(r.diskBytes)}MiB, ${mem}`;
   });
 
   // ── 조건 줄과 이상적 조건 ──
   const m = meta.machine;
   const lineInfo = meta.periods.map((p) => `${label(p.months)} ${p.lines.toLocaleString("en-US")}줄`).join(", ");
-  const sqliteBase = res.filter((r) => r.baseRssBytes !== null).map((r) => r.baseRssBytes!);
   const notes = [
     `- 잰 방법: 질문마다 시작점 ${meta.count}개를 돌려 쓰고, 처음 ${meta.warmup}번은 버리고 ${meta.n}번을 잰다. 저장소를 닫았다 다시 열고(Neo4j는 컨테이너 재시작) 3번 반복한다. 세 저장소에 같은 시작점을 준다(시드 ${meta.seed}).`,
     "- 시간은 로봇 쪽에서 묻고 답을 받기까지다. 「3번」은 3번 각각의 가운데 값 중 가장 빠른 값~가장 느린 값, 「안쪽」은 Neo4j가 스스로 알려 주는 계산 시간의 가운데 값이다.",
     "- 3→12달 몇 배 = 12달 가운데 값 ÷ 3달 가운데 값. 2→6 몇 배 = 깊이 6 가운데 값 ÷ 깊이 2 가운데 값. 예산 안 비율 = 잰 값 중 예산 이하의 비율(3번을 합침).",
     "- 디스크: SQLite는 DB 파일(체크포인트 뒤라 -wal은 0바이트), Neo4j는 데이터베이스 저장 파일(거래 기록 제외).",
-    `- 메모리: SQLite는 그 저장소 파일만 연 별도 프로세스에서 질문마다 시작점을 한 번씩 돌린 뒤의 rss${sqliteBase.length ? `(빈 node 프로세스 약 ${mb(Math.max(...sqliteBase))}MB 포함)` : ""}, Neo4j는 \`docker stats --no-stream\`의 컨테이너 메모리.`,
+    "- 메모리: SQLite는 그 저장소 파일만 연 별도 프로세스에서 질문마다 시작점을 한 번씩 돌린 뒤의 rss(파일을 열기 전 빈 node 프로세스의 rss가 들어 있어, 그것을 뺀 값을 괄호에 적는다), Neo4j는 `docker stats --no-stream`의 컨테이너 메모리. MiB = 2^20바이트.",
     "- 질문 코드 길이: 설명을 지우고 앞뒤 빈칸을 자르고 빈칸 여러 개를 하나로 줄인 뒤, 빈 줄이 아닌 줄 수와 글자 수.",
   ];
   const skipped = same.filter((p) => !p.ok).map((p) => label(p.months));
   if (skipped.length) notes.push(`- 같은 답이 아니어서 시간을 재지 않은 기간: ${skipped.join(", ")}.`);
-  if (meta.noParams.length) {
-    notes.push(`- 시작점을 찾지 못해 재지 않은 것: ${meta.noParams.map((x) => `${label(x.months)} ${x.q}${x.depth === null ? "" : ` 깊이 ${x.depth}`}`).join(", ")}.`);
+  // 시작점 묶음: 빈 답·겹친 시작점으로 채운 묶음이 보이게 모두 적는다(0개 묶음은 재지 않았다)
+  for (const p of meta.periods) {
+    const ss = meta.sets.filter((x) => x.months === p.months);
+    if (!ss.length) continue;
+    notes.push(`- 시작점 개수/서로 다른 개수/정답이 빈 답인 개수 (${label(p.months)}, 0개 묶음은 재지 않음): ${ss.map((x) => `${x.q}${x.depth === null ? "" : ` 깊이 ${x.depth}`} ${x.count}/${x.distinct}/${x.empty}`).join(" · ")}.`);
   }
 
   const md = [

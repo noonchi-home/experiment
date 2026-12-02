@@ -85,8 +85,12 @@ export function sqliteRss(file: string, jobs: { text: string; params: Record<str
     child.on("error", reject);
     child.on("close", (code) => {
       if (code !== 0) return reject(new Error(err || `메모리 재는 프로세스가 ${code}로 끝났다`));
-      const { base, rss } = JSON.parse(out) as { base: number; rss: number };
-      resolve({ rssBytes: rss, baseBytes: base });
+      try {
+        const { base, rss } = JSON.parse(out) as { base: number; rss: number };
+        resolve({ rssBytes: rss, baseBytes: base });
+      } catch (e) {
+        reject(new Error(`메모리 재는 프로세스의 출력을 읽지 못했다: ${String(e)} / ${out.slice(0, 200)}`));
+      }
     });
     child.stdin.end(JSON.stringify({ file, jobs }));
   });

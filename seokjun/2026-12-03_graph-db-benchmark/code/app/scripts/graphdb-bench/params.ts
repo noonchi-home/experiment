@@ -23,8 +23,8 @@ function oracleOf(lines: Line[], catalog: Catalog): Oracle {
   return o;
 }
 
-/** 빈 답이 아닌가 */
-function filled(q: QName, a: Answers[QName]): boolean {
+/** 빈 답이 아닌가(답 없음, 0, 빈 목록, D의 n = 0이면 빈 답) */
+export function filled(q: QName, a: Answers[QName]): boolean {
   if (a === null) return false;
   if (Array.isArray(a)) return a.length > 0;
   if (typeof a === "number") return a > 0;

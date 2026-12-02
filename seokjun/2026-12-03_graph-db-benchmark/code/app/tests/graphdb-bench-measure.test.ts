@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { CATALOG } from "../scripts/graphdb-bench/catalog";
@@ -9,7 +9,7 @@ import { oracle } from "../scripts/graphdb-bench/oracle";
 import type { QName, Row } from "../scripts/graphdb-bench/questions";
 import { pickParams } from "../scripts/graphdb-bench/params";
 import { BUDGET_MS, codeLength, parseDockerMem, summarize, timeQuestion, type Sample } from "../scripts/graphdb-bench/measure";
-import type { SameAnswer } from "../scripts/graphdb-bench/report";
+import { writeReport, type Meta, type Resource, type SameAnswer } from "../scripts/graphdb-bench/report";
 import { runBench } from "../scripts/graphdb-bench/run";
 import { eventsStore } from "../scripts/graphdb-bench/stores/events";
 import type { Store } from "../scripts/graphdb-bench/stores/store";
@@ -92,6 +92,45 @@ describe("graphdb-bench 측정: 시작점, 시간 재기, 보고서", () => {
     expect((await timeQuestion(fakeStore(), "A", ps, { warmup: 1, n: 3 })).innerMs).toEqual([]);
   });
 
+  it("writeReport: 3→12 months ratio, depth 2→6 ratio, budget share and memory baseline", () => {
+    const dir = mkdtempSync(join(tmpdir(), "graphdb-bench-report-"));
+    try {
+      const rows: Sample[] = [];
+      const add = (q: QName, months: number, depth: number | null, ms: number[]): void => {
+        for (const x of ms) rows.push({ store: "events", q, months, depth, trial: 1, ms: x, innerMs: null });
+      };
+      add("A", 3, null, Array(10).fill(2));
+      add("A", 12, null, Array(10).fill(6));
+      add("B", 12, 2, Array(10).fill(1));
+      add("B", 12, 6, Array(10).fill(4));
+      add("G", 12, 2, Array(10).fill(10));
+      add("G", 12, 6, Array(10).fill(50));
+      add("H", 12, null, [...Array(8).fill(50), 51, 51]); // 예산 50 이하 8개 / 10개
+      writeFileSync(join(dir, "samples.jsonl"), rows.map((x) => JSON.stringify(x)).join("\n") + "\n");
+      const same: SameAnswer[] = [3, 12].map((months) => ({ months, days: months === 3 ? 91 : 365, ok: true, stores: ["events"], checked: 1, mismatches: [] }));
+      writeFileSync(join(dir, "same-answer.json"), JSON.stringify(same));
+      const res: Resource[] = [{ store: "events", months: 12, loadMs: 1_500, diskBytes: 10 * 2 ** 20, rssBytes: 60 * 2 ** 20, baseRssBytes: 48 * 2 ** 20 }];
+      writeFileSync(join(dir, "resources.json"), JSON.stringify(res));
+      writeFileSync(join(dir, "code-length.json"), "[]");
+      const meta: Meta = {
+        seed: 1, lineCount: 100, genDays: 365, periods: [{ months: 3, days: 91, lines: 10 }, { months: 12, days: 365, lines: 40 }],
+        stores: ["events"], count: 20, warmup: 20, n: 200, machine: { cores: 8, mhz: 1000, memGB: 16, os: "os", node: "v22" }, neo4jMemory: null,
+        sets: [{ months: 12, q: "G", depth: null, count: 20, distinct: 3, empty: 20 }],
+      };
+      writeFileSync(join(dir, "meta.json"), JSON.stringify(meta));
+      writeReport(dir);
+      const md = readFileSync(join(dir, "report.md"), "utf8");
+      expect(md).toContain("| A: 기간별 가운데 값 (밀리초), 3→12달 몇 배 | 3달 2.00 · 12달 6.00 (×3.0) | — | — |");
+      expect(md).toContain("| B: 칸 사슬 길이별 가운데 값 (밀리초, 12달), 2→6 몇 배 | 2: 1.00 · 6: 4.00 (×4.0) | — | — |");
+      expect(md).toContain("| G: 거슬러 간 판본 수별 가운데 값 (밀리초, 12달), 2→6 몇 배 | 2: 10.0 · 6: 50.0 (×5.0) | — | — |");
+      expect(md).toContain("| H: 예산 50밀리초 안에 든 비율 (%, 12달) | 80.0 | — | — |");
+      expect(md).toContain("| 넣는 시간 (초), 디스크 (MiB), 메모리 (MiB), 12달 | 1.5초, 10.0MiB, 60.0MiB (빈 node 48.0 빼면 12.0) | — | — |");
+      expect(md).toContain("(12달, 0개 묶음은 재지 않음): G 20/3/20.");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   describe("run.ts", () => {
     const tmp = mkdtempSync(join(tmpdir(), "graphdb-bench-measure-"));
     const gen = join(tmp, "gen");
@@ -123,6 +162,13 @@ describe("graphdb-bench 측정: 시작점, 시간 재기, 보고서", () => {
           }
         }
       }
+      // 시작점 묶음 기록: 20일에는 도움 화살표를 뺀 판본이 아직 없어 G는 모두 빈 답으로 채운다(보고서에 보인다)
+      const meta = JSON.parse(readFileSync(join(out, "meta.json"), "utf8")) as Meta;
+      expect(meta.sets).toHaveLength(8 + 6 + 5);
+      expect(meta.sets.find((x) => x.q === "A" && x.depth === null)).toMatchObject({ months: 0, count: 20, distinct: 20, empty: 0 });
+      expect(meta.sets.find((x) => x.q === "G" && x.depth === null)).toMatchObject({ count: 20, empty: 20 });
+      expect(meta.sets.find((x) => x.q === "G" && x.depth === 2)).toMatchObject({ count: 0, distinct: 0, empty: 0 });
+      expect(report).toMatch(/· G 20\/\d+\/20 ·/);
       // B는 깊이별로도 잰다(20일 기록에는 1~5겹이 있다)
       expect(samples.some((x) => x.q === "B" && x.depth === 1)).toBe(true);
 
@@ -133,6 +179,20 @@ describe("graphdb-bench 측정: 시작점, 시간 재기, 보고서", () => {
         expect(r.rssBytes).toBeGreaterThan(0);
       }
     }, 300_000);
+
+    it("a crash while timing still writes this period's files and the report", async () => {
+      const out = join(tmp, "crash");
+      const real = eventsStore(join(tmp, "crash.db"));
+      const broken: Store = { ...real, reopen: async () => { throw new Error("다시 열기 실패"); } };
+      await expect(runBench({ gen, out, benches: [{ store: broken }], days: 20, warmup: 1, n: 2 })).rejects.toThrow("다시 열기 실패");
+      const same = JSON.parse(readFileSync(join(out, "same-answer.json"), "utf8")) as SameAnswer[];
+      expect(same).toHaveLength(1);
+      expect(same[0].ok).toBe(true);
+      const res = JSON.parse(readFileSync(join(out, "resources.json"), "utf8")) as Resource[];
+      expect(res).toHaveLength(1);
+      expect(res[0].diskBytes).toBeGreaterThan(0);
+      expect(existsSync(join(out, "report.md"))).toBe(true);
+    }, 120_000);
 
     it("same-answer mismatch stops measuring that period", async () => {
       const out = join(tmp, "mismatch");
