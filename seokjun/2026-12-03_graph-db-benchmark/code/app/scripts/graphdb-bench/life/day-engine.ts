@@ -188,7 +188,8 @@ export class Sim {
   until(t: Ms): void { if (t > this.t) this.tick(t); }
 
   emit(body: Body): Line {
-    const line = { id: this.w.nextLineId++, t: this.t, ...body } as Line;
+    // 줄 시각은 정수 밀리초로 낸다(움직이는 동안 시간을 나눠 쓰면 소수가 생긴다). 반올림은 순서를 바꾸지 않는다.
+    const line = { id: this.w.nextLineId++, t: Math.round(this.t), ...body } as Line;
     this.lines.push(line);
     if (!this.flushing && !this.quiet) this.tick(this.t + this.r.int(150, 700));
     return line;

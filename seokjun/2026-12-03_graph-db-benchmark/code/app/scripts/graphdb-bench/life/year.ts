@@ -107,7 +107,7 @@ export function simulateYear(seed: number, days: number, start: Ms = DEFAULT_STA
     while (from < lines.length && lines[from].t <= t - NIGHT_WINDOW_MS) from++;
     const night = buildNight(world.version + 1, p.day, lines.slice(from), world.robotFsm);
     night.id = world.nextLineId++;
-    night.t = t;
+    night.t = Math.round(t);
     lines.push(night);
     world.robotFsm = night.arrows;
     world.version = night.version;

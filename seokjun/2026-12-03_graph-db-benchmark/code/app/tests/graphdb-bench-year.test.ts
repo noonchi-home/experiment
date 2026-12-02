@@ -68,6 +68,13 @@ describe("graphdb-bench 12달 흉내", () => {
     expect(DEFAULT_START).toBe(START);
   });
 
+  it("uses integer milliseconds for every time", () => {
+    for (const l of Y.lines) if (!Number.isInteger(l.t)) expect.fail(`line ${l.id} t ${l.t}`);
+    for (const r of Y.truth.runs) {
+      if (!Number.isInteger(r.start) || (r.end !== null && !Number.isInteger(r.end))) expect.fail(`run ${r.activity} ${r.start}`);
+    }
+  });
+
   it("is deterministic for the same seed", () => {
     const a = simulateYear(3, 10, START), b = simulateYear(3, 10, START), c = simulateYear(4, 10, START);
     expect(JSON.stringify(a)).toBe(JSON.stringify(b));
