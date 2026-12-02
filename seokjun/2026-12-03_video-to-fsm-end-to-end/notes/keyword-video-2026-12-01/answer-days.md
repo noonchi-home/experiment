@@ -15,17 +15,19 @@
 | 4일 | 물 마시기 2 `kw-water2.mp4` | 확인 | 아무것도 안 함. 컵을 들고 떠나 직접 싱크대에 넣는다(0:44) | 바뀌지 않음 |
 | 5일 | 싱크대 `kw-sink.mp4` | 확인 | 아무것도 안 함. 컵을 들고 떠나 직접 싱크대에 넣는다(0:48) | 바뀌지 않음 |
 
+> 2026-12-02: FSM 표의 이름을 영어 목록(src/brain/keyword/lists.ts)에 맞췄다. 뜻은 그대로다. 음수 중·끝 = drinking ongoing·done, TV시청 중·끝 = watching_tv ongoing·done, 마시기 시작 = drinking started, 자리 떠남 = left seat, 앉음 = sat down, 사람 나타남 = person appeared, 컵을 싱크대에 넣음 = put cup in sink, 시간 다 됨 = Timeout, TV 켜짐·꺼짐 = tv on·off, 컵 치우기 = clear cup, TV 끄기 = turn off tv, 타이머 켜기·끄기 = Start_Timer·Stop_Timer. 처음 상태 「대기」는 fsm 쪽 이름 그대로 둔다.
+
 ## 정답 FSM (위 표를 FSM 모양으로 옮긴 것. 타이머 초는 범위로 둔다)
 
 ### FSM 1 (1일 밤)
 | 상태 | 트리거 | 갈 상태 | 로봇 행동 |
 |---|---|---|---|
-| 대기 | 마시기 시작 | 음수 중 | 없음 |
-| 음수 중 (타이머 T초, 1일에는 값 제한 없음) | 자리 떠남 | 음수 중 | 타이머 켜기 |
-| 음수 중 | 앉음 | 음수 중 | 타이머 끄기 |
-| 음수 중 | 컵을 싱크대에 넣음 | 음수 끝 | 없음 |
-| 음수 중 | 시간 다 됨 | 음수 끝 | 컵 치우기 |
-| 음수 끝 | 마시기 시작 | 음수 중 | 없음 |
+| 대기 | drinking started | drinking ongoing | 없음 |
+| drinking ongoing (타이머 T초, 1일에는 값 제한 없음) | left seat | drinking ongoing | Start_Timer |
+| drinking ongoing | sat down | drinking ongoing | Stop_Timer |
+| drinking ongoing | put cup in sink | drinking done | 없음 |
+| drinking ongoing | Timeout | drinking done | clear cup |
+| drinking done | drinking started | drinking ongoing | 없음 |
 
 ### FSM 2 (2일 밤): FSM 1과 같고, 타이머 T가 길어짐
 - 사용자 확인: «15초 만에 돌아오는 걸 보면 타이머를 늘린다».
@@ -37,17 +39,17 @@ FSM 2 = FSM 1 + 아래 한 줄, T > 15초:
 
 | 상태 | 트리거 | 갈 상태 | 로봇 행동 |
 |---|---|---|---|
-| 음수 중 | 사람 나타남 | 음수 중 | 타이머 끄기 |
+| drinking ongoing | person appeared | drinking ongoing | Stop_Timer |
 
 ### FSM 3 (3일 밤): FSM 2에 TV 쪽을 더함
 | 상태 | 트리거 | 갈 상태 | 로봇 행동 |
 |---|---|---|---|
-| 대기 | TV 켜짐 | TV시청 중 | 없음 |
-| 음수 끝 | TV 켜짐 | TV시청 중 | 없음 |
-| TV시청 중 (타이머 U초) | 자리 떠남 | TV시청 중 | 타이머 켜기 |
-| TV시청 중 | 앉음 | TV시청 중 | 타이머 끄기 |
-| TV시청 중 | TV 꺼짐 | TV시청 끝 | 없음 |
-| TV시청 중 | 시간 다 됨 | TV시청 끝 | TV 끄기 |
-| TV시청 끝 | TV 켜짐 | TV시청 중 | 없음 |
+| 대기 | tv on | watching_tv ongoing | 없음 |
+| drinking done | tv on | watching_tv ongoing | 없음 |
+| watching_tv ongoing (타이머 U초) | left seat | watching_tv ongoing | Start_Timer |
+| watching_tv ongoing | sat down | watching_tv ongoing | Stop_Timer |
+| watching_tv ongoing | tv off | watching_tv done | 없음 |
+| watching_tv ongoing | Timeout | watching_tv done | turn off tv |
+| watching_tv done | tv on | watching_tv ongoing | 없음 |
 
 ### 4·5일 밤: FSM 3 그대로
