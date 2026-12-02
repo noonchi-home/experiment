@@ -124,6 +124,8 @@ While looking for research that answers the question of when a robot should help
 | **Real videos** | | | | |
 | 11-04 | Does memory help? | 4 days of routine videos I recorded myself | With memory 0.41 / without 0.04 (day 2) | [2026-11-04_four-day-routine-videos](2026-11-04_four-day-routine-videos/) |
 | 11-18 | Real-video cup clearing | 4 real videos recorded by teammate Junhyeong Kim at my request + synthetic log | Grouping into chunks: 2 of 4 → 3 of 4 | [2026-11-18_real-video-cup-clearing](2026-11-18_real-video-cup-clearing/) |
+| **Single photos** | | | | |
+| 12-02 | Can one photo tell drinking, holding, pouring, typing, watching? | 115 public and own photos, 5 vision models (Qwen3-VL-8B to GPT-5.5) | 76–82% correct for every model; false "drinking" 0–4 per model; pouring never taken for drinking | [2026-12-02_photo-relation-single-photo](2026-12-02_photo-relation-single-photo/) |
 | **Text-based experiments** | | | | |
 | 11-06 | Inferring what the person wanted | 15 text scenes | Reading the whole log 10 > state changes 8 > inverse planning 6 | [2026-11-06_intent-inference-comparison](2026-11-06_intent-inference-comparison/) |
 | 11-06–07 | How to write a rule's "action" | Hand-written evening log | A fixed template loses the order of the steps | [2026-11-06_task-planner-pilot](2026-11-06_task-planner-pilot/) |

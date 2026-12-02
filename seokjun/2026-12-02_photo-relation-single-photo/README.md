@@ -1,0 +1,48 @@
+# Can a vision model tell what a person is doing from a single photo? (2026-12-02)
+
+**Full report: [report.pdf](report.pdf)** (LaTeX source: `report.tex`)
+
+Our robot's photo AI writes a scene graph for every photo, such as `{person}{holding}{cup_2}`. We had to decide whether it may also write activity-level relations such as `{person}{drinking_from}{cup_2}` directly. That is only safe if one photo is enough to tell drinking apart from merely holding a drink or pouring. We ran five tests on five vision–language models, from Qwen3-VL-8B to GPT-5.5:
+
+- 1,785 model calls in total.
+- The largest test used 115 photos with deliberately confusing "only holding" pairs.
+- Total cost was about 88 US cents.
+
+## Results
+
+- **One photo is mostly enough.** On the hardest test (115 photos, 13 classes), every model named the right activity in 76–82% of the photos.
+- **Model size barely matters.** Qwen3-VL-8B and GPT-5.5 both scored 79%.
+- **False "drinking" is rare.** Models wrote "drinking" when the person was not drinking 0–4 times each.
+- **Pouring is never drinking.** All 10 pouring frames from our own home videos were answered "pouring" by all five models in both versions (100/100).
+- **Offering "unknown" did not help.** It was chosen 3 times in 1,150 calls.
+- **The weak spots** are "holding a book" vs reading and "only looking at a laptop" vs using it.
+- **Many errors were label problems.** About a third of all errors came from 8 photos whose public label was wrong or that showed two activities at once, such as talking on the phone while holding a bottle.
+
+## What we decided
+
+We added `drinking_from`, `looking_at` (for any object, the TV included) and `pouring_into` to the robot's relation vocabulary ([noonchi PR #6](https://github.com/noonchi-home/noonchi/pull/6)).
+
+One question is still open. Tests 3–5 asked for one label per photo, while the robot's real prompt asks for all relations at once. The next step is to run that real scene-graph prompt on the same 115 photos.
+
+## Files
+
+| File | Contents |
+|---|---|
+| `report.pdf`, `report.tex` | The report, with many per-photo examples |
+| `confusion-run5-*.tex`, `examples-run5.tex` | Tables generated for the report |
+| `run*.py`, `score*.py`, `vcoco-*.py` | Scripts that run and score each test |
+| `answers-run*.json` | Raw model answers |
+| `vcoco-set-labels.json`, `run5-set-labels.json` | Photo lists, sources and labels |
+| `README.ko.md`, `plan-vcoco.md`, `plan-run5.md` | Original Korean notes and the plans reviewed before each run |
+
+The scripts read the API key only from the `OPENROUTER_API_KEY` environment variable.
+
+No photos are included:
+
+- COCO and Stanford 40 images are referenced by their public id or file name.
+- Our own photos and video frames show a team member's face, so they stay off the repository.
+
+Data sources:
+
+- V-COCO (<https://github.com/s-gupta/v-coco>) on COCO 2014 (<https://cocodataset.org>)
+- Stanford 40 Actions (<http://vision.stanford.edu/Datasets/40actions.html>)
