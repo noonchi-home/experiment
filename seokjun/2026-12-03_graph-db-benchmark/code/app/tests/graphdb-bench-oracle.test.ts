@@ -269,6 +269,32 @@ describe("graphdb-bench 질문과 정답 계산기", () => {
     expect(sameAnswer("E", [], [])).toBe(true);
   });
 
+  it("toAnswer throws on null or empty in a never-nullable column", () => {
+    // 질문 글이 틀려 빈 값이 오면 0이나 "null"로 바뀌어 맞는 답처럼 보이지 않게 한다
+    expect(() => toAnswer.A([{ container: null }])).toThrow();
+    expect(() => toAnswer.B([{ depth: 1, container: "", room: null }])).toThrow();
+    expect(() => toAnswer.B([{ depth: null, container: "box_a", room: null }])).toThrow();
+    expect(() => toAnswer.C([{ n: null }])).toThrow();
+    expect(() => toAnswer.D([{ n: null, mean_sec: null, median_sec: null }])).toThrow();
+    expect(() => toAnswer.E([{ t: 1, activity: "", action: "clear cup", object: null }])).toThrow();
+    expect(() => toAnswer.E([{ t: null, activity: "drinking", action: "clear cup", object: null }])).toThrow();
+    expect(() => toAnswer.F([{ version: null, arrow: "a", fires: 1, false_fires: 0 }])).toThrow();
+    expect(() => toAnswer.F([{ version: 1, arrow: "a", fires: 1, false_fires: undefined }])).toThrow();
+    expect(() => toAnswer.G([{ drop_version: 4, hops: null, evidence: 3 }])).toThrow();
+    expect(() => toAnswer.H([{ object: "a", overlap_sec: null, container: "sink" }])).toThrow();
+    expect(() => toAnswer.H([{ object: "", overlap_sec: 1, container: "sink" }])).toThrow();
+    // 없어도 되는 칸의 null은 그대로 null이다
+    expect(toAnswer.E([{ t: 1, activity: "drinking", action: "clear cup", object: null }])[0].object).toBeNull();
+    expect(toAnswer.H([{ object: "a", overlap_sec: 1, container: null }])).toEqual([{ object: "a", overlapSec: 1, container: null }]);
+  });
+
+  it("toAnswer.H rounds seconds to 1e-6 before ordering ties", () => {
+    // 소수 오차로 0.000000000001초 많은 b가 a 앞에 서면 같은 값의 이름 순서가 깨진다
+    expect(toAnswer.H([
+      { object: "b", overlap_sec: 10.000000000001, container: null }, { object: "a", overlap_sec: 10, container: null },
+    ])).toEqual([{ object: "a", overlapSec: 10, container: null }, { object: "b", overlapSec: 10, container: null }]);
+  });
+
   it("oracle E agrees with truth runs on seed 1, 60 days", () => {
     const Y = simulateYear(1, 60);
     const o = oracle(Y.lines, CATALOG);

@@ -38,7 +38,13 @@ export const COLUMNS: { [Q in QName]: string[] } = {
 /** 낮에 쓰는 질문(시간 예산 50밀리초) */
 export const DAY_QUESTIONS: readonly QName[] = ["A", "B", "H"];
 
-const num = (v: unknown): number => Number(v);
+/** 없으면 안 되는 칸의 값. null·undefined·빈 글이면 던진다(틀린 질문 글이 0이나 "null"로 맞는 답처럼 보이지 않게) */
+const need = (v: unknown, col: string): unknown => {
+  if (v === null || v === undefined || v === "") throw new Error(`${col} 칸이 비었다: ${JSON.stringify(v)}`);
+  return v;
+};
+const num = (v: unknown, col: string): number => Number(need(v, col));
+const str = (v: unknown, col: string): string => String(need(v, col));
 const numOrNull = (v: unknown): number | null => (v === null || v === undefined ? null : Number(v));
 const strOrNull = (v: unknown): string | null => (v === null || v === undefined ? null : String(v));
 /** 글자 비교는 코드 단위 순서(SQLite 기본 BINARY와 같다) */
@@ -46,31 +52,33 @@ const cmp = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 /** 행 → 답. 순서가 있는 답은 여기서 정해진 순서로 다시 줄 세운다(H의 상위 3개 고르기는 질문 글이 한다). */
 export const toAnswer: { [Q in QName]: (rows: Row[]) => Answers[Q] } = {
-  A: (rows) => (rows.length ? { container: String(rows[0].container) } : null),
+  A: (rows) => (rows.length ? { container: str(rows[0].container, "container") } : null),
   B: (rows) => {
     if (!rows.length) return null;
-    const r = [...rows].sort((a, b) => num(a.depth) - num(b.depth));
-    return { chain: r.map((x) => String(x.container)), room: strOrNull(r[r.length - 1].room) };
+    const r = rows.map((x) => ({ depth: num(x.depth, "depth"), container: str(x.container, "container"), room: strOrNull(x.room) }))
+      .sort((a, b) => a.depth - b.depth);
+    return { chain: r.map((x) => x.container), room: r[r.length - 1].room };
   },
-  C: (rows) => (rows.length ? num(rows[0].n) : 0),
+  C: (rows) => (rows.length ? num(rows[0].n, "n") : 0),
   D: (rows) => {
     const r = rows[0] ?? { n: 0, mean_sec: null, median_sec: null };
-    return { n: num(r.n), meanSec: numOrNull(r.mean_sec), medianSec: numOrNull(r.median_sec) };
+    return { n: num(r.n, "n"), meanSec: numOrNull(r.mean_sec), medianSec: numOrNull(r.median_sec) };
   },
   E: (rows) => rows
-    .map((x) => ({ t: num(x.t), activity: String(x.activity), action: String(x.action), object: strOrNull(x.object) }))
+    .map((x) => ({ t: num(x.t, "t"), activity: str(x.activity, "activity"), action: str(x.action, "action"), object: strOrNull(x.object) }))
     .sort((a, b) => a.t - b.t || cmp(a.activity, b.activity)),
   F: (rows) => rows
-    .map((x) => ({ version: num(x.version), arrow: String(x.arrow), fires: num(x.fires), falseFires: num(x.false_fires) }))
+    .map((x) => ({ version: num(x.version, "version"), arrow: str(x.arrow, "arrow"), fires: num(x.fires, "fires"), falseFires: num(x.false_fires, "false_fires") }))
     .sort((a, b) => a.version - b.version || cmp(a.arrow, b.arrow)),
   G: (rows) => {
     if (!rows.length) return null;
     // 근거가 없는 뺀 화살표는 근거 null인 행 하나로 온다
-    const evidence = rows.map((x) => x.evidence).filter((e) => e !== null && e !== undefined).map(num).sort((a, b) => a - b);
-    return { dropVersion: num(rows[0].drop_version), hops: num(rows[0].hops), evidence };
+    const evidence = rows.map((x) => x.evidence).filter((e) => e !== null && e !== undefined).map((e) => num(e, "evidence")).sort((a, b) => a - b);
+    return { dropVersion: num(rows[0].drop_version, "drop_version"), hops: num(rows[0].hops, "hops"), evidence };
   },
+  // 초 값은 1e-6으로 반올림한 뒤 줄 세운다(소수 오차로 같은 값의 이름 순서가 바뀌지 않게)
   H: (rows) => rows
-    .map((x) => ({ object: String(x.object), overlapSec: num(x.overlap_sec), container: strOrNull(x.container) }))
+    .map((x) => ({ object: str(x.object, "object"), overlapSec: Math.round(num(x.overlap_sec, "overlap_sec") * 1e6) / 1e6, container: strOrNull(x.container) }))
     .sort((a, b) => b.overlapSec - a.overlapSec || cmp(a.object, b.object)),
 };
 
