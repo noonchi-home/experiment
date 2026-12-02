@@ -8,7 +8,7 @@ import { Confirmer, EVIDENCE_STEP_MS } from "../confirm.js";
 import { objectName } from "../labels.js";
 import { FALL_DEFAULTS, FallWatch, type FallConfig } from "../fall.js";
 import type { SightLink } from "../sight.js";
-import { CLASSES, NEAR_M, sameDrinkware, STATES, type ClassKey, type StateEntry, type StateKey, type Target } from "../vocab.js";
+import { CLASSES, NEAR_M, RELATION_FACETS, sameDrinkware, STATES, type ClassKey, type StateEntry, type StateKey, type Target } from "../vocab.js";
 import type { CloserLook } from "./closer.js";
 import type { ContentsBook, ContentsState } from "./contents.js";
 import type { DeviceSight } from "./devices.js";
@@ -159,8 +159,8 @@ export const VLM_MATCH_M = 0.5;
 /** 이 값이 그 종류·대상에 붙는가. */
 export function fits(value: StateKey, cls: ClassKey, target: Target): boolean {
   const s: StateEntry = STATES[value];
-  // 붙을 종류를 따로 정한 값(키워드 실험의 사람 → 물건 관계)은 그 목록으로 본다
-  return (s.for as readonly Target[]).includes(target) && (s.only ? s.only.includes(cls) : (CLASSES[cls].facets as readonly Facet[]).includes(s.facet));
+  // 키워드 실험의 사람 → 물건 관계는 어느 물건·가전에나 붙는다
+  return (s.for as readonly Target[]).includes(target) && (RELATION_FACETS.includes(s.facet) || (CLASSES[cls].facets as readonly Facet[]).includes(s.facet));
 }
 
 /** World State의 안쪽 공유 상태와 부분(WorldState가 단다). */

@@ -20,7 +20,27 @@
 
 모델: 실제로는 사진 AI Qwen3-VL-4B, 판단·밤 AI Qwen3.5-27B(AWS에 올릴 예정). 지금 실험은 사진 AI OpenRouter `openai/gpt-5.4-mini`(생각하기 끔), 판단·밤 AI DeepSeek `deepseek-flash`.
 
-## 3. 판단 글 줄 모양 (실제 기록 `runtime/videos/kw-water2.graph2.keywords.md` 영상 29.4초 글 그대로)
+## 3. 판단 글 줄 모양
+
+**2026-12-02 바뀜** (사용자 결정: 사람 속성은 장소만, 물체·가전 속성은 상태와 장소, 장소는 사람·물체 모두 방, 자세는 관계로, 관계는 붙을 물건을 정하지 않고 짧은 설명만):
+
+```
+{person}{kitchen}                  사람 줄: 방
+{cup_2}{has_contents}{kitchen}     물건·가전 줄: 상태 + 방
+{person}{sitting_on}{chair}        관계 줄: 자세 관계(sitting_on·lying_on·standing_at)
+{person}{drinking_from}{cup_2}     관계 줄: 사람 → 물건
+{person}{holding}{cup_2}
+```
+
+| 줄 | 칸 | 채우는 것 |
+|---|---|---|
+| 사람 줄 `{person}{방}` | 방 | World State 사람 방(트윈). 모르면 `unknown`. 사람이 안 보이면 `{person}{left_seat}{마지막 방}`·`{person}{seat_out_of_view}{마지막 방}`·`{person}{not_visible}{unknown}` |
+| 물건·가전 줄 `{물건 번호}{상태}{방}` | 상태 | 사진 AI(contents·open·screen·use). 그릇인데 확정된 내용물이 없으면 `contents_unknown`, 상태가 하나도 없으면 `visible` |
+| | 방 | World State 물건·가전 방(트윈). 사진 AI의 놓인 곳(on_table·in_sink)과 사람 자세(standing·sitting·lying)는 판단 글에 쓰지 않는다 |
+| 자세 관계 줄 `{person}{sitting_on\|lying_on\|standing_at}{대상}` | 관계·대상 | 사진 AI가 목록 낱말 하나(`sitting_on.chair`·`lying_on.sofa`·`standing_at.sink` 등 12개)로 답한 것을 관계와 대상으로 나눠 씀. 쓰러짐 의심(관절)은 `{person}{fallen_on}{floor}` |
+| 관계 줄 `{person}{관계}{물건 번호}` | 관계 | `holding`은 물건 자리 in_hand(또는 관절로 든 물건). 나머지는 사진 AI가 그 물건의 사실로 답한 값 그대로(drinking_from·mouth_on·pouring_into·rinsing·wiping·stirring·cutting·touching·pressing·reaching_into·looking_at) |
+
+아래는 **바뀌기 전** 실제 기록(`runtime/videos/kw-water2.graph2.keywords.md` 영상 29.4초 글 그대로)이다.
 
 ```
 11:23:49 start {person}{mouth_on}{cup_2}
@@ -35,13 +55,7 @@
 [ongoing] {person}{holding}{cup_2} since 11:23:51 (4s)
 ```
 
-| 줄 | 칸 | 채우는 것 |
-|---|---|---|
-| 사람 줄 `{person}{상태}{장소}` | 상태 | 사진 AI·관절(standing·sitting·lying, fall_suspected는 관절만). 사람이 안 보이면 코드가 World State 자리 확인으로 `left_seat`(자리는 보이는데 없음)·`seat_out_of_view`(자리가 화면 밖)·`not_visible`. 자세가 확정 안 됐으면 코드가 `visible` |
-| | 장소 | 영상 시험(`--place photo`): 사진 AI의 사람 자리(on_chair·on_sofa·on_bed·on_floor·at_table·at_sink·at_counter·at_fridge·at_tv). 실제(`twin`): 트윈 구역. 모르면 코드가 `unknown` |
-| 물건 줄 `{물건 번호}{상태}{장소}` | 상태 | 사진 AI(contents·open·screen·use). 그릇인데 확정된 내용물이 없으면 코드가 `contents_unknown`, 상태가 하나도 없으면 코드가 `visible` |
-| | 장소 | photo: 사진 AI 자리(on_table·in_sink·in_hand…). twin: 트윈 면 번호. 사람이 들고 있으면 `in_hand` |
-| 관계 줄 `{person}{관계}{물건 번호}` | 관계 | `holding`은 물건 자리 in_hand(또는 관절로 든 물건). 나머지 10개는 사진 AI가 그 물건의 사실로 답한 값 그대로(mouth_on·pouring_into·rinsing·wiping·stirring·cutting·touching·pressing·reaching_into, 바라봄은 물건 쪽 값 looked_at을 줄에서 looking_at으로 씀) |
+(바뀌기 전 줄 모양: 사람 줄 `{person}{자세}{사진 AI 자리}`, 물건 줄 장소는 사진 AI 자리, 바라봄은 looked_at.)
 
 시간 규칙:
 - 확정: World State가 같은 값이 사진 AI 답 2번 이어 나오면 확정한다. 판단 글은 확정 값만 쓴다.

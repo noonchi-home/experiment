@@ -6,7 +6,7 @@
 /** object: World State가 id·자리·사실을 쌓는 물건. fixture: 자리가 정해진 가전·설비, 보이는 상태만 방마다 하나. scene: 트윈 배치에 이미 있는 가구라 거른다. */
 export type Role = "person" | "object" | "fixture" | "scene";
 /** 사실의 면. 면마다 값 하나. */
-export type Facet = "place" | "contents" | "body" | "open" | "use" | "screen" | "posture" | "holding" | "activity" | "moment" | "contact" | "gaze";
+export type Facet = "place" | "contents" | "body" | "open" | "use" | "screen" | "posture" | "holding" | "activity" | "moment" | "contact" | "gaze" | "posture_rel";
 /** 사실이 붙는 곳. */
 export type Target = "person" | "object" | "fixture";
 
@@ -32,7 +32,7 @@ const VESSEL = ["place", "contents", "body", "use", "moment"] as const;
 
 /** 감지 종류. 순서가 감지 결과 순서다(사람 먼저). */
 export const CLASSES = {
-  person: { label: "사람", role: "person", coco: { 0: "person" }, minScore: 0.5, facets: ["posture", "place", "holding", "activity", "moment"] },
+  person: { label: "사람", role: "person", coco: { 0: "person" }, minScore: 0.5, facets: ["posture", "place", "holding", "activity", "moment", "posture_rel"] },
   cup: { label: "컵", role: "object", coco: { 41: "cup", 40: "wine glass" }, minScore: 0.4, facets: VESSEL, vlm: "any drinking vessel you drink from directly: drinking glass (clear or colored), cup, mug, tumbler, wine glass" },
   bottle: { label: "병", role: "object", coco: { 39: "bottle" }, minScore: 0.4, facets: VESSEL, vlm: "only a container with a narrow neck or a cap for pouring, such as a water, wine or soda bottle" },
   beer_can: { label: "맥주 캔", role: "object", coco: {}, minScore: 0.4, facets: VESSEL, vlm: "a can clearly identifiable as beer by its visible packaging; exclude unlabeled cans and other beverages" },
@@ -105,12 +105,7 @@ export interface StateEntry {
   pose?: true;
   /** 키워드 실험 모드(VLM_FACTS_ONLY=1)에서만 VLM에 묻는 값. 기본 스키마·프롬프트에는 넣지 않는다(src/observe/scene.ts). */
   keyword?: true;
-  /** 이 값이 붙을 수 있는 종류. 있으면 종류의 면(facets) 대신 이 목록으로 정한다(src/world/state/core.ts fits). */
-  only?: readonly string[];
 }
-
-/** 음식 종류(키워드 실험의 입에 댐·자름 대상). */
-const FOOD = ["banana", "apple", "orange", "broccoli", "carrot", "sandwich", "hot_dog", "pizza", "donut", "cake"] as const satisfies readonly ClassKey[];
 
 /** VLM·관절이 고르는 사실 값. 키가 VLM 스키마 enum이고, 글이 관찰 텍스트다. */
 export const STATES = {
@@ -174,24 +169,31 @@ export const STATES = {
   unknown: { facet: "activity", label: "하는 일 모름", for: ["person"] },
   // ── 키워드 실험 모드(VLM_FACTS_ONLY=1)에서만 묻는 값(2026-12-02 사용자 결정: 사진 AI가 사진 한 장의 장면그래프를 바로 답한다) ──
   // 사람이 서 있는 곳: 앉거나 누운 곳(on_*)과 같은 면(사람 자리). 실제로는 트윈 구역이 정하고, 영상 시험에서는 이 답을 쓴다
-  at_table: { facet: "place", label: "식탁 앞", for: ["person"], hint: "standing at the dining or coffee table", keyword: true },
-  at_sink: { facet: "place", label: "싱크대 앞", for: ["person"], hint: "standing at the kitchen sink", keyword: true },
-  at_counter: { facet: "place", label: "조리대 앞", for: ["person"], hint: "standing at the kitchen counter or stove", keyword: true },
-  at_fridge: { facet: "place", label: "냉장고 앞", for: ["person"], hint: "standing in front of the fridge", keyword: true },
-  at_tv: { facet: "place", label: "TV 앞", for: ["person"], hint: "standing in front of the TV", keyword: true },
-  // 사람 → 물건 관계: 사람이 그 물건에 하는 일을 그 물건의 사실로 적는다(사람은 한 명이라 주어를 따로 두지 않는다). 들고 있음은 물건 자리 in_hand다
-  mouth_on: { facet: "contact", label: "입에 댐", for: ["object"], hint: "its rim, tip or the food touches the person's lips: cup, bottle, can, spoon, fork, toothbrush or food",
-    keyword: true, only: ["cup", "bottle", "beer_can", "spoon", "fork", "toothbrush", ...FOOD] },
-  pouring_into: { facet: "contact", label: "따름", for: ["object"], hint: "a stream of liquid runs into it from a vessel the person holds", keyword: true, only: ["cup", "bottle", "bowl", "pot"] },
-  rinsing: { facet: "contact", label: "헹굼", for: ["object"], hint: "the person holds it under running tap water", keyword: true, only: ["cup", "bottle", "beer_can", "bowl", "pot", "spoon", "fork", "knife"] },
-  wiping: { facet: "contact", label: "닦음", for: ["object"], hint: "the person rubs it with a cloth or sponge", keyword: true, only: ["cup", "bottle", "bowl", "pot"] },
-  stirring: { facet: "contact", label: "휘젓기·뜨기", for: ["object"], hint: "a spoon, ladle or chopsticks the person holds is inside it", keyword: true, only: ["cup", "bowl", "pot"] },
-  cutting: { facet: "contact", label: "자름", for: ["object"], hint: "a knife the person holds rests on it", keyword: true, only: FOOD },
-  touching: { facet: "contact", label: "만짐", for: ["object", "fixture"], hint: "the person's hand rests on it without lifting it, such as a door handle or a cup on the table",
-    keyword: true, only: ["cup", "bottle", "beer_can", "bowl", "pot", "book", "laptop", "remote", "cell_phone", "refrigerator", "microwave", "oven", "toaster"] },
-  pressing: { facet: "contact", label: "누름", for: ["object", "fixture"], hint: "the person's finger is on its screen, keys or buttons", keyword: true, only: ["cell_phone", "laptop", "remote", "microwave", "oven", "toaster"] },
-  reaching_into: { facet: "contact", label: "손을 넣음", for: ["object", "fixture"], hint: "the person's hand is inside it", keyword: true, only: ["refrigerator", "microwave", "oven", "sink", "pot", "bowl"] },
-  looked_at: { facet: "gaze", label: "바라봄", for: ["object", "fixture"], hint: "the front of the person's face points at it", keyword: true, only: ["tv", "cell_phone", "laptop", "book"] },
+  // 키워드 실험 모드: 사람의 자세 관계 {person}{sitting_on|lying_on|standing_at}{대상}. 사진 AI가 「관계.대상」 목록 낱말 하나로 바로 답한다(2026-12-02 사용자 「1번」「목록낱말에서 골라야지」).
+  "sitting_on.chair": { facet: "posture_rel", label: "의자에 앉음", for: ["person"], keyword: true },
+  "sitting_on.sofa": { facet: "posture_rel", label: "소파에 앉음", for: ["person"], keyword: true },
+  "sitting_on.bed": { facet: "posture_rel", label: "침대에 앉음", for: ["person"], keyword: true },
+  "sitting_on.floor": { facet: "posture_rel", label: "바닥에 앉음", for: ["person"], keyword: true },
+  "lying_on.sofa": { facet: "posture_rel", label: "소파에 누움", for: ["person"], keyword: true },
+  "lying_on.bed": { facet: "posture_rel", label: "침대에 누움", for: ["person"], keyword: true },
+  "lying_on.floor": { facet: "posture_rel", label: "바닥에 누움", for: ["person"], keyword: true },
+  "standing_at.table": { facet: "posture_rel", label: "식탁 앞에 섬", for: ["person"], keyword: true },
+  "standing_at.sink": { facet: "posture_rel", label: "싱크대 앞에 섬", for: ["person"], keyword: true },
+  "standing_at.counter": { facet: "posture_rel", label: "조리대 앞에 섬", for: ["person"], keyword: true },
+  "standing_at.fridge": { facet: "posture_rel", label: "냉장고 앞에 섬", for: ["person"], keyword: true },
+  "standing_at.tv": { facet: "posture_rel", label: "TV 앞에 섬", for: ["person"], keyword: true },
+  // 키워드 실험 모드: 사람 → 물건 관계. 그 물건·가전 사실로 쌓고 {person}{관계}{물건}으로 쓴다. 붙을 물건을 정하지 않고 짧은 설명만 둔다(사용자 「간단한 디스크립션만」, 예시 물건은 넣지 않음).
+  drinking_from: { facet: "contact", label: "마심", for: ["object"], hint: "the person is drinking from it", keyword: true },
+  mouth_on: { facet: "contact", label: "입에 댐", for: ["object"], hint: "it touches the person's lips, other than drinking", keyword: true },
+  pouring_into: { facet: "contact", label: "따름", for: ["object"], hint: "liquid from a container the person holds flows into it", keyword: true },
+  rinsing: { facet: "contact", label: "헹굼", for: ["object"], hint: "the person holds it under running water", keyword: true },
+  wiping: { facet: "contact", label: "닦음", for: ["object"], hint: "the person rubs it with a cloth or sponge", keyword: true },
+  stirring: { facet: "contact", label: "휘젓기·뜨기", for: ["object"], hint: "a utensil the person holds is inside it", keyword: true },
+  cutting: { facet: "contact", label: "자름", for: ["object"], hint: "a knife the person holds is cutting it", keyword: true },
+  touching: { facet: "contact", label: "만짐", for: ["object", "fixture"], hint: "the person's hand rests on it without lifting it", keyword: true },
+  pressing: { facet: "contact", label: "누름", for: ["object", "fixture"], hint: "the person's finger is on its screen, keys or buttons", keyword: true },
+  reaching_into: { facet: "contact", label: "손을 넣음", for: ["object", "fixture"], hint: "the person's hand is inside it", keyword: true },
+  looking_at: { facet: "gaze", label: "봄", for: ["object", "fixture"], hint: "the person's face points at it", keyword: true },
 } as const satisfies Record<string, StateEntry>;
 
 export type StateKey = keyof typeof STATES;
@@ -220,11 +222,15 @@ type PoseOnly = { [K in StateKey]: (typeof STATES)[K] extends { pose: true } ? K
 export const SCENE_STATES = [...(Object.keys(STATES) as StateKey[]).filter((k): k is Exclude<StateKey, PoseOnly> => !("pose" in STATES[k])), ...VLM_ONLY, INSIDE_VISIBLE] as const;
 /** 키워드 실험 모드(VLM_FACTS_ONLY=1)에서만 묻는 값: 사람이 서 있는 곳과 사람 → 물건 관계. 기본 VLM 스키마·프롬프트에는 없다. */
 export const KEYWORD_STATES = (Object.keys(STATES) as StateKey[]).filter((k) => "keyword" in STATES[k]);
+/** 키워드 실험의 관계 면: 물건·가전 종류의 면(facets)과 상관없이 어느 물건·가전에나 붙는다(붙을 물건을 정하지 않음). */
+export const RELATION_FACETS: readonly Facet[] = ["contact", "gaze"];
+/** 자세 관계 값의 관계 부분: 「sitting_on.chair」 → 관계 sitting_on, 대상 chair. */
+export const POSTURE_RELATIONS = ["sitting_on", "lying_on", "standing_at"] as const;
 
 /** 지금만 맞는 면: 그 대상을 본 프레임의 VLM 답에 없으면 지운다. 사람의 자리(소파 위·침대 위·의자 위·바닥)도 일어나면 바뀌므로 지운다.
  *  하는 일(activity)은 이어지는 일, 순간 동작(moment)은 그 답의 사진들 사이에 일어난 일이다. */
 export const NOW_FACETS: Readonly<Record<Target, readonly Facet[]>> = {
-  person: ["holding", "activity", "moment", "place"],
+  person: ["holding", "activity", "moment", "place", "posture_rel"],
   // 사람 → 물건 관계(contact·gaze, 키워드 실험 모드)도 지금만 맞는다: 다음 답에 없으면 관계가 끝난 것이다
   object: ["use", "contact", "gaze"],
   fixture: ["use", "contact", "gaze"],

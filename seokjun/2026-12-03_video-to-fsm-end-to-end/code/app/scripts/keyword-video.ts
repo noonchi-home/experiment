@@ -1,7 +1,7 @@
 // 영상 하나를 World State에 넣어 2초마다 트리거 판단용 키워드 글(판단 글, src/brain/keyword/text.ts)을 남긴다.
-//   npx tsx scripts/keyword-video.ts --clip kw-water.mp4 [--start-at cup|tv|microwave|kitchen] [--every 2000] [--tail 6] [--place photo|twin] [--out runtime/videos/<clip>.keywords.md]
+//   npx tsx scripts/keyword-video.ts --clip kw-water.mp4 [--start-at cup|tv|microwave|kitchen] [--every 2000] [--tail 6] [--out runtime/videos/<clip>.keywords.md]
 // 사진 AI는 늘 키워드 실험 모드다(VLM_FACTS_ONLY=1): 사진 한 장의 장면그래프를 바로 답한다(2026-12-02 사용자 결정).
-// --place: 판단 글의 장소 칸. photo(기본)는 사진 AI 답, twin은 트윈(사람 구역·물건이 놓인 면). 우리 시험 영상은 폰 위치 기록이 없어 트윈 장소가 틀리므로 photo가 기본이다.
+// 판단 글의 장소 칸은 사람·물건 모두 방이다(World State가 트윈으로 채움).
 // 서버는 이 프로세스 안에서 띄운다: HUB=memory(가짜 허브라 실제 가전에 명령이 나가지 않는다), 집 한양목련, 새 임시 RUNTIME_DIR, BRAIN=1.
 // 판단(PAM)은 부르지 않는다: PAM 주소를 막힌 주소(OpenRouter)로 둬서 준비 안 됨으로 끝난다. 계획 AI도 열쇠를 주지 않는다.
 // VLM은 이 셸의 VLM_BASE_URL·VLM_MODEL·VLM_API_KEY·VLM_EXTRA_BODY를 그대로 넘긴다(열쇠는 찍지 않는다).
@@ -15,7 +15,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { openBus, type Bus } from "../src/bus/index.js";
 import type { WorldChange, WorldView } from "../src/contract/world.js";
-import { KeywordGraph, type PlaceSource } from "../src/brain/keyword/text.js";
+import { KeywordGraph } from "../src/brain/keyword/text.js";
 import { startServer } from "../src/server/start.js";
 import { chromePath, closeChrome, devtoolsPort, launchChrome, openPage, type Chrome } from "./twin3d/cdp.js";
 import { phoneUrl, sendStartPose, waitLoaded } from "./video-check.js";
@@ -32,13 +32,10 @@ const VIDEO = `(() => { const v = document.querySelector("video[data-phone-video
 function argsOf(argv: string[]) {
   const get = (k: string) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : undefined; };
   const clip = get("--clip");
-  if (!clip) throw new Error("쓰는 법: npx tsx scripts/keyword-video.ts --clip <영상.mp4> [--start-at cup|tv|microwave|kitchen] [--every 2000] [--tail 6] [--place photo|twin] [--out <파일.md>]");
-  const place = get("--place") ?? "photo";
-  if (place !== "photo" && place !== "twin") throw new Error(`--place는 photo나 twin: ${place}`);
+  if (!clip) throw new Error("쓰는 법: npx tsx scripts/keyword-video.ts --clip <영상.mp4> [--start-at cup|tv|microwave|kitchen] [--every 2000] [--tail 6] [--out <파일.md>]");
   return {
     clip, startAt: get("--start-at") as DemoScene | undefined, everyMs: Number(get("--every") ?? 2000), tailMs: Number(get("--tail") ?? 6) * 1000,
     out: get("--out") ?? join(ROOT, "runtime", "videos", `${clip.replace(/\.[^.]+$/, "")}.keywords.md`),
-    place: place as PlaceSource,
   };
 }
 
@@ -80,7 +77,7 @@ async function main(): Promise<number> {
   let chrome: Chrome | null = null;
   try {
     if (srv.hubKind !== "memory") throw new Error(`허브가 ${srv.hubKind}로 떴어요. 실제 가전에 닿을 수 있어 멈춥니다.`);
-    console.log(`[keyword-video] 허브 ${srv.hubKind} · 서버 ${srv.url} · 장소 ${a.place}`);
+    console.log(`[keyword-video] 허브 ${srv.hubKind} · 서버 ${srv.url}`);
     if (a.startAt) {
       const why = await sendStartPose(srv.url, a.startAt, HOME);
       if (why) throw new Error(why);
@@ -103,7 +100,7 @@ async function main(): Promise<number> {
     }
     console.log("[keyword-video] 재생 시작");
     const rows: Row[] = [];
-    const graph = new KeywordGraph({ place: a.place, offsetMinutes: 540 });
+    const graph = new KeywordGraph({ offsetMinutes: 540 });
     let endedAt: number | null = null;
     while (endedAt === null || Date.now() - endedAt < a.tailMs) {
       await sleep(a.everyMs);

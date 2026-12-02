@@ -53,7 +53,7 @@ describe("World State 낱말 표", () => {
     const schema = JSON.stringify(s.properties.observations.items.properties.state.enum);
     for (const k of stateKeys) {
       const facet = STATES[k as keyof typeof STATES].facet;
-      if (facet === "activity" || facet === "moment" || facet === "holding") {
+      if (facet === "activity" || facet === "moment" || facet === "holding" || facet === "posture") {
         expect(schema, k).not.toContain(`"${k}"`);
         // 값 목록은 「값 (설명)」 꼴이다. 「drinking」은 컵 종류 설명(drinking glass)에도 나오므로 낱말만으로는 보지 않는다
         if ((STATES[k as keyof typeof STATES] as { hint?: string }).hint) expect(KEYWORD_SCENE_PROMPT, k).not.toContain(`${k} (`);
@@ -62,7 +62,9 @@ describe("World State 낱말 표", () => {
     expect(KEYWORD_SCENE_PROMPT).not.toMatch(/\b(Activity|Moment|moment),/);
     for (const k of KEYWORD_STATES) {
       expect(schema, k).toContain(`"${k}"`);
-      expect(KEYWORD_SCENE_PROMPT, k).toContain(`${k} (`);
+      // 관계는 「값 (설명)」, 자세 관계(sitting_on.chair)는 설명 없이 값만 목록에 있다
+      if (STATES[k].facet === "posture_rel") expect(KEYWORD_SCENE_PROMPT, k).toMatch(new RegExp(`${k.replace(".", "\.")}[,.]`));
+      else expect(KEYWORD_SCENE_PROMPT, k).toContain(`${k} (`);
     }
     // 관계를 붙일 물건(휴대폰·숟가락 등)은 키워드 실험 모드의 VLM 물건 목록에만 있다
     expect(JSON.stringify(KEYWORD_SCENE_JSON_SCHEMA)).toContain('"cell_phone"');
