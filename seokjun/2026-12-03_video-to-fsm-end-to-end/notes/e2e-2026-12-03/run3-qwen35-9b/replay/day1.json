@@ -1,0 +1,211 @@
+{
+  "input": "../noonchi-keyword/docs/experiments/e2e-2026-12-03/run3-qwen35-9b/day1.jsonl",
+  "lang": "ko",
+  "picked": [
+    {
+      "result": {
+        "t": 1796225600019,
+        "trigger": "person appeared"
+      },
+      "raw": "{\"observation\": \"사람이 unknown 방에서 처음 나타났다.\", \"reasoning\": \"사람 줄이 새로 시작되어 appeared 트리거에 해당하고, 아직 활동을 가릴 수 없어 상태는 unknown이다.\", \"state\": \"unknown\", \"trigger\": \"person appeared\"}",
+      "rejected": [],
+      "text": "00:33:19 start {person}{unknown}\n[ongoing] {person}{unknown} since 00:33:19 (1s)"
+    },
+    {
+      "result": {
+        "t": 1796225602172,
+        "trigger": "person appeared"
+      },
+      "raw": "{\"observation\": \"사람이 unknown 방에서 보이며 특별히 다루는 물건이나 자세가 관찰되지 않는다.\", \"reasoning\": \"사람은 보이지만 활동을 가릴 관계 줄이 없어 상태는 unknown이고, 새로 들어온 줄은 사람이 나타난 것뿐이라 트리거는 person appeared이다.\", \"state\": \"unknown\", \"trigger\": \"person appeared\"}",
+      "rejected": [],
+      "text": "00:33:19 start {person}{unknown}\n[ongoing] {person}{unknown} since 00:33:19 (3s)"
+    },
+    {
+      "result": {
+        "t": 1796225604218,
+        "trigger": "person appeared"
+      },
+      "raw": "{\"observation\": \"사람이 unknown 방에서 보이며 특별히 다루는 물건이나 관계가 보이지 않는다.\", \"reasoning\": \"사람은 보이지만 활동을 가릴 관계·물건 줄이 없어 상태는 unknown이고, 새로 들어온 줄은 사람이 나타난 것뿐이라 트리거는 person appeared이다.\", \"state\": \"unknown\", \"trigger\": \"person appeared\"}",
+      "rejected": [],
+      "text": "00:33:19 start {person}{unknown}\n[ongoing] {person}{unknown} since 00:33:19 (5s)"
+    },
+    {
+      "result": {
+        "t": 1796225606231,
+        "trigger": "person appeared"
+      },
+      "raw": "{\"observation\": \"사람이 방을 알 수 없는 곳에 있고, 휴대폰과 내용물을 알 수 없는 컵이 보인다.\", \"reasoning\": \"사람이 보이지만 방과 활동을 가릴 관계 줄이 없어 상태는 unknown이고, 새로 나타난 사람 줄이 트리거 person appeared에 해당한다.\", \"state\": \"unknown\", \"trigger\": \"person appeared\"}",
+      "rejected": [],
+      "text": "00:33:18 start {cell_phone_1}{visible}{unknown}\n00:33:19 start {person}{unknown}\n00:33:20 start {cup_1}{contents_unknown}{unknown}\n[ongoing] {cell_phone_1}{visible}{unknown} since 00:33:18 (8s)\n[ongoing] {person}{unknown} since 00:33:19 (7s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 00:33:20 (6s)"
+    },
+    {
+      "result": {
+        "t": 1796225608258,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"사람이 방을 알 수 없는 곳에 있고, 내용물을 알 수 없는 컵과 휴대폰이 보인다.\", \"reasoning\": \"사람이 보이지만 무슨 활동인지 가릴 수 없어 unknown이고, 새로 들어온 줄 중 트리거에 맞는 것이 없어 none이다.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "00:33:19 start {person}{unknown}\n00:33:20 start {cup_1}{contents_unknown}{unknown}\n[ongoing] {cell_phone_1}{visible}{unknown} since 00:33:18 (10s)\n[ongoing] {person}{unknown} since 00:33:19 (9s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 00:33:20 (8s)"
+    },
+    {
+      "result": {
+        "t": 1796225610309,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"사람이 unknown 방에 있고, 휴대폰·컵·병이 보이며 병이 새로 나타났다.\", \"reasoning\": \"사람의 활동을 가릴 관계 줄이 없어 상태는 unknown이고, 새로 들어온 줄은 병의 등장뿐이라 트리거 목록에 맞는 것이 없어 none이다.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "00:33:22 start {bottle_1}{contents_unknown}{unknown}\n[ongoing] {cell_phone_1}{visible}{unknown} since 00:33:18 (12s)\n[ongoing] {person}{unknown} since 00:33:19 (11s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 00:33:20 (10s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 00:33:22 (8s)"
+    },
+    {
+      "result": {
+        "t": 1796225612323,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"사람이 알 수 없는 방에 있고, 휴대폰과 컵, 병이 보이지만 사람이 무엇을 하는지는 보이지 않는다.\", \"reasoning\": \"사람은 보이지만 어떤 활동인지 관찰로 가릴 수 없어 unknown이고, 새로 들어온 트리거 줄이 없다.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "[ongoing] {cell_phone_1}{visible}{unknown} since 00:33:18 (14s)\n[ongoing] {person}{unknown} since 00:33:19 (13s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 00:33:20 (12s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 00:33:22 (10s)"
+    },
+    {
+      "result": {
+        "t": 1796225614382,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"사람이 unknown 방에 있고, 휴대폰이 시야에서 사라졌으며, 컵과 병이 보인다.\", \"reasoning\": \"사람의 활동을 가릴 관계 줄이 없고 방도 unknown이라 상태는 unknown이며, 새로 들어온 변화는 휴대폰이 사라진 end 줄뿐이라 맞는 트리거가 없다.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "00:33:32 end {cell_phone_1}{visible}{unknown}\n[ongoing] {person}{unknown} since 00:33:19 (15s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 00:33:20 (14s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 00:33:22 (12s)"
+    },
+    {
+      "result": {
+        "t": 1796225616479,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"사람이 unknown 방에 있고, 내용물을 알 수 없는 컵과 병이 보이며, 휴대폰이 시야에서 사라졌다.\", \"reasoning\": \"사람의 활동을 가릴 만한 관계 줄이 없고 방도 unknown이라 상태는 unknown이며, 새로 들어온 줄은 휴대폰이 사라진 end 줄뿐이라 맞는 트리거가 없다.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "00:33:32 end {cell_phone_1}{visible}{unknown}\n[ongoing] {person}{unknown} since 00:33:19 (17s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 00:33:20 (16s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 00:33:22 (14s)"
+    },
+    {
+      "result": {
+        "t": 1796225618532,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"사람이 unknown 방에 있고, 내용물을 알 수 없는 컵과 병이 보이며, 휴대폰이 시야에서 사라졌다.\", \"reasoning\": \"사람의 활동을 가릴 만한 관계 줄이 없고 방도 unknown이라 상태는 unknown이며, 새로 들어온 줄은 휴대폰이 사라진 end 줄뿐이라 맞는 트리거가 없다.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "00:33:32 end {cell_phone_1}{visible}{unknown}\n[ongoing] {person}{unknown} since 00:33:19 (19s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 00:33:20 (18s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 00:33:22 (16s)"
+    },
+    {
+      "result": {
+        "t": 1796225620560,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"사람이 unknown 방에 있고, 내용물을 알 수 없는 컵과 병이 보이며, 휴대폰이 시야에서 사라졌다.\", \"reasoning\": \"사람의 활동을 가릴 만한 관계 줄이 없고 방도 unknown이라 상태는 unknown이며, 새로 들어온 줄은 휴대폰이 사라진 end뿐이라 맞는 트리거가 없다.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "00:33:32 end {cell_phone_1}{visible}{unknown}\n[ongoing] {person}{unknown} since 00:33:19 (21s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 00:33:20 (20s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 00:33:22 (18s)"
+    },
+    {
+      "result": {
+        "t": 1796225622566,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"사람이 unknown 방에 있고, 내용물을 알 수 없는 컵과 병이 함께 보인다.\", \"reasoning\": \"사람이 보이지만 무슨 활동인지 관찰로 가릴 수 없어 unknown이며, 새로 들어온 변화 줄이 없어 트리거는 none이다.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "[ongoing] {person}{unknown} since 00:33:19 (23s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 00:33:20 (22s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 00:33:22 (20s)"
+    },
+    {
+      "result": {
+        "t": 1796225624636,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"사람이 unknown 방에 있으며, 내용물을 알 수 없는 컵과 병이 함께 보인다.\", \"reasoning\": \"사람이 보이지만 활동을 가릴 관계 줄이 없고 방도 unknown이라 상태는 unknown이며, 새로 들어온 변화 줄이 없어 트리거는 none이다.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "[ongoing] {person}{unknown} since 00:33:19 (26s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 00:33:20 (24s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 00:33:22 (22s)"
+    },
+    {
+      "result": {
+        "t": 1796225626723,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"사람이 알 수 없는 방에 있고, 내용물을 알 수 없는 컵과 병이 보인다.\", \"reasoning\": \"사람이 보이지만 무슨 활동인지 관찰로 가릴 수 없어 unknown이고, 새로 들어온 트리거 줄이 없다.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "[ongoing] {person}{unknown} since 00:33:19 (28s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 00:33:20 (27s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 00:33:22 (24s)"
+    },
+    {
+      "result": {
+        "t": 1796225628759,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"사람이 unknown 방에 있고, 내용물을 알 수 없는 컵과 병이 보인다.\", \"reasoning\": \"사람이 보이지만 무슨 활동인지 관찰로 가릴 수 없어 unknown이며, 새로 들어온 변화 줄이 없어 트리거는 none이다.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "[ongoing] {person}{unknown} since 00:33:19 (30s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 00:33:20 (29s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 00:33:22 (27s)"
+    },
+    {
+      "result": {
+        "t": 1796225630763,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"사람이 unknown 방에 있고, 내용물을 알 수 없는 컵과 병이 보인다.\", \"reasoning\": \"사람이 보이지만 무슨 활동인지 관찰로 가릴 수 없어 unknown이고, 새로 들어온 트리거 줄이 없어 none이다.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "[ongoing] {person}{unknown} since 00:33:19 (32s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 00:33:20 (31s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 00:33:22 (29s)"
+    },
+    {
+      "result": {
+        "t": 1796225632803,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"사람이 unknown 방에 있고, cup_1의 내용물 상태 줄이 사라졌으며 bottle_1이 보인다.\", \"reasoning\": \"사람의 활동을 가릴 관계 줄이 없고 방도 unknown이라 상태는 unknown이며, 새로 들어온 변화는 cup_1 상태 줄 종료뿐이라 트리거는 none이다.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "00:33:50 end {cup_1}{contents_unknown}{unknown}\n[ongoing] {person}{unknown} since 00:33:19 (34s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 00:33:22 (31s)"
+    },
+    {
+      "result": {
+        "t": 1796225634847,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"사람이 시야에서 사라졌고, 병만 보이며 컵은 더 이상 보이지 않는다.\", \"reasoning\": \"사람이 보이지 않아 활동을 알 수 없으므로 상태는 unknown이고, 사람이 사라진 새 줄이 있어 트리거는 none이다.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "00:33:50 end {cup_1}{contents_unknown}{unknown}\n00:33:52 end {person}{unknown}\n00:33:53 start {person}{not_visible}{unknown}\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 00:33:22 (33s)\n[ongoing] {person}{not_visible}{unknown} since 00:33:53 (2s)"
+    },
+    {
+      "result": {
+        "t": 1796225636962,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"사람이 보이지 않고, 컵과 병의 상태만 남아 있다.\", \"reasoning\": \"사람이 not_visible로 바뀌었고 활동을 가릴 관계 줄이 없어 상태는 unknown, 새 줄은 사람이 사라진 것뿐이라 트리거는 none이다.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "00:33:50 end {cup_1}{contents_unknown}{unknown}\n00:33:52 end {person}{unknown}\n00:33:53 start {person}{not_visible}{unknown}\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 00:33:22 (35s)\n[ongoing] {person}{not_visible}{unknown} since 00:33:53 (4s)"
+    }
+  ],
+  "happened": [
+    {
+      "t": 1796225600019,
+      "kind": "ignore",
+      "trigger": "person appeared",
+      "from": "idle"
+    },
+    {
+      "t": 1796225602172,
+      "kind": "ignore",
+      "trigger": "person appeared",
+      "from": "idle"
+    },
+    {
+      "t": 1796225604218,
+      "kind": "ignore",
+      "trigger": "person appeared",
+      "from": "idle"
+    },
+    {
+      "t": 1796225606231,
+      "kind": "ignore",
+      "trigger": "person appeared",
+      "from": "idle"
+    }
+  ],
+  "night": {
+    "fsm": {
+      "states": []
+    },
+    "errors": [],
+    "tries": 1,
+    "kept": false
+  }
+}

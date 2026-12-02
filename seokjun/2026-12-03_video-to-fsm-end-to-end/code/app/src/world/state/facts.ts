@@ -1,4 +1,4 @@
-// World State의 VLM 사실(SceneFacts): 면(facet)마다 하나, 그 종류에 없는 면·그 대상에 붙지 않는 값은 버린다. 촬영 시각이 더 오래된 답은 버리고, 같은 값이 연속 두 번이면 confirmed.
+// World State의 VLM 사실(SceneFacts): 면(facet)마다 하나, 그 종류에 없는 면·그 대상에 붙지 않는 값은 버린다. 촬영 시각이 더 오래된 답은 버리고, 같은 값이 연속 두 번이면 confirmed(키워드 모드의 사람 관계 면은 최근 3장 중 2번, VOTE_FACETS).
 // 지금만 맞는 면은 그 대상을 본 프레임의 VLM 답에 없으면 지운다. VLM 답은 원본 프레임·대상·면마다 한 번만 세고, 같은 원본 프레임이면 잘라 본 사진의 답이 앞선다.
 // 관절이 붙인 사실·들고 가는 중인 물건의 자리·쓰러짐 의심 중 자세는 VLM 답이 덮지 않는다.
 // 물건 안 내용(contents)은 이 규칙이 아니라 내용물 갱신기(contents.ts)가 정한다. 몸통(body) 답을 받은 물건은 갱신기가 내용물을 다시 쓴다(불투명이면 「안이 안 보임」).
@@ -31,6 +31,12 @@ const KEEP_VLM_PLACE: ReadonlySet<string> = new Set(["in_hand", "in_sink", "in_d
 /** VLM 답을 원본 프레임·대상·면마다 한 번만 세려고 기억하는 수(넣은 순서, 최근 것). */
 const ANSWERS_KEEP = 4000;
 
+/** 키워드 실험 모드의 사람 관계 면(사람 → 물건 관계, 자세 관계)은 「연속 두 번」 대신 최근 VOTE_FRAMES장 답 가운데 같은 값이 VOTE_NEED번이면 confirmed.
+ *  2~3초짜리 마심이 사진에 한 장만 찍히거나, 두 장 사이에 그 면이 빠진 답이 끼면 연속 두 번을 못 넘었다(2026-12-03 물 마시기 영상, 사용자 「2는 좋은거 같아」). */
+const VOTE_FACETS: ReadonlySet<Facet> = new Set(["contact", "posture_rel"]);
+const VOTE_FRAMES = 3;
+const VOTE_NEED = 2;
+
 /** VLM 사실 넣기. */
 export class SceneFacts extends Part {
   private summary = "";
@@ -39,6 +45,18 @@ export class SceneFacts extends Part {
   private readonly answers = new Map<string, "full" | "crop">();
   /** 그릇·순간 값(「cup_1|drank」)마다 낸 사건의 구간(가장 옛 사진 ~ 가장 새 사진 촬영)과 연 뒤 내용물 세대(최근 EVENT_KEEP개). */
   private readonly events = new Map<string, MomentEvent[]>();
+  /** 대상·면(「cup_1|contact」)마다 최근 VOTE_FRAMES장 답의 값(그 면을 말하지 않은 답은 null), 원본 프레임마다 하나. */
+  private readonly votes = new Map<string, { frame: string; value: string | null }[]>();
+
+  /** 이 답의 값을 적고, 최근 VOTE_FRAMES장에서 그 값이 몇 번인지 돌려준다. */
+  private vote(id: string, facet: Facet, frameId: string, value: string | null): number {
+    const key = `${id}|${facet}`;
+    const list = (this.votes.get(key) ?? []).filter((v) => v.frame !== frameId);
+    list.push({ frame: frameId, value });
+    const recent = list.slice(-VOTE_FRAMES);
+    this.votes.set(key, recent);
+    return value === null ? 0 : recent.filter((v) => v.value === value).length;
+  }
 
   /** 마시기·따르기 사건: 같은 그릇·같은 값의 사건과 구간이 겹치고, 넓힌 구간이 EVENT_SPAN_MS 안이고, 연 뒤 내용물이 다시 확인되지 않았으면(세대 그대로)
    *  한 사건이라 구간만 넓힌다(최근 5장을 보내 이웃 답의 구간이 겹친다). 새 사건이면 그 답의 가장 새 사진 촬영 시각으로 내용물을 다시 연다(그 뒤 사진만 새 값을 정한다).
@@ -220,7 +238,11 @@ export class SceneFacts extends Part {
       // 내려놓기 중 대상은 목적지에서 먼 면 위 값으로 바꾸지 않는다(가로 유리컵 r9: 싱크대에서 「식탁 위」)
       if (target.kind === "object" && facet === "place" && !KEEP_VLM_PLACE.has(placed) && core.placeHeld(core.objects.get(id)!)) continue;
       if (target.kind === "object" && facet === "place" && !this.steady(core.objects.get(id)!, placed, frameId, capturedAtMs)) continue;
-      if (!this.answer(frameId, id, target.facts, facet, placed, capturedAtMs, false, NOW_FACETS[target.kind].includes(facet), turn)) continue;
+      const changed = this.answer(frameId, id, target.facts, facet, placed, capturedAtMs, false, NOW_FACETS[target.kind].includes(facet), turn);
+      if (VOTE_FACETS.has(facet) && this.vote(id, facet, frameId, placed) >= VOTE_NEED && target.facts[facet]?.value === placed) {
+        target.facts[facet] = { ...target.facts[facet]!, certainty: "confirmed" };
+      }
+      if (!changed) continue;
       // 손에 있음으로 보인 적이 있는 물건(내려놓기 때 옮긴 컵이라는 근거, WorldState.mergeAtPlace)
       if (target.kind === "object" && facet === "place" && placed === POSE_HOLD.object) core.objects.get(id)!.heldSeen = true;
       if (target.kind === "person") {
@@ -240,6 +262,13 @@ export class SceneFacts extends Part {
       const direct = inside.has(obj.id) && (value === "empty" || value === "has_contents");
       const { changes: c } = core.contents.see(obj, frameId, capturedAtMs, value, direct ? 2 : 0);
       if (obj.confirmed && obj.status !== "gone") changes.push(...c);
+    }
+    // 사람 관계 면을 말한 적 있는 대상(보이는 사람 포함)이 이 답에서 그 면을 말하지 않았으면 빈 표로 적는다(최근 VOTE_FRAMES장 세기)
+    const voters = new Set(ids.values());
+    if (core.person.visible) voters.add(PERSON);
+    for (const id of voters) {
+      if (hidden.has(id)) continue;
+      for (const f of VOTE_FACETS) if (this.votes.has(`${id}|${f}`) && !said.has(`${id}|${f}`)) this.vote(id, f, frameId, null);
     }
     // 이 프레임에서 본 대상의 지금만 맞는 사실: 이 답에 없으면 지운다(더 새 답의 사실, 같은 원본 프레임을 잘라 본 답의 사실은 그대로)
     for (const id of new Set(ids.values())) {

@@ -66,6 +66,7 @@ async function main(): Promise<number> {
       VLM_BASE_URL: process.env.VLM_BASE_URL, VLM_MODEL: process.env.VLM_MODEL, VLM_API_KEY: process.env.VLM_API_KEY, VLM_EXTRA_BODY: process.env.VLM_EXTRA_BODY,
       PAM_LLM_BASE_URL: "https://openrouter.ai/api/v1", OPENAI_API_KEY: "",
       VLM_FACTS_ONLY: "1",
+      ...(process.env.VLM_FRAME_MS ? { VLM_FRAME_MS: process.env.VLM_FRAME_MS } : {}),
     },
     log: (line) => { logs.push(line); if (logs.length > 300) logs.shift(); },
     openBus: async (env, o) => (bus = await openBus(env, o)),

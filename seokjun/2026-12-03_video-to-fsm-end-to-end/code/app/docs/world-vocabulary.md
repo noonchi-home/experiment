@@ -138,7 +138,7 @@ A fact belongs to a facet such as location, contents, posture or activity. Use t
 | `standing_at.fridge` | 냉장고 앞에 섬 | Posture relation (keyword mode) | Person | VLM, Asked only in keyword mode (VLM_FACTS_ONLY=1). The person stands in front of the fridge. | A person stands at the open fridge. |
 | `standing_at.tv` | TV 앞에 섬 | Posture relation (keyword mode) | Person | VLM, Asked only in keyword mode (VLM_FACTS_ONLY=1). The person stands in front of the TV. | A person stands in front of the TV holding the remote. |
 | `drinking_from` | 마심 | Contact (keyword mode) | Object | VLM, Asked only in keyword mode (VLM_FACTS_ONLY=1). Recorded on the item the person drinks from. | A person drinks from a mug. |
-| `mouth_on` | 입에 댐 | Contact (keyword mode) | Object | VLM, Asked only in keyword mode (VLM_FACTS_ONLY=1). Recorded on the item touching the lips other than drinking. | A person bites a sandwich. |
+| `mouth_on` | 입에 댐 | Contact (keyword mode) | Object | VLM, Asked only in keyword mode (VLM_FACTS_ONLY=1). Recorded on the item touching the lips that is not something to drink from (a drink container at the lips is drinking_from). | A person bites a sandwich. |
 | `pouring_into` | 따름 | Contact (keyword mode) | Object | VLM, Asked only in keyword mode (VLM_FACTS_ONLY=1). Recorded on the vessel that receives the liquid. | A person pours water from a bottle into a cup. |
 | `rinsing` | 헹굼 | Contact (keyword mode) | Object | VLM, Asked only in keyword mode (VLM_FACTS_ONLY=1). Recorded on the item held under running water. | A person rinses a cup under the tap. |
 | `wiping` | 닦음 | Contact (keyword mode) | Object | VLM, Asked only in keyword mode (VLM_FACTS_ONLY=1). Recorded on the item being wiped. | A person wipes a bowl with a cloth. |

@@ -1,0 +1,307 @@
+{
+  "input": "../noonchi-keyword/docs/experiments/e2e-2026-12-03/day1.jsonl",
+  "lang": "ko",
+  "picked": [
+    {
+      "result": {
+        "t": 1796225097153,
+        "trigger": "person appeared"
+      },
+      "raw": "{\"observation\": \"사람이 알 수 없는 방에서 보이기 시작했다.\", \"reasoning\": \"{person}{unknown} 줄이 새로 시작되어 사람이 나타났으므로 트리거는 person appeared이고, 아직 활동을 가릴 수 없어 상태는 unknown이다.\", \"state\": \"unknown\", \"trigger\": \"person appeared\"}",
+      "rejected": [],
+      "text": "00:24:55 start {person}{unknown}\n[ongoing] {person}{unknown} since 00:24:55 (2s)"
+    },
+    {
+      "result": {
+        "t": 1796225099198,
+        "trigger": "picked up cup"
+      },
+      "raw": "{\"observation\": \"사람이 방을 알 수 없는 곳에서 컵을 들고 있다.\", \"reasoning\": \"사람이 컵을 들기 시작한 줄이 새로 생겼고, 활동을 가릴 만한 다른 관계 줄이 없어 상태는 unknown, 트리거는 컵을 든 것이다.\", \"state\": \"unknown\", \"trigger\": \"picked up cup\"}",
+      "rejected": [],
+      "text": "00:24:54 start {cup_1}{contents_unknown}{unknown}\n00:24:55 start {person}{unknown}\n00:24:56 start {person}{holding}{cup_1}\n[ongoing] {cup_1}{contents_unknown}{unknown} since 00:24:54 (5s)\n[ongoing] {person}{unknown} since 00:24:55 (4s)\n[ongoing] {person}{holding}{cup_1} since 00:24:56 (3s)"
+    },
+    {
+      "result": {
+        "t": 1796225101304,
+        "trigger": "picked up cup"
+      },
+      "raw": "{\"observation\": \"사람이 방을 알 수 없는 곳에서 컵을 들고 있다.\", \"reasoning\": \"사람이 컵을 들기 시작한 줄이 새로 나타났고 마시는 동작은 보이지 않아 활동을 가릴 수 없으므로 상태는 unknown, 트리거는 컵을 든 변화다.\", \"state\": \"unknown\", \"trigger\": \"picked up cup\"}",
+      "rejected": [],
+      "text": "00:24:54 start {cup_1}{contents_unknown}{unknown}\n00:24:55 start {person}{unknown}\n00:24:56 start {person}{holding}{cup_1}\n[ongoing] {cup_1}{contents_unknown}{unknown} since 00:24:54 (7s)\n[ongoing] {person}{unknown} since 00:24:55 (6s)\n[ongoing] {person}{holding}{cup_1} since 00:24:56 (5s)"
+    },
+    {
+      "result": {
+        "t": 1796225103349,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"사람이 컵을 들고 있으며, 병이 새로 나타났다.\", \"reasoning\": \"사람이 컵을 들고 있는 것이 보이지만 마시는 동작은 없어 활동을 가릴 수 없어 unknown이고, 새로 들어온 줄 중 트리거에 맞는 것은 병 등장뿐이라 해당 트리거가 없다.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "00:24:54 start {cup_1}{contents_unknown}{unknown}\n00:24:55 start {person}{unknown}\n00:24:56 start {person}{holding}{cup_1}\n00:24:58 start {bottle_1}{contents_unknown}{unknown}\n[ongoing] {cup_1}{contents_unknown}{unknown} since 00:24:54 (9s)\n[ongoing] {person}{unknown} since 00:24:55 (8s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 00:24:58 (5s)\n[ongoing] {person}{holding}{cup_1} since 00:25:00 (3s)"
+    },
+    {
+      "result": {
+        "t": 1796225105437,
+        "trigger": "picked up cup"
+      },
+      "raw": "{\"observation\": \"사람이 컵을 들고 있고, 병이 시야에 나타났다.\", \"reasoning\": \"사람이 컵을 들기 시작한 것이 새로 관찰되어 'picked up cup' 트리거에 해당하지만, 활동을 특정할 수 없어 상태는 unknown이다.\", \"state\": \"unknown\", \"trigger\": \"picked up cup\"}",
+      "rejected": [],
+      "text": "00:24:56 start {person}{holding}{cup_1}\n00:24:58 start {bottle_1}{contents_unknown}{unknown}\n[ongoing] {cup_1}{contents_unknown}{unknown} since 00:24:54 (11s)\n[ongoing] {person}{unknown} since 00:24:55 (10s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 00:24:58 (7s)\n[ongoing] {person}{holding}{cup_1} since 00:25:00 (5s)"
+    },
+    {
+      "result": {
+        "t": 1796225107469,
+        "trigger": "put down cup"
+      },
+      "raw": "{\"observation\": \"사람이 보이지만 방과 활동을 알 수 없고, 컵을 들던 것이 그만두었으며 병이 보인다.\", \"reasoning\": \"사람의 방과 활동이 관찰로 분명하지 않아 상태는 unknown이고, 새로 들어온 {person}{holding}{cup_1} 종료 줄이 있어 put down cup 트리거에 해당한다.\", \"state\": \"unknown\", \"trigger\": \"put down cup\"}",
+      "rejected": [],
+      "text": "00:24:58 start {bottle_1}{contents_unknown}{unknown}\n00:25:05 end {person}{holding}{cup_1}\n[ongoing] {cup_1}{contents_unknown}{unknown} since 00:24:54 (13s)\n[ongoing] {person}{unknown} since 00:24:55 (12s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 00:24:58 (9s)"
+    },
+    {
+      "result": {
+        "t": 1796225109519,
+        "trigger": "poured into cup"
+      },
+      "raw": "{\"observation\": \"사람이 bottle_1에 무언가를 따르고 있고, cup_1을 들고 있던 것이 끝났다.\", \"reasoning\": \"새로 들어온 {person}{pouring_into}{bottle_1} 시작 줄이 있어 따르는 행위가 시작됐고, 활동을 가릴 만한 다른 관계가 없어 상태는 unknown, 트리거는 poured into cup에 해당하는 따르기 시작이다.\", \"state\": \"unknown\", \"trigger\": \"poured into cup\"}",
+      "rejected": [],
+      "text": "00:25:04 start {person}{pouring_into}{bottle_1}\n00:25:05 end {person}{holding}{cup_1}\n[ongoing] {cup_1}{contents_unknown}{unknown} since 00:24:54 (15s)\n[ongoing] {person}{unknown} since 00:24:55 (14s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 00:24:58 (11s)\n[ongoing] {person}{pouring_into}{bottle_1} since 00:25:04 (5s)"
+    },
+    {
+      "result": {
+        "t": 1796225111556,
+        "trigger": "poured into cup"
+      },
+      "raw": "{\"observation\": \"사람이 bottle_1에 무언가를 따르고 있고, cup_1은 내용물을 알 수 없는 상태로 보인다.\", \"reasoning\": \"사람이 bottle_1에 붓는 관계가 새로 시작되어 pouring_into 트리거가 발생했고, 활동은 관찰로 분명히 가릴 수 없어 unknown이다.\", \"state\": \"unknown\", \"trigger\": \"poured into cup\"}",
+      "rejected": [],
+      "text": "00:25:04 start {person}{pouring_into}{bottle_1}\n00:25:05 end {person}{holding}{cup_1}\n[ongoing] {cup_1}{contents_unknown}{unknown} since 00:24:54 (17s)\n[ongoing] {person}{unknown} since 00:24:55 (16s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 00:24:58 (13s)\n[ongoing] {person}{pouring_into}{bottle_1} since 00:25:04 (7s)"
+    },
+    {
+      "result": {
+        "t": 1796225113610,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"사람이 병에 무언가를 따르고 있고, 지금은 병을 들고 있다.\", \"reasoning\": \"따르기(pouring_into)와 병 들기(holding bottle_1)가 이어지므로 음료를 따르는 중이며, 새로 들어온 holding bottle_1 변화로 상태는 unknown, 트리거는 none이다.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "00:25:04 start {person}{pouring_into}{bottle_1}\n00:25:05 end {person}{holding}{cup_1}\n00:25:08 start {person}{holding}{bottle_1}\n[ongoing] {cup_1}{contents_unknown}{unknown} since 00:24:54 (19s)\n[ongoing] {person}{unknown} since 00:24:55 (18s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 00:24:58 (15s)\n[ongoing] {person}{pouring_into}{bottle_1} since 00:25:04 (9s)\n[ongoing] {person}{holding}{bottle_1} since 00:25:08 (5s)"
+    },
+    {
+      "result": {
+        "t": 1796225115670,
+        "trigger": "drinking stopped"
+      },
+      "raw": "{\"observation\": \"사람이 bottle_1을 들고 붓다가 00:25:13에 손에서 놓았고, cup_1과 bottle_1의 내용물은 알 수 없다.\", \"reasoning\": \"holding과 pouring_into가 끝나 붓기가 멈췄으므로 drinking stopped 트리거가 맞고, 사람의 활동을 가릴 수 없어 상태는 unknown이다.\", \"state\": \"unknown\", \"trigger\": \"drinking stopped\"}",
+      "rejected": [],
+      "text": "00:25:08 start {person}{holding}{bottle_1}\n00:25:13 end {person}{holding}{bottle_1}\n00:25:13 end {person}{pouring_into}{bottle_1}\n[ongoing] {cup_1}{contents_unknown}{unknown} since 00:24:54 (21s)\n[ongoing] {person}{unknown} since 00:24:55 (20s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 00:25:08 (7s)"
+    },
+    {
+      "result": {
+        "t": 1796225117797,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"사람이 bottle_1을 들었다가 내려놓았고, cup_1과 bottle_1의 내용물은 알 수 없다.\", \"reasoning\": \"holding bottle_1이 시작됐다가 끝났고 pouring_into 줄도 끝나 병에 따르는 동작이 멈춘 것으로 보이나, 사람의 활동을 가릴 만한 자세·음주 관계가 없어 상태는 unknown이고, 새로 들어온 holding 시작에 맞는 트리거가 없다.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "00:25:08 start {person}{holding}{bottle_1}\n00:25:13 end {person}{holding}{bottle_1}\n00:25:13 end {person}{pouring_into}{bottle_1}\n[ongoing] {cup_1}{contents_unknown}{unknown} since 00:24:54 (24s)\n[ongoing] {person}{unknown} since 00:24:55 (22s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 00:25:08 (9s)"
+    },
+    {
+      "result": {
+        "t": 1796225119820,
+        "trigger": "drinking stopped"
+      },
+      "raw": "{\"observation\": \"사람이 bottle_1을 들고 따르던 것을 멈췄고, cup_1과 bottle_1의 내용물은 알 수 없다.\", \"reasoning\": \"holding과 pouring_into가 끝나 따르기가 멈췄으므로 drinking stopped 트리거이며, 사람이 보이지만 활동을 가릴 수 없어 상태는 unknown이다.\", \"state\": \"unknown\", \"trigger\": \"drinking stopped\"}",
+      "rejected": [],
+      "text": "00:25:13 end {person}{holding}{bottle_1}\n00:25:13 end {person}{pouring_into}{bottle_1}\n[ongoing] {cup_1}{contents_unknown}{unknown} since 00:24:54 (26s)\n[ongoing] {person}{unknown} since 00:24:55 (24s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 00:25:08 (11s)"
+    },
+    {
+      "result": {
+        "t": 1796225121931,
+        "trigger": "drinking stopped"
+      },
+      "raw": "{\"observation\": \"사람이 bottle_1을 들고 따르던 동작이 끝났고, cup_1과 bottle_1의 내용물은 알 수 없으며 사람의 방은 unknown이다.\", \"reasoning\": \"holding과 pouring_into가 끝나 따르기가 멈췄으므로 drinking stopped 트리거가 맞고, 사람이 보이지만 활동을 가릴 수 없어 상태는 unknown이다.\", \"state\": \"unknown\", \"trigger\": \"drinking stopped\"}",
+      "rejected": [],
+      "text": "00:25:13 end {person}{holding}{bottle_1}\n00:25:13 end {person}{pouring_into}{bottle_1}\n[ongoing] {cup_1}{contents_unknown}{unknown} since 00:24:54 (28s)\n[ongoing] {person}{unknown} since 00:24:55 (27s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 00:25:08 (13s)"
+    },
+    {
+      "result": {
+        "t": 1796225123975,
+        "trigger": "picked up cup"
+      },
+      "raw": "{\"observation\": \"사람이 카운터 앞에 서서 컵을 들고 있다.\", \"reasoning\": \"사람이 컵을 들기 시작했으므로 picked up cup 트리거이고, 아직 마시는 동작이 보이지 않아 상태는 unknown이다.\", \"state\": \"unknown\", \"trigger\": \"picked up cup\"}",
+      "rejected": [],
+      "text": "00:25:19 start {person}{standing_at}{counter}\n00:25:21 start {person}{holding}{cup_1}\n00:25:21 end {bottle_1}{contents_unknown}{unknown}\n[ongoing] {cup_1}{contents_unknown}{unknown} since 00:24:54 (30s)\n[ongoing] {person}{unknown} since 00:24:55 (29s)\n[ongoing] {person}{standing_at}{counter} since 00:25:19 (5s)\n[ongoing] {person}{holding}{cup_1} since 00:25:21 (3s)"
+    },
+    {
+      "result": {
+        "t": 1796225126078,
+        "trigger": "picked up cup"
+      },
+      "raw": "{\"observation\": \"사람이 카운터 앞에 서서 컵을 들고 있다.\", \"reasoning\": \"사람이 컵을 들기 시작했으므로 picked up cup 트리거이고, 컵을 들고 서 있을 뿐 마시거나 따르는 동작은 보이지 않아 활동을 가릴 수 없어 unknown이다.\", \"state\": \"unknown\", \"trigger\": \"picked up cup\"}",
+      "rejected": [],
+      "text": "00:25:19 start {person}{standing_at}{counter}\n00:25:21 start {person}{holding}{cup_1}\n00:25:21 end {bottle_1}{contents_unknown}{unknown}\n[ongoing] {cup_1}{contents_unknown}{unknown} since 00:24:54 (32s)\n[ongoing] {person}{unknown} since 00:24:55 (31s)\n[ongoing] {person}{standing_at}{counter} since 00:25:19 (7s)\n[ongoing] {person}{holding}{cup_1} since 00:25:21 (5s)"
+    },
+    {
+      "result": {
+        "t": 1796225128095,
+        "trigger": "picked up cup"
+      },
+      "raw": "{\"observation\": \"사람이 카운터 앞에 서서 컵을 들고 있다.\", \"reasoning\": \"사람이 컵을 들기 시작했으므로 picked up cup 트리거이고, 컵을 들고 서 있을 뿐 마시거나 따르는 관계가 없어 활동을 가릴 수 없어 unknown이다.\", \"state\": \"unknown\", \"trigger\": \"picked up cup\"}",
+      "rejected": [],
+      "text": "00:25:19 start {person}{standing_at}{counter}\n00:25:21 start {person}{holding}{cup_1}\n00:25:21 end {bottle_1}{contents_unknown}{unknown}\n[ongoing] {cup_1}{contents_unknown}{unknown} since 00:24:54 (34s)\n[ongoing] {person}{unknown} since 00:24:55 (33s)\n[ongoing] {person}{standing_at}{counter} since 00:25:19 (9s)\n[ongoing] {person}{holding}{cup_1} since 00:25:19 (9s)"
+    },
+    {
+      "result": {
+        "t": 1796225130108,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"사람이 컵을 들고 있다가 시야에서 사라졌고, 컵 두 개가 보인다.\", \"reasoning\": \"사람이 not_visible로 바뀌어 자리를 비웠으므로 상태는 unknown이고, 새 줄에 사람이 사라진 변화가 있어 트리거는 none이다.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "00:25:21 start {person}{holding}{cup_1}\n00:25:21 end {bottle_1}{contents_unknown}{unknown}\n00:25:23 start {cup_2}{contents_unknown}{unknown}\n00:25:27 end {person}{unknown}\n00:25:27 end {person}{standing_at}{counter}\n00:25:27 end {person}{holding}{cup_1}\n00:25:29 start {person}{not_visible}{unknown}\n[ongoing] {cup_1}{contents_unknown}{unknown} since 00:24:54 (36s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 00:25:23 (7s)\n[ongoing] {person}{not_visible}{unknown} since 00:25:29 (1s)"
+    },
+    {
+      "result": {
+        "t": 1796225132142,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"사람이 카운터 앞에서 컵을 들고 있다가 시야에서 사라졌고, 컵 두 개가 보인다.\", \"reasoning\": \"사람이 not_visible로 바뀌어 자리를 떠났으므로 상태는 unknown이고, 새 줄에 사람이 사라진 변화만 있어 트리거는 none이다.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "00:25:23 start {cup_2}{contents_unknown}{unknown}\n00:25:27 end {person}{unknown}\n00:25:27 end {person}{standing_at}{counter}\n00:25:27 end {person}{holding}{cup_1}\n00:25:29 start {person}{not_visible}{unknown}\n[ongoing] {cup_1}{contents_unknown}{unknown} since 00:24:54 (38s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 00:25:23 (9s)\n[ongoing] {person}{not_visible}{unknown} since 00:25:29 (3s)"
+    },
+    {
+      "result": {
+        "t": 1796225134177,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"사람이 컵을 들고 서 있다가 시야에서 사라졌고, 컵 두 개와 그릇이 보인다.\", \"reasoning\": \"사람이 not_visible로 바뀌어 보이지 않고 활동을 가릴 수 없어 unknown이며, 새 줄에 사람이 사라진 변화만 있어 트리거는 none이다.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "00:25:25 start {bowl_1}{contents_unknown}{unknown}\n00:25:27 end {person}{unknown}\n00:25:27 end {person}{standing_at}{counter}\n00:25:27 end {person}{holding}{cup_1}\n00:25:29 start {person}{not_visible}{unknown}\n[ongoing] {cup_1}{contents_unknown}{unknown} since 00:24:54 (40s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 00:25:25 (9s)\n[ongoing] {bowl_1}{contents_unknown}{unknown} since 00:25:25 (9s)\n[ongoing] {person}{not_visible}{unknown} since 00:25:29 (5s)"
+    }
+  ],
+  "happened": [
+    {
+      "t": 1796225097153,
+      "kind": "ignore",
+      "trigger": "person appeared",
+      "from": "idle"
+    },
+    {
+      "t": 1796225099198,
+      "kind": "ignore",
+      "trigger": "picked up cup",
+      "from": "idle"
+    },
+    {
+      "t": 1796225101304,
+      "kind": "ignore",
+      "trigger": "picked up cup",
+      "from": "idle"
+    },
+    {
+      "t": 1796225105437,
+      "kind": "ignore",
+      "trigger": "picked up cup",
+      "from": "idle"
+    },
+    {
+      "t": 1796225107469,
+      "kind": "ignore",
+      "trigger": "put down cup",
+      "from": "idle"
+    },
+    {
+      "t": 1796225109519,
+      "kind": "ignore",
+      "trigger": "poured into cup",
+      "from": "idle"
+    },
+    {
+      "t": 1796225111556,
+      "kind": "ignore",
+      "trigger": "poured into cup",
+      "from": "idle"
+    },
+    {
+      "t": 1796225115670,
+      "kind": "ignore",
+      "trigger": "drinking stopped",
+      "from": "idle"
+    },
+    {
+      "t": 1796225119820,
+      "kind": "ignore",
+      "trigger": "drinking stopped",
+      "from": "idle"
+    },
+    {
+      "t": 1796225121931,
+      "kind": "ignore",
+      "trigger": "drinking stopped",
+      "from": "idle"
+    },
+    {
+      "t": 1796225123975,
+      "kind": "ignore",
+      "trigger": "picked up cup",
+      "from": "idle"
+    },
+    {
+      "t": 1796225126078,
+      "kind": "ignore",
+      "trigger": "picked up cup",
+      "from": "idle"
+    },
+    {
+      "t": 1796225128095,
+      "kind": "ignore",
+      "trigger": "picked up cup",
+      "from": "idle"
+    }
+  ],
+  "night": {
+    "fsm": {
+      "states": [
+        {
+          "id": "drinking ongoing",
+          "timerSec": 15,
+          "next": [
+            {
+              "on": [
+                "put down cup"
+              ],
+              "to": "drinking ongoing",
+              "action": "Start_Timer"
+            },
+            {
+              "on": [
+                "picked up cup",
+                "poured into cup",
+                "drinking started"
+              ],
+              "to": "drinking ongoing",
+              "action": "Stop_Timer"
+            },
+            {
+              "on": [
+                "Timeout"
+              ],
+              "to": "drinking done",
+              "action": "clear cup"
+            }
+          ]
+        },
+        {
+          "id": "drinking done",
+          "next": [
+            {
+              "on": [
+                "picked up cup",
+                "drinking started"
+              ],
+              "to": "drinking ongoing"
+            }
+          ]
+        }
+      ]
+    },
+    "errors": [],
+    "tries": 1,
+    "kept": false
+  }
+}
