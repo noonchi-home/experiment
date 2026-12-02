@@ -1,0 +1,197 @@
+{
+  "states": [
+    "drinking ongoing",
+    "drinking done",
+    "eating ongoing",
+    "eating done",
+    "cooking ongoing",
+    "cooking done",
+    "washing_dishes ongoing",
+    "washing_dishes done",
+    "watching_tv ongoing",
+    "watching_tv done",
+    "using_phone ongoing",
+    "using_phone done",
+    "using_laptop ongoing",
+    "using_laptop done",
+    "reading ongoing",
+    "reading done",
+    "grooming ongoing",
+    "grooming done",
+    "resting ongoing",
+    "resting done"
+  ],
+  "cameraTriggers": [
+    {
+      "name": "person appeared",
+      "rule": "{person}{standing|sitting|lying}{…} starts right after {person}{left_seat|seat_out_of_view|not_visible}{…}"
+    },
+    {
+      "name": "left seat",
+      "rule": "{person}{left_seat}{…} starts"
+    },
+    {
+      "name": "sat down",
+      "rule": "{person}{sitting}{…} starts"
+    },
+    {
+      "name": "lay down on sofa",
+      "rule": "{person}{lying}{on_sofa} starts"
+    },
+    {
+      "name": "lay down on bed",
+      "rule": "{person}{lying}{on_bed} starts"
+    },
+    {
+      "name": "fall suspected",
+      "rule": "{person}{fall_suspected}{…} starts"
+    },
+    {
+      "name": "drinking started",
+      "rule": ""
+    },
+    {
+      "name": "drinking stopped",
+      "rule": ""
+    },
+    {
+      "name": "eating started",
+      "rule": ""
+    },
+    {
+      "name": "eating stopped",
+      "rule": ""
+    },
+    {
+      "name": "cooking started",
+      "rule": ""
+    },
+    {
+      "name": "cooking stopped",
+      "rule": ""
+    },
+    {
+      "name": "washing_dishes started",
+      "rule": ""
+    },
+    {
+      "name": "washing_dishes stopped",
+      "rule": ""
+    },
+    {
+      "name": "watching_tv started",
+      "rule": ""
+    },
+    {
+      "name": "watching_tv stopped",
+      "rule": ""
+    },
+    {
+      "name": "using_phone started",
+      "rule": ""
+    },
+    {
+      "name": "using_phone stopped",
+      "rule": ""
+    },
+    {
+      "name": "using_laptop started",
+      "rule": ""
+    },
+    {
+      "name": "using_laptop stopped",
+      "rule": ""
+    },
+    {
+      "name": "reading started",
+      "rule": ""
+    },
+    {
+      "name": "reading stopped",
+      "rule": ""
+    },
+    {
+      "name": "grooming started",
+      "rule": ""
+    },
+    {
+      "name": "grooming stopped",
+      "rule": ""
+    },
+    {
+      "name": "resting started",
+      "rule": ""
+    },
+    {
+      "name": "resting stopped",
+      "rule": ""
+    },
+    {
+      "name": "picked up cup",
+      "rule": "{person}{holding}{cup_N} starts"
+    },
+    {
+      "name": "put down cup",
+      "rule": "{person}{holding}{cup_N} ends and {cup_N}{…}{on_…} starts"
+    },
+    {
+      "name": "poured into cup",
+      "rule": "{person}{pouring_into}{cup_N} starts"
+    },
+    {
+      "name": "cup became empty",
+      "rule": "{cup_N}{empty}{…} starts"
+    },
+    {
+      "name": "put cup in sink",
+      "rule": "{cup_N}{…}{in_sink} starts"
+    },
+    {
+      "name": "stood at fridge",
+      "rule": "{person}{standing}{at_fridge} starts"
+    },
+    {
+      "name": "said it is hot",
+      "rule": "words like 덥다 or 더워"
+    },
+    {
+      "name": "asked for water",
+      "rule": "asks for water or says they are thirsty"
+    },
+    {
+      "name": "asked for beer",
+      "rule": "asks for beer"
+    },
+    {
+      "name": "called the robot",
+      "rule": "calls the robot (클로이드)"
+    },
+    {
+      "name": "other request",
+      "rule": "any other request"
+    }
+  ],
+  "applianceTriggers": [
+    "tv on",
+    "tv off",
+    "fridge opened",
+    "fridge closed",
+    "light on",
+    "light off",
+    "aircon on",
+    "aircon off"
+  ],
+  "actions": [
+    "clear cup",
+    "pour cola into cup",
+    "bring a glass of water",
+    "bring beer",
+    "clear beer can",
+    "turn on aircon",
+    "turn on tv",
+    "turn off tv",
+    "move laundry to dryer",
+    "ask the user",
+    "answer the call"
+  ]
+}

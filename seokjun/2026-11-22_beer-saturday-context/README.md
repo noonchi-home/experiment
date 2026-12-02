@@ -92,3 +92,9 @@ Each run folder under `runs/` holds what the runner wrote:
 | `copies/check-<day>.json` | Adoption-check results of a successful night |
 | `copies/old-marks-thinking-off/` | (`-e` only) timestamp finding with the model's thinking off, kept for comparison: it attached taking out the beer to "clear the can" |
 | `check-inputs.jsonl` | The candidate memories sent to the meaning check, kept even when rejected |
+
+## Re-evaluation (2026-12-03)
+
+- These runs used the branch `feat/context-rules`, where the chance threshold was lowered from 0.1% to 1% on 11-22 (commit 703e8087). noonchi `main` still uses 0.1%. The branch is not merged.
+- The activity-chunking step was removed only on this branch (11-26); `main` still has it.
+- The configuration changed between runs, and most runs stopped on errors, so the success rate of a real-AI night cannot be estimated from these 12 runs. Planned: three reruns with the fixed code under one setup.

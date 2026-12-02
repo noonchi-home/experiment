@@ -69,9 +69,9 @@ Robot rules after night 4
 
 | Folder / file | Contents |
 |---|---|
-| `runs/영상N/record.txt` (영상 = video) | Real-video transcript (English, reviewed and finalized by hand) |
-| `runs/영상N/record_ko.txt` | Korean reading copy of the same text |
-| `runs/영상N/scenario.json`, `tasks.json` | The prompt changes and task list used when transcribing the video |
+| `runs/videoN/record.txt` | Real-video transcript (English, reviewed and finalized by hand) |
+| `runs/videoN/record_ko.txt` | Korean reading copy of the same text |
+| `runs/videoN/scenario.json`, `tasks.json` | The prompt changes and task list used when transcribing the video |
 | `code/run_video_text.py` | Turns one video into text (calls the AI; costs money) |
 | `code/make_days.py` | Builds the daily logs (no cost) |
 | `code/make_chunks.py` | Groups daily logs into chunks (calls the AI; costs money) |

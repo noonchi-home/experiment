@@ -3,7 +3,7 @@
   "rule": "채점에만 쓴다. 어떤 AI 입력에도 넣지 않는다.",
   "seconds": "영상 시작부터 초. 기록 시각은 20:00:00 + 초 (예: 39초 = 20:00:39).",
   "videos": {
-    "영상1": {
+    "video1": {
       "file": "1.mp4",
       "length_seconds": 95.5,
       "sips": [
@@ -21,7 +21,7 @@
       "leave_view": 85,
       "back_without_glass": 89
     },
-    "영상2": {
+    "video2": {
       "file": "2.mp4",
       "length_seconds": 77.1,
       "sips": [
@@ -43,7 +43,7 @@
       "leave_view": 71,
       "back_without_glass": 74
     },
-    "영상3": {
+    "video3": {
       "file": "3.mp4",
       "length_seconds": 92.8,
       "sips": [
@@ -61,7 +61,7 @@
       "leave_view": 80,
       "back_without_glass": 84
     },
-    "영상4": {
+    "video4": {
       "file": "4.mp4",
       "length_seconds": 52.6,
       "sips": [

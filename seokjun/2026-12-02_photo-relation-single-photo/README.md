@@ -1,6 +1,6 @@
 # Can a vision model tell what a person is doing from a single photo? (2026-12-02)
 
-**Full report: [report.pdf](report.pdf)** (LaTeX source: `report.tex`)
+**Short report: [report-short.pdf](report-short.pdf)** (2 pages) · Full report: [report.pdf](report.pdf) (LaTeX sources: `report-short.tex`, `report.tex`)
 
 Our robot's photo AI writes a scene graph for every photo, such as `{person}{holding}{cup_2}`. We had to decide whether it may also write activity-level relations such as `{person}{drinking_from}{cup_2}` directly. That is only safe if one photo is enough to tell drinking apart from merely holding a drink or pouring. We ran five tests on five vision–language models, from Qwen3-VL-8B to GPT-5.5:
 

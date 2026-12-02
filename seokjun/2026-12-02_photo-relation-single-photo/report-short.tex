@@ -1,0 +1,110 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{booktabs,tabularx,array}
+\usepackage[table]{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{caption}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black}
+\setlist{itemsep=1pt,topsep=3pt}
+\newcommand{\rel}[1]{\texttt{#1}}
+\captionsetup{font=small,labelfont=bf}
+
+\title{\vspace{-1.2cm}Can a vision model tell what a person is doing from a single photo?\\[2pt]
+\large Five vision--language models, 115 hard photos (short report)}
+\author{Seokjun Park \quad (noonchi team)}
+\date{2 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.6cm}
+
+\section*{Conclusion}
+\textbf{One photo is enough to write ``drinking'' safely.} On 115 photos built to be confusing --- every activity paired with a photo of
+someone only \emph{holding} the same object --- all five models named the right activity in 76--82\% of photos. The error that matters most to
+the robot, writing ``drinking'' when the person is not drinking, happened 0--4 times per model, and pouring was never taken for drinking (50/50).
+Model size barely matters: the smallest model (Qwen3-VL-8B) and the largest (GPT-5.5) both scored 79\%.
+Based on this, \rel{drinking\_from} and \rel{looking\_at} were added to the robot's relation vocabulary
+(\href{https://github.com/noonchi-home/noonchi/pull/6}{noonchi PR \#6}).
+
+\section{Question}
+The robot's photo AI writes a scene graph for every photo, e.g.\ \rel{\{person\}\{holding\}\{cup\_2\}}. Should it write only what is literally
+visible (\rel{holding}, \rel{mouth\_on}) and leave ``is the person drinking?'' to a later reasoning step, or may it write \rel{drinking\_from} directly?
+The rule we set before testing: write the activity directly only if a \emph{single} photo separates drinking from holding a drink and from pouring,
+with very few false ``drinking'' answers.
+
+\section{Setup}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Models} (OpenRouter): Qwen3-VL-8B, Qwen3-VL-30B-A3B, Qwen3-VL-235B-A22B, GPT-5.4-mini, GPT-5.5. One photo per call, temperature 0.
+\item \textbf{Photos (Test 5):} 115 photos in 13 classes from V-COCO, Stanford 40 Actions, frames of our own home videos (pouring) and our own photos.
+Each activity has a near-miss class: drinking / holding a drink, eating / holding food, phone call / holding a phone, reading / holding a book,
+using a laptop / only looking at it; plus pouring, watching TV and just sitting.
+\item \textbf{Prompt:} ``Pick the one item from this list that best describes what the person in the center of this photo is doing right now: \ldots''
+Version A has no ``unknown'' option; version B adds it.
+\item \textbf{Fair scoring:} the plan and scoring rules were written down and reviewed before each run; the prompt never contains the answer;
+photos found mislabelled after the run were reported but not rescored.
+\item \textbf{Size:} five tests in total, 1{,}785 model calls, about 88 US cents.
+\end{itemize}
+
+\section{Results}
+\begin{center}\small
+\begin{tabular}{lcccc}
+\toprule
+Model & A: correct & B: correct & B: chose ``unknown'' & False ``drinking'' (A / B) \\
+\midrule
+Qwen3-VL-8B & 91/115 (79\%) & 94/115 (82\%) & 0 & 0 / 1 \\
+Qwen3-VL-30B-A3B & 88/115 (77\%) & 87/115 (76\%) & 1 & 4 / 2 \\
+Qwen3-VL-235B-A22B & 90/115 (78\%) & 90/115 (78\%) & 1 & 0 / 0 \\
+GPT-5.4-mini & 91/115 (79\%) & 90/115 (78\%) & 0 & 0 / 0 \\
+GPT-5.5 & 91/115 (79\%) & 93/115 (81\%) & 1 & 1 / 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar, width=0.78\linewidth, height=7.6cm, bar width=4.5pt,
+  xmin=0, xmax=100, xlabel={\small correct answers, all 5 models together (\%), version A},
+  symbolic y coords={just\_sitting,watching\_tv,looking\_at\_laptop,using\_laptop,holding\_book,reading,holding\_phone,talking\_on\_phone,holding\_food,eating,pouring,holding\_drink,drinking},
+  ytick=data, yticklabel style={font=\small\ttfamily}, xticklabel style={font=\small},
+  nodes near coords, nodes near coords style={font=\scriptsize}, point meta=explicit symbolic,
+  enlarge y limits=0.04]
+\addplot[fill=blue!45,draw=blue!60!black] coordinates {
+ (70,drinking) [35/50] (68,holding\_drink) [34/50] (100,pouring) [50/50] (82,eating) [41/50] (83,holding\_food) [29/35]
+ (86,talking\_on\_phone) [43/50] (87,holding\_phone) [26/30] (60,reading) [30/50] (53,holding\_book) [16/30]
+ (76,using\_laptop) [42/55] (64,looking\_at\_laptop) [16/25] (92,watching\_tv) [46/50] (86,just\_sitting) [43/50]
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Test 5, version A: share of correct answers per class.}
+\end{figure}
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{Models miss drinking rather than invent it.} 3 of 10 drinking photos were answered ``holding a drink''; the models read drinking narrowly as
+``cup at the mouth'', which is the safer direction for a robot.
+\item \textbf{``Unknown'' is not a safety valve.} It was chosen 3 times in 1{,}150 calls and did not reduce false ``drinking''.
+\item \textbf{Weak spots:} holding a book vs reading (53\%) and only looking at a laptop vs using it (64\%).
+\item \textbf{Many errors are label problems.} 8 photos whose public label was wrong or that showed two activities at once (e.g.\ on the phone while
+holding a bottle) account for 5--8 of each model's 24--27 errors.
+\item \textbf{Earlier tests agree.} Test 4 (116 public photos, 8 classes): 81--86\% on the 95 photos with clear labels, false ``drinking'' 0--3.
+Tests 1--3 (our own 4 photos): every model wrote drinking on both drinking photos; only the 8B model hallucinated when asked to list \emph{all} relations
+(``drinking'' with no cup in hand).
+\end{itemize}
+
+\section{Limitations and next step}
+\begin{itemize}[leftmargin=*]
+\item Tests 3--5 asked for \emph{one} label. The robot's real prompt asks for all relations at once --- the format in which the 8B model hallucinated.
+Next: run the real scene-graph prompt on the same 115 photos.
+\item One label cannot describe two activities at once (phone call while holding a bottle).
+\item Near-miss classes are small (5--7 photos). Public photos are mostly outdoor scenes; our robot sees a home through a hand-held phone.
+\item Each photo was asked once per model. Qwen3-VL-4B, the model planned for the robot, was not available.
+\end{itemize}
+
+\noindent\small Full report with every table, confusion matrix and per-photo example: \texttt{report.pdf} in this folder.
+Data: V-COCO (\url{https://github.com/s-gupta/v-coco}) on COCO 2014; Stanford 40 Actions. Images are not redistributed.
+
+\end{document}

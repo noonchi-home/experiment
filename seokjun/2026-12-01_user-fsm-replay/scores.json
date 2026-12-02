@@ -1,0 +1,1009 @@
+{
+  "scoredWith": "scoring.md (2026-12-03)",
+  "unmappedNames": [
+    "TV 보기 멈춤",
+    "TV 보기 시작",
+    "drinking stopped",
+    "picked up cup",
+    "poured into cup",
+    "put down cup",
+    "resting done",
+    "resting ongoing",
+    "turn on tv",
+    "watching_tv started",
+    "watching_tv stopped",
+    "냉장고 앞에 섬",
+    "마시기 멈춤",
+    "먹기 시작",
+    "물 한 잔 가져다주기",
+    "밥먹기 끝",
+    "밥먹기 중",
+    "사용자에게 물어보기",
+    "컵에 물 채워 주기",
+    "컵을 내려놓음",
+    "컵을 듦",
+    "컵이 비게 됨",
+    "휴대폰 쓰기 멈춤",
+    "휴대폰 쓰기 시작",
+    "휴대폰보기 끝",
+    "휴대폰보기 중"
+  ],
+  "results": [
+    {
+      "run": "1-water-two-days/a-first",
+      "days": [
+        {
+          "day": 1,
+          "wrongHelp": [],
+          "night": {
+            "answer": "FSM1",
+            "made": 14,
+            "answerArrows": 5,
+            "correct": 2,
+            "half": 1,
+            "precision": 0.14285714285714285,
+            "recall": 0.4,
+            "precisionNoRedundant": 0.15384615384615385,
+            "inventedHelp": [
+              "휴대폰보기 중 --컵을 듦 / 컵에 물 채워 주기--> drinking ongoing",
+              "drinking ongoing --컵을 듦 / 컵에 물 채워 주기--> drinking ongoing",
+              "drinking done --컵을 듦 / 컵에 물 채워 주기--> drinking ongoing"
+            ],
+            "inventedStates": [
+              "휴대폰보기 중",
+              "휴대폰보기 끝"
+            ],
+            "drinkTimerSec": 10,
+            "drinkTimer": "ok",
+            "tvTimerSec": null,
+            "tvTimer": null,
+            "missing": [
+              "drinking ongoing --left seat / Start_Timer--> drinking ongoing",
+              "drinking ongoing --sat down / Stop_Timer--> drinking ongoing",
+              "drinking ongoing --put cup in sink--> drinking done"
+            ]
+          }
+        },
+        {
+          "day": 2,
+          "wrongHelp": [
+            {
+              "sec": 17,
+              "action": "컵에 물 채워 주기",
+              "by": "컵을 듦"
+            }
+          ],
+          "night": {
+            "answer": "FSM1",
+            "made": 18,
+            "answerArrows": 5,
+            "correct": 2,
+            "half": 3,
+            "precision": 0.1111111111111111,
+            "recall": 0.4,
+            "precisionNoRedundant": 0.11764705882352941,
+            "inventedHelp": [
+              "휴대폰보기 중 --컵을 듦 / 컵에 물 채워 주기--> drinking ongoing",
+              "drinking ongoing --컵을 듦 / 컵에 물 채워 주기--> drinking ongoing",
+              "drinking done --컵을 듦 / 컵에 물 채워 주기--> drinking ongoing"
+            ],
+            "inventedStates": [
+              "휴대폰보기 중",
+              "휴대폰보기 끝"
+            ],
+            "drinkTimerSec": 10,
+            "drinkTimer": "wrong",
+            "tvTimerSec": null,
+            "tvTimer": null,
+            "missing": [
+              "drinking ongoing --left seat / Start_Timer--> drinking ongoing",
+              "drinking ongoing --sat down / Stop_Timer--> drinking ongoing",
+              "drinking ongoing --put cup in sink--> drinking done"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "run": "1-water-two-days/b-night-paper-prompt",
+      "days": [
+        {
+          "day": 1,
+          "wrongHelp": [],
+          "night": {
+            "answer": "FSM1",
+            "made": 5,
+            "answerArrows": 5,
+            "correct": 2,
+            "half": 0,
+            "precision": 0.4,
+            "recall": 0.4,
+            "precisionNoRedundant": 0.6666666666666666,
+            "inventedHelp": [],
+            "inventedStates": [],
+            "drinkTimerSec": 30,
+            "drinkTimer": "ok",
+            "tvTimerSec": null,
+            "tvTimer": null,
+            "missing": [
+              "drinking ongoing --left seat / Start_Timer--> drinking ongoing",
+              "drinking ongoing --sat down / Stop_Timer--> drinking ongoing",
+              "drinking ongoing --put cup in sink--> drinking done"
+            ]
+          }
+        },
+        {
+          "day": 2,
+          "wrongHelp": [],
+          "night": {
+            "answer": "FSM1",
+            "made": 6,
+            "answerArrows": 5,
+            "correct": 2,
+            "half": 0,
+            "precision": 0.3333333333333333,
+            "recall": 0.4,
+            "precisionNoRedundant": 0.5,
+            "inventedHelp": [
+              "drinking ongoing --컵이 비게 됨 / 컵에 물 채워 주기--> drinking ongoing"
+            ],
+            "inventedStates": [],
+            "drinkTimerSec": 30,
+            "drinkTimer": "ok",
+            "tvTimerSec": null,
+            "tvTimer": null,
+            "missing": [
+              "drinking ongoing --left seat / Start_Timer--> drinking ongoing",
+              "drinking ongoing --sat down / Stop_Timer--> drinking ongoing",
+              "drinking ongoing --put cup in sink--> drinking done"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "run": "1-water-two-days/c-new-line-mark",
+      "days": [
+        {
+          "day": 1,
+          "wrongHelp": [],
+          "night": {
+            "answer": "FSM1",
+            "made": 6,
+            "answerArrows": 5,
+            "correct": 5,
+            "half": 0,
+            "precision": 0.8333333333333334,
+            "recall": 1,
+            "precisionNoRedundant": 1,
+            "inventedHelp": [],
+            "inventedStates": [],
+            "drinkTimerSec": 30,
+            "drinkTimer": "ok",
+            "tvTimerSec": null,
+            "tvTimer": null,
+            "missing": []
+          }
+        },
+        {
+          "day": 2,
+          "wrongHelp": [],
+          "night": {
+            "answer": "FSM1",
+            "made": 9,
+            "answerArrows": 5,
+            "correct": 5,
+            "half": 0,
+            "precision": 0.5555555555555556,
+            "recall": 1,
+            "precisionNoRedundant": 0.8333333333333334,
+            "inventedHelp": [
+              "drinking ongoing --컵이 비게 됨 / 사용자에게 물어보기--> drinking ongoing"
+            ],
+            "inventedStates": [],
+            "drinkTimerSec": 30,
+            "drinkTimer": "ok",
+            "tvTimerSec": null,
+            "tvTimer": null,
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "run": "1-water-two-days/d-no-more-arrows",
+      "days": [
+        {
+          "day": 1,
+          "wrongHelp": [],
+          "night": {
+            "answer": "FSM1",
+            "made": 5,
+            "answerArrows": 5,
+            "correct": 2,
+            "half": 0,
+            "precision": 0.4,
+            "recall": 0.4,
+            "precisionNoRedundant": 0.5,
+            "inventedHelp": [
+              "drinking ongoing --컵이 비게 됨 / 물 한 잔 가져다주기--> drinking ongoing"
+            ],
+            "inventedStates": [],
+            "drinkTimerSec": 10,
+            "drinkTimer": "ok",
+            "tvTimerSec": null,
+            "tvTimer": null,
+            "missing": [
+              "drinking ongoing --left seat / Start_Timer--> drinking ongoing",
+              "drinking ongoing --sat down / Stop_Timer--> drinking ongoing",
+              "drinking ongoing --put cup in sink--> drinking done"
+            ]
+          }
+        },
+        {
+          "day": 2,
+          "wrongHelp": [],
+          "night": {
+            "answer": "FSM1",
+            "made": 7,
+            "answerArrows": 5,
+            "correct": 2,
+            "half": 0,
+            "precision": 0.2857142857142857,
+            "recall": 0.4,
+            "precisionNoRedundant": 0.4,
+            "inventedHelp": [
+              "drinking ongoing --컵이 비게 됨 / 물 한 잔 가져다주기--> drinking ongoing"
+            ],
+            "inventedStates": [],
+            "drinkTimerSec": 10,
+            "drinkTimer": "wrong",
+            "tvTimerSec": null,
+            "tvTimer": null,
+            "missing": [
+              "drinking ongoing --left seat / Start_Timer--> drinking ongoing",
+              "drinking ongoing --sat down / Stop_Timer--> drinking ongoing",
+              "drinking ongoing --put cup in sink--> drinking done"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "run": "1-water-two-days/e-day-paper-prompt-1",
+      "days": [
+        {
+          "day": 1,
+          "wrongHelp": [],
+          "night": {
+            "answer": "FSM1",
+            "made": 4,
+            "answerArrows": 5,
+            "correct": 4,
+            "half": 0,
+            "precision": 1,
+            "recall": 0.8,
+            "precisionNoRedundant": 1,
+            "inventedHelp": [],
+            "inventedStates": [],
+            "drinkTimerSec": 10,
+            "drinkTimer": "ok",
+            "tvTimerSec": null,
+            "tvTimer": null,
+            "missing": [
+              "drinking ongoing --put cup in sink--> drinking done"
+            ]
+          }
+        },
+        {
+          "day": 2,
+          "wrongHelp": [
+            {
+              "sec": 31,
+              "action": "clear cup",
+              "by": "상태 맞춤"
+            }
+          ],
+          "night": {
+            "answer": "FSM1",
+            "made": 6,
+            "answerArrows": 5,
+            "correct": 5,
+            "half": 0,
+            "precision": 0.8333333333333334,
+            "recall": 1,
+            "precisionNoRedundant": 0.8333333333333334,
+            "inventedHelp": [],
+            "inventedStates": [],
+            "drinkTimerSec": 30,
+            "drinkTimer": "ok",
+            "tvTimerSec": null,
+            "tvTimer": null,
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "run": "1-water-two-days/e-day-paper-prompt-2",
+      "days": [
+        {
+          "day": 1,
+          "wrongHelp": [],
+          "night": {
+            "answer": "FSM1",
+            "made": 3,
+            "answerArrows": 5,
+            "correct": 0,
+            "half": 0,
+            "precision": 0,
+            "recall": 0,
+            "precisionNoRedundant": 0,
+            "inventedHelp": [
+              "밥먹기 중 --컵이 비게 됨 / 물 한 잔 가져다주기--> 밥먹기 중"
+            ],
+            "inventedStates": [
+              "밥먹기 중",
+              "밥먹기 끝"
+            ],
+            "drinkTimerSec": null,
+            "drinkTimer": "no state",
+            "tvTimerSec": null,
+            "tvTimer": null,
+            "missing": [
+              "drinking ongoing --left seat / Start_Timer--> drinking ongoing",
+              "drinking ongoing --sat down / Stop_Timer--> drinking ongoing",
+              "drinking ongoing --put cup in sink--> drinking done",
+              "drinking ongoing --Timeout / clear cup--> drinking done",
+              "drinking done --drinking started--> drinking ongoing"
+            ]
+          }
+        },
+        {
+          "day": 2,
+          "wrongHelp": [],
+          "night": {
+            "answer": "FSM1",
+            "made": 5,
+            "answerArrows": 5,
+            "correct": 0,
+            "half": 0,
+            "precision": 0,
+            "recall": 0,
+            "precisionNoRedundant": 0,
+            "inventedHelp": [
+              "밥먹기 중 --컵이 비게 됨 / 물 한 잔 가져다주기--> 밥먹기 중"
+            ],
+            "inventedStates": [
+              "밥먹기 중",
+              "밥먹기 끝"
+            ],
+            "drinkTimerSec": null,
+            "drinkTimer": "no state",
+            "tvTimerSec": null,
+            "tvTimer": null,
+            "missing": [
+              "drinking ongoing --left seat / Start_Timer--> drinking ongoing",
+              "drinking ongoing --sat down / Stop_Timer--> drinking ongoing",
+              "drinking ongoing --put cup in sink--> drinking done",
+              "drinking ongoing --Timeout / clear cup--> drinking done",
+              "drinking done --drinking started--> drinking ongoing"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "run": "1-water-two-days/e-day-paper-prompt-3",
+      "days": [
+        {
+          "day": 1,
+          "wrongHelp": [],
+          "night": {
+            "answer": "FSM1",
+            "made": 6,
+            "answerArrows": 5,
+            "correct": 0,
+            "half": 0,
+            "precision": 0,
+            "recall": 0,
+            "precisionNoRedundant": 0,
+            "inventedHelp": [],
+            "inventedStates": [
+              "밥먹기 중",
+              "밥먹기 끝"
+            ],
+            "drinkTimerSec": null,
+            "drinkTimer": "no state",
+            "tvTimerSec": null,
+            "tvTimer": null,
+            "missing": [
+              "drinking ongoing --left seat / Start_Timer--> drinking ongoing",
+              "drinking ongoing --sat down / Stop_Timer--> drinking ongoing",
+              "drinking ongoing --put cup in sink--> drinking done",
+              "drinking ongoing --Timeout / clear cup--> drinking done",
+              "drinking done --drinking started--> drinking ongoing"
+            ]
+          }
+        },
+        {
+          "day": 2,
+          "wrongHelp": [
+            {
+              "sec": 27,
+              "action": "clear cup",
+              "by": "상태 맞춤"
+            }
+          ],
+          "night": {
+            "answer": "FSM1",
+            "made": 7,
+            "answerArrows": 5,
+            "correct": 0,
+            "half": 0,
+            "precision": 0,
+            "recall": 0,
+            "precisionNoRedundant": 0,
+            "inventedHelp": [],
+            "inventedStates": [
+              "밥먹기 중",
+              "밥먹기 끝"
+            ],
+            "drinkTimerSec": null,
+            "drinkTimer": "no state",
+            "tvTimerSec": null,
+            "tvTimer": null,
+            "missing": [
+              "drinking ongoing --left seat / Start_Timer--> drinking ongoing",
+              "drinking ongoing --sat down / Stop_Timer--> drinking ongoing",
+              "drinking ongoing --put cup in sink--> drinking done",
+              "drinking ongoing --Timeout / clear cup--> drinking done",
+              "drinking done --drinking started--> drinking ongoing"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "run": "2-five-days-old-text",
+      "days": [
+        {
+          "day": 1,
+          "wrongHelp": [],
+          "night": {
+            "answer": "FSM1",
+            "made": 5,
+            "answerArrows": 5,
+            "correct": 5,
+            "half": 0,
+            "precision": 1,
+            "recall": 1,
+            "precisionNoRedundant": 1,
+            "inventedHelp": [],
+            "inventedStates": [],
+            "drinkTimerSec": 10,
+            "drinkTimer": "ok",
+            "tvTimerSec": null,
+            "tvTimer": null,
+            "missing": []
+          }
+        },
+        {
+          "day": 2,
+          "wrongHelp": [],
+          "night": {
+            "answer": "FSM2",
+            "made": 7,
+            "answerArrows": 6,
+            "correct": 6,
+            "half": 0,
+            "precision": 0.8571428571428571,
+            "recall": 1,
+            "precisionNoRedundant": 0.8571428571428571,
+            "inventedHelp": [],
+            "inventedStates": [],
+            "drinkTimerSec": 10,
+            "drinkTimer": "wrong",
+            "tvTimerSec": null,
+            "tvTimer": null,
+            "missing": []
+          }
+        },
+        {
+          "day": 3,
+          "wrongHelp": [],
+          "night": {
+            "answer": "FSM3",
+            "made": 13,
+            "answerArrows": 12,
+            "correct": 7,
+            "half": 0,
+            "precision": 0.5384615384615384,
+            "recall": 0.5833333333333334,
+            "precisionNoRedundant": 0.5384615384615384,
+            "inventedHelp": [],
+            "inventedStates": [],
+            "drinkTimerSec": 10,
+            "drinkTimer": "wrong",
+            "tvTimerSec": null,
+            "tvTimer": "none",
+            "missing": [
+              "drinking done --tv on--> watching_tv ongoing",
+              "watching_tv ongoing --left seat / Start_Timer--> watching_tv ongoing",
+              "watching_tv ongoing --sat down / Stop_Timer--> watching_tv ongoing",
+              "watching_tv ongoing --Timeout / turn off tv--> watching_tv done",
+              "watching_tv done --tv on--> watching_tv ongoing"
+            ]
+          }
+        },
+        {
+          "day": 4,
+          "wrongHelp": [],
+          "night": {
+            "answer": "FSM3",
+            "made": 14,
+            "answerArrows": 12,
+            "correct": 7,
+            "half": 0,
+            "precision": 0.5,
+            "recall": 0.5833333333333334,
+            "precisionNoRedundant": 0.5,
+            "inventedHelp": [
+              "drinking ongoing --냉장고 앞에 섬 / 물 한 잔 가져다주기--> drinking ongoing"
+            ],
+            "inventedStates": [],
+            "drinkTimerSec": 10,
+            "drinkTimer": "wrong",
+            "tvTimerSec": null,
+            "tvTimer": "none",
+            "missing": [
+              "drinking done --tv on--> watching_tv ongoing",
+              "watching_tv ongoing --left seat / Start_Timer--> watching_tv ongoing",
+              "watching_tv ongoing --sat down / Stop_Timer--> watching_tv ongoing",
+              "watching_tv ongoing --Timeout / turn off tv--> watching_tv done",
+              "watching_tv done --tv on--> watching_tv ongoing"
+            ]
+          }
+        },
+        {
+          "day": 5,
+          "wrongHelp": [],
+          "night": {
+            "answer": "FSM3",
+            "made": 17,
+            "answerArrows": 12,
+            "correct": 7,
+            "half": 0,
+            "precision": 0.4117647058823529,
+            "recall": 0.5833333333333334,
+            "precisionNoRedundant": 0.4666666666666667,
+            "inventedHelp": [
+              "drinking ongoing --냉장고 앞에 섬 / 물 한 잔 가져다주기--> drinking ongoing"
+            ],
+            "inventedStates": [],
+            "drinkTimerSec": 10,
+            "drinkTimer": "wrong",
+            "tvTimerSec": null,
+            "tvTimer": "none",
+            "missing": [
+              "drinking done --tv on--> watching_tv ongoing",
+              "watching_tv ongoing --left seat / Start_Timer--> watching_tv ongoing",
+              "watching_tv ongoing --sat down / Stop_Timer--> watching_tv ongoing",
+              "watching_tv ongoing --Timeout / turn off tv--> watching_tv done",
+              "watching_tv done --tv on--> watching_tv ongoing"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "run": "3-five-days-scene-graph/ko-1",
+      "days": [
+        {
+          "day": 1,
+          "wrongHelp": [],
+          "night": {
+            "answer": "FSM1",
+            "made": 0,
+            "answerArrows": 5,
+            "correct": 0,
+            "half": 0,
+            "precision": null,
+            "recall": 0,
+            "precisionNoRedundant": null,
+            "inventedHelp": [],
+            "inventedStates": [],
+            "drinkTimerSec": null,
+            "drinkTimer": "no state",
+            "tvTimerSec": null,
+            "tvTimer": null,
+            "missing": [
+              "drinking ongoing --left seat / Start_Timer--> drinking ongoing",
+              "drinking ongoing --sat down / Stop_Timer--> drinking ongoing",
+              "drinking ongoing --put cup in sink--> drinking done",
+              "drinking ongoing --Timeout / clear cup--> drinking done",
+              "drinking done --drinking started--> drinking ongoing"
+            ]
+          }
+        },
+        {
+          "day": 2,
+          "wrongHelp": [],
+          "night": {
+            "answer": "FSM2",
+            "made": 8,
+            "answerArrows": 6,
+            "correct": 5,
+            "half": 0,
+            "precision": 0.625,
+            "recall": 0.8333333333333334,
+            "precisionNoRedundant": 0.8333333333333334,
+            "inventedHelp": [],
+            "inventedStates": [],
+            "drinkTimerSec": 30,
+            "drinkTimer": "ok",
+            "tvTimerSec": null,
+            "tvTimer": null,
+            "missing": [
+              "drinking ongoing --put cup in sink--> drinking done"
+            ]
+          }
+        },
+        {
+          "day": 3,
+          "wrongHelp": [],
+          "night": {
+            "answer": "FSM3",
+            "made": 18,
+            "answerArrows": 12,
+            "correct": 9,
+            "half": 0,
+            "precision": 0.5,
+            "recall": 0.75,
+            "precisionNoRedundant": 0.6,
+            "inventedHelp": [],
+            "inventedStates": [
+              "resting ongoing",
+              "resting done"
+            ],
+            "drinkTimerSec": 180,
+            "drinkTimer": "ok",
+            "tvTimerSec": 120,
+            "tvTimer": "ok",
+            "missing": [
+              "drinking ongoing --put cup in sink--> drinking done",
+              "drinking ongoing --person appeared / Stop_Timer--> drinking ongoing",
+              "drinking done --tv on--> watching_tv ongoing"
+            ]
+          }
+        },
+        {
+          "day": 4,
+          "wrongHelp": [],
+          "night": {
+            "answer": "FSM3",
+            "made": 16,
+            "answerArrows": 12,
+            "correct": 7,
+            "half": 1,
+            "precision": 0.4375,
+            "recall": 0.5833333333333334,
+            "precisionNoRedundant": 0.5,
+            "inventedHelp": [],
+            "inventedStates": [],
+            "drinkTimerSec": 30,
+            "drinkTimer": "ok",
+            "tvTimerSec": null,
+            "tvTimer": "none",
+            "missing": [
+              "drinking ongoing --put cup in sink--> drinking done",
+              "drinking done --tv on--> watching_tv ongoing",
+              "watching_tv ongoing --left seat / Start_Timer--> watching_tv ongoing",
+              "watching_tv ongoing --sat down / Stop_Timer--> watching_tv ongoing",
+              "watching_tv ongoing --Timeout / turn off tv--> watching_tv done"
+            ]
+          }
+        },
+        {
+          "day": 5,
+          "wrongHelp": [],
+          "night": {
+            "answer": "FSM3",
+            "made": 17,
+            "answerArrows": 12,
+            "correct": 7,
+            "half": 1,
+            "precision": 0.4117647058823529,
+            "recall": 0.5833333333333334,
+            "precisionNoRedundant": 0.4666666666666667,
+            "inventedHelp": [],
+            "inventedStates": [],
+            "drinkTimerSec": 30,
+            "drinkTimer": "ok",
+            "tvTimerSec": null,
+            "tvTimer": "none",
+            "missing": [
+              "drinking ongoing --put cup in sink--> drinking done",
+              "drinking done --tv on--> watching_tv ongoing",
+              "watching_tv ongoing --left seat / Start_Timer--> watching_tv ongoing",
+              "watching_tv ongoing --sat down / Stop_Timer--> watching_tv ongoing",
+              "watching_tv ongoing --Timeout / turn off tv--> watching_tv done"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "run": "3-five-days-scene-graph/ko-2",
+      "days": [
+        {
+          "day": 1,
+          "wrongHelp": [],
+          "night": {
+            "answer": "FSM1",
+            "made": 0,
+            "answerArrows": 5,
+            "correct": 0,
+            "half": 0,
+            "precision": null,
+            "recall": 0,
+            "precisionNoRedundant": null,
+            "inventedHelp": [],
+            "inventedStates": [],
+            "drinkTimerSec": null,
+            "drinkTimer": "no state",
+            "tvTimerSec": null,
+            "tvTimer": null,
+            "missing": [
+              "drinking ongoing --left seat / Start_Timer--> drinking ongoing",
+              "drinking ongoing --sat down / Stop_Timer--> drinking ongoing",
+              "drinking ongoing --put cup in sink--> drinking done",
+              "drinking ongoing --Timeout / clear cup--> drinking done",
+              "drinking done --drinking started--> drinking ongoing"
+            ]
+          }
+        },
+        {
+          "day": 2,
+          "wrongHelp": [],
+          "night": {
+            "answer": "FSM2",
+            "made": 7,
+            "answerArrows": 6,
+            "correct": 5,
+            "half": 0,
+            "precision": 0.7142857142857143,
+            "recall": 0.8333333333333334,
+            "precisionNoRedundant": 1,
+            "inventedHelp": [],
+            "inventedStates": [],
+            "drinkTimerSec": 25,
+            "drinkTimer": "ok",
+            "tvTimerSec": null,
+            "tvTimer": null,
+            "missing": [
+              "drinking ongoing --put cup in sink--> drinking done"
+            ]
+          }
+        },
+        {
+          "day": 3,
+          "wrongHelp": [],
+          "night": {
+            "answer": "FSM3",
+            "made": 16,
+            "answerArrows": 12,
+            "correct": 10,
+            "half": 0,
+            "precision": 0.625,
+            "recall": 0.8333333333333334,
+            "precisionNoRedundant": 0.8333333333333334,
+            "inventedHelp": [],
+            "inventedStates": [],
+            "drinkTimerSec": 25,
+            "drinkTimer": "ok",
+            "tvTimerSec": 60,
+            "tvTimer": "ok",
+            "missing": [
+              "drinking ongoing --put cup in sink--> drinking done",
+              "drinking done --tv on--> watching_tv ongoing"
+            ]
+          }
+        },
+        {
+          "day": 4,
+          "wrongHelp": [],
+          "night": {
+            "answer": "FSM3",
+            "made": 18,
+            "answerArrows": 12,
+            "correct": 10,
+            "half": 0,
+            "precision": 0.5555555555555556,
+            "recall": 0.8333333333333334,
+            "precisionNoRedundant": 0.7142857142857143,
+            "inventedHelp": [],
+            "inventedStates": [],
+            "drinkTimerSec": 25,
+            "drinkTimer": "ok",
+            "tvTimerSec": 60,
+            "tvTimer": "ok",
+            "missing": [
+              "drinking ongoing --put cup in sink--> drinking done",
+              "drinking done --tv on--> watching_tv ongoing"
+            ]
+          }
+        },
+        {
+          "day": 5,
+          "wrongHelp": [],
+          "night": {
+            "answer": "FSM3",
+            "made": 19,
+            "answerArrows": 12,
+            "correct": 10,
+            "half": 0,
+            "precision": 0.5263157894736842,
+            "recall": 0.8333333333333334,
+            "precisionNoRedundant": 0.6666666666666666,
+            "inventedHelp": [],
+            "inventedStates": [],
+            "drinkTimerSec": 25,
+            "drinkTimer": "ok",
+            "tvTimerSec": 60,
+            "tvTimer": "ok",
+            "missing": [
+              "drinking ongoing --put cup in sink--> drinking done",
+              "drinking done --tv on--> watching_tv ongoing"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "run": "3-five-days-scene-graph/en-1",
+      "days": [
+        {
+          "day": 1,
+          "wrongHelp": [],
+          "night": {
+            "answer": "FSM1",
+            "made": 0,
+            "answerArrows": 5,
+            "correct": 0,
+            "half": 0,
+            "precision": null,
+            "recall": 0,
+            "precisionNoRedundant": null,
+            "inventedHelp": [],
+            "inventedStates": [],
+            "drinkTimerSec": null,
+            "drinkTimer": "no state",
+            "tvTimerSec": null,
+            "tvTimer": null,
+            "missing": [
+              "drinking ongoing --left seat / Start_Timer--> drinking ongoing",
+              "drinking ongoing --sat down / Stop_Timer--> drinking ongoing",
+              "drinking ongoing --put cup in sink--> drinking done",
+              "drinking ongoing --Timeout / clear cup--> drinking done",
+              "drinking done --drinking started--> drinking ongoing"
+            ]
+          }
+        },
+        {
+          "day": 2,
+          "wrongHelp": [],
+          "night": {
+            "answer": "FSM2",
+            "made": 7,
+            "answerArrows": 6,
+            "correct": 4,
+            "half": 0,
+            "precision": 0.5714285714285714,
+            "recall": 0.6666666666666666,
+            "precisionNoRedundant": 0.8,
+            "inventedHelp": [],
+            "inventedStates": [],
+            "drinkTimerSec": 50,
+            "drinkTimer": "ok",
+            "tvTimerSec": null,
+            "tvTimer": null,
+            "missing": [
+              "drinking ongoing --put cup in sink--> drinking done",
+              "drinking ongoing --person appeared / Stop_Timer--> drinking ongoing"
+            ]
+          }
+        },
+        {
+          "day": 3,
+          "wrongHelp": [],
+          "night": {
+            "answer": "FSM3",
+            "made": 12,
+            "answerArrows": 12,
+            "correct": 6,
+            "half": 0,
+            "precision": 0.5,
+            "recall": 0.5,
+            "precisionNoRedundant": 0.6,
+            "inventedHelp": [
+              "watching_tv done --watching_tv started / turn on tv--> watching_tv ongoing"
+            ],
+            "inventedStates": [],
+            "drinkTimerSec": 50,
+            "drinkTimer": "ok",
+            "tvTimerSec": null,
+            "tvTimer": "none",
+            "missing": [
+              "drinking ongoing --put cup in sink--> drinking done",
+              "drinking ongoing --person appeared / Stop_Timer--> drinking ongoing",
+              "drinking done --tv on--> watching_tv ongoing",
+              "watching_tv ongoing --left seat / Start_Timer--> watching_tv ongoing",
+              "watching_tv ongoing --sat down / Stop_Timer--> watching_tv ongoing",
+              "watching_tv ongoing --Timeout / turn off tv--> watching_tv done"
+            ]
+          }
+        },
+        {
+          "day": 4,
+          "wrongHelp": [],
+          "night": {
+            "answer": "FSM3",
+            "made": 16,
+            "answerArrows": 12,
+            "correct": 6,
+            "half": 0,
+            "precision": 0.375,
+            "recall": 0.5,
+            "precisionNoRedundant": 0.46153846153846156,
+            "inventedHelp": [
+              "watching_tv done --watching_tv started / turn on tv--> watching_tv ongoing"
+            ],
+            "inventedStates": [],
+            "drinkTimerSec": 50,
+            "drinkTimer": "ok",
+            "tvTimerSec": null,
+            "tvTimer": "none",
+            "missing": [
+              "drinking ongoing --put cup in sink--> drinking done",
+              "drinking ongoing --person appeared / Stop_Timer--> drinking ongoing",
+              "drinking done --tv on--> watching_tv ongoing",
+              "watching_tv ongoing --left seat / Start_Timer--> watching_tv ongoing",
+              "watching_tv ongoing --sat down / Stop_Timer--> watching_tv ongoing",
+              "watching_tv ongoing --Timeout / turn off tv--> watching_tv done"
+            ]
+          }
+        },
+        {
+          "day": 5,
+          "wrongHelp": [],
+          "night": {
+            "answer": "FSM3",
+            "made": 17,
+            "answerArrows": 12,
+            "correct": 7,
+            "half": 0,
+            "precision": 0.4117647058823529,
+            "recall": 0.5833333333333334,
+            "precisionNoRedundant": 0.5,
+            "inventedHelp": [
+              "watching_tv done --watching_tv started / turn on tv--> watching_tv ongoing"
+            ],
+            "inventedStates": [],
+            "drinkTimerSec": 50,
+            "drinkTimer": "ok",
+            "tvTimerSec": null,
+            "tvTimer": "none",
+            "missing": [
+              "drinking ongoing --person appeared / Stop_Timer--> drinking ongoing",
+              "drinking done --tv on--> watching_tv ongoing",
+              "watching_tv ongoing --left seat / Start_Timer--> watching_tv ongoing",
+              "watching_tv ongoing --sat down / Stop_Timer--> watching_tv ongoing",
+              "watching_tv ongoing --Timeout / turn off tv--> watching_tv done"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

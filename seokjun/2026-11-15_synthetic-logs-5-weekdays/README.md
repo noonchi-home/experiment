@@ -58,9 +58,9 @@ I planted the same 13 cases as in the 7-day logs, with the following changes.
 | Folder | Contents |
 |---|---|
 | `data/` | The 5 daily logs (`day1.txt`–`day5.txt`) and the answer key (`answer_key.json`) |
-| `data_고치기전/` (before fixes), `data_중간판/` (intermediate version), `data_천장불/` (ceiling light) | Earlier versions kept while revising the logs |
+| `data-v1-before-fixes/`, `data-v2-intermediate/`, `data-v3-ceiling-light/` | Earlier versions kept while revising the logs |
 | `code/` | Building the logs and answer key (`make_records.py`; event sentence list `vocabulary.py`), running the nightly calculation with the answer key (`free_run.py`, `free_steps.py`), night scoring (`night_scoring.py`), day scoring (`day_scoring.py`), tests (`test_*.py`) |
-| `code/옛_밤코드_16시간/` (old night code, 16 hours) | A copy of the night-step code as of this point |
+| `code/old-night-code-16h/` | A copy of the night-step code as of this point |
 | `runs/free/` | Experiment 1 results and scoring results (`scoring/`) |
-| `runs/free_고치기전/` (before fixes), `runs/free_중간판/` (intermediate version) | Experiment 1 results run on earlier log versions |
+| `runs/free-v1-before-fixes/`, `runs/free-v2-intermediate/` | Experiment 1 results run on earlier log versions |
 | `runs/model/night-1/` | Experiment 2 first-night results (including the text sent to the AI and its replies) |

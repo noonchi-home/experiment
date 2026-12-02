@@ -1,0 +1,138 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{booktabs,tabularx,array}
+\usepackage[table]{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{caption}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black}
+\setlist{itemsep=1pt,topsep=3pt}
+\newcommand{\st}[1]{\texttt{#1}}
+\captionsetup{font=small,labelfont=bf}
+
+\title{\vspace{-1.2cm}Learning a person's routine as a state machine from home videos\\[2pt]
+\large Day and night LLM replay on five recorded videos (short report)}
+\author{Seokjun Park \quad (noonchi team)}
+\date{1--3 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.6cm}
+
+\section*{Conclusion}
+\textbf{With paper-style prompts and scene-graph judgment text, the robot gave no wrong help over five days, and the night LLM learned up to 10 of the 12
+arrows of the answer state machine and kept them to the end.} Moving the night prompt to the PAM paper's reflection prompt removed help the person
+never gave: the first prompt got 11--14\% of its arrows right and invented three help actions; after the fix, runs learned all five answer arrows of day 1.
+All numbers come from a scoring script whose criteria were fixed and reviewed before scoring.
+
+\section{System}
+The robot keeps a \emph{user FSM}: states of the person (\st{drinking ongoing}, \st{drinking done}, \st{watching\_tv ongoing}, \ldots) and arrows
+``trigger / robot action $\rightarrow$ next state''. A typical timer set is
+\st{left seat / Start\_Timer}, \st{sat down / Stop\_Timer}, and \st{Timeout / clear cup $\rightarrow$ drinking done}.
+\begin{itemize}[leftmargin=*]
+\item \textbf{Day:} every 2\,s an LLM reads the judgment text written by World State (scene-graph lines, e.g.\ \st{\{person\}}\allowbreak\st{\{mouth\_on\}}\allowbreak\st{\{cup\_2\}})
+and picks the current state and one trigger. The code follows the FSM and runs actions and timers. When the LLM names the same state twice in a row,
+the code aligns to it.
+\item \textbf{Night:} the LLM builds or revises the FSM from that day's record. A checker enforces 9 build rules; if the answer breaks a rule
+twice, the previous FSM is kept. The FSM carries into the next day.
+\item LLM: DeepSeek \st{deepseek-flash} (day: thinking off, temperature 0; night: thinking on, temperature 0.3).
+\end{itemize}
+
+\section{Benchmark}
+Five short home videos filmed by a team member are replayed as five days: (1) drinking water, (2) leaving and coming back, (3) TV, (4) drinking water 2,
+(5) sink. The answers were confirmed by the team before any scoring:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Day answer:} do nothing, on every day (the person always clears up themselves, and on day 2 returns after 15\,s).
+\item \textbf{Night answer:} FSM 1 after day 1 (5 arrows: timer set, cup into the sink, drinking again); FSM 2 after day 2 (adds
+\st{person appeared / Stop\_Timer}, drinking timer $>$15\,s); FSM 3 after day 3 (adds the TV side, 12 arrows); unchanged after days 4--5.
+\item \textbf{Scores:} \emph{wrong help} = any robot action; \emph{recall} = answer arrows learned; \emph{precision} = share of the night LLM's arrows that
+match the answer exactly (state, trigger, next state, action).
+\end{itemize}
+
+\section{Runs}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{lllX}
+\toprule
+Group & Runs & Judgment text & What changed \\
+\midrule
+1. water video as two days & 7 & old World State text & a: first code; b: night prompt from the PAM reflection prompt; c: mark only new lines; d: drop
+``when unsure, add more''; e-1..3: day prompt from the PAM predictor prompt, same setup three times \\
+2. five days & 1 & single-photo fact text & alignment bug fixed \\
+3. five days & 3 & interim scene-graph text & Korean prompt twice (ko-1, ko-2), English once (en-1) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Results}
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.62\linewidth, height=5.4cm, xmin=0.8, xmax=5.2, ymin=-5, ymax=105, xtick={1,2,3,4,5},
+  xlabel={\small day}, ylabel={\small recall (\%)}, legend style={font=\scriptsize, at={(1.03,0.5)}, anchor=west}, grid=major, grid style={gray!25},
+  tick label style={font=\small}]
+\addplot[mark=square*, black] coordinates {(1,100) (2,100) (3,58) (4,58) (5,58)};
+\addplot[mark=*, blue!70!black] coordinates {(1,0) (2,83) (3,75) (4,58) (5,58)};
+\addplot[mark=*, blue!40, thick] coordinates {(1,0) (2,83) (3,83) (4,83) (5,83)};
+\addplot[mark=triangle*, orange!80!black] coordinates {(1,0) (2,67) (3,50) (4,50) (5,58)};
+\legend{2. old text, 3. ko-1, 3. ko-2, 3. en-1}
+\end{axis}
+\end{tikzpicture}
+\caption{Five-day runs: share of the day's answer arrows learned by the night LLM. Wrong help was 0 in every run.}
+\end{figure}
+
+\begin{center}\small
+\begin{tabular}{lccccl}
+\toprule
+Five-day run & Recall day 2 & Recall day 5 & Precision day 5 & Wrong help & Timers \\
+\midrule
+2. old text & 100\% & 58\% & 41\% & 0 & drinking 10\,s (too short), no TV timer \\
+3. ko-1 & 83\% & 58\% & 41\% & 0 & drinking 30\,s; TV timer only on day 3 \\
+3. ko-2 & 83\% & 83\% & 53\% & 0 & drinking 25\,s, TV 60\,s (both right) \\
+3. en-1 & 67\% & 58\% & 41\% & 0 & drinking 50\,s, no TV timer \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}\small
+\begin{tabular}{lcccl}
+\toprule
+Water video as two days & Recall (day 1 $\rightarrow$ 2) & Precision & Made-up help arrows & Wrong help \\
+\midrule
+a. first code & 40\% $\rightarrow$ 40\% & 14\% $\rightarrow$ 11\% & 3 $\rightarrow$ 3 & ``refill the cup'' \\
+b. night paper prompt & 40\% $\rightarrow$ 40\% & 40\% $\rightarrow$ 33\% & 0 $\rightarrow$ 1 & 0 \\
+c. mark new lines & 100\% $\rightarrow$ 100\% & 83\% $\rightarrow$ 56\% & 0 $\rightarrow$ 1 & 0 \\
+d. no ``add more'' & 40\% $\rightarrow$ 40\% & 40\% $\rightarrow$ 29\% & 1 $\rightarrow$ 1 & 0 \\
+e-1. day paper prompt & 80\% $\rightarrow$ 100\% & 100\% $\rightarrow$ 83\% & 0 $\rightarrow$ 0 & ``clear the cup'' (bug) \\
+e-2. same setup & 0\% $\rightarrow$ 0\% & 0\% $\rightarrow$ 0\% & 1 $\rightarrow$ 1 & 0 (took ``eating'') \\
+e-3. same setup & 0\% $\rightarrow$ 0\% & 0\% $\rightarrow$ 0\% & 0 $\rightarrow$ 0 & ``clear the cup'' (bug) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{The night prompt matters most.} The first prompt filled the FSM with arrows the person never showed (14 arrows, 3 invented help actions,
+and the robot acted one out). The paper's reflection prompt cut the FSM to 3--6 arrows; with the day prompt also from the paper, run e-1 learned the
+whole of FSM 1.
+\item \textbf{Two ``clear the cup'' actions were a code bug, not learning.} When the day LLM's state was aligned, the code took the
+\st{Timeout / clear cup} arrow while the person was still holding the cup. Aligning now never takes a timeout arrow; groups 2 and 3 ran with the fix.
+\item \textbf{Scene-graph text, Korean:} both runs learned on day 2 that the person returns (\st{person appeared / Stop\_Timer}) and set a timer
+longer than 15\,s, which is exactly the answer for day 2. The English run did not learn the return.
+\end{itemize}
+
+\section{What to fix and limitations}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Variance.} Of three identical runs (e-1..3), two took the activity for ``eating'' and learned nothing; ko-1 and ko-2 end at 58\% and 83\%.
+Every setup needs at least three runs before comparing prompts or languages.
+\item \textbf{Extra arrows.} On days 3--5 only 41--63\% of the arrows are right; many add triggers the answer does not have (``picked up cup / Stop\_Timer'').
+\item \textbf{Day 1 of the scene-graph text is empty} in all three runs: that day's text has no \st{mouth\_on} line, so drinking was never seen.
+\item \textbf{The benchmark only measures restraint.} The day answer is ``do nothing'' in all five videos, so a robot that never acts scores perfectly
+by day. Videos where the robot should help are needed to measure missed help.
+\item Five videos of about one minute each; one person; answers set by one team member. The code commit of each run was not recorded.
+\end{itemize}
+
+\noindent\small Records, scoring criteria (\texttt{scoring.md}), scoring script (\texttt{score.mjs}) and all scores (\texttt{scores.md}) are in this folder.
+Code: \href{https://github.com/noonchi-home/noonchi/pull/7}{noonchi PR \#7}, \href{https://github.com/noonchi-home/noonchi/pull/8}{\#8}.
+
+\end{document}

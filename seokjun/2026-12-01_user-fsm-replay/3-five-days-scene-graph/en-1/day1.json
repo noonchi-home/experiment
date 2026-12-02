@@ -1,0 +1,229 @@
+{
+  "input": "kw-water.graph2.keywords.jsonl",
+  "lang": "en",
+  "picked": [
+    {
+      "result": {
+        "t": 1796178012841,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person is visible but no objects or relations are shown, so the activity cannot be determined.\", \"reasoning\": \"Only a person-visible line appeared with no relation or object lines, so the state is unknown and no trigger matches.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:20:10 start {person}{visible}{unknown}\n[ongoing] {person}{visible}{unknown} since 11:20:10 (2s)"
+    },
+    {
+      "result": {
+        "t": 1796178014861,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person is standing in an unknown location; the visible marker appeared and then ended.\", \"reasoning\": \"The person is visible and standing but no object relations or activity cues are shown, so the activity cannot be determined; the only new change is the person standing, which matches no specific trigger, so none.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:20:09 start {person}{standing}{unknown}\n11:20:10 start {person}{visible}{unknown}\n11:20:12 end {person}{visible}{unknown}\n[ongoing] {person}{standing}{unknown} since 11:20:09 (5s)"
+    },
+    {
+      "result": {
+        "t": 1796178016957,
+        "trigger": "person appeared"
+      },
+      "raw": "{\"observation\": \"The person is standing in an unknown location, visible only briefly before the visibility line ended.\", \"reasoning\": \"The person is standing but no object relations or activity cues are shown, so the activity cannot be determined and the only new change is the person appearing standing.\", \"state\": \"unknown\", \"trigger\": \"person appeared\"}",
+      "rejected": [],
+      "text": "11:20:09 start {person}{standing}{unknown}\n11:20:10 start {person}{visible}{unknown}\n11:20:12 end {person}{visible}{unknown}\n[ongoing] {person}{standing}{unknown} since 11:20:09 (7s)"
+    },
+    {
+      "result": {
+        "t": 1796178018963,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person is standing in an unknown location, visible only briefly before the visibility line ended.\", \"reasoning\": \"The person is standing but no object relations or activity cues are shown, so the activity cannot be determined; the only new change is the person appearing/standing, which does not match a specific trigger, so none.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:20:09 start {person}{standing}{unknown}\n11:20:10 start {person}{visible}{unknown}\n11:20:12 end {person}{visible}{unknown}\n[ongoing] {person}{standing}{unknown} since 11:20:09 (9s)"
+    },
+    {
+      "result": {
+        "t": 1796178021020,
+        "trigger": "sat down"
+      },
+      "raw": "{\"observation\": \"The person is now sitting, and a cup with unknown contents sits on the table.\", \"reasoning\": \"The new line shows the person sitting starting at 11:20:16, so I pick sat down as the trigger and the activity is not clear, so unknown.\", \"state\": \"unknown\", \"trigger\": \"sat down\"}",
+      "rejected": [],
+      "text": "11:20:12 end {person}{visible}{unknown}\n11:20:16 start {person}{sitting}{unknown}\n11:20:16 start {cup_1}{contents_unknown}{on_table}\n11:20:18 end {person}{standing}{unknown}\n[ongoing] {person}{sitting}{unknown} since 11:20:16 (5s)\n[ongoing] {cup_1}{contents_unknown}{on_table} since 11:20:16 (5s)"
+    },
+    {
+      "result": {
+        "t": 1796178023057,
+        "trigger": "sat down"
+      },
+      "raw": "{\"observation\": \"The person is sitting in an unknown place, and a cup with unknown contents is on the table.\", \"reasoning\": \"The person is sitting but no relation lines show any activity, so the state is unknown; the only new change is the person sitting down, giving the trigger sat down.\", \"state\": \"unknown\", \"trigger\": \"sat down\"}",
+      "rejected": [],
+      "text": "11:20:16 start {person}{sitting}{unknown}\n11:20:16 start {cup_1}{contents_unknown}{on_table}\n11:20:18 end {person}{standing}{unknown}\n[ongoing] {person}{sitting}{unknown} since 11:20:16 (7s)\n[ongoing] {cup_1}{contents_unknown}{on_table} since 11:20:16 (7s)"
+    },
+    {
+      "result": {
+        "t": 1796178025102,
+        "trigger": "sat down"
+      },
+      "raw": "{\"observation\": \"The person is sitting in an unknown location with a cup of unknown contents on the table nearby.\", \"reasoning\": \"The person is sitting but no relation lines show drinking, eating, or any other activity, so the activity cannot be determined; the new line shows the person sat down.\", \"state\": \"unknown\", \"trigger\": \"sat down\"}",
+      "rejected": [],
+      "text": "11:20:16 start {person}{sitting}{unknown}\n11:20:16 start {cup_1}{contents_unknown}{on_table}\n11:20:18 end {person}{standing}{unknown}\n[ongoing] {person}{sitting}{unknown} since 11:20:16 (9s)\n[ongoing] {cup_1}{contents_unknown}{on_table} since 11:20:16 (9s)"
+    },
+    {
+      "result": {
+        "t": 1796178027152,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person is visible but no longer sitting or standing, and cup_1 sits on the table with unknown contents.\", \"reasoning\": \"The person's sitting and standing lines ended and only {person}{visible}{unknown} remains, so the activity cannot be determined and no matching trigger change is shown.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:20:18 end {person}{standing}{unknown}\n11:20:25 end {person}{sitting}{unknown}\n[ongoing] {person}{visible}{unknown} since 11:20:10 (16s)\n[ongoing] {cup_1}{contents_unknown}{on_table} since 11:20:16 (11s)"
+    },
+    {
+      "result": {
+        "t": 1796178029170,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person is visible but their posture and place are unknown, and cup_1 sits on the table with unknown contents; the earlier sitting line ended.\", \"reasoning\": \"The person is visible but the observation shows no relation or activity lines, so the activity cannot be determined; the only new change is the sitting line ending, which matches no trigger.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:20:25 end {person}{sitting}{unknown}\n[ongoing] {person}{visible}{unknown} since 11:20:10 (18s)\n[ongoing] {cup_1}{contents_unknown}{on_table} since 11:20:16 (13s)"
+    },
+    {
+      "result": {
+        "t": 1796178031287,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person is visible but their posture is unclear, and a bottle and cup sit on the table.\", \"reasoning\": \"The person's sitting line ended and no clear activity or relation lines appear, so the state is unknown and no trigger matches the new lines.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:20:22 start {bottle_2}{contents_unknown}{on_table}\n11:20:25 end {person}{sitting}{unknown}\n[ongoing] {person}{visible}{unknown} since 11:20:10 (20s)\n[ongoing] {cup_1}{contents_unknown}{on_table} since 11:20:16 (15s)\n[ongoing] {bottle_2}{contents_unknown}{on_table} since 11:20:22 (9s)"
+    },
+    {
+      "result": {
+        "t": 1796178033354,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person stood up from sitting and is now standing, with a cup and bottle on the table.\", \"reasoning\": \"The person transitioned from sitting to standing, so I pick the standing state and the trigger is the person appearing/standing up, though no exact trigger matches, so none.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:20:25 end {person}{sitting}{unknown}\n11:20:30 start {person}{standing}{unknown}\n11:20:31 end {person}{visible}{unknown}\n[ongoing] {cup_1}{contents_unknown}{on_table} since 11:20:16 (17s)\n[ongoing] {bottle_2}{contents_unknown}{on_table} since 11:20:22 (11s)\n[ongoing] {person}{standing}{unknown} since 11:20:30 (3s)"
+    },
+    {
+      "result": {
+        "t": 1796178035390,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person is standing in an unknown location, with a cup and bottle on the table nearby.\", \"reasoning\": \"The person is visible and standing but no relation lines show any activity, so the state is unknown and no matching trigger change occurred.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:20:30 start {person}{standing}{unknown}\n11:20:31 end {person}{visible}{unknown}\n[ongoing] {cup_1}{contents_unknown}{on_table} since 11:20:16 (19s)\n[ongoing] {bottle_2}{contents_unknown}{on_table} since 11:20:22 (13s)\n[ongoing] {person}{standing}{unknown} since 11:20:30 (5s)"
+    },
+    {
+      "result": {
+        "t": 1796178037451,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person is standing in an unknown location, with a cup and bottle on the table; the person's earlier visible line ended.\", \"reasoning\": \"The person is visible and standing but no relation or object interaction shows any activity, so the state is unknown and no trigger change matches.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:20:30 start {person}{standing}{unknown}\n11:20:31 end {person}{visible}{unknown}\n[ongoing] {cup_1}{contents_unknown}{on_table} since 11:20:16 (21s)\n[ongoing] {bottle_2}{contents_unknown}{on_table} since 11:20:22 (15s)\n[ongoing] {person}{standing}{unknown} since 11:20:30 (7s)"
+    },
+    {
+      "result": {
+        "t": 1796178039505,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person is standing in an unknown location, with a cup and bottle on the table; the person's earlier visible line ended.\", \"reasoning\": \"The person is visible and standing but no relation or object interaction shows any activity, so the state is unknown and no trigger change matches beyond the person standing.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:20:30 start {person}{standing}{unknown}\n11:20:31 end {person}{visible}{unknown}\n[ongoing] {cup_1}{contents_unknown}{on_table} since 11:20:16 (23s)\n[ongoing] {bottle_2}{contents_unknown}{on_table} since 11:20:22 (17s)\n[ongoing] {person}{standing}{unknown} since 11:20:30 (9s)"
+    },
+    {
+      "result": {
+        "t": 1796178041552,
+        "trigger": "left seat"
+      },
+      "raw": "{\"observation\": \"The person is no longer in view; the seat is empty, and a cup and bottle remain on the table.\", \"reasoning\": \"The person's standing line ended and a left_seat line started, so the person left the seat and is not visible, making the activity unknown.\", \"state\": \"unknown\", \"trigger\": \"left seat\"}",
+      "rejected": [],
+      "text": "11:20:39 end {person}{standing}{unknown}\n11:20:39 start {person}{left_seat}{unknown}\n[ongoing] {cup_1}{contents_unknown}{on_table} since 11:20:16 (25s)\n[ongoing] {bottle_2}{contents_unknown}{on_table} since 11:20:22 (19s)\n[ongoing] {person}{left_seat}{unknown} since 11:20:39 (2s)"
+    },
+    {
+      "result": {
+        "t": 1796178043561,
+        "trigger": "person appeared"
+      },
+      "raw": "{\"observation\": \"The person left the seat briefly and is now standing in an unknown location, with a cup and bottle on the table.\", \"reasoning\": \"The person's standing line restarted after the left_seat line ended, so the person appeared again, but no activity is visible to determine a state.\", \"state\": \"unknown\", \"trigger\": \"person appeared\"}",
+      "rejected": [],
+      "text": "11:20:39 end {person}{standing}{unknown}\n11:20:39 start {person}{left_seat}{unknown}\n11:20:41 end {person}{left_seat}{unknown}\n[ongoing] {cup_1}{contents_unknown}{on_table} since 11:20:16 (27s)\n[ongoing] {bottle_2}{contents_unknown}{on_table} since 11:20:22 (21s)\n[ongoing] {person}{standing}{unknown} since 11:20:30 (13s)"
+    },
+    {
+      "result": {
+        "t": 1796178045595,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person is standing in an unknown location; the bottle_2 is no longer on the table and its location is unknown, while cup_1 remains on the table.\", \"reasoning\": \"The person is visible and standing but no relation or object-handling lines show any activity, so the state is unknown; the only new line is bottle_2 leaving the table, which matches no trigger, so none.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:20:39 end {person}{standing}{unknown}\n11:20:39 start {person}{left_seat}{unknown}\n11:20:41 end {person}{left_seat}{unknown}\n11:20:43 end {bottle_2}{contents_unknown}{on_table}\n[ongoing] {cup_1}{contents_unknown}{on_table} since 11:20:16 (29s)\n[ongoing] {bottle_2}{contents_unknown}{unknown} since 11:20:22 (23s)\n[ongoing] {person}{standing}{unknown} since 11:20:30 (15s)"
+    },
+    {
+      "result": {
+        "t": 1796178047661,
+        "trigger": "left seat"
+      },
+      "raw": "{\"observation\": \"The person left the seat and is now not visible, with a bottle on the counter and a cup on the table.\", \"reasoning\": \"The person went from left_seat to not_visible, so the person is out of view and the activity cannot be determined, giving state unknown and trigger left seat.\", \"state\": \"unknown\", \"trigger\": \"left seat\"}",
+      "rejected": [],
+      "text": "11:20:39 end {person}{standing}{unknown}\n11:20:39 start {person}{left_seat}{unknown}\n11:20:40 start {bottle_2}{contents_unknown}{on_counter}\n11:20:41 end {person}{left_seat}{unknown}\n11:20:43 end {bottle_2}{contents_unknown}{on_table}\n11:20:45 end {person}{standing}{unknown}\n11:20:45 end {bottle_2}{contents_unknown}{unknown}\n11:20:46 start {person}{not_visible}{unknown}\n[ongoing] {cup_1}{contents_unknown}{on_table} since 11:20:16 (32s)\n[ongoing] {bottle_2}{contents_unknown}{on_counter} since 11:20:40 (7s)\n[ongoing] {person}{not_visible}{unknown} since 11:20:46 (1s)"
+    },
+    {
+      "result": {
+        "t": 1796178049675,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person is no longer visible, and a bottle sits on the counter while a cup remains on the table.\", \"reasoning\": \"The person's line changed to {person}{not_visible}{unknown} and no activity relations are shown, so the state is unknown and the trigger is none.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:20:39 start {person}{left_seat}{unknown}\n11:20:40 start {bottle_2}{contents_unknown}{on_counter}\n11:20:41 end {person}{left_seat}{unknown}\n11:20:43 end {bottle_2}{contents_unknown}{on_table}\n11:20:45 end {person}{standing}{unknown}\n11:20:45 end {bottle_2}{contents_unknown}{unknown}\n11:20:46 start {person}{not_visible}{unknown}\n[ongoing] {cup_1}{contents_unknown}{on_table} since 11:20:16 (34s)\n[ongoing] {bottle_2}{contents_unknown}{on_counter} since 11:20:40 (9s)\n[ongoing] {person}{not_visible}{unknown} since 11:20:46 (3s)"
+    }
+  ],
+  "happened": [
+    {
+      "t": 1796178016957,
+      "kind": "ignore",
+      "trigger": "person appeared",
+      "from": "idle"
+    },
+    {
+      "t": 1796178021020,
+      "kind": "ignore",
+      "trigger": "sat down",
+      "from": "idle"
+    },
+    {
+      "t": 1796178023057,
+      "kind": "ignore",
+      "trigger": "sat down",
+      "from": "idle"
+    },
+    {
+      "t": 1796178025102,
+      "kind": "ignore",
+      "trigger": "sat down",
+      "from": "idle"
+    },
+    {
+      "t": 1796178041552,
+      "kind": "ignore",
+      "trigger": "left seat",
+      "from": "idle"
+    },
+    {
+      "t": 1796178043561,
+      "kind": "ignore",
+      "trigger": "person appeared",
+      "from": "idle"
+    },
+    {
+      "t": 1796178047661,
+      "kind": "ignore",
+      "trigger": "left seat",
+      "from": "idle"
+    }
+  ],
+  "night": {
+    "fsm": {
+      "states": []
+    },
+    "errors": [],
+    "tries": 1,
+    "kept": false
+  }
+}

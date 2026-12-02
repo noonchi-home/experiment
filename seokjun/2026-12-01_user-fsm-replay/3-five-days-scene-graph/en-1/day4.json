@@ -1,0 +1,471 @@
+{
+  "input": "kw-water2.graph2.keywords.jsonl",
+  "lang": "en",
+  "picked": [
+    {
+      "result": {
+        "t": 1796178208279,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person is not visible in the camera view.\", \"reasoning\": \"The only line is {person}{not_visible}{unknown}, so the activity cannot be determined and no trigger change matches.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:23:26 start {person}{not_visible}{unknown}\n[ongoing] {person}{not_visible}{unknown} since 11:23:26 (1s)"
+    },
+    {
+      "result": {
+        "t": 1796178210409,
+        "trigger": "person appeared"
+      },
+      "raw": "{\"observation\": \"The person has just become visible again in an unknown location, with no objects or relations shown.\", \"reasoning\": \"The person transitioned from not_visible to visible, which matches the 'person appeared' trigger, but the observation shows no activity relations so the state is unknown.\", \"state\": \"unknown\", \"trigger\": \"person appeared\"}",
+      "rejected": [],
+      "text": "11:23:26 start {person}{not_visible}{unknown}\n11:23:28 end {person}{not_visible}{unknown}\n11:23:28 start {person}{visible}{unknown}\n[ongoing] {person}{visible}{unknown} since 11:23:28 (2s)"
+    },
+    {
+      "result": {
+        "t": 1796178212555,
+        "trigger": "person appeared"
+      },
+      "raw": "{\"observation\": \"The person is now visible in an unknown location, having just appeared after being out of view.\", \"reasoning\": \"The person transitioned from not_visible to visible, so the state is unclear and the trigger is person appeared.\", \"state\": \"unknown\", \"trigger\": \"person appeared\"}",
+      "rejected": [],
+      "text": "11:23:26 start {person}{not_visible}{unknown}\n11:23:28 end {person}{not_visible}{unknown}\n11:23:28 start {person}{visible}{unknown}\n[ongoing] {person}{visible}{unknown} since 11:23:28 (4s)"
+    },
+    {
+      "result": {
+        "t": 1796178214581,
+        "trigger": "person appeared"
+      },
+      "raw": "{\"observation\": \"The person appeared standing in an unknown location and is now visible, with no objects being handled.\", \"reasoning\": \"The person transitioned from not_visible to standing/visible, so the state is unknown (no activity evident) and the trigger is person appeared.\", \"state\": \"unknown\", \"trigger\": \"person appeared\"}",
+      "rejected": [],
+      "text": "11:23:26 start {person}{not_visible}{unknown}\n11:23:27 start {person}{standing}{unknown}\n11:23:28 end {person}{not_visible}{unknown}\n11:23:28 start {person}{visible}{unknown}\n11:23:32 end {person}{visible}{unknown}\n[ongoing] {person}{standing}{unknown} since 11:23:27 (7s)"
+    },
+    {
+      "result": {
+        "t": 1796178216659,
+        "trigger": "person appeared"
+      },
+      "raw": "{\"observation\": \"The person appeared standing in an unknown location and remains standing, with no objects or relations visible.\", \"reasoning\": \"The person became visible standing after being not_visible, so the state is unclear (unknown) and the matching trigger is person appeared.\", \"state\": \"unknown\", \"trigger\": \"person appeared\"}",
+      "rejected": [],
+      "text": "11:23:26 start {person}{not_visible}{unknown}\n11:23:27 start {person}{standing}{unknown}\n11:23:28 end {person}{not_visible}{unknown}\n11:23:28 start {person}{visible}{unknown}\n11:23:32 end {person}{visible}{unknown}\n[ongoing] {person}{standing}{unknown} since 11:23:27 (10s)"
+    },
+    {
+      "result": {
+        "t": 1796178218755,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person is standing in an unknown location, and the earlier visible-person line ended.\", \"reasoning\": \"The person is visible and standing, but no relation or object lines show any activity, so the state is unknown and no new trigger line matches.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:23:32 end {person}{visible}{unknown}\n[ongoing] {person}{standing}{unknown} since 11:23:27 (12s)"
+    },
+    {
+      "result": {
+        "t": 1796178220827,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person is no longer visible in the camera view; the standing and visible person lines ended.\", \"reasoning\": \"The person's standing line ended and only a visible/unknown line remains, so the activity cannot be determined and no matching trigger change is shown.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:23:32 end {person}{visible}{unknown}\n11:23:38 end {person}{standing}{unknown}\n[ongoing] {person}{visible}{unknown} since 11:23:28 (12s)"
+    },
+    {
+      "result": {
+        "t": 1796178222876,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person is visible but their posture is unclear, and cup_2 with unknown contents sits on the table.\", \"reasoning\": \"The person's standing line ended and no clear activity relation is shown, so the activity is unknown and no trigger change matches.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:23:37 start {cup_2}{contents_unknown}{on_table}\n11:23:38 end {person}{standing}{unknown}\n[ongoing] {person}{visible}{unknown} since 11:23:28 (15s)\n[ongoing] {cup_2}{contents_unknown}{on_table} since 11:23:37 (6s)"
+    },
+    {
+      "result": {
+        "t": 1796178224904,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person is visible but their posture is unclear, and cup_2 sits on the table with unknown contents.\", \"reasoning\": \"The person's standing line ended and no clear activity relation or posture line is present, so the activity cannot be determined and no trigger change matches.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:23:37 start {cup_2}{contents_unknown}{on_table}\n11:23:38 end {person}{standing}{unknown}\n[ongoing] {person}{visible}{unknown} since 11:23:28 (17s)\n[ongoing] {cup_2}{contents_unknown}{on_table} since 11:23:37 (8s)"
+    },
+    {
+      "result": {
+        "t": 1796178227033,
+        "trigger": "sat down"
+      },
+      "raw": "{\"observation\": \"The person sat down at an unknown place, and cup_2 with unknown contents is on the table.\", \"reasoning\": \"The new line shows {person}{sitting}{unknown} starting, so I pick the sat down trigger; the person is visible but no activity relation is shown, so the state is unknown.\", \"state\": \"unknown\", \"trigger\": \"sat down\"}",
+      "rejected": [],
+      "text": "11:23:37 start {cup_2}{contents_unknown}{on_table}\n11:23:38 end {person}{standing}{unknown}\n11:23:41 start {person}{sitting}{unknown}\n11:23:44 end {person}{visible}{unknown}\n[ongoing] {cup_2}{contents_unknown}{on_table} since 11:23:37 (10s)\n[ongoing] {person}{sitting}{unknown} since 11:23:41 (6s)"
+    },
+    {
+      "result": {
+        "t": 1796178229163,
+        "trigger": "poured into cup",
+        "state": "drinking ongoing"
+      },
+      "raw": "{\"observation\": \"The person is sitting and pouring liquid into cup_2, which is on the table.\", \"reasoning\": \"The new line {person}{pouring_into}{cup_2} shows pouring into a cup, so the state is drinking ongoing and the trigger is poured into cup.\", \"state\": \"drinking ongoing\", \"trigger\": \"poured into cup\"}",
+      "rejected": [],
+      "text": "11:23:41 start {person}{sitting}{unknown}\n11:23:43 start {person}{pouring_into}{cup_2}\n11:23:44 end {person}{visible}{unknown}\n[ongoing] {cup_2}{contents_unknown}{on_table} since 11:23:37 (12s)\n[ongoing] {person}{sitting}{unknown} since 11:23:41 (8s)\n[ongoing] {person}{pouring_into}{cup_2} since 11:23:43 (6s)"
+    },
+    {
+      "result": {
+        "t": 1796178231209,
+        "trigger": "poured into cup",
+        "state": "drinking ongoing"
+      },
+      "raw": "{\"observation\": \"The person is sitting and pouring liquid into cup_2, which rests on the table.\", \"reasoning\": \"The ongoing {person}{pouring_into}{cup_2} line shows the person pouring into a cup, so the activity is drinking ongoing, and the new pouring_into line matches the poured into cup trigger.\", \"state\": \"drinking ongoing\", \"trigger\": \"poured into cup\"}",
+      "rejected": [],
+      "text": "11:23:43 start {person}{pouring_into}{cup_2}\n11:23:44 end {person}{visible}{unknown}\n[ongoing] {person}{sitting}{unknown} since 11:23:41 (10s)\n[ongoing] {person}{pouring_into}{cup_2} since 11:23:43 (8s)\n[ongoing] {cup_2}{contents_unknown}{on_table} since 11:23:45 (6s)"
+    },
+    {
+      "result": {
+        "t": 1796178233270,
+        "trigger": "drinking stopped",
+        "state": "drinking done"
+      },
+      "raw": "{\"observation\": \"The person is sitting and has just stopped pouring into cup_2, which now sits on the table with unknown contents.\", \"reasoning\": \"The person is sitting and the pouring_into cup_2 relation ended, with no other activity shown, so the drinking activity has stopped and is now done.\", \"state\": \"drinking done\", \"trigger\": \"drinking stopped\"}",
+      "rejected": [],
+      "text": "11:23:44 end {person}{visible}{unknown}\n11:23:51 end {person}{pouring_into}{cup_2}\n[ongoing] {person}{sitting}{unknown} since 11:23:41 (12s)\n[ongoing] {cup_2}{contents_unknown}{on_table} since 11:23:45 (8s)"
+    },
+    {
+      "result": {
+        "t": 1796178235341,
+        "trigger": "none",
+        "state": "drinking ongoing"
+      },
+      "raw": "{\"observation\": \"The person is sitting and holding cup_2, with the cup at their mouth, while bottle_3 sits on the table.\", \"reasoning\": \"The new mouth_on cup_2 line and ongoing holding cup_2 show the person is drinking, so the state stays drinking ongoing with no new trigger beyond the ongoing drinking.\", \"state\": \"drinking ongoing\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:23:49 start {person}{mouth_on}{cup_2}\n11:23:49 start {bottle_3}{contents_unknown}{on_table}\n11:23:51 end {person}{pouring_into}{cup_2}\n11:23:51 start {person}{holding}{cup_2}\n11:23:53 end {cup_2}{contents_unknown}{on_table}\n[ongoing] {cup_2}{contents_unknown}{in_hand} since 11:23:37 (18s)\n[ongoing] {person}{sitting}{unknown} since 11:23:41 (14s)\n[ongoing] {person}{mouth_on}{cup_2} since 11:23:49 (6s)\n[ongoing] {bottle_3}{contents_unknown}{on_table} since 11:23:49 (6s)\n[ongoing] {person}{holding}{cup_2} since 11:23:51 (4s)"
+    },
+    {
+      "result": {
+        "t": 1796178237355,
+        "trigger": "none",
+        "state": "drinking ongoing"
+      },
+      "raw": "{\"observation\": \"The person is sitting at the table holding cup_2 with their mouth on it, and bottle_3 is on the table.\", \"reasoning\": \"The ongoing mouth_on and holding cup_2 lines show drinking continuing, so the state stays drinking ongoing; the new sitting line matches sat down but drinking is already ongoing, so no state-moving trigger applies.\", \"state\": \"drinking ongoing\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:23:49 start {person}{mouth_on}{cup_2}\n11:23:49 start {bottle_3}{contents_unknown}{on_table}\n11:23:51 end {person}{pouring_into}{cup_2}\n11:23:51 start {person}{holding}{cup_2}\n11:23:51 start {person}{sitting}{at_table}\n11:23:53 end {cup_2}{contents_unknown}{on_table}\n11:23:55 end {person}{sitting}{unknown}\n[ongoing] {person}{mouth_on}{cup_2} since 11:23:49 (8s)\n[ongoing] {bottle_3}{contents_unknown}{on_table} since 11:23:49 (8s)\n[ongoing] {person}{sitting}{at_table} since 11:23:51 (6s)\n[ongoing] {cup_2}{contents_unknown}{in_hand} since 11:23:51 (6s)\n[ongoing] {person}{holding}{cup_2} since 11:23:51 (6s)"
+    },
+    {
+      "result": {
+        "t": 1796178239422,
+        "trigger": "sat down",
+        "state": "drinking ongoing"
+      },
+      "raw": "{\"observation\": \"The person is sitting at the table holding cup_2 with the cup at their mouth, having just poured into it.\", \"reasoning\": \"The ongoing mouth_on and holding cup_2 lines show the person drinking, so the state stays drinking ongoing, and the new sitting at_table line matches the sat down trigger.\", \"state\": \"drinking ongoing\", \"trigger\": \"sat down\"}",
+      "rejected": [],
+      "text": "11:23:51 end {person}{pouring_into}{cup_2}\n11:23:51 start {person}{holding}{cup_2}\n11:23:51 start {person}{sitting}{at_table}\n11:23:53 end {cup_2}{contents_unknown}{on_table}\n11:23:55 end {person}{sitting}{unknown}\n[ongoing] {person}{mouth_on}{cup_2} since 11:23:49 (10s)\n[ongoing] {bottle_3}{contents_unknown}{on_table} since 11:23:49 (10s)\n[ongoing] {person}{sitting}{at_table} since 11:23:51 (8s)\n[ongoing] {cup_2}{contents_unknown}{in_hand} since 11:23:51 (8s)\n[ongoing] {person}{holding}{cup_2} since 11:23:51 (8s)"
+    },
+    {
+      "result": {
+        "t": 1796178241468,
+        "trigger": "drinking stopped",
+        "state": "drinking done"
+      },
+      "raw": "{\"observation\": \"The person is visible and still holding cup_2 in hand, but the mouth_on relation and sitting at the table have just ended.\", \"reasoning\": \"The person stopped putting the cup to their lips (mouth_on ended) and stopped sitting at the table, so the drinking activity has just stopped, giving drinking done with trigger drinking stopped.\", \"state\": \"drinking done\", \"trigger\": \"drinking stopped\"}",
+      "rejected": [],
+      "text": "11:23:53 end {cup_2}{contents_unknown}{on_table}\n11:23:55 end {person}{sitting}{unknown}\n11:23:59 end {person}{sitting}{at_table}\n11:23:59 end {person}{mouth_on}{cup_2}\n[ongoing] {person}{visible}{unknown} since 11:23:28 (33s)\n[ongoing] {bottle_3}{contents_unknown}{on_table} since 11:23:49 (12s)\n[ongoing] {cup_2}{contents_unknown}{in_hand} since 11:23:51 (10s)\n[ongoing] {person}{holding}{cup_2} since 11:23:51 (10s)"
+    },
+    {
+      "result": {
+        "t": 1796178243532,
+        "trigger": "put down cup"
+      },
+      "raw": "{\"observation\": \"The person stood up from the table, put cup_2 down on the table, and is no longer visible in the camera view.\", \"reasoning\": \"The person stopped mouth_on and holding cup_2 and the cup is now on the table, so drinking has ended, but the person is not visible so the current activity is unknown; the new standing and cup-on-table lines follow the person leaving the seat.\", \"state\": \"unknown\", \"trigger\": \"put down cup\"}",
+      "rejected": [],
+      "text": "11:23:55 end {person}{sitting}{unknown}\n11:23:57 start {cup_2}{contents_unknown}{on_table}\n11:23:58 start {person}{standing}{unknown}\n11:23:59 end {person}{sitting}{at_table}\n11:23:59 end {person}{mouth_on}{cup_2}\n11:24:01 end {person}{visible}{unknown}\n11:24:01 end {cup_2}{contents_unknown}{in_hand}\n11:24:01 end {person}{holding}{cup_2}\n[ongoing] {bottle_3}{contents_unknown}{on_table} since 11:23:49 (14s)\n[ongoing] {cup_2}{contents_unknown}{on_table} since 11:23:57 (6s)\n[ongoing] {person}{standing}{unknown} since 11:23:58 (5s)"
+    },
+    {
+      "result": {
+        "t": 1796178245546,
+        "trigger": "drinking stopped",
+        "state": "drinking done"
+      },
+      "raw": "{\"observation\": \"The person was sitting at the table drinking from cup_2, then stood up and is no longer visible, with cup_2 now on the table.\", \"reasoning\": \"The mouth_on and holding cup_2 lines ended and the person is now standing and out of view, so the drinking activity has stopped and no new activity has started, giving drinking done with trigger drinking stopped.\", \"state\": \"drinking done\", \"trigger\": \"drinking stopped\"}",
+      "rejected": [],
+      "text": "11:23:57 start {cup_2}{contents_unknown}{on_table}\n11:23:58 start {person}{standing}{unknown}\n11:23:59 end {person}{sitting}{at_table}\n11:23:59 end {person}{mouth_on}{cup_2}\n11:24:01 end {person}{visible}{unknown}\n11:24:01 end {cup_2}{contents_unknown}{in_hand}\n11:24:01 end {person}{holding}{cup_2}\n[ongoing] {bottle_3}{contents_unknown}{on_table} since 11:23:49 (16s)\n[ongoing] {cup_2}{contents_unknown}{on_table} since 11:23:57 (8s)\n[ongoing] {person}{standing}{unknown} since 11:23:58 (7s)"
+    },
+    {
+      "result": {
+        "t": 1796178247613,
+        "trigger": "drinking stopped",
+        "state": "drinking done"
+      },
+      "raw": "{\"observation\": \"The person stood up from the table, stopped drinking from cup_2, and cup_2 is now on the table while the person stands in an unknown location.\", \"reasoning\": \"The mouth_on and holding cup_2 lines ended and the person is now standing, so drinking has stopped with no other activity started, giving drinking done and the drinking stopped trigger.\", \"state\": \"drinking done\", \"trigger\": \"drinking stopped\"}",
+      "rejected": [],
+      "text": "11:23:58 start {person}{standing}{unknown}\n11:23:59 end {person}{sitting}{at_table}\n11:23:59 end {person}{mouth_on}{cup_2}\n11:24:01 end {person}{visible}{unknown}\n11:24:01 end {cup_2}{contents_unknown}{in_hand}\n11:24:01 end {person}{holding}{cup_2}\n[ongoing] {refrigerator_living}{closed}{living} since 11:23:26 (41s)\n[ongoing] {bottle_3}{contents_unknown}{on_table} since 11:23:49 (18s)\n[ongoing] {cup_2}{contents_unknown}{on_table} since 11:23:57 (10s)\n[ongoing] {person}{standing}{unknown} since 11:23:58 (9s)"
+    },
+    {
+      "result": {
+        "t": 1796178249643,
+        "trigger": "picked up cup",
+        "state": "drinking ongoing"
+      },
+      "raw": "{\"observation\": \"The person is standing and holding cup_2, which was just picked up from the table.\", \"reasoning\": \"The new line {person}{holding}{cup_2} started at 11:24:05, matching the picked up cup trigger, so the state is drinking ongoing.\", \"state\": \"drinking ongoing\", \"trigger\": \"picked up cup\"}",
+      "rejected": [],
+      "text": "11:24:01 end {person}{visible}{unknown}\n11:24:01 end {cup_2}{contents_unknown}{in_hand}\n11:24:01 end {person}{holding}{cup_2}\n11:24:05 start {person}{holding}{cup_2}\n11:24:07 end {cup_2}{contents_unknown}{on_table}\n[ongoing] {refrigerator_living}{closed}{living} since 11:23:26 (43s)\n[ongoing] {bottle_3}{contents_unknown}{on_table} since 11:23:49 (20s)\n[ongoing] {cup_2}{contents_unknown}{in_hand} since 11:23:57 (12s)\n[ongoing] {person}{standing}{unknown} since 11:23:58 (11s)\n[ongoing] {person}{holding}{cup_2} since 11:24:05 (4s)"
+    },
+    {
+      "result": {
+        "t": 1796178251689,
+        "trigger": "none",
+        "state": "drinking ongoing"
+      },
+      "raw": "{\"observation\": \"The person is standing and holding cup_2 in their hand, while bottle_3 is no longer on the table.\", \"reasoning\": \"The person is still holding cup_2 (ongoing holding line), so drinking is ongoing; the only new change is bottle_3 disappearing from the table, which matches no trigger, so none.\", \"state\": \"drinking ongoing\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:24:05 start {person}{holding}{cup_2}\n11:24:07 end {cup_2}{contents_unknown}{on_table}\n11:24:09 end {bottle_3}{contents_unknown}{on_table}\n[ongoing] {refrigerator_living}{closed}{living} since 11:23:26 (45s)\n[ongoing] {person}{standing}{unknown} since 11:23:58 (13s)\n[ongoing] {cup_2}{contents_unknown}{in_hand} since 11:24:05 (6s)\n[ongoing] {person}{holding}{cup_2} since 11:24:05 (6s)"
+    },
+    {
+      "result": {
+        "t": 1796178253787,
+        "trigger": "left seat"
+      },
+      "raw": "{\"observation\": \"The person was holding cup_2 at the table but has now left the seat, with the cup no longer in hand and the seat empty.\", \"reasoning\": \"The new lines show the person's standing and holding cup_2 ending and {person}{left_seat}{at_table} starting, so the person left the seat, giving trigger 'left seat' and state unknown since the person is not visible.\", \"state\": \"unknown\", \"trigger\": \"left seat\"}",
+      "rejected": [],
+      "text": "11:24:05 start {person}{holding}{cup_2}\n11:24:07 end {cup_2}{contents_unknown}{on_table}\n11:24:09 end {bottle_3}{contents_unknown}{on_table}\n11:24:11 end {person}{standing}{unknown}\n11:24:11 end {person}{holding}{cup_2}\n11:24:12 start {person}{left_seat}{at_table}\n[ongoing] {refrigerator_living}{closed}{living} since 11:23:26 (47s)\n[ongoing] {cup_2}{contents_unknown}{in_hand} since 11:24:05 (8s)\n[ongoing] {person}{left_seat}{at_table} since 11:24:12 (1s)"
+    },
+    {
+      "result": {
+        "t": 1796178255824,
+        "trigger": "left seat"
+      },
+      "raw": "{\"observation\": \"The person has left the seat at the table, and cup_2 is no longer held but is in hand with unknown contents.\", \"reasoning\": \"The new line {person}{left_seat}{at_table} shows the person left the seat, so the trigger is left seat and the drinking activity is no longer observable, making the state unknown.\", \"state\": \"unknown\", \"trigger\": \"left seat\"}",
+      "rejected": [],
+      "text": "11:24:07 end {cup_2}{contents_unknown}{on_table}\n11:24:09 end {bottle_3}{contents_unknown}{on_table}\n11:24:11 end {person}{standing}{unknown}\n11:24:11 end {person}{holding}{cup_2}\n11:24:12 start {person}{left_seat}{at_table}\n[ongoing] {refrigerator_living}{closed}{living} since 11:23:26 (49s)\n[ongoing] {cup_2}{contents_unknown}{in_hand} since 11:24:05 (10s)\n[ongoing] {person}{left_seat}{at_table} since 11:24:12 (3s)"
+    },
+    {
+      "result": {
+        "t": 1796178257829,
+        "trigger": "none",
+        "state": "drinking ongoing"
+      },
+      "raw": "{\"observation\": \"The person is standing holding cup_2, having briefly left the seat at the table and returned.\", \"reasoning\": \"The person is still holding cup_2 and standing, so drinking is ongoing; the new line shows the person left the seat and came back, but no activity change occurred, so the trigger is none.\", \"state\": \"drinking ongoing\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:24:09 end {bottle_3}{contents_unknown}{on_table}\n11:24:11 end {person}{standing}{unknown}\n11:24:11 end {person}{holding}{cup_2}\n11:24:12 start {person}{left_seat}{at_table}\n11:24:15 end {person}{left_seat}{at_table}\n[ongoing] {refrigerator_living}{closed}{living} since 11:23:26 (51s)\n[ongoing] {person}{standing}{unknown} since 11:23:58 (19s)\n[ongoing] {cup_2}{contents_unknown}{in_hand} since 11:24:05 (12s)\n[ongoing] {person}{holding}{cup_2} since 11:24:05 (12s)"
+    },
+    {
+      "result": {
+        "t": 1796178259847,
+        "trigger": "left seat",
+        "state": "drinking done"
+      },
+      "raw": "{\"observation\": \"The person briefly left the seat at the table, then the left_seat line ended and they are standing holding cup_2 with unknown contents.\", \"reasoning\": \"The current state was drinking ongoing and the person stopped holding the cup and left the seat, so drinking has stopped with no new activity started, giving drinking done; the new left_seat line matches the left seat trigger.\", \"state\": \"drinking done\", \"trigger\": \"left seat\"}",
+      "rejected": [],
+      "text": "11:24:11 end {person}{standing}{unknown}\n11:24:11 end {person}{holding}{cup_2}\n11:24:12 start {person}{left_seat}{at_table}\n11:24:15 end {person}{left_seat}{at_table}\n[ongoing] {refrigerator_living}{closed}{living} since 11:23:26 (53s)\n[ongoing] {person}{standing}{unknown} since 11:23:58 (21s)\n[ongoing] {cup_2}{contents_unknown}{in_hand} since 11:24:05 (14s)\n[ongoing] {person}{holding}{cup_2} since 11:24:05 (14s)"
+    },
+    {
+      "result": {
+        "t": 1796178261874,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person was standing holding cup_2, then the standing and holding lines ended and the person is now not visible.\", \"reasoning\": \"The person is no longer visible ({person}{not_visible}{unknown} started), so the activity cannot be determined and the state is unknown; the new lines show the person disappearing from view, which matches no listed trigger, so none.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:24:12 start {person}{left_seat}{at_table}\n11:24:15 end {person}{left_seat}{at_table}\n11:24:19 end {person}{standing}{unknown}\n11:24:19 end {person}{holding}{cup_2}\n11:24:20 start {person}{not_visible}{unknown}\n[ongoing] {refrigerator_living}{closed}{living} since 11:23:26 (55s)\n[ongoing] {cup_2}{contents_unknown}{in_hand} since 11:24:05 (16s)\n[ongoing] {person}{not_visible}{unknown} since 11:24:20 (2s)"
+    }
+  ],
+  "happened": [
+    {
+      "t": 1796178210409,
+      "kind": "ignore",
+      "trigger": "person appeared",
+      "from": "idle"
+    },
+    {
+      "t": 1796178212555,
+      "kind": "ignore",
+      "trigger": "person appeared",
+      "from": "idle"
+    },
+    {
+      "t": 1796178214581,
+      "kind": "ignore",
+      "trigger": "person appeared",
+      "from": "idle"
+    },
+    {
+      "t": 1796178216659,
+      "kind": "ignore",
+      "trigger": "person appeared",
+      "from": "idle"
+    },
+    {
+      "t": 1796178227033,
+      "kind": "ignore",
+      "trigger": "sat down",
+      "from": "idle"
+    },
+    {
+      "t": 1796178229163,
+      "kind": "ignore",
+      "trigger": "poured into cup",
+      "from": "idle"
+    },
+    {
+      "t": 1796178231209,
+      "kind": "ignore",
+      "trigger": "poured into cup",
+      "from": "idle"
+    },
+    {
+      "t": 1796178231209,
+      "kind": "align",
+      "trigger": "align",
+      "from": "idle",
+      "to": "drinking ongoing"
+    },
+    {
+      "t": 1796178233270,
+      "kind": "ignore",
+      "trigger": "drinking stopped",
+      "from": "drinking ongoing"
+    },
+    {
+      "t": 1796178239422,
+      "kind": "skip",
+      "trigger": "sat down",
+      "action": "Stop_Timer"
+    },
+    {
+      "t": 1796178241468,
+      "kind": "ignore",
+      "trigger": "drinking stopped",
+      "from": "drinking ongoing"
+    },
+    {
+      "t": 1796178243532,
+      "kind": "ignore",
+      "trigger": "put down cup",
+      "from": "drinking ongoing"
+    },
+    {
+      "t": 1796178245546,
+      "kind": "ignore",
+      "trigger": "drinking stopped",
+      "from": "drinking ongoing"
+    },
+    {
+      "t": 1796178247613,
+      "kind": "ignore",
+      "trigger": "drinking stopped",
+      "from": "drinking ongoing"
+    },
+    {
+      "t": 1796178247613,
+      "kind": "align",
+      "trigger": "align",
+      "from": "drinking ongoing",
+      "to": "drinking done"
+    },
+    {
+      "t": 1796178249643,
+      "kind": "move",
+      "trigger": "picked up cup",
+      "from": "drinking done",
+      "to": "drinking ongoing"
+    },
+    {
+      "t": 1796178253787,
+      "kind": "timer_start",
+      "trigger": "left seat"
+    },
+    {
+      "t": 1796178255824,
+      "kind": "skip",
+      "trigger": "left seat",
+      "action": "Start_Timer"
+    },
+    {
+      "t": 1796178259847,
+      "kind": "skip",
+      "trigger": "left seat",
+      "action": "Start_Timer"
+    }
+  ],
+  "night": {
+    "fsm": {
+      "states": [
+        {
+          "id": "drinking ongoing",
+          "timerSec": 50,
+          "next": [
+            {
+              "on": [
+                "left seat",
+                "drinking stopped",
+                "put down cup"
+              ],
+              "to": "drinking ongoing",
+              "action": "Start_Timer"
+            },
+            {
+              "on": [
+                "drinking started",
+                "sat down",
+                "picked up cup",
+                "poured into cup"
+              ],
+              "to": "drinking ongoing",
+              "action": "Stop_Timer"
+            },
+            {
+              "on": [
+                "Timeout"
+              ],
+              "to": "drinking done",
+              "action": "clear cup"
+            }
+          ]
+        },
+        {
+          "id": "drinking done",
+          "next": [
+            {
+              "on": [
+                "drinking started",
+                "picked up cup",
+                "poured into cup"
+              ],
+              "to": "drinking ongoing"
+            }
+          ]
+        },
+        {
+          "id": "watching_tv ongoing",
+          "next": [
+            {
+              "on": [
+                "watching_tv stopped"
+              ],
+              "to": "watching_tv done",
+              "action": "turn off tv"
+            },
+            {
+              "on": [
+                "tv off"
+              ],
+              "to": "watching_tv done"
+            }
+          ]
+        },
+        {
+          "id": "watching_tv done",
+          "next": [
+            {
+              "on": [
+                "watching_tv started"
+              ],
+              "to": "watching_tv ongoing",
+              "action": "turn on tv"
+            },
+            {
+              "on": [
+                "tv on",
+                "sat down"
+              ],
+              "to": "watching_tv ongoing"
+            }
+          ]
+        }
+      ]
+    },
+    "errors": [],
+    "tries": 1,
+    "kept": false
+  }
+}

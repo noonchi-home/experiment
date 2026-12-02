@@ -1,5 +1,5 @@
 """Make one evening day (about 5 minutes, one line per second): a meal, a can of coffee, then
-studying, which is a real video turned into text (runs/영상N/record.txt).
+studying, which is a real video turned into text (runs/videoN/record.txt).
 (저녁 하루 만들기: 밥 → 커피 캔 → 공부(실제 영상 글))
 
 The synthetic lines are built from pieces of what Qwen 3.5 27B actually wrote when it watched
@@ -247,7 +247,7 @@ class Writer:
 
 def video_lines(n: int) -> list[tuple[int, str, str]]:
     """(seconds into the video, English, Korean) from the real-video record."""
-    folder = EXP / "runs" / f"영상{n}"
+    folder = EXP / "runs" / f"video{n}"
     en = [l for l in (folder / "record.txt").read_text(encoding="utf-8").splitlines() if l.strip()]
     ko = {l[:8]: l[11:] for l in (folder / "record_ko.txt").read_text(encoding="utf-8").splitlines() if l[:2] == "20"}
     return [(int(l[3:5]) * 60 + int(l[6:8]), l[11:], ko[l[:8]]) for l in en]
@@ -338,7 +338,7 @@ def build_day(day: int, video: int) -> tuple[list[tuple[str, str]], dict]:
     key["video_starts_at"] = clip_start
     for second, en, ko in video_lines(video):
         lines.append((en, ko))
-    vk = json.loads((EXP / "answer_key.json").read_text(encoding="utf-8"))["videos"][f"영상{video}"]
+    vk = json.loads((EXP / "answer_key.json").read_text(encoding="utf-8"))["videos"][f"video{video}"]
     shift = clip_start - VIDEO_FIRST_LINE
     key["video_events"] = {name: ([[a + shift, b + shift] for a, b in v] if name == "sips"
                                   else [v[0] + shift, v[1] + shift] if name == "last_drink" else v + shift)

@@ -1,0 +1,391 @@
+{
+  "input": "kw-tv.graph2.with-appliance.jsonl",
+  "lang": "en",
+  "picked": [
+    {
+      "result": {
+        "t": 1796178065468,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person is not visible in the camera view.\", \"reasoning\": \"The only line is {person}{not_visible}{unknown}, so the activity cannot be determined and no trigger matches.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:21:04 start {person}{not_visible}{unknown}\n[ongoing] {person}{not_visible}{unknown} since 11:21:04 (1s)"
+    },
+    {
+      "result": {
+        "t": 1796178067485,
+        "trigger": "person appeared"
+      },
+      "raw": "{\"observation\": \"The person has just become visible in the camera view, with no objects or relations shown yet.\", \"reasoning\": \"The person appeared right after being not_visible, so the state is unknown and the trigger is person appeared.\", \"state\": \"unknown\", \"trigger\": \"person appeared\"}",
+      "rejected": [],
+      "text": "11:21:04 start {person}{not_visible}{unknown}\n11:21:05 start {person}{visible}{unknown}\n11:21:05 end {person}{not_visible}{unknown}\n[ongoing] {person}{visible}{unknown} since 11:21:05 (2s)"
+    },
+    {
+      "result": {
+        "t": 1796178069534,
+        "trigger": "person appeared"
+      },
+      "raw": "{\"observation\": \"The person is standing in an unknown location, having just become visible after not being visible.\", \"reasoning\": \"The person appeared ({person}{standing}{unknown} started after {person}{not_visible}{unknown}), so the trigger is person appeared and the activity is unclear, giving unknown.\", \"state\": \"unknown\", \"trigger\": \"person appeared\"}",
+      "rejected": [],
+      "text": "11:21:04 start {person}{not_visible}{unknown}\n11:21:04 start {person}{standing}{unknown}\n11:21:05 start {person}{visible}{unknown}\n11:21:05 end {person}{not_visible}{unknown}\n11:21:07 end {person}{visible}{unknown}\n[ongoing] {person}{standing}{unknown} since 11:21:04 (5s)"
+    },
+    {
+      "result": {
+        "t": 1796178071583,
+        "trigger": "person appeared"
+      },
+      "raw": "{\"observation\": \"The person is standing in an unknown location, visible in the camera view.\", \"reasoning\": \"The person is visible and standing but no object relations or activity cues are shown, so the activity cannot be determined; the only new change is the person appearing (not_visible ended, standing started), which matches 'person appeared'.\", \"state\": \"unknown\", \"trigger\": \"person appeared\"}",
+      "rejected": [],
+      "text": "11:21:04 start {person}{not_visible}{unknown}\n11:21:04 start {person}{standing}{unknown}\n11:21:05 start {person}{visible}{unknown}\n11:21:05 end {person}{not_visible}{unknown}\n11:21:07 end {person}{visible}{unknown}\n[ongoing] {person}{standing}{unknown} since 11:21:04 (7s)"
+    },
+    {
+      "result": {
+        "t": 1796178073655,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person is standing in an unknown location, and the living room TV is off.\", \"reasoning\": \"The person is visible but no relation or object lines show any activity, so the state is unknown; the only new line is the TV turning off, which is not a listed trigger, so none.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:21:04 start {person}{not_visible}{unknown}\n11:21:04 start {person}{standing}{unknown}\n11:21:05 start {person}{visible}{unknown}\n11:21:05 end {person}{not_visible}{unknown}\n11:21:07 end {person}{visible}{unknown}\n11:21:08 start {tv_living}{screen_off}{living}\n[ongoing] {person}{standing}{unknown} since 11:21:04 (9s)\n[ongoing] {tv_living}{screen_off}{living} since 11:21:08 (6s)"
+    },
+    {
+      "result": {
+        "t": 1796178075763,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person is standing in an unknown location, and the living room TV is off.\", \"reasoning\": \"The person is visible but no relation or object lines show any activity, so the state is unknown and no new line matches a trigger.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:21:07 end {person}{visible}{unknown}\n11:21:08 start {tv_living}{screen_off}{living}\n[ongoing] {person}{standing}{unknown} since 11:21:04 (11s)\n[ongoing] {tv_living}{screen_off}{living} since 11:21:08 (8s)"
+    },
+    {
+      "result": {
+        "t": 1796178077813,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person is standing in an unknown location, and the living room TV is off.\", \"reasoning\": \"The only new line is the TV turning off, which does not match any trigger, and the person is standing with no activity shown, so the state is unknown and the trigger is none.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:21:08 start {tv_living}{screen_off}{living}\n[ongoing] {person}{standing}{unknown} since 11:21:04 (13s)\n[ongoing] {tv_living}{screen_off}{living} since 11:21:08 (10s)"
+    },
+    {
+      "result": {
+        "t": 1796178079846,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person is standing in an unknown location, and the living room TV is off.\", \"reasoning\": \"No relation or object lines show any activity, and no new line matches a trigger, so the state is unknown and the trigger is none.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "[ongoing] {person}{standing}{unknown} since 11:21:04 (15s)\n[ongoing] {tv_living}{screen_off}{living} since 11:21:08 (12s)"
+    },
+    {
+      "result": {
+        "t": 1796178081880,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person is standing in an unknown location, and the living room TV is off.\", \"reasoning\": \"The person is visible but no relation or object lines show any activity, so the state is unknown and no new line matches a trigger.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "[ongoing] {person}{standing}{unknown} since 11:21:04 (17s)\n[ongoing] {tv_living}{screen_off}{living} since 11:21:08 (14s)"
+    },
+    {
+      "result": {
+        "t": 1796178083928,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person is standing at the TV, and the TV screen has just turned off.\", \"reasoning\": \"The person is visible and standing at the TV with the screen off, which does not clearly show any listed activity, so the state is unknown; the new line shows the person standing at the TV, but no trigger from the list matches this change, so none.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:21:18 start {person}{standing}{at_tv}\n11:21:21 end {person}{standing}{unknown}\n11:21:21 end {tv_living}{screen_off}{living}\n[ongoing] {person}{standing}{at_tv} since 11:21:18 (6s)"
+    },
+    {
+      "result": {
+        "t": 1796178086021,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person is standing at the TV, which has just turned off.\", \"reasoning\": \"The person is visible and standing at the TV with no relation lines indicating any activity, so the activity cannot be determined; the only new change is the TV turning off, which does not match a listed trigger.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:21:18 start {person}{standing}{at_tv}\n11:21:21 end {person}{standing}{unknown}\n11:21:21 end {tv_living}{screen_off}{living}\n[ongoing] {person}{standing}{at_tv} since 11:21:18 (8s)"
+    },
+    {
+      "result": {
+        "t": 1796178088122,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person is visible but no longer standing at the TV, and the living room TV has turned on.\", \"reasoning\": \"The TV screen_on line started (new) and the person left the at_tv position, but no relation or object lines show a clear activity, so the state is unknown and the trigger is none.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:21:18 start {person}{standing}{at_tv}\n11:21:21 end {person}{standing}{unknown}\n11:21:21 end {tv_living}{screen_off}{living}\n11:21:22 start {tv_living}{screen_on}{living}\n11:21:25 end {person}{standing}{at_tv}\n[ongoing] {person}{visible}{unknown} since 11:21:05 (23s)\n[ongoing] {tv_living}{screen_on}{living} since 11:21:22 (6s)"
+    },
+    {
+      "result": {
+        "t": 1796178090186,
+        "trigger": "sat down",
+        "state": "watching_tv ongoing"
+      },
+      "raw": "{\"observation\": \"The person sat down and the TV turned on, then the person's visibility line ended while they remain sitting.\", \"reasoning\": \"The person is sitting with the TV screen on, indicating watching TV, and the new sitting line supports the sat down trigger.\", \"state\": \"watching_tv ongoing\", \"trigger\": \"sat down\"}",
+      "rejected": [],
+      "text": "11:21:21 end {person}{standing}{unknown}\n11:21:21 end {tv_living}{screen_off}{living}\n11:21:22 start {tv_living}{screen_on}{living}\n11:21:22 start {person}{sitting}{unknown}\n11:21:25 end {person}{standing}{at_tv}\n11:21:28 end {person}{visible}{unknown}\n[ongoing] {person}{sitting}{unknown} since 11:21:22 (8s)\n[ongoing] {tv_living}{screen_on}{living} since 11:21:22 (8s)"
+    },
+    {
+      "result": {
+        "t": 1796178092232,
+        "trigger": "sat down"
+      },
+      "raw": "{\"observation\": \"The person is sitting in an unknown spot while the living room TV is on, and the person is no longer visible.\", \"reasoning\": \"The person is sitting and the TV is on, but the person is not visible and there is no relation line showing an activity, so the state is unknown; the only new change is the person sitting down, giving the trigger sat down.\", \"state\": \"unknown\", \"trigger\": \"sat down\"}",
+      "rejected": [],
+      "text": "11:21:22 start {tv_living}{screen_on}{living}\n11:21:22 start {person}{sitting}{unknown}\n11:21:25 end {person}{standing}{at_tv}\n11:21:28 end {person}{visible}{unknown}\n[ongoing] {person}{sitting}{unknown} since 11:21:22 (10s)\n[ongoing] {tv_living}{screen_on}{living} since 11:21:22 (10s)"
+    },
+    {
+      "result": {
+        "t": 1796178094255,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person is sitting in an unknown spot while the living room TV is on, and the standing-at-TV and visible-unknown lines ended.\", \"reasoning\": \"The person is sitting and the TV is on, but no relation lines show an activity, so the state is unknown; the only new changes are end lines with no matching trigger, so none.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:21:25 end {person}{standing}{at_tv}\n11:21:28 end {person}{visible}{unknown}\n[ongoing] {person}{sitting}{unknown} since 11:21:22 (12s)\n[ongoing] {tv_living}{screen_on}{living} since 11:21:22 (12s)"
+    },
+    {
+      "result": {
+        "t": 1796178096364,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person is sitting in an unknown location, the TV is on in the living room, and the person's visibility line ended.\", \"reasoning\": \"The person is sitting and the TV is on, but no relation lines show what the person is doing, so the activity cannot be determined and the only new change is the end of the visibility line, which matches no trigger.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:21:28 end {person}{visible}{unknown}\n[ongoing] {person}{sitting}{unknown} since 11:21:22 (14s)\n[ongoing] {tv_living}{screen_on}{living} since 11:21:22 (14s)"
+    },
+    {
+      "result": {
+        "t": 1796178098484,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person is sitting in an unknown place while the living room TV is on.\", \"reasoning\": \"The person is sitting and the TV is on, but no relation lines show what the person is doing, so the activity cannot be determined and no new trigger line appeared.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "[ongoing] {person}{sitting}{unknown} since 11:21:22 (16s)\n[ongoing] {tv_living}{screen_on}{living} since 11:21:22 (16s)"
+    },
+    {
+      "result": {
+        "t": 1796178100572,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person is sitting in an unknown place while the living room TV is on.\", \"reasoning\": \"The person is sitting and the TV is on, but no relation lines show the person watching or handling anything, so the activity is unclear and no new line matches a trigger.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "[ongoing] {person}{sitting}{unknown} since 11:21:22 (18s)\n[ongoing] {tv_living}{screen_on}{living} since 11:21:22 (18s)"
+    },
+    {
+      "result": {
+        "t": 1796178102631,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person is sitting in an unknown place while the living room TV is on.\", \"reasoning\": \"The person is sitting and the TV is on, but no relation lines show the person watching the TV, so the activity cannot be determined and no new line matches a trigger.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "[ongoing] {person}{sitting}{unknown} since 11:21:22 (20s)\n[ongoing] {tv_living}{screen_on}{living} since 11:21:22 (20s)"
+    },
+    {
+      "result": {
+        "t": 1796178104656,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person is sitting in an unknown spot while the living-room TV has just turned off.\", \"reasoning\": \"The only new line is the TV screen turning off, and the person remains sitting with no activity relation, so the activity is unclear and no listed trigger matches.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:21:42 end {tv_living}{screen_on}{living}\n[ongoing] {person}{sitting}{unknown} since 11:21:22 (22s)"
+    },
+    {
+      "result": {
+        "t": 1796178106744,
+        "trigger": "watching_tv stopped",
+        "state": "watching_tv done"
+      },
+      "raw": "{\"observation\": \"The person is standing at the TV, which has just been turned off, and a cell phone is visible nearby.\", \"reasoning\": \"The TV screen turned off and the person is at the TV, indicating watching TV has stopped, so the state is watching_tv done with trigger watching_tv stopped.\", \"state\": \"watching_tv done\", \"trigger\": \"watching_tv stopped\"}",
+      "rejected": [],
+      "text": "11:21:37 start {cell_phone_1}{visible}{unknown}\n11:21:39 start {tv_living}{screen_off}{living}\n11:21:41 start {person}{visible}{at_tv}\n11:21:42 end {tv_living}{screen_on}{living}\n11:21:44 end {person}{sitting}{unknown}\n[ongoing] {cell_phone_1}{visible}{unknown} since 11:21:37 (10s)\n[ongoing] {tv_living}{screen_off}{living} since 11:21:39 (8s)\n[ongoing] {person}{visible}{at_tv} since 11:21:41 (6s)"
+    },
+    {
+      "result": {
+        "t": 1796178108804,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person is standing at the TV, which is now off, and the person's visible line at the TV ended while the phone remains visible.\", \"reasoning\": \"The person is visible and standing at the TV with the screen off, but no relation lines show any activity, so the state is unknown; the new line shows the person standing at the TV after sitting ended, but no matching trigger change like leaving or sitting down applies, so none.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:21:39 start {tv_living}{screen_off}{living}\n11:21:41 start {person}{visible}{at_tv}\n11:21:42 end {tv_living}{screen_on}{living}\n11:21:43 start {person}{standing}{at_tv}\n11:21:44 end {person}{sitting}{unknown}\n11:21:46 end {person}{visible}{at_tv}\n[ongoing] {cell_phone_1}{visible}{unknown} since 11:21:37 (12s)\n[ongoing] {tv_living}{screen_off}{living} since 11:21:39 (10s)\n[ongoing] {person}{standing}{at_tv} since 11:21:43 (5s)"
+    },
+    {
+      "result": {
+        "t": 1796178110871,
+        "trigger": "left seat"
+      },
+      "raw": "{\"observation\": \"The person stood up from the TV area and left the seat, which is now empty, and the TV is off.\", \"reasoning\": \"The new line {person}{left_seat}{at_tv} started, so the person left the seat, giving trigger 'left seat' and an unknown activity state.\", \"state\": \"unknown\", \"trigger\": \"left seat\"}",
+      "rejected": [],
+      "text": "11:21:41 start {person}{visible}{at_tv}\n11:21:42 end {tv_living}{screen_on}{living}\n11:21:43 start {person}{standing}{at_tv}\n11:21:44 end {person}{sitting}{unknown}\n11:21:46 end {person}{visible}{at_tv}\n11:21:48 end {person}{standing}{at_tv}\n11:21:48 end {cell_phone_1}{visible}{unknown}\n11:21:48 start {person}{left_seat}{at_tv}\n[ongoing] {tv_living}{screen_off}{living} since 11:21:39 (12s)\n[ongoing] {person}{left_seat}{at_tv} since 11:21:48 (2s)"
+    },
+    {
+      "result": {
+        "t": 1796178112875,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person stood up from the TV area, briefly left the seat, and is now standing in an unknown location with the TV off.\", \"reasoning\": \"The person is visible and standing but no relation or object lines show any activity, so the state is unknown; the new line ending {person}{left_seat}{at_tv} shows the person returned, but no matching trigger applies, so none.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:21:43 start {person}{standing}{at_tv}\n11:21:43 start {person}{standing}{unknown}\n11:21:44 end {person}{sitting}{unknown}\n11:21:46 end {person}{visible}{at_tv}\n11:21:48 end {person}{standing}{at_tv}\n11:21:48 end {cell_phone_1}{visible}{unknown}\n11:21:48 start {person}{left_seat}{at_tv}\n11:21:50 end {person}{left_seat}{at_tv}\n[ongoing] {tv_living}{screen_off}{living} since 11:21:39 (14s)\n[ongoing] {person}{standing}{unknown} since 11:21:43 (9s)"
+    },
+    {
+      "result": {
+        "t": 1796178114889,
+        "trigger": "left seat"
+      },
+      "raw": "{\"observation\": \"The person was standing at the TV, then left the seat and is now standing in an unknown location with the TV off.\", \"reasoning\": \"The person's seat became empty ({person}{left_seat}{at_tv} started) and then the person is standing in an unknown place, so the activity cannot be determined and the trigger is left seat.\", \"state\": \"unknown\", \"trigger\": \"left seat\"}",
+      "rejected": [],
+      "text": "11:21:46 end {person}{visible}{at_tv}\n11:21:48 end {person}{standing}{at_tv}\n11:21:48 end {cell_phone_1}{visible}{unknown}\n11:21:48 start {person}{left_seat}{at_tv}\n11:21:50 end {person}{left_seat}{at_tv}\n[ongoing] {tv_living}{screen_off}{living} since 11:21:39 (16s)\n[ongoing] {person}{standing}{unknown} since 11:21:43 (11s)"
+    },
+    {
+      "result": {
+        "t": 1796178116911,
+        "trigger": "none"
+      },
+      "raw": "{\"observation\": \"The person left the TV area and is now not visible, with the TV off.\", \"reasoning\": \"The person is not visible, so the activity cannot be determined; the new line shows the person became not_visible, but no matching trigger applies since left seat was already judged.\", \"state\": \"unknown\", \"trigger\": \"none\"}",
+      "rejected": [],
+      "text": "11:21:48 end {person}{standing}{at_tv}\n11:21:48 end {cell_phone_1}{visible}{unknown}\n11:21:48 start {person}{left_seat}{at_tv}\n11:21:50 end {person}{left_seat}{at_tv}\n11:21:54 end {person}{standing}{unknown}\n11:21:55 start {person}{not_visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 11:21:39 (18s)\n[ongoing] {person}{not_visible}{unknown} since 11:21:55 (1s)"
+    }
+  ],
+  "happened": [
+    {
+      "t": 1796178067485,
+      "kind": "ignore",
+      "trigger": "person appeared",
+      "from": "idle"
+    },
+    {
+      "t": 1796178069534,
+      "kind": "ignore",
+      "trigger": "person appeared",
+      "from": "idle"
+    },
+    {
+      "t": 1796178071583,
+      "kind": "ignore",
+      "trigger": "person appeared",
+      "from": "idle"
+    },
+    {
+      "t": 1796178078933,
+      "kind": "ignore",
+      "trigger": "tv on",
+      "from": "idle"
+    },
+    {
+      "t": 1796178090186,
+      "kind": "ignore",
+      "trigger": "sat down",
+      "from": "idle"
+    },
+    {
+      "t": 1796178092232,
+      "kind": "ignore",
+      "trigger": "sat down",
+      "from": "idle"
+    },
+    {
+      "t": 1796178097933,
+      "kind": "ignore",
+      "trigger": "tv off",
+      "from": "idle"
+    },
+    {
+      "t": 1796178106744,
+      "kind": "ignore",
+      "trigger": "watching_tv stopped",
+      "from": "idle"
+    },
+    {
+      "t": 1796178110871,
+      "kind": "ignore",
+      "trigger": "left seat",
+      "from": "idle"
+    },
+    {
+      "t": 1796178114889,
+      "kind": "ignore",
+      "trigger": "left seat",
+      "from": "idle"
+    }
+  ],
+  "night": {
+    "fsm": {
+      "states": [
+        {
+          "id": "drinking ongoing",
+          "timerSec": 50,
+          "next": [
+            {
+              "on": [
+                "left seat"
+              ],
+              "to": "drinking ongoing",
+              "action": "Start_Timer"
+            },
+            {
+              "on": [
+                "drinking started",
+                "sat down",
+                "picked up cup"
+              ],
+              "to": "drinking ongoing",
+              "action": "Stop_Timer"
+            },
+            {
+              "on": [
+                "Timeout"
+              ],
+              "to": "drinking done",
+              "action": "clear cup"
+            }
+          ]
+        },
+        {
+          "id": "drinking done",
+          "next": [
+            {
+              "on": [
+                "drinking started",
+                "picked up cup"
+              ],
+              "to": "drinking ongoing"
+            }
+          ]
+        },
+        {
+          "id": "watching_tv ongoing",
+          "next": [
+            {
+              "on": [
+                "watching_tv stopped"
+              ],
+              "to": "watching_tv done",
+              "action": "turn off tv"
+            },
+            {
+              "on": [
+                "tv off"
+              ],
+              "to": "watching_tv done"
+            }
+          ]
+        },
+        {
+          "id": "watching_tv done",
+          "next": [
+            {
+              "on": [
+                "watching_tv started"
+              ],
+              "to": "watching_tv ongoing",
+              "action": "turn on tv"
+            },
+            {
+              "on": [
+                "tv on",
+                "sat down"
+              ],
+              "to": "watching_tv ongoing"
+            }
+          ]
+        }
+      ]
+    },
+    "errors": [],
+    "tries": 1,
+    "kept": false
+  }
+}

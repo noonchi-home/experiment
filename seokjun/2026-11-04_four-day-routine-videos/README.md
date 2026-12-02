@@ -126,9 +126,15 @@ The "rules formed from a single day" problem seen here led to the adoption test 
 | Folder | Contents |
 |---|---|
 | `figures/` | Figures of the habit memory (FSM) actually produced (after A2, after B1) |
-| `기억/` (memory) | Raw memory text produced each day (FSM memory, list memory) |
-| `사진분석/` (frame analysis) | Logs of the judgment made every second (four days) |
-| `점수/` (scores) | Scores by condition |
-| `정답/` (answer key) | Answer key draft |
+| `results.ko.md` | Original Korean results notes |
+| `memory/` | Raw memory text produced each day (FSM memory, list memory) |
+| `frame-analysis/` | Logs of the judgment made every second (four days) |
+| `scores/` | Scores by condition |
+| `answer-key/` | Answer key draft |
 
 The videos and the frames extracted every second are not uploaded.
+
+## Re-evaluation (2026-12-03)
+
+- The scores above (with memory 0.41 / without 0.04 on day 2) are single runs. Running the same input twice swung between 0.04 and 0.15, so only large gaps should be read as differences.
+- Planned: rerun each condition three times under the same setup and report the range. The original numbers stay above.

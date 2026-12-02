@@ -86,3 +86,8 @@ Based on this result I dropped inverse planning and did not run the experiment o
 | `data/` | Raw model responses (JSON), inverse planning run logs, Korean translations of the scenes, and a review page for the English prompts (`ip_test_texts_review.html`) |
 
 Rerunning the code makes paid model calls, and running it in the same folder overwrites the original results.
+
+## Re-evaluation (2026-12-03)
+
+- This was a pilot, not evidence. The 15 scenes were written by an AI and graded by an AI.
+- 10 vs 6 correct out of 15 is not a significant difference (Fisher's exact test, two-sided p = 0.27). The decision to drop inverse planning therefore rested on a weak result. It is kept as recorded, with this note.

@@ -104,9 +104,19 @@ While looking for research that answers the question of when a robot should help
 
 ## What went into the final product (noonchi)
 
-- **Moved to the team server (noonchi).** The paper's 7 decision and reflection prompts; the adoption test (follow-through rate of at least 75%, chance probability below 0.1%, 5-minute window, floor (minimum base rate) of 1%).
-- **"Learning habits" in the final product's README.** The day's log is grouped into activity chunks, and if a task follows a signal within 5 minutes at least 75% of the time with a chance probability below 0.1%, the signal goes into the next day's rule table.
-- **Results table in the final product's README.** Scores from the four-day routine experiment (with memory 0.41 / without 0.04, etc.).
+- **Moved to the team server (noonchi).** The paper's 7 decision and reflection prompts; the adoption test (follow-through rate of at least 75%, chance probability below 0.1%, 5-minute window, floor (minimum base rate) of 1%). These are the values on noonchi `main`. The beer experiment branch `feat/context-rules` lowered the chance threshold to 1% on 11-22 (commit 703e8087); that branch is not merged.
+- **"Learning habits" in the final product's README.** The day's log is grouped into activity chunks, and if a task follows a signal within 5 minutes at least 75% of the time with a chance probability below 0.1%, the signal goes into the next day's rule table. `main` still has the chunking step; it was removed only on `feat/context-rules` (11-26), because chunking failed silently on every day of the beer runs.
+- **Results table in the final product's README.** Scores from the four-day routine experiment (with memory 0.41 / without 0.04, etc.). These are single runs; the same input run twice swung between 0.04 and 0.15 (see the re-evaluation below).
+
+## Re-evaluation (2026-12-03)
+
+I went back over my experiments with fixed criteria. Original numbers are kept; corrections are added next to them. The checklist and rules are in [HARNESS.md](HARNESS.md) (Korean).
+
+- **User FSM replay (12-01):** scored for the first time against the answer FSMs with a fixed script ([scoring.md](2026-12-01_user-fsm-replay/scoring.md), [score.mjs](2026-12-01_user-fsm-replay/score.mjs)). Two "clear the cup" actions that first looked like help turned out to be wrong help caused by an alignment bug, fixed the same night.
+- **Four-day routine videos (11-04):** 0.41 / 0.04 are single runs. Reruns with three runs per condition are planned.
+- **Inferring intent (11-06):** a pilot, not evidence. The 15 scenes were written and graded by an AI, and 10 vs 6 out of 15 is not a significant difference (Fisher's exact test, p = 0.27). Dropping inverse planning rested on this weak result.
+- **Synthetic logs (11-14, 11-15):** code checks. The answer key was fed in place of the AI, so matching the answer key shows the calculation code is correct, not that the method works.
+- **Beer (11-22):** run on an unmerged branch with a 1% chance threshold, and the exact commit of each run was not recorded. Three reruns with the fixed code are planned.
 
 ## Open problems
 
@@ -122,17 +132,19 @@ While looking for research that answers the question of when a robot should help
 | Date | Experiment | Inputs | One-line result | Folder |
 |---|---|---|---|---|
 | **Real videos** | | | | |
-| 11-04 | Does memory help? | 4 days of routine videos I recorded myself | With memory 0.41 / without 0.04 (day 2) | [2026-11-04_four-day-routine-videos](2026-11-04_four-day-routine-videos/) |
+| 11-04 | Does memory help? | 4 days of routine videos I recorded myself | With memory 0.41 / without 0.04 (day 2); single runs, reruns planned | [2026-11-04_four-day-routine-videos](2026-11-04_four-day-routine-videos/) |
+| 12-01–02 | User FSM replay (day and night AI) | 5 real videos as 1–5 days, World State judgment text, DeepSeek | Best run learned 10 of 12 answer arrows and kept them; 0 wrong help in every five-day run | [2026-12-01_user-fsm-replay](2026-12-01_user-fsm-replay/) |
+| 12-01–02 | Keyword judgment text from videos (scored against answer timelines) | 5 real videos, photo AI gpt-5.4-mini | Single-photo facts: pouring never written as drinking (was 4 of 4 videos before); 1 of 6 drinks missed | [noonchi docs/experiments](https://github.com/noonchi-home/noonchi/tree/main/docs/experiments) |
 | 11-18 | Real-video cup clearing | 4 real videos recorded by teammate Junhyeong Kim at my request + synthetic log | Grouping into chunks: 2 of 4 → 3 of 4 | [2026-11-18_real-video-cup-clearing](2026-11-18_real-video-cup-clearing/) |
 | **Single photos** | | | | |
 | 12-02 | Can one photo tell drinking, holding, pouring, typing, watching? | 115 public and own photos, 5 vision models (Qwen3-VL-8B to GPT-5.5) | 76–82% correct for every model; false "drinking" 0–4 per model; pouring never taken for drinking | [2026-12-02_photo-relation-single-photo](2026-12-02_photo-relation-single-photo/) |
 | **Text-based experiments** | | | | |
-| 11-06 | Inferring what the person wanted | 15 text scenes | Reading the whole log 10 > state changes 8 > inverse planning 6 | [2026-11-06_intent-inference-comparison](2026-11-06_intent-inference-comparison/) |
+| 11-06 | Inferring what the person wanted | 15 text scenes | Reading the whole log 10 > state changes 8 > inverse planning 6 (pilot: AI-written, AI-graded; 10 vs 6 not significant, p = 0.27) | [2026-11-06_intent-inference-comparison](2026-11-06_intent-inference-comparison/) |
 | 11-06–07 | How to write a rule's "action" | Hand-written evening log | A fixed template loses the order of the steps | [2026-11-06_task-planner-pilot](2026-11-06_task-planner-pilot/) |
 | 11-08 | Two fridge-door-open scenes | 2 text scenes | The rule was missing the "person has left" condition | [2026-11-08_fridge-door-two-scenes](2026-11-08_fridge-door-two-scenes/) |
 | 11-12 | Adoption criteria realism test | Numerical simulation (200 people × 12 weeks) | Found 2 holes | [2026-11-12_adoption-criteria-realism-test](2026-11-12_adoption-criteria-realism-test/) |
-| 11-14 | Synthetic logs, 7 days | Text logs | All 84 cells from the calculation code matched the answer key | [2026-11-14_synthetic-logs-7-days](2026-11-14_synthetic-logs-7-days/) |
-| 11-15 | Synthetic logs, 5 weekdays | Text logs | All 60 cells matched the answer key | [2026-11-15_synthetic-logs-5-weekdays](2026-11-15_synthetic-logs-5-weekdays/) |
+| 11-14 | Synthetic logs, 7 days | Text logs | All 84 cells from the calculation code matched the answer key (code check: answer key fed in place of the AI) | [2026-11-14_synthetic-logs-7-days](2026-11-14_synthetic-logs-7-days/) |
+| 11-15 | Synthetic logs, 5 weekdays | Text logs | All 60 cells matched the answer key (code check) | [2026-11-15_synthetic-logs-5-weekdays](2026-11-15_synthetic-logs-5-weekdays/) |
 | 11-16 | Synthetic logs, 1 morning hour | Text logs + real AI | Filtered out 10 weak signals; 3 of 6 → 4 of 6 + 1 half | [2026-11-16_synthetic-logs-morning-1-hour](2026-11-16_synthetic-logs-morning-1-hour/) |
 | 11-22–25 | Saturday evening, TV and beer (weekday/time context) | 3 weeks of synthetic evening logs + real AI (Qwen3.5-27B) | 2 of 12 runs learned both rules for Saturday 18–21h; chunking failed in every run | [2026-11-22_beer-saturday-context](2026-11-22_beer-saturday-context/) |
 | **Prepared but stopped** | | | | |
