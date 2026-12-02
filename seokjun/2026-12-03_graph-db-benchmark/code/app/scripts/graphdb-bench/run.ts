@@ -1,0 +1,196 @@
+/**
+ * 측정 실행:
+ *   npx tsx scripts/graphdb-bench/run.ts --gen <생성 폴더> --out runs/graphdb/<폴더>
+ *     [--stores events,graph-sqlite,neo4j] [--months 3,6,9,12] [--days N] [--warmup 20] [--n 200]
+ * --days N은 시험용이다: N일 기간 하나만 재고 기간 이름을 months 0으로 적는다.
+ * 기간마다: 기록 자르기 → 저장소마다 넣기(넣는 시간, 디스크) → 같은 답 검사(다르면 그 기간은 재지 않는다)
+ *   → 3번 반복(반복마다 다시 열기) 시간 재기(B·G는 깊이별로도) → 메모리.
+ * 결과 파일은 report.ts 맨 위 설명에 있다. 기간이 끝날 때마다 파일을 쓰고 보고서를 다시 만든다.
+ */
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpus, release, totalmem, type as osType } from "node:os";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import type { Catalog } from "./catalog";
+import { codeLength, dockerMem, sqliteRss, timeQuestion, usedParams, type Sample } from "./measure";
+import { oracle } from "./oracle";
+import { pickParams } from "./params";
+import { sameAnswer, type Answers, type Params, type QName } from "./questions";
+import type { Line } from "./records";
+import { writeReport, type CodeLen, type Meta, type Mismatch, type Resource, type SameAnswer } from "./report";
+import { eventsStore } from "./stores/events";
+import { graphSqliteStore } from "./stores/graph-sqlite";
+import { neo4jStore } from "./stores/neo4j";
+import { ask, type Store, type StoreName } from "./stores/store";
+
+/** 저장소 하나. file은 SQLite 파일(메모리를 재는 별도 프로세스가 연다), container는 Neo4j 컨테이너 이름 */
+export interface Bench { store: Store; file?: string; container?: string }
+export interface RunOptions { gen: string; out: string; benches: Bench[]; months?: number[]; days?: number; warmup?: number; n?: number }
+
+/** 기간(달) → 날 수 */
+export const PERIOD_DAYS: Record<number, number> = { 3: 91, 6: 182, 9: 273, 12: 365 };
+const COUNT = 20;
+const QS: QName[] = ["A", "B", "C", "D", "E", "F", "G", "H"];
+const DEPTHS: [QName, number[]][] = [["B", [1, 2, 3, 4, 5, 6]], ["G", [2, 3, 4, 5, 6]]];
+const NEO4J_CONTAINER = "noonchi-neo4j-bench";
+
+const readJson = <T>(f: string): T => JSON.parse(readFileSync(f, "utf8")) as T;
+const log = (msg: string): void => { console.log(`[${new Date().toTimeString().slice(0, 8)}] ${msg}`); };
+
+/** Neo4j 메모리 설정(힙, 페이지 캐시). 정하지 않은 값은 「기본값」 */
+async function neo4jMemory(s: Store): Promise<string> {
+  const { rows } = await s.runRaw(
+    "SHOW SETTINGS YIELD name, value WHERE name IN ['server.memory.heap.initial_size', 'server.memory.heap.max_size', 'server.memory.pagecache.size'] RETURN name, value ORDER BY name",
+    {}, Infinity);
+  return rows.map((r) => `${String(r.name)} ${r.value === null || r.value === "" ? "기본값" : String(r.value)}`).join(", ");
+}
+
+export async function runBench(o: RunOptions): Promise<void> {
+  const warmup = o.warmup ?? 20, n = o.n ?? 200;
+  mkdirSync(o.out, { recursive: true });
+  const genMeta = readJson<{ seed: number; days: number; lineCount: number }>(join(o.gen, "meta.json"));
+  const catalog = readJson<Catalog>(join(o.gen, "catalog.json"));
+  const lines = readFileSync(join(o.gen, "lines.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as Line);
+  // 밤 줄은 그날 마지막 줄이다: N일 기간 = N번째 밤 줄까지
+  const nights = lines.flatMap((l, i) => (l.kind === "night" ? [i] : []));
+  const periods = o.days !== undefined
+    ? [{ months: 0, days: o.days }]
+    : (o.months ?? [3, 6, 9, 12]).map((m) => {
+      if (!PERIOD_DAYS[m]) throw new Error(`기간은 3, 6, 9, 12달 중 하나다: ${m}`);
+      return { months: m, days: PERIOD_DAYS[m] };
+    });
+
+  const stores = o.benches.map((b) => b.store.name);
+  const samplesFile = join(o.out, "samples.jsonl");
+  writeFileSync(samplesFile, "");
+  const same: SameAnswer[] = [], res: Resource[] = [];
+  const code: CodeLen[] = o.benches.flatMap((b) =>
+    QS.map((q) => ({ store: b.store.name, q, ...codeLength(b.store.queryText(q), b.store.name === "neo4j" ? "//" : "--") })));
+  const neo = o.benches.find((b) => b.store.name === "neo4j");
+  const meta: Meta = {
+    seed: genMeta.seed, lineCount: genMeta.lineCount, genDays: genMeta.days, periods: [], stores,
+    count: COUNT, warmup, n,
+    machine: {
+      cores: cpus().length, mhz: cpus()[0]?.speed ?? 0, memGB: Math.round(totalmem() / 2 ** 30),
+      os: `${osType()} ${release()}`, node: process.version,
+    },
+    neo4jMemory: neo ? await neo4jMemory(neo.store) : null,
+    noParams: [],
+  };
+  /** 지금까지의 결과를 파일로 쓰고 보고서를 다시 만든다 */
+  const flush = (): void => {
+    writeFileSync(join(o.out, "same-answer.json"), JSON.stringify(same, null, 2));
+    writeFileSync(join(o.out, "resources.json"), JSON.stringify(res, null, 2));
+    writeFileSync(join(o.out, "code-length.json"), JSON.stringify(code, null, 2));
+    writeFileSync(join(o.out, "meta.json"), JSON.stringify(meta, null, 2));
+    writeReport(o.out);
+  };
+
+  try {
+    for (const { months, days } of periods) {
+      if (days > nights.length) throw new Error(`기록이 ${nights.length}일뿐이라 ${days}일 기간을 자를 수 없다`);
+      const cut = lines.slice(0, nights[days - 1] + 1);
+      meta.periods.push({ months, days, lines: cut.length });
+      log(`기간 ${months > 0 ? `${months}달` : `${days}일`}: ${cut.length.toLocaleString("en-US")}줄`);
+
+      // 시작점: 세 저장소에 같은 것을 준다
+      const sets: { q: QName; depth: number | null; ps: Params[QName][] }[] = [];
+      for (const q of QS) sets.push({ q, depth: null, ps: pickParams(q, cut, catalog, genMeta.seed, COUNT) });
+      for (const [q, ds] of DEPTHS) for (const d of ds) sets.push({ q, depth: d, ps: pickParams(q, cut, catalog, genMeta.seed, COUNT, d) });
+      for (const s of sets.filter((x) => !x.ps.length)) meta.noParams.push({ months, q: s.q, depth: s.depth });
+      const usable = sets.filter((x) => x.ps.length);
+
+      // 넣기: 넣는 시간과 디스크
+      for (const b of o.benches) {
+        const { ms } = await b.store.load(cut, catalog);
+        const { diskBytes } = await b.store.size();
+        res.push({ store: b.store.name, months, loadMs: ms, diskBytes, rssBytes: null, baseRssBytes: null });
+        log(`  ${b.store.name} 넣기 ${(ms / 1000).toFixed(1)}초, 디스크 ${(diskBytes / 2 ** 20).toFixed(1)}MB`);
+      }
+
+      // 같은 답 검사: 잴 시작점 모두를 정답 계산기와 비교한다
+      const or = oracle(cut, catalog);
+      const mismatches: Mismatch[] = [];
+      let checked = 0;
+      for (const b of o.benches) {
+        for (const { q, depth, ps } of usable) {
+          for (const p of ps) {
+            checked++;
+            const want = or.ask(q, p as never) as Answers[QName];
+            let got: unknown;
+            try { got = (await ask(b.store, q, p as never)).answer; } catch (e) { got = { error: String(e) }; }
+            if (!sameAnswer(q, want, got as Answers[QName])) mismatches.push({ store: b.store.name, q, depth, params: p, want, got });
+          }
+        }
+      }
+      same.push({ months, days, ok: !mismatches.length, stores, checked, mismatches });
+      log(`  같은 답 검사 ${checked}번, 다름 ${mismatches.length}`);
+      if (mismatches.length) { flush(); continue; }
+
+      // 시간: 저장소마다 3번, 반복마다 다시 연다
+      for (const b of o.benches) {
+        for (const trial of [1, 2, 3] as const) {
+          await b.store.reopen();
+          for (const { q, depth, ps } of usable) {
+            const r = await timeQuestion(b.store, q, ps, { warmup, n });
+            const out: Sample[] = r.ms.map((ms, i) => ({ store: b.store.name, q, months, depth, trial, ms, innerMs: r.innerMs[i] ?? null }));
+            appendFileSync(samplesFile, out.map((x) => JSON.stringify(x)).join("\n") + "\n");
+          }
+          log(`  ${b.store.name} ${trial}번째 끝`);
+        }
+        // 메모리: 시간을 잰 뒤
+        const row = res.find((x) => x.store === b.store.name && x.months === months)!;
+        if (b.file) {
+          const jobs = usable.filter((x) => x.depth === null).map(({ q, ps }) => {
+            const text = b.store.queryText(q);
+            return { text, params: ps.map((p) => usedParams(text, p)) };
+          });
+          const m = await sqliteRss(b.file, jobs);
+          row.rssBytes = m.rssBytes;
+          row.baseRssBytes = m.baseBytes;
+        } else if (b.container) {
+          row.rssBytes = await dockerMem(b.container);
+        }
+      }
+      flush();
+    }
+    flush();
+  } finally {
+    for (const b of o.benches) await b.store.close();
+  }
+}
+
+function arg(name: string): string | undefined {
+  const i = process.argv.indexOf(`--${name}`);
+  return i >= 0 ? process.argv[i + 1] : undefined;
+}
+const num = (name: string): number | undefined => {
+  const v = arg(name);
+  if (v === undefined) return undefined;
+  if (!/^\d+$/.test(v)) throw new Error(`--${name}은 정수다: ${v}`);
+  return Number(v);
+};
+
+async function main(): Promise<void> {
+  const gen = arg("gen"), out = arg("out");
+  if (!gen || !out) {
+    console.error("사용법: run.ts --gen <생성 폴더> --out <폴더> [--stores events,graph-sqlite,neo4j] [--months 3,6,9,12] [--days N] [--warmup 20] [--n 200]");
+    process.exit(1);
+  }
+  mkdirSync(out, { recursive: true });
+  const benches = (arg("stores") ?? "events,graph-sqlite,neo4j").split(",").map((name): Bench => {
+    switch (name as StoreName) {
+      case "events": { const file = join(out, "events.db"); return { store: eventsStore(file), file }; }
+      case "graph-sqlite": { const file = join(out, "graph-sqlite.db"); return { store: graphSqliteStore(file), file }; }
+      case "neo4j": return { store: neo4jStore(process.env.GRAPHDB_BENCH_NEO4J ?? "bolt://127.0.0.1:7687", NEO4J_CONTAINER), container: NEO4J_CONTAINER };
+      default: throw new Error(`모르는 저장소: ${name}`);
+    }
+  });
+  const months = arg("months")?.split(",").map(Number);
+  await runBench({ gen, out, benches, months, days: num("days"), warmup: num("warmup"), n: num("n") });
+  log(`보고서: ${join(out, "report.md")}`);
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((e: unknown) => { console.error(e); process.exit(1); });
+}

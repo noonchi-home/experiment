@@ -155,8 +155,9 @@ export function neo4jStore(url: string, container: string): Store {
 
     async close() { await shut(); },
 
+    /** 데이터베이스 저장 파일만 잰다. 거래 기록(/data/transactions)은 넣고 지울 때마다 쌓여 자료 크기와 상관없이 커진다 */
     async size() {
-      const { stdout } = await run("docker", ["exec", container, "du", "-sb", "/data"]);
+      const { stdout } = await run("docker", ["exec", container, "du", "-sb", "/data/databases/neo4j"]);
       return { diskBytes: Number(stdout.trim().split(/\s+/)[0]) };
     },
   };

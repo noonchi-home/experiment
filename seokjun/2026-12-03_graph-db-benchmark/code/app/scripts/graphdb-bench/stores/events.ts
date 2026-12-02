@@ -68,9 +68,10 @@ export function eventsStore(file: string): Store {
     name: "events",
 
     async load(lines: Line[], catalog: Catalog) {
-      const t0 = performance.now();
       shut();
       for (const f of [file, `${file}-wal`, `${file}-shm`]) rmSync(f, { force: true });
+      // 앞 실행의 파일을 지우는 시간은 넣는 시간에 넣지 않는다(다 Neo4j의 비우기와 같게)
+      const t0 = performance.now();
       const d = conn();
       d.exec(SCHEMA);
       const insert = d.prepare("INSERT INTO events (id, at_ms, day, kind, subject, text, data) VALUES (?, ?, ?, ?, ?, ?, ?)");

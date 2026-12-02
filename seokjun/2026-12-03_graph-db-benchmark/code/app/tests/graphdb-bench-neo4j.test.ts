@@ -58,7 +58,7 @@ describe.skipIf(!URL)("graphdb-bench 저장소 다: Neo4j", () => {
     expect(await count()).toBe(before);
   }, 30_000);
 
-  it("reopen restarts the container and answers again; size reads /data", async () => {
+  it("reopen restarts the container and answers again; size reads the database store files", async () => {
     const lines: Line[] = [{ id: 1, t: 1_000, kind: "scene", edge: "start", subject: "mug_1", relation: "placed_at", target: "sink" }];
     await store.load(lines, CATALOG);
     await store.reopen();

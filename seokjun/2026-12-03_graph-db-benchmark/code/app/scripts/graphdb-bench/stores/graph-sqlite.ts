@@ -43,9 +43,10 @@ export function graphSqliteStore(file: string): Store {
     name: "graph-sqlite",
 
     async load(lines: Line[], catalog: Catalog) {
-      const t0 = performance.now();
       shut();
       for (const f of [file, `${file}-wal`, `${file}-shm`]) rmSync(f, { force: true });
+      // 앞 실행의 파일을 지우는 시간은 넣는 시간에 넣지 않는다(가와 같다). 그래프 모양 변환부터 넣는 시간이다
+      const t0 = performance.now();
       const { nodes, edges } = toGraph(lines, catalog);
       const d = conn();
       d.exec(SCHEMA);

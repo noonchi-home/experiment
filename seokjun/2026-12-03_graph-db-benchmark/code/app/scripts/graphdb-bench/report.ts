@@ -1,0 +1,213 @@
+/**
+ * 결과 한 장(설계 7.1절 표 모양). 실행 폴더의 파일을 읽어 report.md를 쓴다.
+ *   samples.jsonl   잰 시간 한 줄에 하나(measure.ts Sample)
+ *   same-answer.json 기간마다 같은 답 검사(SameAnswer[])
+ *   resources.json  저장소·기간마다 넣는 시간, 디스크, 메모리(Resource[])
+ *   code-length.json 저장소·질문마다 질문 글 길이(CodeLen[])
+ *   ai.json         AI가 짠 질문으로 맞힌 횟수(AiResult[], 있으면)
+ *   meta.json       조건(Meta)
+ * 보고서에는 컴퓨터 경로를 적지 않는다.
+ */
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import type { QName } from "./questions";
+import type { StoreName } from "./stores/store";
+import { BUDGET_MS, summarize, type Sample } from "./measure";
+
+export interface Mismatch { store: StoreName; q: QName; depth: number | null; params: unknown; want: unknown; got: unknown }
+/** 기간 하나의 같은 답 검사. months 0은 시험용 일 수(--days) 기간이다 */
+export interface SameAnswer { months: number; days: number; ok: boolean; stores: StoreName[]; checked: number; mismatches: Mismatch[] }
+/** rssBytes·baseRssBytes는 시간을 잰 기간에만 있다. baseRssBytes는 SQLite 메모리 프로세스가 파일을 열기 전의 rss */
+export interface Resource { store: StoreName; months: number; loadMs: number; diskBytes: number; rssBytes: number | null; baseRssBytes: number | null }
+export interface CodeLen { store: StoreName; q: QName; lines: number; chars: number }
+export interface AiResult { store: StoreName; q: QName; correct: number; tries: number }
+export interface Meta {
+  seed: number;
+  /** 생성한 기록 전체 줄 수와 날 수 */
+  lineCount: number; genDays: number;
+  periods: { months: number; days: number; lines: number }[];
+  stores: StoreName[];
+  count: number; warmup: number; n: number;
+  machine: { cores: number; mhz: number; memGB: number; os: string; node: string };
+  /** Neo4j 메모리 설정 글. Neo4j를 재지 않았으면 null */
+  neo4jMemory: string | null;
+  /** 시작점을 하나도 못 찾아 재지 못한 깊이 */
+  noParams: { months: number; q: QName; depth: number | null }[];
+}
+
+const STORES: StoreName[] = ["events", "graph-sqlite", "neo4j"];
+const QS: QName[] = ["A", "B", "C", "D", "E", "F", "G", "H"];
+const Q_NAME: Record<QName, string> = {
+  A: "한 칸 찾기", B: "여러 겹 칸", C: "이어진 활동 세기", D: "자리 떠난 시간", E: "놓친 도움", F: "트리거 점검", G: "「왜」 거슬러 찾기", H: "같이 있던 물건",
+};
+const DEPTHS: Partial<Record<QName, number[]>> = { B: [1, 2, 3, 4, 5, 6], G: [2, 3, 4, 5, 6] };
+const IDEAL = [
+  "물건 이름이 날마다 이어진다 (어제 컵_2 = 오늘 컵_2)",
+  "물건 → 놓인 칸(가구) → 방의 층이 있다",
+  "찬장, 서랍, 상자 같은 «안쪽» 칸이 있고 여러 겹일 수 있다",
+  "안 보이게 된 물건도 영원히 기억한다",
+  "활동의 끝 시각이 정확하다",
+  "켜진 활동 목록: 여러 활동이 동시에 켜질 수 있다. 낮 AI는 활동마다 따로 말하고, 말한 활동만 맞춘다. 「끝」은 「안 하고 있음」이 아니라 「마무리했음」이다",
+  "로봇 행동이 탄 화살표, 트리거 울림, 밤 판본이 쓴 근거 기록이 기록으로 남는다",
+  "밤 판본은 기록을 만드는 쪽이 정한 규칙으로 만든다. 밤 AI가 만들지 않는다",
+];
+const CIRCLED = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧"];
+
+const readJson = <T>(f: string): T => JSON.parse(readFileSync(f, "utf8")) as T;
+const readJsonl = <T>(f: string): T[] => (existsSync(f) ? readFileSync(f, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as T) : []);
+
+/** 밀리초: 크기에 맞게 자릿수를 줄인다 */
+function fmt(x: number): string {
+  if (x >= 100) return Math.round(x).toLocaleString("en-US");
+  if (x >= 10) return x.toFixed(1);
+  if (x >= 1) return x.toFixed(2);
+  return x.toFixed(3);
+}
+const times = (r: number): string => `×${r.toFixed(1)}`;
+const mb = (b: number): string => (b / 2 ** 20).toFixed(1);
+
+export function writeReport(dir: string): void {
+  const samples = readJsonl<Sample>(join(dir, "samples.jsonl"));
+  const same = readJson<SameAnswer[]>(join(dir, "same-answer.json"));
+  const res = readJson<Resource[]>(join(dir, "resources.json"));
+  const code = readJson<CodeLen[]>(join(dir, "code-length.json"));
+  const ai = existsSync(join(dir, "ai.json")) ? readJson<AiResult[]>(join(dir, "ai.json")) : null;
+  const meta = readJson<Meta>(join(dir, "meta.json"));
+
+  const label = (months: number): string => (months > 0 ? `${months}달` : `${meta.periods.find((p) => p.months === months)?.days ?? "?"}일`);
+  // 잰 값을 (저장소, 질문, 기간, 깊이)로 묶는다
+  const groups = new Map<string, Sample[]>();
+  for (const s of samples) {
+    const k = `${s.store}|${s.q}|${s.months}|${s.depth}`;
+    (groups.get(k) ?? groups.set(k, []).get(k)!).push(s);
+  }
+  const get = (store: StoreName, q: QName, months: number, depth: number | null = null): Sample[] => groups.get(`${store}|${q}|${months}|${depth}`) ?? [];
+  const median = (xs: Sample[]): number | null => (xs.length ? summarize(xs.map((x) => x.ms)).median : null);
+  // 기준 기간: 시간을 잰 가장 긴 기간
+  const measured = [...new Set(samples.map((s) => s.months))].sort((a, b) => a - b);
+  const main = measured.at(-1);
+  const cols = (cell: (s: StoreName) => string): string => STORES.map((s) => (meta.stores.includes(s) ? cell(s) : "—")).join(" | ");
+  const rows: string[] = [];
+  const row = (what: string, cell: (s: StoreName) => string): void => { rows.push(`| ${what} | ${cols(cell)} |`); };
+
+  // 1. 같은 답
+  row("8개 질문 모두 같은 답인가", (s) => {
+    const checked = same.filter((p) => p.stores.includes(s));
+    if (!checked.length) return "—";
+    const bad = checked.map((p) => {
+      const m = p.mismatches.filter((x) => x.store === s);
+      if (!m.length) return null;
+      const byQ = QS.map((q) => [q, m.filter((x) => x.q === q).length] as const).filter(([, n]) => n > 0);
+      return `${label(p.months)}: ${byQ.map(([q, n]) => `${q} ${n}곳`).join(", ")}`;
+    }).filter(Boolean);
+    return bad.length ? `다름 (${bad.join("; ")})` : "같음";
+  });
+
+  if (main !== undefined) {
+    const at = `${label(main)}`;
+    // 2. 가운데 값·느린 5%, 3번의 가운데 값 범위, Neo4j 안쪽 시간
+    for (const q of QS) {
+      row(`${q} ${Q_NAME[q]}: 가운데 값 / 느린 쪽 5% (밀리초, ${at})`, (s) => {
+        const xs = get(s, q, main);
+        if (!xs.length) return "—";
+        const all = summarize(xs.map((x) => x.ms));
+        const trials = [1, 2, 3].map((t) => median(xs.filter((x) => x.trial === t))).filter((x): x is number => x !== null);
+        let cell = `${fmt(all.median)} / ${fmt(all.p95)} (3번 ${fmt(Math.min(...trials))}~${fmt(Math.max(...trials))})`;
+        const inner = xs.map((x) => x.innerMs).filter((x): x is number => x !== null);
+        if (inner.length) cell += `, 안쪽 ${fmt(summarize(inner).median)}`;
+        return cell;
+      });
+    }
+    // 3. 예산 안 비율
+    for (const q of QS) {
+      row(`${q}: 예산 ${BUDGET_MS[q].toLocaleString("en-US")}밀리초 안에 든 비율 (%, ${at})`, (s) => {
+        const xs = get(s, q, main);
+        return xs.length ? `${((100 * xs.filter((x) => x.ms <= BUDGET_MS[q]).length) / xs.length).toFixed(1)}` : "—";
+      });
+    }
+    // 4. 기간별 가운데 값, 3→12달 몇 배
+    for (const q of QS) {
+      row(`${q}: 기간별 가운데 값 (밀리초), 3→12달 몇 배`, (s) => {
+        const ms = measured.map((m) => [m, median(get(s, q, m))] as const).filter(([, v]) => v !== null) as [number, number][];
+        if (!ms.length) return "—";
+        const m3 = ms.find(([m]) => m === 3)?.[1], m12 = ms.find(([m]) => m === 12)?.[1];
+        return ms.map(([m, v]) => `${label(m)} ${fmt(v)}`).join(" · ") + (m3 !== undefined && m12 !== undefined ? ` (${times(m12 / m3)})` : "");
+      });
+    }
+    // 5. B·G 깊이별, 2→6 몇 배
+    for (const q of ["B", "G"] as QName[]) {
+      const what = q === "B" ? "칸 사슬 길이" : "거슬러 간 판본 수";
+      row(`${q}: ${what}별 가운데 값 (밀리초, ${at}), 2→6 몇 배`, (s) => {
+        const ds = DEPTHS[q]!.map((d) => [d, median(get(s, q, main, d))] as const).filter(([, v]) => v !== null) as [number, number][];
+        if (!ds.length) return "—";
+        const d2 = ds.find(([d]) => d === 2)?.[1], d6 = ds.find(([d]) => d === 6)?.[1];
+        return ds.map(([d, v]) => `${d}: ${fmt(v)}`).join(" · ") + (d2 !== undefined && d6 !== undefined ? ` (${times(d6 / d2)})` : "");
+      });
+    }
+  }
+
+  // 6. 질문 코드 길이
+  for (const q of QS) {
+    row(`${q}: 질문 코드 길이 (줄, 글자)`, (s) => {
+      const c = code.find((x) => x.store === s && x.q === q);
+      return c ? `${c.lines}줄, ${c.chars.toLocaleString("en-US")}자` : "—";
+    });
+  }
+  row("질문 코드 길이 합계 (줄, 글자)", (s) => {
+    const cs = code.filter((x) => x.store === s);
+    return cs.length ? `${cs.reduce((n, c) => n + c.lines, 0)}줄, ${cs.reduce((n, c) => n + c.chars, 0).toLocaleString("en-US")}자` : "—";
+  });
+
+  // 7. AI가 짜서 맞힌 비율
+  row("AI가 질문을 짜서 맞힌 비율 (%)", (s) => {
+    if (!ai) return "아직 안 함";
+    const xs = ai.filter((x) => x.store === s);
+    const ok = xs.reduce((n, x) => n + x.correct, 0), all = xs.reduce((n, x) => n + x.tries, 0);
+    return all ? `${((100 * ok) / all).toFixed(1)} (${ok}/${all})` : "—";
+  });
+
+  // 8. 넣는 시간, 디스크, 메모리: 기준 기간(못 쟀으면 가장 긴 기간)
+  const resAt = main ?? Math.max(...meta.periods.map((p) => p.months));
+  row(`넣는 시간 (초), 디스크 (MB), 메모리 (MB), ${label(resAt)}`, (s) => {
+    const r = res.find((x) => x.store === s && x.months === resAt);
+    if (!r) return "—";
+    return `${(r.loadMs / 1000).toFixed(1)}초, ${mb(r.diskBytes)}MB, ${r.rssBytes === null ? "—" : `${mb(r.rssBytes)}MB`}`;
+  });
+
+  // ── 조건 줄과 이상적 조건 ──
+  const m = meta.machine;
+  const lineInfo = meta.periods.map((p) => `${label(p.months)} ${p.lines.toLocaleString("en-US")}줄`).join(", ");
+  const sqliteBase = res.filter((r) => r.baseRssBytes !== null).map((r) => r.baseRssBytes!);
+  const notes = [
+    `- 잰 방법: 질문마다 시작점 ${meta.count}개를 돌려 쓰고, 처음 ${meta.warmup}번은 버리고 ${meta.n}번을 잰다. 저장소를 닫았다 다시 열고(Neo4j는 컨테이너 재시작) 3번 반복한다. 세 저장소에 같은 시작점을 준다(시드 ${meta.seed}).`,
+    "- 시간은 로봇 쪽에서 묻고 답을 받기까지다. 「3번」은 3번 각각의 가운데 값 중 가장 빠른 값~가장 느린 값, 「안쪽」은 Neo4j가 스스로 알려 주는 계산 시간의 가운데 값이다.",
+    "- 3→12달 몇 배 = 12달 가운데 값 ÷ 3달 가운데 값. 2→6 몇 배 = 깊이 6 가운데 값 ÷ 깊이 2 가운데 값. 예산 안 비율 = 잰 값 중 예산 이하의 비율(3번을 합침).",
+    "- 디스크: SQLite는 DB 파일(체크포인트 뒤라 -wal은 0바이트), Neo4j는 데이터베이스 저장 파일(거래 기록 제외).",
+    `- 메모리: SQLite는 그 저장소 파일만 연 별도 프로세스에서 질문마다 시작점을 한 번씩 돌린 뒤의 rss${sqliteBase.length ? `(빈 node 프로세스 약 ${mb(Math.max(...sqliteBase))}MB 포함)` : ""}, Neo4j는 \`docker stats --no-stream\`의 컨테이너 메모리.`,
+    "- 질문 코드 길이: 설명을 지우고 앞뒤 빈칸을 자르고 빈칸 여러 개를 하나로 줄인 뒤, 빈 줄이 아닌 줄 수와 글자 수.",
+  ];
+  const skipped = same.filter((p) => !p.ok).map((p) => label(p.months));
+  if (skipped.length) notes.push(`- 같은 답이 아니어서 시간을 재지 않은 기간: ${skipped.join(", ")}.`);
+  if (meta.noParams.length) {
+    notes.push(`- 시작점을 찾지 못해 재지 않은 것: ${meta.noParams.map((x) => `${label(x.months)} ${x.q}${x.depth === null ? "" : ` 깊이 ${x.depth}`}`).join(", ")}.`);
+  }
+
+  const md = [
+    "# 그래프 DB 비교: 결과 한 장",
+    "",
+    `**이상적 조건에서, 1인 가정.** 기록 ${lineInfo} (만든 기록 전체 ${meta.genDays}일 ${meta.lineCount.toLocaleString("en-US")}줄).`,
+    `컴퓨터: 논리 코어 ${m.cores}개 ${m.mhz}MHz, 메모리 ${m.memGB}GB, ${m.os}, Node ${m.node}. Neo4j 메모리 설정: ${meta.neo4jMemory ?? "Neo4j를 재지 않음"}.`,
+    "",
+    "이상적 조건(된다고 치는 것):",
+    "",
+    ...IDEAL.map((x, i) => `${CIRCLED[i]} ${x}`).map((x) => `- ${x}`),
+    "",
+    "| 무엇 | 가 (기록 표) | 나 (SQLite 점·선 표) | 다 (Neo4j) |",
+    "|---|---|---|---|",
+    ...rows,
+    "",
+    ...notes,
+    "",
+  ].join("\n");
+  writeFileSync(join(dir, "report.md"), md);
+}
