@@ -1,0 +1,158 @@
+/**
+ * 저장소 다: Neo4j(Docker 컨테이너). toGraph 결과만 넣는다(나 SQLite 점·선 표와 같은 점·선).
+ * 점 이름표 = 점 종류(NodeType), 관계 종류 = 선 종류(EdgeType). 점의 id와 props는 점 속성, 선의 from·to와 props는 관계 속성이다.
+ * Neo4j는 null 속성을 저장하지 않는다: 끝 줄이 없는 구간의 to, 물건 없는 로봇 행동의 object 등은 「속성 없음」(읽으면 null)이다.
+ * 시각(밀리초)은 2^31보다 크다. 넣을 때와 매개변수는 정수면 Neo4j 정수로 보내고, 읽은 Neo4j 정수는 number로 바꾼다.
+ */
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import neo4j, { type Driver, type Session } from "neo4j-driver";
+import type { Catalog } from "../catalog";
+import type { Line } from "../records";
+import type { QName, Row } from "../questions";
+import { toGraph, type GEdge, type GNode, type NodeType } from "../graph-shape";
+import { NEO4J_QUERIES } from "./neo4j-queries";
+import { QueryTimeout } from "./sqlite-worker";
+import type { Store } from "./store";
+
+const run = promisify(execFile);
+const BATCH = 5_000;
+const LABELS: NodeType[] = ["Record", "Person", "Object", "Container", "Room", "Run", "Version", "Arrow", "Drop", "Robot", "Fire", "Action"];
+
+// 점마다 id 유일 제약(선을 넣을 때 양 끝을 id로 찾는다). 넣은 뒤 만드는 색인은 질문이 거르는 값이다.
+// 나 저장소 색인과 맞춘 것: 시각이 있는 점(기록, 로봇 행동, 울림, 판본)의 시각, 기록의 줄 번호(나의 (type, 시각, 줄 번호) 식 색인).
+// 판본 번호, 화살표·뺀 화살표 key, 실행의 활동 이름은 브리프 목록이다.
+const INDEXES = [
+  "CREATE INDEX record_t FOR (n:Record) ON (n.t)",
+  "CREATE INDEX record_line FOR (n:Record) ON (n.line)",
+  "CREATE INDEX robot_t FOR (n:Robot) ON (n.t)",
+  "CREATE INDEX fire_t FOR (n:Fire) ON (n.t)",
+  "CREATE INDEX version_t FOR (n:Version) ON (n.t)",
+  "CREATE INDEX version_version FOR (n:Version) ON (n.version)",
+  "CREATE INDEX arrow_key FOR (n:Arrow) ON (n.key)",
+  "CREATE INDEX drop_key FOR (n:Drop) ON (n.key)",
+  "CREATE INDEX run_activity FOR (n:Run) ON (n.activity)",
+];
+
+/** 정수 number → Neo4j 정수(소수는 그대로). null 속성은 뺀다 */
+const toNeo = (v: unknown): unknown => (typeof v === "number" && Number.isInteger(v) ? neo4j.int(v) : v);
+function neoProps(p: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(p)) if (v !== null && v !== undefined) out[k] = toNeo(v);
+  return out;
+}
+/** 읽은 값의 Neo4j 정수 → number(안전한 범위 밖이면 던진다) */
+function fromNeo(v: unknown): unknown {
+  if (neo4j.isInt(v)) {
+    if (!neo4j.integer.inSafeRange(v)) throw new Error(`number로 바꿀 수 없는 정수: ${v.toString()}`);
+    return v.toNumber();
+  }
+  if (Array.isArray(v)) return v.map(fromNeo);
+  return v;
+}
+const ms = (v: unknown): number => (neo4j.isInt(v) ? v.toNumber() : Number(v ?? 0));
+
+export function neo4jStore(url: string, container: string): Store {
+  let driver: Driver | null = null;
+
+  /** 접속될 때까지 기다린다(컨테이너를 막 켠 뒤에는 몇 초 걸린다) */
+  const conn = async (): Promise<Driver> => {
+    if (driver) return driver;
+    const d = neo4j.driver(url);
+    const until = Date.now() + 120_000;
+    for (;;) {
+      const s = d.session();
+      try { await s.run("RETURN 1"); break; } catch (e) {
+        if (Date.now() > until) { await d.close(); throw e; }
+        await new Promise((r) => setTimeout(r, 500));
+      } finally { await s.close(); }
+    }
+    return (driver = d);
+  };
+  const shut = async (): Promise<void> => { const d = driver; driver = null; await d?.close(); };
+
+  /** 묶음 5,000개씩 UNWIND로 넣는다 */
+  async function batches(s: Session, text: string, rows: unknown[]): Promise<void> {
+    for (let i = 0; i < rows.length; i += BATCH) await s.run(text, { rows: rows.slice(i, i + BATCH) });
+  }
+
+  return {
+    name: "neo4j",
+
+    async load(lines: Line[], catalog: Catalog) {
+      const s = (await conn()).session();
+      try {
+        // 비우기: 점·선을 묶음으로 지우고, 제약과 색인도 지운다(이름표·관계 종류 찾기 색인은 Neo4j 기본이라 둔다).
+        // 앞 실행의 자료를 지우는 시간이라 넣는 시간에 넣지 않는다(45일을 지우는 데 약 8초. SQLite는 파일 지우기라 거의 0)
+        await s.run("MATCH (n) CALL (n) { DETACH DELETE n } IN TRANSACTIONS OF 10000 ROWS");
+        for (const r of (await s.run("SHOW CONSTRAINTS YIELD name")).records) await s.run(`DROP CONSTRAINT \`${r.get("name")}\``);
+        for (const r of (await s.run("SHOW INDEXES YIELD name, type WHERE type <> 'LOOKUP'")).records) await s.run(`DROP INDEX \`${r.get("name")}\``);
+
+        // 여기부터 넣는 시간: 그래프 모양 변환(나와 같다), 제약, 점, 선, 색인
+        const t0 = performance.now();
+        const { nodes, edges } = toGraph(lines, catalog);
+        for (const l of LABELS) await s.run(`CREATE CONSTRAINT ${l.toLowerCase()}_id FOR (n:${l}) REQUIRE n.id IS UNIQUE`);
+
+        // 점: 이름표마다
+        const typeOf = new Map<string, NodeType>();
+        const byLabel = new Map<NodeType, GNode[]>();
+        for (const n of nodes) {
+          typeOf.set(n.id, n.type);
+          (byLabel.get(n.type) ?? byLabel.set(n.type, []).get(n.type)!).push(n);
+        }
+        for (const [label, ns] of byLabel) {
+          await batches(s, `UNWIND $rows AS row CREATE (n:${label}) SET n = row`, ns.map((n) => neoProps({ id: n.id, ...n.props })));
+        }
+        // 선: (선 종류, 앞 점 이름표, 뒤 점 이름표)마다. 양 끝은 id 유일 제약의 색인으로 찾는다
+        const byKind = new Map<string, GEdge[]>();
+        for (const e of edges) {
+          const k = `${e.type}|${typeOf.get(e.src)}|${typeOf.get(e.dst)}`;
+          (byKind.get(k) ?? byKind.set(k, []).get(k)!).push(e);
+        }
+        for (const [k, es] of byKind) {
+          const [type, src, dst] = k.split("|");
+          await batches(s,
+            `UNWIND $rows AS row MATCH (a:${src} {id: row.src}) MATCH (b:${dst} {id: row.dst}) CREATE (a)-[r:${type}]->(b) SET r = row.props`,
+            es.map((e) => ({ src: e.src, dst: e.dst, props: neoProps({ from: e.from, to: e.to, ...e.props }) })));
+        }
+        // 질문 색인을 만들고 모두 쓸 수 있게 될 때까지 기다린다(결정 18: 통계 단계에 해당, 넣는 시간에 들어간다)
+        for (const q of INDEXES) await s.run(q);
+        await s.run("CALL db.awaitIndexes(600)");
+        return { ms: performance.now() - t0 };
+      } finally {
+        await s.close();
+      }
+    },
+
+    queryText: (q: QName) => NEO4J_QUERIES[q],
+
+    async runRaw(text: string, params: Record<string, unknown>, timeoutMs: number) {
+      const s = (await conn()).session();
+      try {
+        const p = Object.fromEntries(Object.entries(params).map(([k, v]) => [k, toNeo(v)]));
+        const res = await s.run(text, p, timeoutMs === Infinity ? undefined : { timeout: timeoutMs });
+        const rows: Row[] = res.records.map((r) => Object.fromEntries(r.keys.map((k) => [k, fromNeo(r.get(k))])));
+        return { rows, innerMs: ms(res.summary.resultAvailableAfter) + ms(res.summary.resultConsumedAfter) };
+      } catch (e) {
+        // 클라이언트가 정한 시간이 지나 Neo4j가 멈춘 질문
+        if (timeoutMs !== Infinity && /TransactionTimedOut/.test(String((e as { code?: string }).code))) throw new QueryTimeout(timeoutMs);
+        throw e;
+      } finally {
+        await s.close();
+      }
+    },
+
+    async reopen() {
+      await shut();
+      await run("docker", ["restart", container]);
+      await conn();
+    },
+
+    async close() { await shut(); },
+
+    async size() {
+      const { stdout } = await run("docker", ["exec", container, "du", "-sb", "/data"]);
+      return { diskBytes: Number(stdout.trim().split(/\s+/)[0]) };
+    },
+  };
+}

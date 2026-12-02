@@ -75,6 +75,61 @@ describe("graphdb-bench toGraph: 기록 줄 → 점과 선", () => {
   });
 });
 
+// 손으로 만든 밤 두 번과 로봇·울림: 판본 1은 도움 화살표를 갖고, 판본 2가 그것을 빼고(근거 줄 3) 다른 화살표를 갖는다
+const KEEP = "drinking ongoing|left seat|drinking done|";
+const HELP = "drinking ongoing|Timeout|drinking done|clear cup";
+const NIGHT_LINES: Line[] = [
+  { id: 1, t: 1_000, kind: "activity", edge: "start", activity: "drinking" },
+  { id: 2, t: 2_000, kind: "signal", name: "left seat" },
+  { id: 3, t: 3_000, kind: "activity", edge: "end", activity: "drinking" },
+  { id: 4, t: 10_000, kind: "night", version: 1, day: "d1", dropped: [], arrows: [
+    { key: HELP, from: "drinking ongoing", signal: "Timeout", to: "drinking done", action: "clear cup", timerSec: 300, evidence: [1, 3] },
+  ] },
+  { id: 5, t: 11_000, kind: "fire", signal: "Timeout", arrow: HELP, version: 1, cause: 2 },
+  { id: 6, t: 11_000, kind: "robot", action: "clear cup", arrow: HELP, object: "glass_1" },
+  { id: 7, t: 20_000, kind: "night", version: 2, day: "d2", arrows: [
+    { key: KEEP, from: "drinking ongoing", signal: "left seat", to: "drinking done", evidence: [2] },
+  ], dropped: [{ key: HELP, evidence: [3] }] },
+];
+
+describe("graphdb-bench toGraph: 밤 판본, 로봇 행동, 울림", () => {
+  const g = toGraph(NIGHT_LINES, CATALOG);
+  const edges = (type: string) => g.edges.filter((e) => e.type === type).map((e) => [e.src, e.dst]);
+  const node = (id: string) => g.nodes.find((x) => x.id === id);
+
+  it("turns a night line into Version, HAS → Arrow, DROPPED → Drop, EVIDENCE → Record and NEXT_NIGHT", () => {
+    expect(node("ver:1")).toMatchObject({ type: "Version", props: { version: 1, t: 10_000, line: 4, day: "d1" } });
+    expect(node(`arr:1:${HELP}`)).toMatchObject({ type: "Arrow", props: { version: 1, key: HELP, from: "drinking ongoing", to: "drinking done", action: "clear cup", timerSec: 300 } });
+    expect(node(`arr:2:${KEEP}`)?.props).toMatchObject({ action: null, timerSec: null });
+    expect(node(`drop:2:${HELP}`)).toMatchObject({ type: "Drop", props: { version: 2, key: HELP } });
+    expect(edges("HAS")).toEqual([["ver:1", `arr:1:${HELP}`], ["ver:2", `arr:2:${KEEP}`]]);
+    expect(edges("DROPPED")).toEqual([["ver:2", `drop:2:${HELP}`]]);
+    expect(edges("EVIDENCE")).toEqual([[`arr:1:${HELP}`, "rec:1"], [`arr:1:${HELP}`, "rec:3"], [`arr:2:${KEEP}`, "rec:2"], [`drop:2:${HELP}`, "rec:3"]]);
+    expect(edges("NEXT_NIGHT")).toEqual([["ver:1", "ver:2"]]);
+  });
+
+  it("turns robot and fire lines into Robot (TOOK, ACTS_ON) and Fire (FIRED, CAUSE)", () => {
+    expect(node("robot:6")).toMatchObject({ type: "Robot", props: { line: 6, t: 11_000, action: "clear cup", arrow: HELP, object: "glass_1" } });
+    expect(node("fire:5")).toMatchObject({ type: "Fire", props: { line: 5, t: 11_000, signal: "Timeout", arrow: HELP, version: 1, cause: 2 } });
+    expect(edges("TOOK")).toEqual([["robot:6", `arr:1:${HELP}`]]);
+    expect(edges("ACTS_ON")).toEqual([["robot:6", "glass_1"]]);
+    expect(edges("FIRED")).toEqual([["fire:5", `arr:1:${HELP}`]]);
+    expect(edges("CAUSE")).toEqual([["fire:5", "rec:2"]]);
+  });
+
+  it("throws instead of skipping a missing evidence line, cause line, fired arrow or taken arrow", () => {
+    const night = NIGHT_LINES[3] as Extract<Line, { kind: "night" }>;
+    const swap = (i: number, l: Line) => NIGHT_LINES.map((x, j) => (j === i ? l : x));
+    expect(() => toGraph(swap(3, { ...night, arrows: [{ ...night.arrows[0], evidence: [99] }] }), CATALOG)).toThrow(/99/);
+    expect(() => toGraph(swap(6, { ...(NIGHT_LINES[6] as Extract<Line, { kind: "night" }>), dropped: [{ key: HELP, evidence: [98] }] }), CATALOG)).toThrow(/98/);
+    expect(() => toGraph(swap(4, { id: 5, t: 11_000, kind: "fire", signal: "Timeout", arrow: HELP, version: 1, cause: 97 }), CATALOG)).toThrow(/97/);
+    expect(() => toGraph(swap(4, { id: 5, t: 11_000, kind: "fire", signal: "Timeout", arrow: KEEP, version: 1, cause: 2 }), CATALOG)).toThrow(/화살표/);
+    expect(() => toGraph(swap(5, { id: 6, t: 11_000, kind: "robot", action: "clear cup", arrow: KEEP, object: "glass_1" }), CATALOG)).toThrow(/화살표/);
+    // 첫 밤 전의 로봇 줄은 탈 화살표가 없다
+    expect(() => toGraph([{ id: 1, t: 1, kind: "robot", action: "clear cup", arrow: HELP }], CATALOG)).toThrow(/화살표/);
+  });
+});
+
 describe("graphdb-bench 저장소 나: SQLite 점 표 + 선 표", () => {
   it("answers like the oracle on hand-made edge cases", async () => {
     await expectHandFixtures(tmpStore());

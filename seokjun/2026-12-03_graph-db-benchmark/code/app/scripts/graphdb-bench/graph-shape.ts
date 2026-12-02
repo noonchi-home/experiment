@@ -8,6 +8,7 @@
  * - 선의 from = 그 선이 생긴 시각, to = 끝난 시각(구간 선만. 끝 줄이 없으면 null). props.line = 그 선을 만든 줄 번호,
  *   구간 선은 props.endLine = 끝 줄 번호.
  * - 짝짓기는 정답 계산기와 같다: 같은 짝(물건·칸, 안 칸·바깥 칸, 활동)의 시작 줄 뒤 첫 끝 줄이 그 구간의 끝이다.
+ * - 근거(EVIDENCE)·원인(CAUSE)이 가리키는 기록 줄, 울림(FIRED)·탄(TOOK) 화살표가 없으면 선을 빼지 않고 멈춘다(던진다).
  */
 import type { Catalog } from "./catalog";
 import { PLACED, ROOM_PREFIX, type Line, type Ms } from "./records";
@@ -51,6 +52,11 @@ export function toGraph(lines: Line[], catalog: Catalog): { nodes: GNode[]; edge
   const objects = new Set(catalog.objects.map((o) => o.id));
   const all = [...lines].sort((a, b) => a.id - b.id);
   const lineIds = new Set(all.map((l) => l.id));
+  /** 근거·원인으로 가리킨 줄 번호. 기록에 없으면 조용히 빼지 않고 멈춘다 */
+  const need = (target: number, from: number): number => {
+    if (!lineIds.has(target)) throw new Error(`줄 ${from}: 가리킨 기록 줄 ${target}이 없다`);
+    return target;
+  };
   /** 열린 구간 선: 짝 key → 선 */
   const openPlaced = new Map<string, GEdge>(), openInside = new Map<string, GEdge>();
   const openRun = new Map<string, GNode>();
@@ -105,16 +111,18 @@ export function toGraph(lines: Line[], catalog: Catalog): { nodes: GNode[]; edge
       case "robot": {
         const id = `robot:${l.id}`;
         node(id, "Robot", { line: l.id, t: l.t, action: l.action, arrow: l.arrow, object: l.object ?? null });
-        // 탄 화살표: 그때 쓰던 판본(이 줄 앞의 마지막 밤 줄)의 화살표
-        if (version !== null && arrowsOf.get(version)?.has(l.arrow)) edge(id, arrowId(version, l.arrow), "TOOK", l.t, { line: l.id });
+        // 탄 화살표: 그때 쓰던 판본(이 줄 앞의 마지막 밤 줄)의 화살표. 없으면 조용히 빼지 않고 멈춘다
+        if (version === null || !arrowsOf.get(version)?.has(l.arrow)) throw new Error(`줄 ${l.id}: 로봇이 탄 화살표가 판본 ${version}에 없다: ${l.arrow}`);
+        edge(id, arrowId(version, l.arrow), "TOOK", l.t, { line: l.id });
         if (l.object) edge(id, l.object, "ACTS_ON", l.t, { line: l.id });
         break;
       }
       case "fire": {
         const id = `fire:${l.id}`;
         node(id, "Fire", { line: l.id, t: l.t, signal: l.signal, arrow: l.arrow, version: l.version, cause: l.cause });
-        if (arrowsOf.get(l.version)?.has(l.arrow)) edge(id, arrowId(l.version, l.arrow), "FIRED", l.t, { line: l.id });
-        if (lineIds.has(l.cause)) edge(id, recId(l.cause), "CAUSE", l.t, { line: l.id });
+        if (!arrowsOf.get(l.version)?.has(l.arrow)) throw new Error(`줄 ${l.id}: 울린 화살표가 판본 ${l.version}에 없다: ${l.arrow}`);
+        edge(id, arrowId(l.version, l.arrow), "FIRED", l.t, { line: l.id });
+        edge(id, recId(need(l.cause, l.id)), "CAUSE", l.t, { line: l.id });
         break;
       }
       case "night": {
@@ -126,14 +134,14 @@ export function toGraph(lines: Line[], catalog: Catalog): { nodes: GNode[]; edge
           const id = arrowId(l.version, a.key);
           node(id, "Arrow", { version: l.version, key: a.key, from: a.from, signal: a.signal, to: a.to, action: a.action ?? null, timerSec: a.timerSec ?? null });
           edge(v, id, "HAS", l.t, { line: l.id });
-          for (const ev of a.evidence) if (lineIds.has(ev)) edge(id, recId(ev), "EVIDENCE", l.t, { line: l.id });
+          for (const ev of a.evidence) edge(id, recId(need(ev, l.id)), "EVIDENCE", l.t, { line: l.id });
           keys.add(a.key);
         }
         for (const d of l.dropped) {
           const id = dropId(l.version, d.key);
           node(id, "Drop", { version: l.version, key: d.key });
           edge(v, id, "DROPPED", l.t, { line: l.id });
-          for (const ev of d.evidence) if (lineIds.has(ev)) edge(id, recId(ev), "EVIDENCE", l.t, { line: l.id });
+          for (const ev of d.evidence) edge(id, recId(need(ev, l.id)), "EVIDENCE", l.t, { line: l.id });
         }
         arrowsOf.set(l.version, keys);
         version = l.version;
