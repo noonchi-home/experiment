@@ -182,7 +182,7 @@ export function oracle(lines: Line[], catalog: Catalog): { ask<Q extends QName>(
       const helped = (robotAt.get(`${f.action}|${l.object ?? ""}`) ?? []).some((rt) => rt >= run.s.t && rt <= l.t);
       if (!helped) out.push({ t: l.t, activity: f.activity, action: f.action, object: l.object ?? null });
     }
-    return out.sort((a, b) => a.t - b.t || cmp(a.activity, b.activity));
+    return out.sort((a, b) => a.t - b.t || cmp(a.activity, b.activity) || cmp(a.object ?? "", b.object ?? ""));
   };
 
   const F = ({ t }: Params["F"]): Answers["F"] => {

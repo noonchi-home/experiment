@@ -16,7 +16,7 @@ export interface Answers {
   B: { chain: string[]; room: string | null } | null;          // chain: 안쪽 칸 → 바깥 칸(방 제외), room: 앞말 없는 방 이름
   C: number;
   D: { n: number; meanSec: number | null; medianSec: number | null };
-  E: { t: Ms; activity: string; action: string; object: string | null }[];   // t, activity 오름차순
+  E: { t: Ms; activity: string; action: string; object: string | null }[];   // t, activity, object 오름차순
   F: { version: number; arrow: string; fires: number; falseFires: number }[]; // version, arrow 오름차순
   G: { dropVersion: number; hops: number; evidence: number[] } | null;        // evidence 오름차순
   H: { object: string; overlapSec: number; container: string | null }[];      // overlapSec 내림차순, object 오름차순, 최대 3개
@@ -66,7 +66,7 @@ export const toAnswer: { [Q in QName]: (rows: Row[]) => Answers[Q] } = {
   },
   E: (rows) => rows
     .map((x) => ({ t: num(x.t, "t"), activity: str(x.activity, "activity"), action: str(x.action, "action"), object: strOrNull(x.object) }))
-    .sort((a, b) => a.t - b.t || cmp(a.activity, b.activity)),
+    .sort((a, b) => a.t - b.t || cmp(a.activity, b.activity) || cmp(a.object ?? "", b.object ?? "")),
   F: (rows) => rows
     .map((x) => ({ version: num(x.version, "version"), arrow: str(x.arrow, "arrow"), fires: num(x.fires, "fires"), falseFires: num(x.false_fires, "false_fires") }))
     .sort((a, b) => a.version - b.version || cmp(a.arrow, b.arrow)),

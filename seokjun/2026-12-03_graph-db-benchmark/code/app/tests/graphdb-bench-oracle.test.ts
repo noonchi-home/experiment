@@ -253,6 +253,10 @@ describe("graphdb-bench 질문과 정답 계산기", () => {
     ])).toEqual([
       { t: 10, activity: "drinking", action: "clear cup", object: null }, { t: 20, activity: "eating", action: "clear plate", object: "plate_1" },
     ]);
+    // 같은 시각·같은 활동이면 물건 이름 순서
+    expect(toAnswer.E([
+      { t: 10, activity: "drinking", action: "clear cup", object: "glass_2" }, { t: 10, activity: "drinking", action: "clear cup", object: "glass_1" },
+    ]).map((x) => x.object)).toEqual(["glass_1", "glass_2"]);
     expect(toAnswer.F([{ version: 3, arrow: "b", fires: 2, false_fires: 1 }, { version: 3, arrow: "a", fires: 1, false_fires: 0 }]))
       .toEqual([{ version: 3, arrow: "a", fires: 1, falseFires: 0 }, { version: 3, arrow: "b", fires: 2, falseFires: 1 }]);
     expect(toAnswer.G([])).toBeNull();
