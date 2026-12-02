@@ -6,14 +6,14 @@
 // 「지금 → 그 상태」 화살표가 있으면 그 행동도 하고, 없으면 행동 없이 옮기고 기록한다(밤 자기반성 재료). FSM에 없는 상태면 무시하고 기록한다.
 import { START_TIMER, STOP_TIMER, TIMEOUT, type Edge, type State, type UserFsm } from "./fsm.js";
 
-/** 처음 상태. 맨 처음에만 있고 다시 돌아오지 않는다. */
-export const IDLE = "대기";
+/** 처음 상태. 맨 처음에만 있고 다시 돌아오지 않는다. 이름·답 낱말은 목록과 같은 영어다(2026-12-02 사용자 결정). */
+export const IDLE = "idle";
 /** 카메라 결과: 있던 자리가 보이는데 바뀐 게 없음. */
-export const NOTHING = "없음";
+export const NOTHING = "none";
 /** 카메라 결과: 있던 자리가 안 보임. 그동안 타이머를 멈춘다. */
-export const SEAT_UNSEEN = "자리 안 보임";
+export const SEAT_UNSEEN = "seat out of view";
 /** LLM이 말한 상태로 맞출 때 기록에 쓰는 트리거 이름. */
-export const ALIGN = "상태 맞춤";
+export const ALIGN = "align";
 
 export interface Trigger { t: number; trigger: string }
 /** 카메라 결과: 트리거와, LLM이 말한 지금 상태(판단 못 하면 비움). */
@@ -29,14 +29,14 @@ export interface Happened {
   action?: string;
 }
 
-const DEVICE_WORDS = ["켜짐", "꺼짐", "열림", "닫힘"];
-/** 가전 트리거의 가전 이름(「TV 켜짐」 → 「TV」). 가전 트리거가 아니면 null. */
+const DEVICE_WORDS = ["on", "off", "opened", "closed"];
+/** 가전 트리거의 가전 이름(「tv on」 → 「tv」). 가전 트리거가 아니면 null. */
 const deviceOf = (trigger: string): string | null => {
   const i = trigger.lastIndexOf(" ");
   return i > 0 && DEVICE_WORDS.includes(trigger.slice(i + 1)) ? trigger.slice(0, i) : null;
 };
 /** 그 가전의 마지막 트리거가 이것이면 이미 된 행동(공통 규칙 2). */
-const ALREADY: Record<string, string> = { "TV 켜기": "TV 켜짐", "TV 끄기": "TV 꺼짐" };
+const ALREADY: Record<string, string> = { "turn on tv": "tv on", "turn off tv": "tv off" };
 
 export class UserFsmRunner {
   state = IDLE;

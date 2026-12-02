@@ -4,16 +4,16 @@ import type { UserFsm } from "../src/brain/userfsm/fsm.js";
 import { TriggerPicker, type PickLists } from "../src/brain/userfsm/pick.js";
 import { UserFsmRunner } from "../src/brain/userfsm/run.js";
 
-// 목록은 keyword 쪽(feat/keyword-vocab, src/brain/keyword/lists.ts, 12-02 afd47b78)에서 정한 값 일부를 검사용으로 옮겨 적은 것이다.
+// 목록은 keyword 쪽(feat/keyword-vocab, src/brain/keyword/lists.ts, 12-02 0795a689)에서 정한 값 일부를 검사용으로 옮겨 적은 것이다.
 const lists: PickLists = {
-  states: ["음수 중", "음수 끝", "밥먹기 중", "밥먹기 끝", "TV시청 중", "TV시청 끝", "휴대폰보기 중", "휴대폰보기 끝", "노트북작업 중", "노트북작업 끝", "설거지 중", "설거지 끝"],
+  states: ["drinking ongoing", "drinking done", "eating ongoing", "eating done", "watching_tv ongoing", "watching_tv done", "using_phone ongoing", "using_phone done", "using_laptop ongoing", "using_laptop done", "washing_dishes ongoing", "washing_dishes done"],
   triggers: [
-    { name: "앉음", rule: "{사람}{앉아 있다}{…}가 생김" },
-    { name: "자리 떠남", rule: "「사람 있던 자리 보임, 사람 없음」이 됨" },
-    { name: "마시기 시작", rule: "" },
-    { name: "마시기 멈춤", rule: "" },
+    { name: "sat down", rule: "{person}{sitting}{…} starts" },
+    { name: "left seat", rule: "{person}{left_seat}{…} starts" },
+    { name: "lay down on sofa", rule: "{person}{lying}{on_sofa} starts" },
+    { name: "drinking started", rule: "" },
+    { name: "drinking stopped", rule: "" },
   ],
-  activities: [{ trigger: "마시기", state: "음수" }, { trigger: "먹기", state: "밥먹기" }],
 };
 
 /** 정해 둔 답을 차례로 돌려주는 가짜 LLM. 받은 글도 모아 둔다. */
@@ -34,99 +34,117 @@ const userText = (m: PamMessage[]) => (m[1] as { content: { text: string }[] }).
 const systemText = (m: PamMessage[]) => (m[0] as { content: string }).content;
 const s = (sec: number) => Date.parse("2026-12-01T21:04:00+09:00") + sec * 1000;
 const say = (state: string, trigger: string) => JSON.stringify({ state, trigger });
-const sitting = "21:04:00 사람 앉아 있음\n21:04:00 사람 소파 위\n21:04:00 사람 TV 보는 중";
+// 판단 글(keyword 쪽 KeywordGraph): 바뀐 줄은 「시각 start·end」, 이어지는 줄은 [ongoing]
+const sitting = "21:04:00 start {person}{sitting}{on_sofa}\n[ongoing] {tv_living}{screen_on}{living} since 21:03:50 (10s)";
 
 describe("트리거 고르기", () => {
   it("지시문에 지금 상태·관찰 글·목록·기준·규칙을 넣는다. 행동 이름은 넣지 않는다", async () => {
-    const llm = fakeLlm([say("모름", "없음")]);
-    await new TriggerPicker(llm, lists).pick(sitting, s(2), "대기");
+    const llm = fakeLlm([say("unknown", "none")]);
+    await new TriggerPicker(llm, lists).pick(sitting, s(2), "idle");
     const m = llm.seen[0]!;
-    expect(userText(m)).toBe(`[지금 상태] 대기\n[사용자 FSM] (아직 없음)\n[관찰] («(새로)»는 직전 판단 뒤에 새로 들어온 줄)\n${sitting.split("\n").map((l) => `(새로) ${l}`).join("\n")}`);
+    // [ongoing] 줄은 (N초)가 2초마다 바뀌어 (새로)를 붙이지 않는다
+    expect(userText(m)).toBe("[지금 상태] idle\n[사용자 FSM] (아직 없음)\n[관찰] («(새로)»는 직전 판단 뒤에 새로 들어온 줄)\n(새로) 21:04:00 start {person}{sitting}{on_sofa}\n[ongoing] {tv_living}{screen_on}{living} since 21:03:50 (10s)");
     // 논문 판단 지시문(predictor_fsm.txt)을 옮긴 칸들
     for (const head of ["# 환경", "# 입력", "# 할 일 1: 지금 상태 고르기", "# 할 일 2: 트리거 고르기", "# 기억은 참고", "# 답"]) expect(systemText(m)).toContain(head);
-    expect(systemText(m)).toContain("카메라와 마이크");
     expect(systemText(m)).toContain('{"observation": "<한 문장>", "reasoning": "<한 문장>", "state":');
-    expect(systemText(m)).toContain("사람이 보이고 무슨 활동인지 관찰로 분명하면 «모름»이라고 하지 말고");
-    // 12-02 슬라이드 방식: 관찰은 3칸 줄이고 활동 이름이 없다
-    expect(systemText(m)).toContain("관계는 3칸 줄 «{주어}{관계}{대상}»이다");
+    expect(systemText(m)).toContain("사람이 보이고 무슨 활동인지 관찰로 분명하면 «unknown»이라고 하지 말고");
+    // 12-02 장면그래프: 사람·물건 줄과 관계 줄, 활동 이름이 없다, 내용물 모름은 비었다는 뜻이 아니다
+    expect(systemText(m)).toContain("사람·물건 줄 {사람 또는 물건}{상태}{장소}");
+    expect(systemText(m)).toContain("관계 줄 {person}{관계}{물건}");
+    expect(systemText(m)).toContain("contents_unknown(안쪽이 안 보여 내용물을 모름. 비었다는 뜻이 아니다)");
     expect(systemText(m)).toContain("관찰에는 활동 이름이 없으니");
-    // 기준이 빈 트리거는 빈 괄호 없이 이름만, 하는 일 짝은 한 줄로
-    expect(systemText(m).split("\n")).toContain("  · 마시기 시작");
-    expect(systemText(m)).not.toContain("마시기 시작 ()");
-    expect(systemText(m)).toContain("같은 것이다: 마시기 = 음수, 먹기 = 밥먹기");
-    // 자리 이름은 트리거에서 뺐다(12-01): 자리를 짐작해 고르라는 줄이 없어야 한다
-    expect(systemText(m)).not.toContain("자리 떠남–");
-    expect(systemText(m)).not.toContain("그럴듯한 자리");
-    expect(systemText(m)).toContain("밥먹기 중");
-    expect(systemText(m)).toContain("  · 앉음 ({사람}{앉아 있다}{…}가 생김)");
-    expect(systemText(m)).toContain("그 줄이 없으면 «자리 안 보임»을 고르지 않는다");
+    // 기준이 빈 트리거는 빈 괄호 없이 이름만
+    expect(systemText(m).split("\n")).toContain("  · drinking started");
+    expect(systemText(m)).not.toContain("drinking started ()");
+    expect(systemText(m)).toContain("eating ongoing");
+    expect(systemText(m)).toContain("  · sat down ({person}{sitting}{…} starts)");
+    expect(systemText(m)).toContain("그 줄이 없으면 «seat out of view»을 고르지 않는다");
     expect(systemText(m)).toContain("그 밖에는 «(새로)»가 붙은 줄에 나온 변화만 트리거로 고른다");
-    expect(systemText(m)).not.toContain("컵 치우기");
+    expect(systemText(m)).not.toContain("clear cup");
   });
 
-  it("직전에 성공한 판단의 글에 없던 줄에만 (새로)를 붙인다. 시각이 앞이어도 늦게 들어온 줄은 새로다. 실패한 판단은 세지 않는다", async () => {
-    const llm = fakeLlm([say("음수 중", "없음"), new Error("시간 초과"), say("모름", "없음")]);
+  it("영어판 지시문: 같은 칸을 영어로 쓰고, 새 줄 표시는 (new)다", async () => {
+    const llm = fakeLlm([say("unknown", "none")]);
+    await new TriggerPicker(llm, lists, { lang: "en" }).pick(sitting, s(2), "idle");
+    const m = llm.seen[0]!;
+    expect(userText(m)).toBe("[Current state] idle\n[User FSM] (none yet)\n[Observation] (\"(new)\" marks lines that arrived after your previous judgment)\n(new) 21:04:00 start {person}{sitting}{on_sofa}\n[ongoing] {tv_living}{screen_on}{living} since 21:03:50 (10s)");
+    for (const head of ["# Environment", "# Inputs", "# Task 1: pick the current state", "# Task 2: pick the trigger", "# Memory is a reference", "# Answer"]) expect(systemText(m)).toContain(head);
+    expect(systemText(m)).toContain("contents_unknown (the inside cannot be seen, so the contents are unknown; it does NOT mean empty)");
+    expect(systemText(m)).toContain("  · sat down ({person}{sitting}{…} starts)");
+    // 한국어는 들은 말 줄 모양(「사람이 말함」)에만 남는다
+    expect(systemText(m).replace("사람이 말함: 「…」", "")).not.toMatch(/[가-힣]/u);
+    expect(systemText(m)).not.toContain("clear cup");
+  });
+
+  it("직전에 성공한 판단의 글에 없던 start·end 줄에만 (새로)를 붙인다. 시각이 앞이어도 늦게 들어온 줄은 새로다. 실패한 판단은 세지 않는다", async () => {
+    const llm = fakeLlm([say("drinking ongoing", "none"), new Error("시간 초과"), say("unknown", "none")]);
     const p = new TriggerPicker(llm, lists);
-    const t1 = "15:24:32 사람 안 보임\n[지속] 사람 안 보임: 15:24:32부터 5초째\n[지속] 사람 있던 자리 보임, 사람 없음: 15:24:32부터";
-    const t2 = "15:24:32 사람 안 보임\n15:24:34 컵 cup_4 싱크대 안\n[지속] 사람 안 보임: 15:24:32부터 7초째\n[지속] 사람 있던 자리 보임, 사람 없음: 15:24:32부터";
-    await p.pick(t1, s(37), "음수 중");
-    await p.pick(t2, s(39), "음수 중");
-    await p.pick(t2, s(41), "음수 중");
-    const expected = "15:24:32 사람 안 보임\n(새로) 15:24:34 컵 cup_4 싱크대 안\n[지속] 사람 안 보임: 15:24:32부터 7초째\n[지속] 사람 있던 자리 보임, 사람 없음: 15:24:32부터";
+    const t1 = "15:24:32 end {person}{standing}{at_table}\n15:24:32 start {person}{left_seat}{at_table}\n[ongoing] {person}{left_seat}{at_table} since 15:24:32 (5s)";
+    const t2 = "15:24:32 end {person}{standing}{at_table}\n15:24:32 start {person}{left_seat}{at_table}\n15:24:34 start {cup_4}{empty}{in_sink}\n[ongoing] {person}{left_seat}{at_table} since 15:24:32 (7s)";
+    await p.pick(t1, s(37), "drinking ongoing");
+    await p.pick(t2, s(39), "drinking ongoing");
+    await p.pick(t2, s(41), "drinking ongoing");
+    const expected = "15:24:32 end {person}{standing}{at_table}\n15:24:32 start {person}{left_seat}{at_table}\n(새로) 15:24:34 start {cup_4}{empty}{in_sink}\n[ongoing] {person}{left_seat}{at_table} since 15:24:32 (7s)";
     expect(userText(llm.seen[1]!)).toContain(expected);
     expect(userText(llm.seen[2]!)).toContain(expected);
   });
 
   it("오늘 쓰는 사용자 FSM을 참고로 넣는다(상태마다 한 줄)", async () => {
-    const llm = fakeLlm([say("음수 중", "없음")]);
+    const llm = fakeLlm([say("drinking ongoing", "none"), say("drinking ongoing", "none")]);
     const fsm: UserFsm = { states: [
-      { id: "음수 중", timerSec: 30, next: [{ on: ["자리 떠남–의자"], action: "Start_Timer", to: "음수 중" }, { on: ["Timeout"], action: "컵 치우기", to: "음수 끝" }] },
-      { id: "음수 끝", next: [] },
+      { id: "drinking ongoing", timerSec: 30, next: [{ on: ["left seat"], action: "Start_Timer", to: "drinking ongoing" }, { on: ["Timeout"], action: "clear cup", to: "drinking done" }] },
+      { id: "drinking done", next: [] },
     ] };
-    await new TriggerPicker(llm, lists).pick(sitting, s(2), "음수 중", fsm);
-    expect(userText(llm.seen[0]!)).toContain("[사용자 FSM] \n- 음수 중 (타이머 30초): 자리 떠남–의자 / Start_Timer → 음수 중; Timeout / 컵 치우기 → 음수 끝\n- 음수 끝: (화살표 없음)\n[관찰]");
+    await new TriggerPicker(llm, lists).pick(sitting, s(2), "drinking ongoing", fsm);
+    expect(userText(llm.seen[0]!)).toContain("[사용자 FSM] \n- drinking ongoing (타이머 30초): left seat / Start_Timer → drinking ongoing; Timeout / clear cup → drinking done\n- drinking done: (화살표 없음)\n[관찰]");
+    await new TriggerPicker(llm, lists, { lang: "en" }).pick(sitting, s(2), "drinking ongoing", fsm);
+    expect(userText(llm.seen[1]!)).toContain("[User FSM] \n- drinking ongoing (timer 30s): left seat / Start_Timer → drinking ongoing; Timeout / clear cup → drinking done\n- drinking done: (no arrows)\n[Observation]");
   });
 
   it("관찰·까닭 칸이 붙은 답도 받는다", async () => {
-    const p = new TriggerPicker(fakeLlm(['{"observation": "사람이 소파에 앉아 TV를 본다", "reasoning": "새 줄에 앉아 있음과 소파 위", "state": "TV시청 중", "trigger": "앉음"}']), lists);
-    expect(await p.pick(sitting, s(0), "대기")).toMatchObject({ result: { t: s(0), trigger: "앉음", state: "TV시청 중" }, rejected: [] });
+    const p = new TriggerPicker(fakeLlm(['{"observation": "사람이 소파에 앉아 TV를 본다", "reasoning": "새 줄에 앉아 있음", "state": "watching_tv ongoing", "trigger": "sat down"}']), lists);
+    expect(await p.pick(sitting, s(0), "idle")).toMatchObject({ result: { t: s(0), trigger: "sat down", state: "watching_tv ongoing" }, rejected: [] });
   });
 
-  it("«자리 화면 밖» 줄이 없는데 «자리 안 보임»을 고르면 없음으로 바꾼다", async () => {
-    const p = new TriggerPicker(fakeLlm([say("모름", "자리 안 보임"), say("모름", "자리 안 보임")]), lists);
-    expect(await p.pick("[지속] 사람 있던 자리 보임, 사람 없음: 15:24:32부터", s(0), "음수 중"))
-      .toMatchObject({ result: { t: s(0), trigger: "없음" }, rejected: ["«사람 있던 자리 화면 밖» 줄이 없는데 고른 «자리 안 보임»"] });
-    expect((await p.pick("[지속] 사람 있던 자리 화면 밖", s(2), "음수 중")).result).toEqual({ t: s(2), trigger: "자리 안 보임" });
+  it("근거 줄이 없는데 고른 트리거(자리 안 보임·소파에 누움)는 none으로 바꾼다", async () => {
+    const p = new TriggerPicker(fakeLlm([say("unknown", "seat out of view"), say("unknown", "seat out of view"), say("unknown", "lay down on sofa"), say("unknown", "lay down on sofa")]), lists);
+    expect(await p.pick("[ongoing] {person}{left_seat}{on_sofa} since 15:24:32 (3s)", s(0), "drinking ongoing"))
+      .toMatchObject({ result: { t: s(0), trigger: "none" }, rejected: ["«{person}{seat_out_of_view}» 줄이 없는데 고른 «seat out of view»"] });
+    expect((await p.pick("[ongoing] {person}{seat_out_of_view}{on_sofa} since 15:24:32 (3s)", s(2), "drinking ongoing")).result).toEqual({ t: s(2), trigger: "seat out of view" });
+    // 앉으려고 몸을 숙인 것을 누움으로 본 일(12-02): 소파 위 누움 줄이 없으면 받지 않는다
+    expect(await p.pick("21:04:00 start {person}{lying}{unknown}", s(4), "idle"))
+      .toMatchObject({ result: { t: s(4), trigger: "none" }, rejected: ["«{person}{lying}{on_sofa}» 줄이 없는데 고른 «lay down on sofa»"] });
+    expect((await p.pick("21:04:06 start {person}{lying}{on_sofa}", s(6), "idle")).result).toEqual({ t: s(6), trigger: "lay down on sofa" });
   });
 
-  it("목록 밖 답·JSON 아닌 답·LLM 실패는 상태 모름, 트리거 없음으로 바꾸고 까닭을 남긴다", async () => {
-    const llm = fakeLlm([say("독서 중", "춤춤"), "잘 모르겠어요", new Error("시간 초과")]);
+  it("목록 밖 답·JSON 아닌 답·LLM 실패는 상태 unknown, 트리거 none으로 바꾸고 까닭을 남긴다", async () => {
+    const llm = fakeLlm([say("reading ongoing", "춤춤"), "잘 모르겠어요", new Error("시간 초과")]);
     const p = new TriggerPicker(llm, lists);
-    expect(await p.pick("", s(0), "대기")).toEqual({ result: { t: s(0), trigger: "없음" }, raw: say("독서 중", "춤춤"), rejected: ["목록에 없는 상태: 독서 중", "목록에 없는 트리거: 춤춤"] });
-    expect((await p.pick("", s(2), "대기")).rejected).toEqual(["답이 JSON이 아니다"]);
-    expect(await p.pick("", s(4), "대기")).toEqual({ result: { t: s(4), trigger: "없음" }, raw: null, rejected: ["LLM 실패: 시간 초과"] });
+    expect(await p.pick("", s(0), "idle")).toEqual({ result: { t: s(0), trigger: "none" }, raw: say("reading ongoing", "춤춤"), rejected: ["목록에 없는 상태: reading ongoing", "목록에 없는 트리거: 춤춤"] });
+    expect((await p.pick("", s(2), "idle")).rejected).toEqual(["답이 JSON이 아니다"]);
+    expect(await p.pick("", s(4), "idle")).toEqual({ result: { t: s(4), trigger: "none" }, raw: null, rejected: ["LLM 실패: 시간 초과"] });
   });
 
   it("답이 run.ts까지 가서 상태를 맞추고, 자리 떠남으로 타이머를 켜고, 자리 안 보임으로 멈춘다", async () => {
     const fsm: UserFsm = { states: [
-      { id: "TV시청 중", timerSec: 10, next: [{ on: ["자리 떠남"], action: "Start_Timer", to: "TV시청 중" }, { on: ["Timeout"], action: "TV 끄기", to: "TV시청 끝" }] },
-      { id: "TV시청 끝", next: [] },
+      { id: "watching_tv ongoing", timerSec: 10, next: [{ on: ["left seat"], action: "Start_Timer", to: "watching_tv ongoing" }, { on: ["Timeout"], action: "turn off tv", to: "watching_tv done" }] },
+      { id: "watching_tv done", next: [] },
     ] };
     const r = new UserFsmRunner(fsm);
     const p = new TriggerPicker(fakeLlm([
-      say("TV시청 중", "앉음"), say("TV시청 중", "없음"), say("모름", "자리 떠남"), say("모름", "자리 안 보임"), say("모름", "없음"),
+      say("watching_tv ongoing", "sat down"), say("watching_tv ongoing", "none"), say("unknown", "left seat"), say("unknown", "seat out of view"), say("unknown", "none"),
     ]), lists);
-    const outOfView = "[지속] 사람 있던 자리 화면 밖";
+    const outOfView = "[ongoing] {person}{seat_out_of_view}{on_sofa} since 21:04:06 (0s)";
     const step = async (sec: number, text = sitting) => r.camera((await p.pick(text, s(sec), r.state)).result);
     await step(0);
-    expect(await step(2)).toEqual([{ t: s(2), kind: "align", trigger: "상태 맞춤", from: "대기", to: "TV시청 중" }]);
-    expect(await step(4)).toEqual([{ t: s(4), kind: "timer_start", trigger: "자리 떠남" }]);
+    expect(await step(2)).toEqual([{ t: s(2), kind: "align", trigger: "align", from: "idle", to: "watching_tv ongoing" }]);
+    expect(await step(4)).toEqual([{ t: s(4), kind: "timer_start", trigger: "left seat" }]);
     expect(await step(6, outOfView)).toEqual([]);
     // 0:06~0:16은 멈춰 있었으니 0:16에 다시 세면 남은 8초 → 0:24에 끝난다
     expect(await step(16, outOfView)).toEqual([]);
-    expect(r.camera({ t: s(24), trigger: "없음" })).toEqual([
-      { t: s(24), kind: "action", trigger: "Timeout", action: "TV 끄기" },
-      { t: s(24), kind: "move", trigger: "Timeout", from: "TV시청 중", to: "TV시청 끝" },
+    expect(r.camera({ t: s(24), trigger: "none" })).toEqual([
+      { t: s(24), kind: "action", trigger: "Timeout", action: "turn off tv" },
+      { t: s(24), kind: "move", trigger: "Timeout", from: "watching_tv ongoing", to: "watching_tv done" },
     ]);
   });
 });
