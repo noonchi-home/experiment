@@ -20,11 +20,11 @@ const BATCH = 5_000;
 const LABELS: NodeType[] = ["Record", "Person", "Object", "Container", "Room", "Run", "Version", "Arrow", "Drop", "Robot", "Fire", "Action"];
 
 // 점마다 id 유일 제약(선을 넣을 때 양 끝을 id로 찾는다). 넣은 뒤 만드는 색인은 질문이 거르는 값이다.
-// 나 저장소 색인과 맞춘 것: 시각이 있는 점(기록, 로봇 행동, 울림, 판본)의 시각, 기록의 줄 번호(나의 (type, 시각, 줄 번호) 식 색인).
-// 판본 번호, 화살표·뺀 화살표 key, 실행의 활동 이름은 브리프 목록이다.
+// 나 저장소 색인과 맞춘 것: 기록의 (시각, 줄 번호) 복합 색인(나의 (type, 시각, 줄 번호) 식 색인), 로봇 행동·울림·판본의 시각.
+// 기록 시각 단독 색인, 판본 번호, 화살표·뺀 화살표 key, 실행의 활동 이름은 브리프 목록이다.
 const INDEXES = [
   "CREATE INDEX record_t FOR (n:Record) ON (n.t)",
-  "CREATE INDEX record_line FOR (n:Record) ON (n.line)",
+  "CREATE INDEX record_t_line FOR (n:Record) ON (n.t, n.line)",
   "CREATE INDEX robot_t FOR (n:Robot) ON (n.t)",
   "CREATE INDEX fire_t FOR (n:Fire) ON (n.t)",
   "CREATE INDEX version_t FOR (n:Version) ON (n.t)",
@@ -41,13 +41,17 @@ function neoProps(p: Record<string, unknown>): Record<string, unknown> {
   for (const [k, v] of Object.entries(p)) if (v !== null && v !== undefined) out[k] = toNeo(v);
   return out;
 }
-/** 읽은 값의 Neo4j 정수 → number(안전한 범위 밖이면 던진다) */
+/** 읽은 값의 Neo4j 정수 → number(안전한 범위 밖이면 던진다). 목록·묶음 안까지 바꾸고, 점·관계는 속성 묶음으로 바꾼다 */
 function fromNeo(v: unknown): unknown {
   if (neo4j.isInt(v)) {
     if (!neo4j.integer.inSafeRange(v)) throw new Error(`number로 바꿀 수 없는 정수: ${v.toString()}`);
     return v.toNumber();
   }
   if (Array.isArray(v)) return v.map(fromNeo);
+  if (neo4j.isNode(v) || neo4j.isRelationship(v)) return fromNeo(v.properties);
+  if (v !== null && typeof v === "object" && Object.getPrototypeOf(v) === Object.prototype) {
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fromNeo(x)]));
+  }
   return v;
 }
 const ms = (v: unknown): number => (neo4j.isInt(v) ? v.toNumber() : Number(v ?? 0));
@@ -127,7 +131,8 @@ export function neo4jStore(url: string, container: string): Store {
     queryText: (q: QName) => NEO4J_QUERIES[q],
 
     async runRaw(text: string, params: Record<string, unknown>, timeoutMs: number) {
-      const s = (await conn()).session();
+      // 시간 제한 있는 질문(AI가 짠 질문)은 가·나처럼 읽기 전용으로 돌린다: 쓰기(CREATE, SET, DELETE …)는 Neo4j가 거절한다
+      const s = (await conn()).session(timeoutMs === Infinity ? {} : { defaultAccessMode: neo4j.session.READ });
       try {
         const p = Object.fromEntries(Object.entries(params).map(([k, v]) => [k, toNeo(v)]));
         const res = await s.run(text, p, timeoutMs === Infinity ? undefined : { timeout: timeoutMs });
