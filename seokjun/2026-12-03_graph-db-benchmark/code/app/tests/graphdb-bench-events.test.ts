@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { CATALOG } from "../scripts/graphdb-bench/catalog";
 import { eventsStore } from "../scripts/graphdb-bench/stores/events";
 import type { Store } from "../scripts/graphdb-bench/stores/store";
-import { expectSameAsOracle } from "./graphdb-bench-helpers";
+import { expectHandFixtures, expectSameAsOracle } from "./graphdb-bench-helpers";
 
 let n = 0;
 const opened: { store: Store; file: string }[] = [];
@@ -24,6 +24,10 @@ afterEach(async () => {
 });
 
 describe("graphdb-bench 저장소 가: 로봇 기록 표(events) 그대로", () => {
+  it("answers like the oracle on hand-made edge cases", async () => {
+    await expectHandFixtures(tmpStore());
+  });
+
   it("events store answers all 8 questions like the oracle (seed 2, 45 days)", async () => {
     await expectSameAsOracle(tmpStore(), 2, 45);
   }, 300_000);

@@ -35,6 +35,37 @@ export async function expectSameAsOracle(store: Store, seed: number, days: numbe
   expect(wrong).toEqual([]);
 }
 
+/**
+ * 손으로 만든 8줄 기록에서 정답 계산기와 같은 답인지 본다. 시드 기록에 없는 경우를 넣는다:
+ * 같은 밀리초에 「시작 줄이 끝 줄보다 앞」(C는 세지 않는다), 장면이 아닌 신호 줄은 「보인 때」가 아니다(H),
+ * 질문 시각 뒤에 끝나는 놓임은 질문 시각에 아직 열려 있다(A·B·H).
+ */
+export async function expectHandFixtures(store: Store): Promise<void> {
+  const lines: Line[] = [
+    { id: 1, t: 1_000, kind: "scene", edge: "start", subject: "glass_1", relation: "placed_at", target: "sink" },
+    { id: 2, t: 2_000, kind: "scene", edge: "start", subject: "mug_1", relation: "placed_at", target: "sink" },
+    { id: 3, t: 5_000, kind: "scene", edge: "end", subject: "glass_1", relation: "placed_at", target: "sink" },
+    { id: 4, t: 100_000, kind: "signal", name: "put glass in sink", object: "glass_1" },
+    { id: 5, t: 250_000, kind: "activity", edge: "start", activity: "cooking" },
+    { id: 6, t: 300_000, kind: "activity", edge: "start", activity: "eating" },
+    { id: 7, t: 300_000, kind: "activity", edge: "end", activity: "cooking" },
+    { id: 8, t: 400_000, kind: "scene", edge: "end", subject: "mug_1", relation: "placed_at", target: "sink" },
+  ];
+  await store.load(lines, CATALOG);
+  const o = oracle(lines, CATALOG);
+  // 손 기록이 정말 그 경우를 만드는지(정답 계산기 기준)
+  expect(o.ask("H", { object: "glass_1", t: 150_000, unseenMin: 1 })).toEqual([{ object: "mug_1", overlapSec: 3, container: "sink" }]);
+  expect(o.ask("C", { from: "cooking", to: "eating", withinSec: 60, t: 350_000 })).toBe(0);
+  const cases: [QName, Params[QName]][] = [
+    ["H", { object: "glass_1", t: 150_000, unseenMin: 1 }], ["H", { object: "mug_1", t: 150_000, unseenMin: 1 }],
+    ["A", { object: "mug_1", t: 350_000 }], ["B", { object: "mug_1", t: 350_000 }],
+    ["C", { from: "cooking", to: "eating", withinSec: 60, t: 350_000 }],
+  ];
+  for (const [q, p] of cases) {
+    expect((await ask(store, q, p as never)).answer, `${store.name} ${q} ${JSON.stringify(p)}`).toEqual(o.ask(q, p as never));
+  }
+}
+
 /** 답이 비지 않았는가(시작점이 모두 빈 답이면 시험이 아무것도 못 본다) */
 function filled(q: QName, a: Answers[QName]): boolean {
   if (a === null) return false;
