@@ -568,14 +568,6 @@
   "url": "http://images.cocodataset.org/val2014/COCO_val2014_000000442695.jpg"
  },
  {
-  "n": "075",
-  "label": "looking_at_laptop",
-  "source": "vcoco",
-  "image_id": 506515,
-  "ann_id": 184355,
-  "url": "http://images.cocodataset.org/val2014/COCO_val2014_000000506515.jpg"
- },
- {
   "n": "078",
   "label": "looking_at_laptop",
   "source": "vcoco",
@@ -872,5 +864,23 @@
   "source": "our_video",
   "clip": "kw-reenter.mp4",
   "sec": 63.5
+ },
+ {
+  "n": "131",
+  "label": "looking_at_laptop",
+  "source": "user_photo",
+  "note": "사용자가 찍어 정답을 붙인 사진(2026-12-02 「7이랑 9는 노트북 보는거고 8은 노트북 타이핑이야」), 이 컴퓨터에만 둠"
+ },
+ {
+  "n": "132",
+  "label": "looking_at_laptop",
+  "source": "user_photo",
+  "note": "사용자가 찍어 정답을 붙인 사진(2026-12-02 「7이랑 9는 노트북 보는거고 8은 노트북 타이핑이야」), 이 컴퓨터에만 둠"
+ },
+ {
+  "n": "133",
+  "label": "using_laptop",
+  "source": "user_photo",
+  "note": "사용자가 찍어 정답을 붙인 사진(2026-12-02 「7이랑 9는 노트북 보는거고 8은 노트북 타이핑이야」), 이 컴퓨터에만 둠"
  }
 ]
