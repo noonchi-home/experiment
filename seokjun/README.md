@@ -116,6 +116,7 @@ I went back over my experiments with fixed criteria. Original numbers are kept; 
 - **Four-day routine videos (11-04):** 0.41 / 0.04 are single runs. Reruns with three runs per condition are planned.
 - **Inferring intent (11-06):** a pilot, not evidence. The 15 scenes were written and graded by an AI, and 10 vs 6 out of 15 is not a significant difference (Fisher's exact test, p = 0.27). Dropping inverse planning rested on this weak result.
 - **Synthetic logs (11-14, 11-15):** code checks. The answer key was fed in place of the AI, so matching the answer key shows the calculation code is correct, not that the method works.
+- **Run records (all experiments before 12-03):** the exact code commit of each run was not recorded. Experiments up to 11-18 and the 12-02 photo test keep their scripts inside the folder, but those copies were made after the runs and may differ slightly from what ran. From 12-03 every rerun writes a `run.json` with the commit, command, model, price and cost.
 - **Beer (11-22):** run on an unmerged branch with a 1% chance threshold, and the exact commit of each run was not recorded. Rerun three times with the fixed code on 12-03: 1 of 3 learned both Saturday 18–21h rules, the same rate as before the fixes, but with no connection failures and 69 minutes per night instead of 1.3–7 hours.
 
 ## Open problems
