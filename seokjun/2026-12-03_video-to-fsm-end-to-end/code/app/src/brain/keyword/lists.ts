@@ -1,69 +1,69 @@
 // 밤 FSM이 고르는 세 목록(상태·트리거·로봇 행동). keyword 세션이 정하고 고친다(2026-11-30 사용자 결정).
 // fsm 쪽(src/brain/userfsm/fsm.ts Lists)은 읽어서 쓰기만 한다.
 // 세 목록은 서로 연결하지 않는다: 어느 트리거로 어느 상태에 가고 무슨 행동을 하는지는 밤에 LLM이 정한다(정답 누설 막기, 사용자 「왜 우릭 정답을 만들고있는거임?」).
-// 키워드는 World State 낱말(src/world/vocab.ts)이다(2026-12-01 사용자 「월드스테이트들의 결과가 키워드일거 아니냐 그럼 그 키워드들로만 판단을 해야지」).
-// 2026-12-02 사용자 결정(슬라이드 방식): 사진 AI는 사진 한 장 사실만 적고(VLM_FACTS_ONLY=1, 하는 일·순간 동작 없음), 판단 글의 관계는 3칸 {주어}{관계}{대상}이다
-// (src/brain/keyword/text.ts). 상황(하는 일)은 LLM이 장면그래프 변화로 판단한다. 상태·하는 일 트리거는 이름만 둔다(사용자 「2」).
-// 사진 한 장 낱말로 알아챌 길이 없는 활동 7개와 트리거 4개(컵에 따름·물건을 버림·집에 들어옴·집을 나섬)는 뺐다(62개 → 44개).
+// 2026-12-02 사용자 결정: 사진 AI가 사진 한 장의 장면그래프를 바로 답하고(VLM_FACTS_ONLY=1), 판단 글은 {사람 또는 물건}{상태}{장소}와 {person}{관계}{물건} 줄이다
+// (src/brain/keyword/text.ts). 상황(하는 일)은 판단 AI가 장면그래프 변화로 판단한다. 상태·하는 일 트리거는 이름만 둔다(사용자 「2」).
+// 이름은 영어다(사용자 「앵간하면 영어로」): 판단 글 낱말(World State 영어 키)과 같은 말로 맞춘다. 상태 이름의 활동과 트리거 이름의 활동은 같은 낱말이다
+// (예: 트리거 「drinking started」 ↔ 상태 「drinking ongoing」). 예전 「음수 중」↔「마시기 시작」처럼 이름이 달라 판단 AI가 상태를 못 고르던 일을 막는다.
 
-/** 하는 일 10개: 트리거 이름(「~ 시작」「~ 멈춤」 앞부분) → 활동 이름(상태 「~ 중」「~ 끝」 앞부분). */
-const ACTIVITY_NAMES = {
-  "마시기": "음수", "먹기": "밥먹기", "요리": "요리", "설거지": "설거지", "TV 보기": "TV시청", "휴대폰 쓰기": "휴대폰보기", "노트북 쓰기": "노트북작업",
-  "읽기": "독서", "씻기·단장": "씻기", "쉬기·자기": "쉬기",
-} as const;
+/** 하는 일 10개: 트리거 「<활동> started」·「<활동> stopped」와 상태 「<활동> ongoing」·「<활동> done」의 앞부분. 사진 한 장 낱말로 알아챌 길이 없는 활동은 뺐다(12-02). */
+export const ACTIVITIES = [
+  "drinking", "eating", "cooking", "washing_dishes", "watching_tv", "using_phone", "using_laptop", "reading", "grooming", "resting",
+] as const;
 
-/** 카메라 트리거 31개와 키워드 글로 알아내는 기준. 「」 안은 World State 글, {…}{…}{…}는 판단 글의 3칸 줄 그대로. 하는 일 시작·멈춤 20개는 기준 없이 이름만(빈 글).
- *  fsm 쪽 LLM이 최근 키워드 글을 보고 고른다. */
+/** 상태 이름 끝: fsm 쪽이 「<활동><DOING>」「<활동><DONE>」 모양을 본다(fsm.ts DOING·DONE). */
+export const DOING = " ongoing";
+export const DONE = " done";
+
+/** 카메라 트리거 32개와 판단 글로 알아내는 기준. {…}{…}{…}는 판단 글 줄 그대로(cup_N은 컵·병·캔: cup_N, bottle_N, beer_can_N).
+ *  하는 일 시작·멈춤 20개는 기준 없이 이름만(빈 글): 판단 AI가 장면그래프 변화로 판단한다. fsm 쪽 LLM이 최근 판단 글을 보고 고른다. */
 export const CAMERA_TRIGGERS: Readonly<Record<string, string>> = {
-  // 사람 오가기
-  "사람 나타남": "「사람 보임」이 됨",
-  // 자리 이름(의자 위·소파 위)은 사진 AI가 거의 적지 않아(12-01 영상 5개에서 의자 위 0번, 소파 위 1번) 자리 떠남·앉음은 자리를 가리지 않는다.
-  // 어디서 떠났는지는 지금 상태(음수 중·TV시청 중 등)로 안다(2026-12-01 사용자 「가」).
-  "자리 떠남": "「사람 있던 자리 보임, 사람 없음」이 됨",
-  // 자리·자세
-  "앉음": "{사람}{앉아 있다}{…}가 생김",
-  "소파에 누움": "{사람}{누워 있다}{…}와 {사람}{위에 있다}{소파}가 생김",
-  "침대에 누움": "{사람}{누워 있다}{…}와 {사람}{위에 있다}{침대}가 생김",
-  "쓰러짐 의심": "사람 「쓰러짐 의심」이 됨",
-  // 하는 일 시작·멈춤: 이름만. 사진 AI는 하는 일을 적지 않고, LLM이 장면그래프 변화로 판단한다
-  ...Object.fromEntries(Object.keys(ACTIVITY_NAMES).flatMap((name) => [[`${name} 시작`, ""], [`${name} 멈춤`, ""]])),
+  // 사람 오가기·자리·자세. 어디서 떠났는지는 지금 상태로 안다(2026-12-01 사용자 「가」)
+  "person appeared": "{person}{standing|sitting|lying}{…} starts right after {person}{left_seat|seat_out_of_view|not_visible}{…}",
+  "left seat": "{person}{left_seat}{…} starts",
+  "sat down": "{person}{sitting}{…} starts",
+  "lay down on sofa": "{person}{lying}{on_sofa} starts",
+  "lay down on bed": "{person}{lying}{on_bed} starts",
+  "fall suspected": "{person}{fall_suspected}{…} starts",
+  // 하는 일 시작·멈춤: 이름만
+  ...Object.fromEntries(ACTIVITIES.flatMap((a) => [[`${a} started`, ""], [`${a} stopped`, ""]])),
   // 컵·물건
-  "컵을 듦": "{사람}{들고 있다}{컵 …}이나 {사람}{들고 있다}{물건}이 생김",
-  "컵을 내려놓음": "{사람}{들고 있다}{…}가 없어지고 {컵 …}{위에 있다}{…}가 생김",
-  "컵이 비게 됨": "컵 「비어 있음」이 됨(짐작 아님)",
-  "컵을 싱크대에 넣음": "{컵 …}{안에 있다}{…싱크대}가 생김",
-  "냉장고 앞에 섬": "사람 「서 있음」이고 {사람}{가까이 있다}{냉장고}가 생김",
+  "picked up cup": "{person}{holding}{cup_N} starts",
+  "put down cup": "{person}{holding}{cup_N} ends and {cup_N}{…}{on_…} starts",
+  "poured into cup": "{person}{pouring_into}{cup_N} starts",
+  "cup became empty": "{cup_N}{empty}{…} starts",
+  "put cup in sink": "{cup_N}{…}{in_sink} starts",
+  "stood at fridge": "{person}{standing}{at_fridge} starts",
 };
 
 /** 말 트리거 5개: 들은 말 줄(「사람이 말함: 「…」」)을 보고 고른다. 말은 판단에만 쓰고 기록에는 가려진다. */
 export const SPEECH_TRIGGERS: Readonly<Record<string, string>> = {
-  "덥다고 말함": "덥다·더워 같은 말",
-  "물 달라고 함": "물을 달라거나 목마르다는 말",
-  "맥주 달라고 함": "맥주를 달라는 말",
-  "로봇을 부름": "로봇(클로이드)을 부르는 말",
-  "그 밖의 부탁": "위에 없는 부탁",
+  "said it is hot": "words like 덥다 or 더워",
+  "asked for water": "asks for water or says they are thirsty",
+  "asked for beer": "asks for beer",
+  "called the robot": "calls the robot (클로이드)",
+  "other request": "any other request",
 };
 
-/** 가전 트리거 8개: 가전에서 자동으로 온다고 가정한다. keyword 쪽을 거치지 않고 fsm 큐에 바로 들어간다. */
+/** 가전 트리거 8개: 가전에서 자동으로 온다고 가정한다. keyword 쪽을 거치지 않고 fsm 큐에 바로 들어간다. 끝 낱말이 가전 상태다(fsm 쪽 run.ts DEVICE_WORDS). */
 export const APPLIANCE_TRIGGERS = [
-  "TV 켜짐", "TV 꺼짐", "냉장고 열림", "냉장고 닫힘", "조명 켜짐", "조명 꺼짐", "에어컨 켜짐", "에어컨 꺼짐",
+  "tv on", "tv off", "fridge opened", "fridge closed", "light on", "light off", "aircon on", "aircon off",
 ] as const;
 
-/** 트리거 44개(카메라 31 + 말 5 + 가전 8). Timeout은 fsm 규칙이 따로 더하므로 넣지 않는다. 「없음」「자리 안 보임」은 트리거가 아니다. */
+/** 트리거 45개(카메라 32 + 말 5 + 가전 8). Timeout은 fsm 규칙이 따로 더하므로 넣지 않는다. 「없음」「자리 안 보임」은 트리거가 아니다. */
 export const TRIGGERS = [...Object.keys(CAMERA_TRIGGERS), ...Object.keys(SPEECH_TRIGGERS), ...APPLIANCE_TRIGGERS];
 
-/** 활동 10개: 트리거의 하는 일 10개(ACTIVITY_NAMES)와 같은 범위. 이름 안에는 띄어쓰기를 두지 않는다. */
-export const ACTIVITIES = Object.values(ACTIVITY_NAMES);
+/** 상태 20개: 「활동 + ongoing/done」. 설명 없이 이름만 준다(2026-12-02 사용자 「2」). 처음 상태 「대기」는 fsm 쪽이 따로 둔다. */
+export const STATES = ACTIVITIES.flatMap((a) => [`${a}${DOING}`, `${a}${DONE}`]);
 
-/** 상태 20개: 「활동 이름 + 띄어쓰기 + 중/끝」. 설명 없이 이름만 준다(2026-12-02 사용자 「2」). 처음 상태 「대기」는 fsm 쪽이 따로 둔다. */
-export const STATES = ACTIVITIES.flatMap((a) => [`${a} 중`, `${a} 끝`]);
-
-/** 로봇 행동 11개: src/act/tasks.ts에서 「알려 주기」 둘을 뺀 10개 + TV 켜기·끄기, 그중 「컵에 물 채워 주기」는 뺀다
- *  (2026-12-01 사용자 「컵에 물채우기 행동 그냥 빼」: 밤 AI가 사람이 하지 않은 도움으로 두 번 지어냈다). Start_Timer·Stop_Timer는 fsm 규칙이 따로 더한다. */
-export const ACTIONS = [
-  "컵 치우기", "컵에 콜라 따라 주기", "물 한 잔 가져다주기", "맥주 가져다주기", "맥주 캔 치우기",
-  "에어컨 켜기", "TV 켜기", "TV 끄기", "세탁물 건조기로 옮기기", "사용자에게 물어보기", "부름에 응하기",
-] as const;
+/** 로봇 행동 11개(영어 이름) → 실제 로봇 일 이름(src/act/tasks.ts, 한국어). tasks.ts에서 「알려 주기」 둘을 빼고 TV 켜기·끄기를 더한 것에서
+ *  「컵에 물 채워 주기」를 뺐다(2026-12-01 사용자 「컵에 물채우기 행동 그냥 빼」). Start_Timer·Stop_Timer는 fsm 규칙이 따로 더한다. */
+export const ACTION_TASKS = {
+  "clear cup": "컵 치우기", "pour cola into cup": "컵에 콜라 따라 주기", "bring a glass of water": "물 한 잔 가져다주기", "bring beer": "맥주 가져다주기",
+  "clear beer can": "맥주 캔 치우기", "turn on aircon": "에어컨 켜기", "turn on tv": "TV 켜기", "turn off tv": "TV 끄기",
+  "move laundry to dryer": "세탁물 건조기로 옮기기", "ask the user": "사용자에게 물어보기", "answer the call": "부름에 응하기",
+} as const;
+export const ACTIONS = Object.keys(ACTION_TASKS) as (keyof typeof ACTION_TASKS)[];
 
 /** fsm.ts Lists 모양({ states, signals, actions })으로 묶은 것. */
 export const LISTS = { states: STATES, signals: TRIGGERS, actions: [...ACTIONS] };
