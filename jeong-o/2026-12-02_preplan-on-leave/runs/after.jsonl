@@ -1,0 +1,32 @@
+{"t_ms": 0, "kind": "robot", "text": "지켜봄"}
+{"t_ms": 68486, "kind": "pam_text", "text": "컵 내용물 미확인"}
+{"t_ms": 68486, "kind": "decision", "text": "컵 치우기"}
+{"t_ms": 69320, "kind": "execution", "text": "판단"}
+{"t_ms": 74688, "kind": "planner", "text": "계획 모드 1/3차례 5.4초 · 통과", "planner": {"ms": 5402, "usage": {"model": "gpt-5.5-2026-04-23", "input": 8407, "cached": 0, "output": 257, "reasoning": 0}, "steps": ["가기", "들기", "가기", "넣기"]}}
+{"t_ms": 74734, "kind": "plan", "text": "컵 안 확인 계획됨"}
+{"t_ms": 74741, "kind": "execution", "text": "계획"}
+{"t_ms": 74753, "kind": "execution", "text": "실행 중"}
+{"t_ms": 74759, "kind": "plan", "text": "컵 안 확인 진행 중"}
+{"t_ms": 74760, "kind": "robot", "text": "식탁으로 가기"}
+{"t_ms": 83937, "kind": "pam_text", "text": "원래 컵이 식탁에 남고 비었음을 확인"}
+{"t_ms": 83937, "kind": "decision", "text": "컵 치우기"}
+{"t_ms": 83955, "kind": "plan", "text": "컵 안 확인 진행 중"}
+{"t_ms": 83959, "kind": "robot", "text": "컵 안 보기"}
+{"t_ms": 83967, "kind": "execution", "text": "완료"}
+{"t_ms": 83974, "kind": "plan", "text": "컵 안 확인 끝남"}
+{"t_ms": 83975, "kind": "robot", "text": "지켜봄"}
+{"t_ms": 84048, "kind": "execution", "text": "판단"}
+{"t_ms": 84077, "kind": "plan", "text": "컵 치우기 계획됨"}
+{"t_ms": 84079, "kind": "execution", "text": "계획"}
+{"t_ms": 85453, "kind": "execution", "text": "실행 중"}
+{"t_ms": 85706, "kind": "robot", "text": "살펴보는 중"}
+{"t_ms": 86703, "kind": "plan", "text": "컵 치우기 진행 중"}
+{"t_ms": 86704, "kind": "robot", "text": "컵 집기"}
+{"t_ms": 89886, "kind": "plan", "text": "컵 치우기 진행 중"}
+{"t_ms": 89888, "kind": "robot", "text": "싱크대로 가기"}
+{"t_ms": 104695, "kind": "plan", "text": "컵 치우기 진행 중"}
+{"t_ms": 104698, "kind": "robot", "text": "컵 내려놓기"}
+{"t_ms": 110051, "kind": "execution", "text": "완료"}
+{"t_ms": 110056, "kind": "plan", "text": "컵 치우기 끝남"}
+{"t_ms": 110057, "kind": "robot", "text": "지켜봄"}
+{"t_ms": 110098, "kind": "robot", "text": "살펴보는 중"}

@@ -1,0 +1,35 @@
+{"t_ms": 0, "kind": "robot", "text": "지켜봄"}
+{"t_ms": 65427, "kind": "pam_text", "text": "컵 내용물 미확인"}
+{"t_ms": 65427, "kind": "decision", "text": "컵 치우기"}
+{"t_ms": 65462, "kind": "execution", "text": "판단"}
+{"t_ms": 69643, "kind": "planner", "text": "계획 모드 1/3차례 3.6초 · 통과", "planner": {"ms": 3620, "usage": {"model": "gpt-5.5-2026-04-23", "input": 8420, "cached": 4736, "output": 257, "reasoning": 0}, "steps": ["가기", "들기", "가기", "넣기"]}}
+{"t_ms": 69661, "kind": "plan", "text": "컵 안 확인 계획됨"}
+{"t_ms": 69665, "kind": "execution", "text": "계획"}
+{"t_ms": 69676, "kind": "execution", "text": "실행 중"}
+{"t_ms": 69680, "kind": "plan", "text": "컵 안 확인 진행 중"}
+{"t_ms": 69681, "kind": "robot", "text": "식탁으로 가기"}
+{"t_ms": 85735, "kind": "pam_text", "text": "원래 컵이 식탁에 남고 비었음을 확인"}
+{"t_ms": 85735, "kind": "decision", "text": "컵 치우기"}
+{"t_ms": 85751, "kind": "plan", "text": "컵 안 확인 진행 중"}
+{"t_ms": 85755, "kind": "robot", "text": "컵 안 보기"}
+{"t_ms": 85762, "kind": "execution", "text": "완료"}
+{"t_ms": 85768, "kind": "robot", "text": "지켜봄"}
+{"t_ms": 85768, "kind": "plan", "text": "컵 안 확인 끝남"}
+{"t_ms": 85805, "kind": "execution", "text": "판단"}
+{"t_ms": 91988, "kind": "planner", "text": "계획 모드 1/3차례 6.1초 · 버림 · 이 할 일(컵 치우기)에는 pick 단계가 있어야 합니다.", "planner": {"ms": 6131, "usage": {"model": "gpt-5.5-2026-04-23", "input": 8397, "cached": 4736, "output": 407, "reasoning": 241}, "steps": ["가기", "넣기"]}}
+{"t_ms": 98850, "kind": "planner", "text": "계획 모드 2/3차례 6.9초 · 통과", "planner": {"ms": 6856, "usage": {"model": "gpt-5.5-2026-04-23", "input": 8852, "cached": 7808, "output": 373, "reasoning": 156}, "steps": ["들기", "가기", "넣기"]}}
+{"t_ms": 98866, "kind": "plan", "text": "컵 치우기 계획됨"}
+{"t_ms": 98868, "kind": "execution", "text": "계획"}
+{"t_ms": 98878, "kind": "execution", "text": "실행 중"}
+{"t_ms": 98881, "kind": "plan", "text": "컵 치우기 진행 중"}
+{"t_ms": 98882, "kind": "robot", "text": "컵 안 보기"}
+{"t_ms": 98986, "kind": "plan", "text": "컵 치우기 진행 중"}
+{"t_ms": 98987, "kind": "robot", "text": "컵 집기"}
+{"t_ms": 100988, "kind": "plan", "text": "컵 치우기 진행 중"}
+{"t_ms": 100989, "kind": "robot", "text": "싱크대로 가기"}
+{"t_ms": 103734, "kind": "plan", "text": "컵 치우기 진행 중"}
+{"t_ms": 103735, "kind": "robot", "text": "컵 내려놓기"}
+{"t_ms": 109141, "kind": "execution", "text": "완료"}
+{"t_ms": 109148, "kind": "plan", "text": "컵 치우기 끝남"}
+{"t_ms": 109150, "kind": "robot", "text": "지켜봄"}
+{"t_ms": 109383, "kind": "robot", "text": "살펴보는 중"}
