@@ -1,0 +1,89 @@
+{
+  "before": {
+    "inspect_decision_to_first_step_ms": 4254,
+    "clear_decision_to_plan_ready_ms": 13131,
+    "clear_decision_to_pick_ms": 13252,
+    "planner_calls": 3,
+    "planner_model_ms_total": 16607,
+    "planner_calls_detail": [
+      {
+        "t_ms": 69643,
+        "text": "계획 모드 1/3차례 3.6초 · 통과",
+        "ms": 3620,
+        "usage": {
+          "model": "gpt-5.5-2026-04-23",
+          "input": 8420,
+          "cached": 4736,
+          "output": 257,
+          "reasoning": 0
+        },
+        "steps": [
+          "가기",
+          "들기",
+          "가기",
+          "넣기"
+        ]
+      },
+      {
+        "t_ms": 91988,
+        "text": "계획 모드 1/3차례 6.1초 · 버림 · 이 할 일(컵 치우기)에는 pick 단계가 있어야 합니다.",
+        "ms": 6131,
+        "usage": {
+          "model": "gpt-5.5-2026-04-23",
+          "input": 8397,
+          "cached": 4736,
+          "output": 407,
+          "reasoning": 241
+        },
+        "steps": [
+          "가기",
+          "넣기"
+        ]
+      },
+      {
+        "t_ms": 98850,
+        "text": "계획 모드 2/3차례 6.9초 · 통과",
+        "ms": 6856,
+        "usage": {
+          "model": "gpt-5.5-2026-04-23",
+          "input": 8852,
+          "cached": 7808,
+          "output": 373,
+          "reasoning": 156
+        },
+        "steps": [
+          "들기",
+          "가기",
+          "넣기"
+        ]
+      }
+    ]
+  },
+  "after": {
+    "inspect_decision_to_first_step_ms": 6274,
+    "clear_decision_to_plan_ready_ms": 140,
+    "clear_decision_to_pick_ms": 2767,
+    "planner_calls": 1,
+    "planner_model_ms_total": 5402,
+    "planner_calls_detail": [
+      {
+        "t_ms": 74688,
+        "text": "계획 모드 1/3차례 5.4초 · 통과",
+        "ms": 5402,
+        "usage": {
+          "model": "gpt-5.5-2026-04-23",
+          "input": 8407,
+          "cached": 0,
+          "output": 257,
+          "reasoning": 0
+        },
+        "steps": [
+          "가기",
+          "들기",
+          "가기",
+          "넣기"
+        ]
+      }
+    ]
+  }
+}
