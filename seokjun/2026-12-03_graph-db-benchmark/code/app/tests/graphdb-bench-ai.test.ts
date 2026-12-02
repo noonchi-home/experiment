@@ -10,7 +10,8 @@ import { graphSqliteStore } from "../scripts/graphdb-bench/stores/graph-sqlite";
 import { GRAPH_SQLITE_QUERIES } from "../scripts/graphdb-bench/stores/graph-sqlite-queries";
 import { EVENTS_QUERIES } from "../scripts/graphdb-bench/stores/events-queries";
 import { NEO4J_QUERIES } from "../scripts/graphdb-bench/stores/neo4j-queries";
-import type { StoreName } from "../scripts/graphdb-bench/stores/store";
+import type { Store, StoreName } from "../scripts/graphdb-bench/stores/store";
+import { neo4jStore } from "../scripts/graphdb-bench/stores/neo4j";
 import { buildPrompt, estimateCost, extractQuery, runAiTest, type ChatClient } from "../scripts/graphdb-bench/ai/ai-test";
 
 const QS: QName[] = ["A", "B", "C", "D", "E", "F", "G", "H"];
@@ -65,43 +66,74 @@ describe("graphdb-bench AI 질문 짜기 시험", () => {
   it("scores ok / wrong / error / timeout / no-query", async () => {
     const dir = mkdtempSync(join(tmpdir(), "graphdb-bench-ai-"));
     dirs.push(dir);
-    const { lines } = simulateYear(2, 20);
-    const store = graphSqliteStore(join(dir, "graph-sqlite.db"));
-    const block = (t: string) => ({ text: "```sql\n" + t.trim() + "\n```", usage: { prompt: 100, completion: 20 } });
-    let i = 0;
-    // 부르는 순서: 저장소 → 질문 → 번째. 첫째는 사람이 쓴 질문 글(맞음), A는 나머지 네 가지, B는 열이 빈 답(답 바꾸기에서 오류)
-    const client: ChatClient = {
-      async complete() {
-        const q = QS[Math.floor(i / 5)], k = i % 5;
-        i++;
-        if (k === 0) return block(GRAPH_SQLITE_QUERIES[q]);
-        if (q === "A" && k === 1) return block("SELECT 'nowhere' AS container");
-        if (q === "A" && k === 2) return block("SELECT container FROM no_such_table");
-        if (q === "A" && k === 3) return block("WITH RECURSIVE r(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM r) SELECT max(x) AS container FROM r");
-        if (q === "B" && k === 1) return block("SELECT 1 AS depth, NULL AS container, NULL AS room");
-        return { text: "모르겠습니다.", usage: { prompt: 100, completion: 5 } };
-      },
-    };
-    try {
-      await runAiTest({ stores: [store], client, lines, catalog: CATALOG, tries: 5, seed: 2, out: dir, timeoutMs: 1_500 });
-    } finally {
-      await store.close();
-    }
-    const rows = readFileSync(join(dir, "ai.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
-    expect(rows).toHaveLength(40);
-    const reasonOf = (q: QName, t: number) => rows.find((r) => r.q === q && r.try === t)?.reason;
-    for (const q of QS) expect(reasonOf(q, 0), q).toBe("ok");
-    expect([1, 2, 3, 4].map((t) => reasonOf("A", t))).toEqual(["wrong", "error", "timeout", "no-query"]);
-    expect(reasonOf("B", 1)).toBe("error");
-    expect(rows.filter((r) => r.ok).length).toBe(8);
-    expect(rows.every((r) => r.store === "graph-sqlite" && r.ok === (r.reason === "ok"))).toBe(true);
-    expect(rows.find((r) => r.q === "A" && r.try === 0).usage).toEqual({ prompt: 100, completion: 20 });
-    // 같은 질문은 10번(여기서는 5번) 모두 같은 시작점
-    for (const q of QS) expect(new Set(rows.filter((r) => r.q === q).map((r) => JSON.stringify(r.params))).size).toBe(1);
+    await expectFiveScores(graphSqliteStore(join(dir, "graph-sqlite.db")), dir, SQL_FAKES);
   }, 60_000);
 
   it("estimateCost multiplies tokens by price per million", () => {
     expect(estimateCost(2_000_000, 500_000, { input: 0.75, output: 4.5 })).toBeCloseTo(1.5 + 2.25, 10);
     expect(estimateCost(0, 0, { input: 1, output: 1 })).toBe(0);
   });
+});
+
+/** 가짜 AI 답: 첫째는 그 저장소의 사람이 쓴 질문 글(맞음), A는 답 다름·실행 오류·시간 넘김, B는 열이 빈 답(답 바꾸기에서 오류) */
+interface Fakes { fence: string; own: Record<QName, string>; wrongA: string; errorA: string; timeoutA: string; nullB: string }
+const SQL_FAKES: Fakes = {
+  fence: "sql", own: GRAPH_SQLITE_QUERIES,
+  wrongA: "SELECT 'nowhere' AS container",
+  errorA: "SELECT container FROM no_such_table",
+  timeoutA: "WITH RECURSIVE r(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM r) SELECT max(x) AS container FROM r",
+  nullB: "SELECT 1 AS depth, NULL AS container, NULL AS room",
+};
+const CYPHER_FAKES: Fakes = {
+  fence: "cypher", own: NEO4J_QUERIES,
+  wrongA: "RETURN 'nowhere' AS container",
+  errorA: "RETURN container FROM nowhere",
+  timeoutA: "UNWIND range(1, 2000000000) AS x WITH x WHERE x < 0 RETURN count(x) AS container",
+  nullB: "RETURN 1 AS depth, null AS container, null AS room",
+};
+
+/** 시드 2, 20일 기록으로 질문 8개 × 5번을 가짜 AI로 돌리고 채점을 본다. 저장소는 끝에 닫는다 */
+async function expectFiveScores(store: Store, dir: string, f: Fakes): Promise<void> {
+  const { lines } = simulateYear(2, 20);
+  const block = (t: string) => ({ text: "```" + f.fence + "\n" + t.trim() + "\n```", usage: { prompt: 100, completion: 20 } });
+  let i = 0;
+  // 부르는 순서: 저장소 → 질문 → 번째
+  const client: ChatClient = {
+    async complete() {
+      const q = QS[Math.floor(i / 5)], k = i % 5;
+      i++;
+      if (k === 0) return block(f.own[q]);
+      if (q === "A" && k === 1) return block(f.wrongA);
+      if (q === "A" && k === 2) return block(f.errorA);
+      if (q === "A" && k === 3) return block(f.timeoutA);
+      if (q === "B" && k === 1) return block(f.nullB);
+      return { text: "모르겠습니다.", usage: { prompt: 100, completion: 5 } };
+    },
+  };
+  try {
+    await runAiTest({ stores: [store], client, lines, catalog: CATALOG, tries: 5, seed: 2, out: dir, timeoutMs: 1_500 });
+  } finally {
+    await store.close();
+  }
+  const rows = readFileSync(join(dir, "ai.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+  expect(rows).toHaveLength(40);
+  const reasonOf = (q: QName, t: number) => rows.find((r) => r.q === q && r.try === t)?.reason;
+  for (const q of QS) expect(reasonOf(q, 0), `${q} ${rows.find((r) => r.q === q && r.try === 0)?.detail ?? ""}`).toBe("ok");
+  expect([1, 2, 3, 4].map((t) => reasonOf("A", t))).toEqual(["wrong", "error", "timeout", "no-query"]);
+  expect(reasonOf("B", 1)).toBe("error");
+  expect(rows.filter((r) => r.ok).length).toBe(8);
+  expect(rows.every((r) => r.store === store.name && r.ok === (r.reason === "ok"))).toBe(true);
+  expect(rows.find((r) => r.q === "A" && r.try === 0).usage).toEqual({ prompt: 100, completion: 20 });
+  // 같은 질문은 10번(여기서는 5번) 모두 같은 시작점
+  for (const q of QS) expect(new Set(rows.filter((r) => r.q === q).map((r) => JSON.stringify(r.params))).size).toBe(1);
+}
+
+// Neo4j가 떠 있을 때만 돈다: GRAPHDB_BENCH_NEO4J=bolt://127.0.0.1:7687
+const NEO4J_URL = process.env.GRAPHDB_BENCH_NEO4J;
+describe.skipIf(!NEO4J_URL)("graphdb-bench AI 시험: 저장소 다(Neo4j)", () => {
+  it("scores ok / wrong / error / timeout / no-query on Neo4j", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "graphdb-bench-ai-neo4j-"));
+    dirs.push(dir);
+    await expectFiveScores(neo4jStore(NEO4J_URL ?? "", "noonchi-neo4j-bench"), dir, CYPHER_FAKES);
+  }, 300_000);
 });
