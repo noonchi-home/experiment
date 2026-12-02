@@ -97,7 +97,6 @@ A fact belongs to a facet such as location, contents, posture or activity. Use t
 | `lying` | 누워 있음 | Posture | Person | Pose and VLM, Pose cue: torso angled more than 60° from vertical. | A person is lying on the floor. |
 | `fall_suspected` | 쓰러짐 의심 | Posture | Person | Pose, A rapid change from standing to a horizontal torso and thighs within two seconds persists for three seconds. Furniture and scene evidence can identify a bed or sofa. | Someone fell and has not stood up. |
 | `holding_object` | 물건을 들고 있음 | Holding | Person | VLM, The scene observation describes a held object. | A person's hands are empty. |
-| `at_mouth` | 입에 대고 있음 | Holding | Person | VLM, Asked only in facts-only mode (VLM_FACTS_ONLY=1). The latest photo shows a drink container at the lips. | A person lifts a mug to the lips. |
 | `eating` | 먹는 중 | Activity | Person | VLM | A person is eating at the dining table. |
 | `drinking` | 마시는 중 | Activity | Person | VLM | A person drank and then put down the cup. |
 | `cooking` | 요리하는 중 | Activity | Person | VLM | A person is cooking and the cooktop is on. |
@@ -126,6 +125,21 @@ A fact belongs to a facet such as location, contents, posture or activity. Use t
 | `lying_on_floor` | 바닥에 누워 있음 | Activity | Person | VLM, Lying on a floor away from a bed or sofa is distinct from the fall alert. | A person has been lying motionless on the floor for 30 seconds. |
 | `other` | 다른 일을 하는 중 | Activity | Person | VLM | A person is doing an activity outside the vocabulary. |
 | `unknown` | 하는 일 모름 | Activity | Person | VLM | The activity cannot be determined. |
+| `at_table` | 식탁 앞 | Location | Person | VLM, Asked only in keyword mode (VLM_FACTS_ONLY=1). The person stands at the table. | A person stands at the dining table pouring water. |
+| `at_sink` | 싱크대 앞 | Location | Person | VLM, Asked only in keyword mode (VLM_FACTS_ONLY=1). The person stands at the sink. | A person stands at the sink with the tap running. |
+| `at_counter` | 조리대 앞 | Location | Person | VLM, Asked only in keyword mode (VLM_FACTS_ONLY=1). The person stands at the counter or stove. | A person stands at the stove stirring a pot. |
+| `at_fridge` | 냉장고 앞 | Location | Person | VLM, Asked only in keyword mode (VLM_FACTS_ONLY=1). The person stands in front of the fridge. | A person stands at the open fridge. |
+| `at_tv` | TV 앞 | Location | Person | VLM, Asked only in keyword mode (VLM_FACTS_ONLY=1). The person stands in front of the TV. | A person stands in front of the TV holding the remote. |
+| `mouth_on` | 입에 댐 | Contact (keyword mode) | Object | VLM, Asked only in keyword mode (VLM_FACTS_ONLY=1). Recorded on the object the person puts to the lips. | A person lifts a mug to the lips. |
+| `pouring_into` | 따름 | Contact (keyword mode) | Object | VLM, Asked only in keyword mode (VLM_FACTS_ONLY=1). Recorded on the vessel that receives the liquid. | A person pours water from a bottle into a cup. |
+| `rinsing` | 헹굼 | Contact (keyword mode) | Object | VLM, Asked only in keyword mode (VLM_FACTS_ONLY=1). Recorded on the item held under running water. | A person rinses a cup under the tap. |
+| `wiping` | 닦음 | Contact (keyword mode) | Object | VLM, Asked only in keyword mode (VLM_FACTS_ONLY=1). Recorded on the item being wiped. | A person wipes a bowl with a cloth. |
+| `stirring` | 휘젓기·뜨기 | Contact (keyword mode) | Object | VLM, Asked only in keyword mode (VLM_FACTS_ONLY=1). Recorded on the container a held utensil is inside. | A person stirs a pot with a ladle. |
+| `cutting` | 자름 | Contact (keyword mode) | Object | VLM, Asked only in keyword mode (VLM_FACTS_ONLY=1). Recorded on the food a held knife rests on. | A person cuts a carrot. |
+| `touching` | 만짐 | Contact (keyword mode) | Object, Fixture | VLM, Asked only in keyword mode (VLM_FACTS_ONLY=1). Recorded on the item a hand rests on without lifting it. | A person holds the fridge door handle. |
+| `pressing` | 누름 | Contact (keyword mode) | Object, Fixture | VLM, Asked only in keyword mode (VLM_FACTS_ONLY=1). Recorded on the item whose screen, keys or buttons a finger touches. | A person types on a laptop. |
+| `reaching_into` | 손을 넣음 | Contact (keyword mode) | Object, Fixture | VLM, Asked only in keyword mode (VLM_FACTS_ONLY=1). Recorded on the container or appliance a hand is inside. | A person reaches into the fridge. |
+| `looked_at` | 바라봄 | Gaze (keyword mode) | Object, Fixture | VLM, Asked only in keyword mode (VLM_FACTS_ONLY=1). Recorded on the screen or book the face points at. | A person looks at the TV from the sofa. |
 <!-- /vocab:states -->
 
 ## Rooms and people
