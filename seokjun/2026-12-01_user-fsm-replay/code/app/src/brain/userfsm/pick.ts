@@ -1,5 +1,6 @@
 // 4단계: 2초마다 판단 글(최근 10초, keyword 쪽 src/brain/keyword/text.ts KeywordGraph가 만든다)을 받아 LLM에게 「지금 상태 + 트리거」를 묻는다.
-// 판단 글은 사진 AI가 사진 한 장마다 바로 답한 장면그래프다(2026-12-02 사용자 결정): {사람 또는 물건}{상태}{장소} 줄과 {person}{관계}{물건} 줄, 낱말은 영어.
+// 판단 글은 사진 AI가 사진 한 장마다 바로 답한 장면그래프다(2026-12-02 사용자 결정, keyword 쪽 PR #6): 사람 줄 {person}{방}, 물건·가전 줄 {물건}{상태}{방},
+// 관계 줄 {person}{관계}{대상}(자세 sitting_on·lying_on·standing_at도 관계, 쓰러짐 의심은 {person}{fallen_on}{floor}). 장소는 사람·물건 모두 방이다. 낱말은 영어.
 // 답은 run.ts(UserFsmRunner.camera)에 넘긴다. LLM은 정오 쪽 PamLlm을 고치지 않고 빌려 쓴다(생각하기 끔).
 // 지시문에는 행동 이름·사용자 습관을 넣지 않는다(정답 누설 방지). 지시문은 한국어판·영어판 두 가지다(lang, 2026-12-02 사용자 결정: 같은 기록으로 견준다).
 // 한 장만 보고 믿지 않기는 판단 글이 한다(두 번 이어지면 확정, 두 번 이어 안 나와야 없어짐). 같은 변화를 두 번 세지 않도록, 코드가 「직전에 성공한 판단의 글에 없던
@@ -27,9 +28,9 @@ export const SEAT_OUT_OF_VIEW = "{person}{seat_out_of_view}";
 /** 이 줄이 판단 글에 없으면 받지 않는 트리거(코드 검사): 지난 실험에서 줄 없이 고른 일이 있었다(12-02 「소파에 누움」·「자리 안 보임」). */
 const NEEDS: Readonly<Record<string, string>> = {
   [SEAT_UNSEEN]: SEAT_OUT_OF_VIEW,
-  "lay down on sofa": "{person}{lying}{on_sofa}",
-  "lay down on bed": "{person}{lying}{on_bed}",
-  "fall suspected": "{person}{fall_suspected}",
+  "lay down on sofa": "{person}{lying_on}{sofa}",
+  "lay down on bed": "{person}{lying_on}{bed}",
+  "fall suspected": "{person}{fallen_on}{floor}",
 };
 const GENERATION: Generation = { temperature: 0, enable_thinking: false };
 
@@ -49,11 +50,14 @@ function systemPrompt(lang: Lang, lists: PickLists): string {
     `- [Current state]: the person's state as the robot knows it now. It starts as "${IDLE}".`,
     "- [User FSM]: the robot's memory: states and \"trigger / action → next state\" arrows. It is a reference (see \"Memory is a reference\").",
     "- [Observation]: the scene graph of about the last 10 seconds. It only holds what each photo showed; it never names the activity. Line shapes:",
-    "  · Entity line {person or object}{state}{place}, e.g. {person}{sitting}{on_chair}, {cup_2}{has_contents}{in_hand}, {tv_living}{screen_on}{living}.",
-    `    Person states: standing, sitting, lying, fall_suspected. When the person is not visible: {person}{left_seat}{…} (the spot where the person was is in view and empty), {person}{seat_out_of_view}{…} (that spot is out of the camera view, so unknown), {person}{not_visible}{unknown}.`,
+    "  · Person line {person}{room}: the room the person is in, e.g. {person}{kitchen}.",
+    `    When the person is not visible: {person}{left_seat}{room} (the spot where the person was is in view and empty), {person}{seat_out_of_view}{room} (that spot is out of the camera view, so unknown), {person}{not_visible}{unknown}. The room is where the person was last seen.`,
+    "  · Object line {object}{state}{room}: an object's or appliance's state and the room it is in, e.g. {cup_2}{has_contents}{kitchen}, {tv_living}{screen_on}{living}.",
     "    Object states: has_contents, empty, contents_unknown (the inside cannot be seen, so the contents are unknown; it does NOT mean empty), open, closed, screen_on, screen_off, in_use, not_in_use, water_running, visible (seen, no other state).",
-    "    Places: on_* (on that furniture), in_sink, in_hand (in the person's hand), at_* (the person stands at it), unknown.",
-    "  · Relation line {person}{relation}{object}: what the person does with that object. holding, mouth_on (it touches the lips), pouring_into (liquid is poured into it), rinsing, wiping, stirring, cutting, touching, pressing, reaching_into, looking_at. No line means no relation.",
+    "    Room: the room name, or unknown. It does not say on which furniture or in the sink.",
+    "  · Relation line {person}{relation}{target}: what the person does with that target. No line means no relation.",
+    "    Posture: sitting_on, lying_on (the person sits or lies on the target), standing_at (the person stands at the target), fallen_on (a fall is suspected; always {person}{fallen_on}{floor}).",
+    "    With objects: holding, drinking_from (the person drinks from it), mouth_on (it touches the lips, other than drinking), pouring_into (liquid is poured into it), rinsing, wiping, stirring, cutting, touching, pressing, reaching_into, looking_at (the person's face points at it).",
     "  · \"HH:MM:SS start <line>\": that line appeared at that time. \"HH:MM:SS end <line>\": that line was gone after that time. Times are photo times and may be earlier than your previous judgment.",
     "  · \"[ongoing] <line> since HH:MM:SS (Ns)\": a line that still holds.",
     "  · \"(new)\" in front of a line: a start/end line that arrived after your previous judgment. The robot's code adds it.",
@@ -61,7 +65,7 @@ function systemPrompt(lang: Lang, lists: PickLists): string {
     "",
     "# Task 1: pick the current state",
     `- One state from this list, or "${UNKNOWN_STATE}": ${states.join(", ")}`,
-    "- Read the whole observation (with or without \"(new)\"). The observation never names the activity, so judge it from the relation lines (what the person holds, puts to the mouth, pours into, looks at) and the entity lines (where the person and objects are) and how they change.",
+    "- Read the whole observation (with or without \"(new)\"). The observation never names the activity, so judge it from the relation lines (posture, what the person holds, drinks from, pours into, looks at), the person and object lines (which room, object states) and how they change.",
     "- \"<activity> ongoing\": the observation now shows the person doing that activity.",
     "- \"<activity> done\": the person was doing that activity just before (the current state was its \"ongoing\"), has stopped now, and no other activity has started yet.",
     `- If the person is visible and the activity is clear from the observation, pick that state rather than "${UNKNOWN_STATE}".`,
@@ -95,11 +99,14 @@ function systemPrompt(lang: Lang, lists: PickLists): string {
     `- [지금 상태]: 로봇이 지금 알고 있는 사람의 상태. 맨 처음은 «${IDLE}»다.`,
     "- [사용자 FSM]: 로봇의 기억. 상태와 «트리거 / 행동 → 갈 상태» 화살표. 참고용이다(아래 «기억은 참고»).",
     "- [관찰]: 최근 약 10초의 장면그래프. 사진마다 보인 것만 적혀 있다(무슨 활동을 하는지는 적혀 있지 않다). 줄 모양은 이렇다.",
-    "  · 사람·물건 줄 {사람 또는 물건}{상태}{장소}. 예: {person}{sitting}{on_chair}, {cup_2}{has_contents}{in_hand}, {tv_living}{screen_on}{living}.",
-    `    사람 상태: standing(서 있음), sitting(앉아 있음), lying(누워 있음), fall_suspected(쓰러짐 의심). 사람이 안 보이면 {person}{left_seat}{…}(사람이 있던 자리는 보이는데 사람이 없음), {person}{seat_out_of_view}{…}(사람이 있던 자리가 카메라 밖이라 모름), {person}{not_visible}{unknown}.`,
+    "  · 사람 줄 {person}{방}: 사람이 있는 방. 예: {person}{kitchen}.",
+    `    사람이 안 보이면 {person}{left_seat}{방}(사람이 있던 자리는 보이는데 사람이 없음), {person}{seat_out_of_view}{방}(사람이 있던 자리가 카메라 밖이라 모름), {person}{not_visible}{unknown}. 방은 사람을 마지막으로 본 방이다.`,
+    "  · 물건 줄 {물건}{상태}{방}: 물건·가전의 상태와 그것이 있는 방. 예: {cup_2}{has_contents}{kitchen}, {tv_living}{screen_on}{living}.",
     "    물건 상태: has_contents(내용물 있음), empty(비었음), contents_unknown(안쪽이 안 보여 내용물을 모름. 비었다는 뜻이 아니다), open·closed(열림·닫힘), screen_on·screen_off(화면 켜짐·꺼짐), in_use·not_in_use(작동 중·꺼짐), water_running(물이 흐름), visible(다른 상태 없이 보임).",
-    "    장소: on_*(그 가구 위), in_sink(싱크대 안), in_hand(사람 손), at_*(사람이 그 앞에 서 있음), unknown(모름).",
-    "  · 관계 줄 {person}{관계}{물건}: 사람이 그 물건에 하는 일. holding(들고 있음), mouth_on(입에 댐), pouring_into(그 그릇에 따름), rinsing(헹굼), wiping(닦음), stirring(휘젓기·뜨기), cutting(자름), touching(만짐), pressing(누름), reaching_into(손을 넣음), looking_at(바라봄). 줄이 없으면 그 관계가 없다.",
+    "    방: 방 이름, 모르면 unknown. 어느 가구 위인지, 싱크대 안인지는 적지 않는다.",
+    "  · 관계 줄 {person}{관계}{대상}: 사람이 그 대상에 하는 일. 줄이 없으면 그 관계가 없다.",
+    "    자세: sitting_on(그 위에 앉음), lying_on(그 위에 누움), standing_at(그 앞에 서 있음), fallen_on(쓰러짐 의심, 늘 {person}{fallen_on}{floor}).",
+    "    물건과: holding(들고 있음), drinking_from(그것으로 마심), mouth_on(마시는 것 말고 입에 댐), pouring_into(그 그릇에 따름), rinsing(헹굼), wiping(닦음), stirring(휘젓기·뜨기), cutting(자름), touching(만짐), pressing(누름), reaching_into(손을 넣음), looking_at(얼굴이 그쪽을 향함).",
     "  · «HH:MM:SS start <줄>»: 그 시각에 그 줄이 생김. «HH:MM:SS end <줄>»: 그 시각 뒤로 그 줄이 없어짐. 시각은 사진 시각이라 직전 판단보다 앞 시각일 수 있다.",
     "  · «[ongoing] <줄> since HH:MM:SS (N초)»: 지금도 이어지는 줄.",
     "  · «(새로)»가 앞에 붙은 줄: 직전 판단 뒤에 새로 들어온 start·end 줄. 로봇 코드가 붙인다.",
@@ -107,7 +114,7 @@ function systemPrompt(lang: Lang, lists: PickLists): string {
     "",
     "# 할 일 1: 지금 상태 고르기",
     `- 상태 목록에서 하나, 또는 «${UNKNOWN_STATE}»: ${states.join(", ")}`,
-    "- 관찰 전체를 본다(«(새로)»와 상관없이). 관찰에는 활동 이름이 없으니, 관계 줄(무엇을 들고 있는지, 입에 대는지, 따르는지, 바라보는지)과 사람·물건 줄(어디에 있는지), 그리고 그 변화를 보고 지금 무슨 활동을 하는지 판단한다.",
+    "- 관찰 전체를 본다(«(새로)»와 상관없이). 관찰에는 활동 이름이 없으니, 관계 줄(자세, 무엇을 들고 있는지, 마시는지, 따르는지, 바라보는지)과 사람·물건 줄(어느 방인지, 물건 상태), 그리고 그 변화를 보고 지금 무슨 활동을 하는지 판단한다.",
     "- 「<활동> ongoing」: 그 활동을 하고 있는 것이 지금 관찰로 보인다.",
     "- 「<활동> done」: 바로 앞까지 그 활동을 했는데(지금 상태가 그 활동의 ongoing이었다) 지금은 멈췄고, 아직 다른 활동이 시작되지 않았다.",
     `- 사람이 보이고 무슨 활동인지 관찰로 분명하면 «${UNKNOWN_STATE}»이라고 하지 말고 그 상태를 고른다.`,
