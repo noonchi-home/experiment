@@ -31,9 +31,9 @@ const KEEP_VLM_PLACE: ReadonlySet<string> = new Set(["in_hand", "in_sink", "in_d
 /** VLM 답을 원본 프레임·대상·면마다 한 번만 세려고 기억하는 수(넣은 순서, 최근 것). */
 const ANSWERS_KEEP = 4000;
 
-/** 키워드 실험 모드의 사람 관계 면(사람 → 물건 관계, 자세 관계)은 「연속 두 번」 대신 최근 VOTE_FRAMES장 답 가운데 같은 값이 VOTE_NEED번이면 confirmed.
+/** 키워드 실험 모드의 사람 → 물건 관계 면은 「연속 두 번」 대신 최근 VOTE_FRAMES장 답 가운데 같은 값이 VOTE_NEED번이면 confirmed.
  *  2~3초짜리 마심이 사진에 한 장만 찍히거나, 두 장 사이에 그 면이 빠진 답이 끼면 연속 두 번을 못 넘었다(2026-12-03 물 마시기 영상, 사용자 「2는 좋은거 같아」). */
-const VOTE_FACETS: ReadonlySet<Facet> = new Set(["contact", "posture_rel"]);
+const VOTE_FACETS: ReadonlySet<Facet> = new Set(["contact"]);
 const VOTE_FRAMES = 3;
 const VOTE_NEED = 2;
 

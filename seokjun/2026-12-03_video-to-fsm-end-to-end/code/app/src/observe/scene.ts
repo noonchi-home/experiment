@@ -48,9 +48,9 @@ export const SCENE_JSON_SCHEMA = z.toJSONSchema(DefaultSchema.required()) as Rec
 const CROP_SCHEMA = z.toJSONSchema(DefaultSchema.omit({household:true}).required()) as Record<string, unknown>;
 
 /** 키워드 실험 모드(VLM_FACTS_ONLY=1, 2026-12-02 사용자 결정): 사진 AI가 가장 새 사진 한 장의 장면그래프를 바로 답한다.
- *  물건의 상태, 사람의 자세 관계(posture_rel), 사람 → 물건 관계(contact·gaze)만 묻고, 여러 장을 봐야 하는 하는 일·순간 동작, 사람 칸의 들고 있음과 자세는 묻지 않는다
+ *  물건의 상태, 사람의 자세와 자리(따로 묻고 판단 글이 자세 관계 줄로 합침, 2026-12-03), 사람 → 물건 관계(contact·gaze)만 묻고, 여러 장을 봐야 하는 하는 일·순간 동작, 사람 칸의 들고 있음은 묻지 않는다
  *  (들고 있음은 물건 자리 in_hand, 자세는 자세 관계로, 무슨 일을 하는지는 뒤의 판단 AI가 장면그래프 변화로 정한다. 장소는 방이라 트윈이 채운다). */
-const KEYWORD_SKIP_FACETS: readonly Facet[] = ["activity", "moment", "holding", "posture"];
+const KEYWORD_SKIP_FACETS: readonly Facet[] = ["activity", "moment", "holding"];
 const KEYWORD_SEND = SCENE_STATES.filter((k) => !(k in STATES) || !KEYWORD_SKIP_FACETS.includes(STATES[k as StateKey].facet));
 const KeywordSchema = sendSchema(KEYWORD_SEND, [...VLM_FIND, ...KEYWORD_FIND]);
 /** 키워드 실험 모드에서 보내는 스키마. */
@@ -81,7 +81,7 @@ const cropPrompt = (keyword: boolean) => [
   `Objects. Place: ${values("place", "object")}; in_hand only when a hand holding it is visible in the latest photo (a person's hand, or the camera holder's hand reaching into the photo), never for an object resting on a surface. Contents, only if the inside is actually visible: ${values("contents", "object")}. Cup, bottle and bowl sides: ${values("body", "object")}.${keyword ? "" : ` Cup, bottle and bowl moment, at most one each, what happened to it between the photos: ${values("moment", "object")}.`} Lids, doors and covers: ${values("open", "object")}. Use: ${values("use", "fixture")}. Screens: ${values("screen", "object")}.`,
   ...(keyword ? [`What the person does with each object or appliance in the latest photo, reported as a fact on that object or appliance id (the person is the one acting; holding it is in_hand above). At most one contact per object: ${values("contact", "object", true)}. Gaze: ${values("gaze", "object", true)}. Report a contact or gaze only when the latest photo clearly shows it; leave it out when unsure.`] : []),
   keyword
-    ? `People, only what the latest photo shows, at most one per person: sitting_on.* when the person sits on it, lying_on.* when the person lies on it, standing_at.* when the person stands at it: ${values("posture_rel", "person", true)}. Leave it out when unsure. Use not_visible when the object is hidden.`
+    ? `People, only what the latest photo shows. Posture: ${values("posture", "person")}. Place, on_* when sitting or lying on it, at_* when standing at it: ${values("place", "person", true)}. Use not_visible when the object is hidden.`
     : `People. Posture: ${values("posture", "person")}. Place, when sitting or lying on it: ${values("place", "person")}. ${values("holding", "person")}. Activity, at most one per person, what they keep doing across the photos: ${values("activity", "person")}; other if none fits, unknown if you cannot tell. Moment, at most one per person, what they did between the photos: ${values("moment", "person")}. Use not_visible when the object is hidden.`,
 
   "scene: one short room word.",

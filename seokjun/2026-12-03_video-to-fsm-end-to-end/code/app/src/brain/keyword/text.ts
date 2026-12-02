@@ -3,13 +3,13 @@
 //   사람 줄 {person}{장소}: 사람 속성은 장소만이다. 예 {person}{kitchen}
 //   물건·가전 줄 {물건}{상태}{장소}: 예 {cup_2}{has_contents}{kitchen}, {tv_living}{screen_on}{living}
 //   관계 줄 {person}{관계}{대상}: 예 {person}{sitting_on}{chair}, {person}{holding}{cup_2}, {person}{drinking_from}{cup_2}. 관계가 없으면 줄이 없다
-// 자세 관계(sitting_on.chair 같은 값)는 사진 AI가 목록 낱말 하나로 답한 것을 관계와 대상으로 나눠 적는다. 쓰러짐 의심(관절)은 {person}{fallen_on}{floor}.
+// 자세 관계 줄은 사진 AI가 따로 답한 자세(standing·sitting·lying)와 자리(on_*·at_*)를 합쳐 적는다(2026-12-03). 앉음·누움은 자리를 모르면 대상 unknown, 서 있음은 at_* 자리가 있을 때만 쓴다. 쓰러짐 의심(관절)은 {person}{fallen_on}{floor}.
 // 장소는 사람·물건 모두 방(거실·주방)이고 트윈이 채운다(2026-12-02 사용자 「장소는 거실 주방 등등 방기준」「물체 장소도 사람이랑 똑같다」).
 // 같은 줄을 2초마다 다시 쓰지 않는다: 바뀐 것만 시각과 start·end로 쓰고(최근 windowMs), 이어지는 것은 [ongoing] 줄 하나로 쓴다.
 // 2장 확인: World State가 같은 값이 두 답 이어 나오면 확인됨(confirmed)으로 올린다. 확인된 값만 쓰고, 확정 값은 2번 이어 안 나올 때까지 들고 있는다(Held).
 // 들은 말 줄(「사람이 말함: 「…」」)은 말 트리거 판단에 쓰려고 그대로 둔다(2026-12-01 사용자 「들은 말만 다시 넣어」).
 import type { WorldChange, WorldFact, WorldView } from "../../contract/world.js";
-import { FACT_FRESH_MS, NOW_FACETS, POSE_FALL, POSTURE_RELATIONS, type Facet, type Target } from "../../world/vocab.js";
+import { FACT_FRESH_MS, NOW_FACETS, POSE_FALL, type Facet, type Target } from "../../world/vocab.js";
 
 /** ms → 그 시간대(분)의 시:분:초. */
 const clock = (ms: number, offsetMinutes: number) => new Date(ms + offsetMinutes * 60_000).toISOString().slice(11, 19);
@@ -29,11 +29,8 @@ const VESSELS: ReadonlySet<string> = new Set(["cup", "bottle", "beer_can", "bowl
 
 const node = (x: string) => `{${x}}`;
 const line = (a: string, b: string, c: string) => `${node(a)}${node(b)}${node(c)}`;
-/** 자세 관계 값(sitting_on.chair) → [관계, 대상]. */
-const postureRelation = (v: string): [string, string] | undefined => {
-  const r = POSTURE_RELATIONS.find((x) => v.startsWith(`${x}.`));
-  return r ? [r, v.slice(r.length + 1)] : undefined;
-};
+/** 자세 → [관계, 자리 앞붙이]: sitting + on_chair → {person}{sitting_on}{chair}. */
+const POSTURE_LINE: Readonly<Record<string, readonly [string, string]>> = { sitting: ["sitting_on", "on_"], lying: ["lying_on", "on_"], standing: ["standing_at", "at_"] };
 
 /** 확인된 값이고, 지금만 맞는 면이면 FACT_FRESH_MS 안에 본 값인가(src/world/text.ts current와 같은 규칙에 확인됨을 더함). */
 function sure(target: Target, facet: Facet, f: WorldFact | undefined, nowMs: number): f is WorldFact {
@@ -69,9 +66,11 @@ export function graphLines(world: WorldView, o: { nowMs: number; lastPersonPlace
   if (p.visible) {
     personPlace = p.room ?? UNKNOWN;
     add(`${node(PERSON)}${node(personPlace)}`, p.since_ms ?? o.nowMs);
-    const rel = value("person|posture_rel", "person", "posture_rel", p.facts.posture_rel);
-    const pr = rel && postureRelation(rel.value);
-    if (pr) add(line(PERSON, pr[0], pr[1]), rel.since);
+    const post = value("person|posture", "person", "posture", p.facts.posture);
+    const spot = value("person|place", "person", "place", p.facts.place);
+    const pl = post && POSTURE_LINE[post.value];
+    const target = pl && spot?.value.startsWith(pl[1]) ? spot.value.slice(pl[1].length) : undefined;
+    if (pl && (target || pl[1] === "on_")) add(line(PERSON, pl[0], target ?? UNKNOWN), Math.max(post.since, target ? spot!.since : 0));
     const fall = p.facts.posture?.value === POSE_FALL ? p.facts.posture : undefined;
     if (fall) add(line(PERSON, "fallen_on", "floor"), fall.since_ms);
   } else {

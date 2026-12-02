@@ -1,4 +1,4 @@
-// 키워드 모드의 사람 관계 면(contact·posture_rel): 「연속 두 번」 대신 최근 3장 답 가운데 같은 값 2번이면 confirmed(2026-12-03).
+// 키워드 모드의 사람 → 물건 관계 면(contact): 「연속 두 번」 대신 최근 3장 답 가운데 같은 값 2번이면 confirmed(2026-12-03).
 // 2026-12-03 물 마시기 영상: 2초 간격에서는 마심이 한 장에만 찍혔고, 1초 간격에서는 마심 → 입 댐으로 낱말이 갈려 판단 글에 마심 줄이 없었다.
 import { describe, expect, it } from "vitest";
 import type { EngineFrame, SceneObservation } from "../src/contract/observe.js";

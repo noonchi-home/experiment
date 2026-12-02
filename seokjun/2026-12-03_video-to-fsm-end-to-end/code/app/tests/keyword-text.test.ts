@@ -23,7 +23,7 @@ describe("판단 글 줄 (장면그래프)", () => {
   it("마시는 순간: 사람 줄(방), 물건 줄(상태·방), 관계 줄(자세·들고 있음·마심)", () => {
     const cup = object("cup_2", "cup", { place: fact("in_hand", T(21, 0, 4)), contents: fact("has_contents", T(21, 0, 2)), contact: fact("drinking_from", T(21, 0, 8)) });
     const bottle = object("bottle_3", "bottle", { place: fact("on_table", T(21, 0, 1)) }, { room: "kitchen" });
-    const w = view({ facts: { posture: fact("sitting", T(21, 0, 3)), posture_rel: fact("sitting_on.chair", T(21, 0, 3)) } }, [cup, bottle]);
+    const w = view({ facts: { posture: fact("sitting", T(21, 0, 3)), place: fact("on_chair", T(21, 0, 3)) } }, [cup, bottle]);
     expect([...graphLines(w, { nowMs: NOW }).lines.keys()].sort()).toEqual([
       "{bottle_3}{contents_unknown}{kitchen}",
       "{cup_2}{has_contents}{living}",
@@ -51,8 +51,16 @@ describe("판단 글 줄 (장면그래프)", () => {
 
   it("장소는 사람·물건 모두 방(트윈)이다: 사진 AI의 놓인 곳·사람 자세는 쓰지 않고, 서 있는 곳은 관계로 쓴다", () => {
     const cup = object("cup_2", "cup", { place: fact("in_sink", T(21, 0, 1)), contents: fact("empty", T(21, 0, 2)) }, { room: "kitchen", surface: "sink_counter_kitchen", surface_part: "basin" });
-    const w = view({ room: "kitchen", zone: { id: "dining", name: "식탁" }, facts: { posture: fact("standing", T(21, 0, 3)), posture_rel: fact("standing_at.sink", T(21, 0, 3)) } }, [cup]);
+    const w = view({ room: "kitchen", zone: { id: "dining", name: "식탁" }, facts: { posture: fact("standing", T(21, 0, 3)), place: fact("at_sink", T(21, 0, 3)) } }, [cup]);
     expect([...graphLines(w, { nowMs: NOW }).lines.keys()].sort()).toEqual(["{cup_2}{empty}{kitchen}", "{person}{kitchen}", "{person}{standing_at}{sink}"]);
+  });
+
+  it("자세와 자리를 합친다: 앉음·자리 모름은 {unknown}, 서 있음은 앞에 선 곳이 있을 때만, 자세와 안 맞는 자리는 버린다", () => {
+    const lines = (facts: Record<string, WorldFact>) => [...graphLines(view({ facts }), { nowMs: NOW }).lines.keys()].filter((l) => !l.startsWith("{person}{living}"));
+    expect(lines({ posture: fact("sitting", T(21, 0, 3)) })).toEqual(["{person}{sitting_on}{unknown}"]);
+    expect(lines({ posture: fact("standing", T(21, 0, 3)) })).toEqual([]);
+    expect(lines({ posture: fact("standing", T(21, 0, 3)), place: fact("on_chair", T(21, 0, 3)) })).toEqual([]);
+    expect(lines({ posture: fact("lying", T(21, 0, 3)), place: fact("on_bed", T(21, 0, 3)) })).toEqual(["{person}{lying_on}{bed}"]);
   });
 
   it("쓰러짐 의심(관절)은 {person}{fallen_on}{floor}", () => {
@@ -61,7 +69,7 @@ describe("판단 글 줄 (장면그래프)", () => {
   });
 
   it("가전 설비 상태와 봄 관계", () => {
-    const w = view({ facts: { posture_rel: fact("sitting_on.sofa", T(21, 0, 3)) } }, [],
+    const w = view({ facts: { posture: fact("sitting", T(21, 0, 3)), place: fact("on_sofa", T(21, 0, 3)) } }, [],
       [{ id: "tv_living", cls: "tv", room: "living", facts: { screen: fact("screen_on", T(21, 0, 2)), gaze: fact("looking_at", T(21, 0, 5)) } } as Partial<WorldFixture>]);
     const lines = [...graphLines(w, { nowMs: NOW }).lines.keys()];
     expect(lines).toContain("{tv_living}{screen_on}{living}");
@@ -70,7 +78,7 @@ describe("판단 글 줄 (장면그래프)", () => {
 });
 
 describe("판단 글 (바뀐 줄만 시각과 함께)", () => {
-  const sitting = { facts: { posture_rel: fact("sitting_on.chair", T(21, 0, 3)) } };
+  const sitting = { facts: { posture: fact("sitting", T(21, 0, 3)), place: fact("on_chair", T(21, 0, 3)) } };
   const cupWith = (contact?: WorldFact) => object("cup_2", "cup", { place: fact("in_hand", T(21, 0, 4)), contents: fact("has_contents", T(21, 0, 2)), ...(contact ? { contact } : {}) });
 
   it("생긴 줄은 start, 없어진 줄은 end로 쓰고, 이어지는 줄은 [ongoing] 한 줄이다", () => {
@@ -94,7 +102,7 @@ describe("판단 글 (바뀐 줄만 시각과 함께)", () => {
   it("사진 한 장만 다르게 본 값(확정 아님)으로는 확정된 자세 관계가 바뀌지 않는다", () => {
     const g = new KeywordGraph({ offsetMinutes: 540 });
     g.text(view(sitting, [], [], T(21, 0, 6)), [], T(21, 0, 6));
-    const flicker = { facts: { posture_rel: fact("standing_at.table", T(21, 0, 7), { certainty: "inferred" }) } };
+    const flicker = { facts: { posture: fact("standing", T(21, 0, 7), { certainty: "inferred" }), place: fact("at_table", T(21, 0, 7), { certainty: "inferred" }) } };
     const text = g.text(view(flicker, [], [], T(21, 0, 8)), [], T(21, 0, 8));
     expect(text).toContain("[ongoing] {person}{sitting_on}{chair}");
     expect(text).not.toContain("end {person}{sitting_on}");
