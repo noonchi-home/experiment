@@ -74,17 +74,33 @@ describe("판단 글 (바뀐 줄만 시각과 함께)", () => {
     const drinking = g.text(view(sitting, [cupWith(fact("mouth_on", T(21, 0, 7)))], [], T(21, 0, 8)), [], T(21, 0, 8));
     expect(drinking).toContain("21:00:07 start {person}{mouth_on}{cup_2}");
     expect(drinking).toContain("[ongoing] {person}{sitting}{on_chair} since 21:00:03 (5s)");
-    const after = g.text(view(sitting, [cupWith()], [], T(21, 0, 10)), [], T(21, 0, 10));
-    expect(after).toContain("21:00:07 start {person}{mouth_on}{cup_2}");
-    expect(after).toContain("21:00:08 end {person}{mouth_on}{cup_2}");
-    expect(after).not.toContain("[ongoing] {person}{mouth_on}");
+    // 한 번 안 나온 것만으로는 끝나지 않는다(2장 연속 안 나와야 없어짐)
+    const once = g.text(view(sitting, [cupWith()], [], T(21, 0, 10)), [], T(21, 0, 10));
+    expect(once).toContain("[ongoing] {person}{mouth_on}{cup_2}");
+    expect(once).not.toContain("end {person}{mouth_on}");
     // 같은 줄을 2초마다 다시 쓰지 않는다: 창 안의 start 줄 하나와 [ongoing] 줄 하나뿐
-    expect(after.split("\n").filter((l) => l.includes("{person}{sitting}"))).toEqual(["21:00:03 start {person}{sitting}{on_chair}", "[ongoing] {person}{sitting}{on_chair} since 21:00:03 (7s)"]);
+    expect(once.split("\n").filter((l) => l.includes("{person}{sitting}"))).toEqual(["21:00:03 start {person}{sitting}{on_chair}", "[ongoing] {person}{sitting}{on_chair} since 21:00:03 (7s)"]);
+    const twice = g.text(view(sitting, [cupWith()], [], T(21, 0, 12)), [], T(21, 0, 12));
+    expect(twice).toContain("21:00:07 start {person}{mouth_on}{cup_2}");
+    expect(twice).toContain("21:00:10 end {person}{mouth_on}{cup_2}");
+    expect(twice).not.toContain("[ongoing] {person}{mouth_on}");
+  });
+
+  it("사진 한 장만 다르게 본 값(확정 아님)으로는 확정된 자세가 바뀌지 않는다", () => {
+    const g = new KeywordGraph({ place: "photo", offsetMinutes: 540 });
+    g.text(view(sitting, [], [], T(21, 0, 6)), [], T(21, 0, 6));
+    const flicker = { facts: { posture: fact("standing", T(21, 0, 7), { certainty: "inferred" }), place: fact("on_chair", T(21, 0, 3)) } };
+    const text = g.text(view(flicker, [], [], T(21, 0, 8)), [], T(21, 0, 8));
+    expect(text).toContain("[ongoing] {person}{sitting}{on_chair}");
+    expect(text).not.toContain("end {person}{sitting}");
+    expect(text).not.toContain("{person}{visible}");
   });
 
   it("start·end 줄은 창(기본 10초)이 지나면 빠진다", () => {
     const g = new KeywordGraph({ place: "photo", offsetMinutes: 540 });
     g.text(view(sitting, [cupWith(fact("mouth_on", T(21, 0, 7)))], [], T(21, 0, 8)), [], T(21, 0, 8));
+    g.text(view(sitting, [cupWith()], [], T(21, 0, 10)), [], T(21, 0, 10));
+    g.text(view(sitting, [cupWith()], [], T(21, 0, 12)), [], T(21, 0, 12));
     expect(g.text(view(sitting, [cupWith()], [], T(21, 0, 30)), [], T(21, 0, 30))).not.toContain("mouth_on");
   });
 

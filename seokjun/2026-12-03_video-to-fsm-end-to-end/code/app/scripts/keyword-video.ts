@@ -7,7 +7,8 @@
 // VLM은 이 셸의 VLM_BASE_URL·VLM_MODEL·VLM_API_KEY·VLM_EXTRA_BODY를 그대로 넘긴다(열쇠는 찍지 않는다).
 // 영상은 공용 runtime/videos에서 읽고, 화면 없는 크롬의 폰 페이지(영상 모드)가 틀어 엔진 프레임으로 보낸다(scripts/video-check.ts와 같은 길).
 // 변화 줄: 노드 통로의 /world/changes를 그룹 「localize」로 받는다(이 토픽을 받는 기존 그룹 brain·act·goal·recorder와 겹치지 않아 가로채지 않는다).
-// 결과: <clip>.keywords.md(사람이 읽는 것)와 <clip>.keywords.jsonl(한 줄에 {"t": 한국 시각 ISO, "text": 키워드 글}, fsm 쪽 scripts/userfsm-replay.ts 입력 모양).
+// 결과: <clip>.keywords.md(사람이 읽는 것)와 <clip>.keywords.jsonl(한 줄에 {"t": 한국 시각 ISO, "text": 키워드 글}, fsm 쪽 scripts/userfsm-replay.ts 입력 모양),
+// <clip>.keywords.world.jsonl(2초마다의 World State와 들은 말: 판단 글 코드를 고친 뒤 사진 AI를 다시 부르지 않고 scripts/keyword-text-rebuild.ts로 다시 만든다).
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -39,6 +40,21 @@ function argsOf(argv: string[]) {
     out: get("--out") ?? join(ROOT, "runtime", "videos", `${clip.replace(/\.[^.]+$/, "")}.keywords.md`),
     place: place as PlaceSource,
   };
+}
+
+/** 2초마다 남긴 한 줄: 영상 초, 시각, 판단 글, 그때 World State와 들은 말. */
+export interface Row { sec: number; at: number; text: string; world?: WorldView; heard?: WorldChange[] }
+const iso = (ms: number) => new Date(ms + 540 * 60_000).toISOString().replace("Z", "+09:00");
+
+/** 사람이 읽는 md와 다시 돌리기 입력 jsonl(한 줄에 {"t": 한국 시각 ISO, "text": 키워드 글})을 쓰고 jsonl 경로를 돌려준다. */
+export function writeRecords(out: string, title: string, rows: readonly Row[], tail: string[] = []): string {
+  const md = [`# ${title}`, "",
+    ...rows.flatMap((r, i) => (i > 0 && rows[i - 1]!.text === r.text ? [`- 영상 ${r.sec.toFixed(1)}초: 앞과 같음`] : [`## 영상 ${r.sec.toFixed(1)}초`, "```", r.text || "(빈 글)", "```"])),
+    ...tail];
+  writeFileSync(out, md.join("\n"));
+  const jsonl = `${out.replace(/\.md$/, "")}.jsonl`;
+  writeFileSync(jsonl, rows.map((r) => JSON.stringify({ t: iso(r.at), text: r.text })).join("\n") + "\n");
+  return jsonl;
 }
 
 async function main(): Promise<number> {
@@ -86,7 +102,7 @@ async function main(): Promise<number> {
       await sleep(250);
     }
     console.log("[keyword-video] 재생 시작");
-    const rows: { sec: number; at: number; text: string }[] = [];
+    const rows: Row[] = [];
     const graph = new KeywordGraph({ place: a.place, offsetMinutes: 540 });
     let endedAt: number | null = null;
     while (endedAt === null || Date.now() - endedAt < a.tailMs) {
@@ -97,19 +113,15 @@ async function main(): Promise<number> {
       if (!w) continue;
       const at = Date.now();
       const text = graph.text(w.world, changes, at);
-      rows.push({ sec: v.time ?? -1, at, text });
+      rows.push({ sec: v.time ?? -1, at, text, world: w.world, heard: changes.filter((c) => c.kind === "heard") });
       console.log(`[keyword-video] ${(v.time ?? -1).toFixed(1)}초 · ${text.split("\n").length}줄`);
     }
     const brain = await fetch(`${srv.url}/api/brain`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    const md = [`# ${a.clip} 키워드 글 (${a.everyMs / 1000}초마다)`, "",
-      ...rows.flatMap((r, i) => (i > 0 && rows[i - 1]!.text === r.text ? [`- 영상 ${r.sec.toFixed(1)}초: 앞과 같음`] : [`## 영상 ${r.sec.toFixed(1)}초`, "```", r.text || "(빈 글)", "```"])),
-      "", "## 관찰 흐름 상태(GET /api/brain)", "```json", JSON.stringify(brain, null, 2).slice(0, 4000), "```", "", "## 서버 기록 마지막 40줄", "```", ...logs.slice(-40), "```"];
-    writeFileSync(a.out, md.join("\n"));
-    // 다시 돌리기 입력: 한 줄에 {"t": 한국 시각 ISO, "text": 키워드 글}
-    const iso = (ms: number) => new Date(ms + 540 * 60_000).toISOString().replace("Z", "+09:00");
-    const jsonl = `${a.out.replace(/\.md$/, "")}.jsonl`;
-    writeFileSync(jsonl, rows.map((r) => JSON.stringify({ t: iso(r.at), text: r.text })).join("\n") + "\n");
-    console.log(`[keyword-video] 저장 ${a.out} · ${jsonl} · 변화 ${changes.length}개`);
+    const jsonl = writeRecords(a.out, `${a.clip} 키워드 글 (${a.everyMs / 1000}초마다)`, rows,
+      ["", "## 관찰 흐름 상태(GET /api/brain)", "```json", JSON.stringify(brain, null, 2).slice(0, 4000), "```", "", "## 서버 기록 마지막 40줄", "```", ...logs.slice(-40), "```"]);
+    const world = `${a.out.replace(/\.md$/, "")}.world.jsonl`;
+    writeFileSync(world, rows.map((r) => JSON.stringify({ t: iso(r.at), sec: r.sec, at: r.at, world: r.world, heard: r.heard })).join("\n") + "\n");
+    console.log(`[keyword-video] 저장 ${a.out} · ${jsonl} · ${world} · 변화 ${changes.length}개`);
     return 0;
   } finally {
     await sub.stop().catch(() => {});
