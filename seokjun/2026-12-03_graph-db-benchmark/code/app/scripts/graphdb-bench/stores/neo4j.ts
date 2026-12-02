@@ -6,7 +6,7 @@
  */
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import neo4j, { type Driver, type Session } from "neo4j-driver";
+import neo4j, { type Driver, type Record as NeoRecord, type ResultSummary, type Session } from "neo4j-driver";
 import type { Catalog } from "../catalog";
 import type { Line } from "../records";
 import type { QName, Row } from "../questions";
@@ -17,6 +17,8 @@ import type { Store } from "./store";
 
 const run = promisify(execFile);
 const BATCH = 5_000;
+/** 시간 제한 있는 질문(AI가 짠 질문)이 낼 수 있는 행 수 상한 */
+export const MAX_ROWS = 1_000_000;
 const LABELS: NodeType[] = ["Record", "Person", "Object", "Container", "Room", "Run", "Version", "Arrow", "Drop", "Robot", "Fire", "Action"];
 
 // 점마다 id 유일 제약(선을 넣을 때 양 끝을 id로 찾는다). 넣은 뒤 만드는 색인은 질문이 거르는 값이다.
@@ -135,9 +137,24 @@ export function neo4jStore(url: string, container: string): Store {
       const s = (await conn()).session(timeoutMs === Infinity ? {} : { defaultAccessMode: neo4j.session.READ });
       try {
         const p = Object.fromEntries(Object.entries(params).map(([k, v]) => [k, toNeo(v)]));
-        const res = await s.run(text, p, timeoutMs === Infinity ? undefined : { timeout: timeoutMs });
-        const rows: Row[] = res.records.map((r) => Object.fromEntries(r.keys.map((k) => [k, fromNeo(r.get(k))])));
-        return { rows, innerMs: ms(res.summary.resultAvailableAfter) + ms(res.summary.resultConsumedAfter) };
+        let records: NeoRecord[], summary: ResultSummary;
+        if (timeoutMs === Infinity) {
+          ({ records, summary } = await s.run(text, p));
+        } else {
+          // 시간 제한 있는 질문은 한 줄씩 받아 MAX_ROWS를 넘으면 멈춘다(전부 쏟아 내는 질문이 메모리를 다 쓰지 않게)
+          const it = s.run(text, p, { timeout: timeoutMs })[Symbol.asyncIterator]();
+          records = [];
+          for (;;) {
+            const n = await it.next();
+            if (n.done) { summary = n.value; break; }
+            if (records.push(n.value) > MAX_ROWS) {
+              await it.return?.();
+              throw new Error(`행이 ${MAX_ROWS.toLocaleString("en-US")}개를 넘어 멈췄다`);
+            }
+          }
+        }
+        const rows: Row[] = records.map((r) => Object.fromEntries(r.keys.map((k) => [k, fromNeo(r.get(k))])));
+        return { rows, innerMs: ms(summary.resultAvailableAfter) + ms(summary.resultConsumedAfter) };
       } catch (e) {
         // 클라이언트가 정한 시간이 지나 Neo4j가 멈춘 질문
         if (timeoutMs !== Infinity && /TransactionTimedOut/.test(String((e as { code?: string }).code))) throw new QueryTimeout(timeoutMs);

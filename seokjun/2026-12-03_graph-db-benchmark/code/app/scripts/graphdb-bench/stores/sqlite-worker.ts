@@ -29,19 +29,27 @@ export class QueryTimeout extends Error {
   constructor(ms: number) { super(`timeout: ${ms}밀리초 안에 끝나지 않아 멈췄다`); }
 }
 
-export function runWithTimeout(file: string, text: string, params: Record<string, unknown>, timeoutMs: number): Promise<Row[]> {
+/** 따로 띄운 프로세스가 낼 수 있는 출력 글자 수 상한(전부 쏟아 내는 질문이 메모리를 다 쓰지 않게) */
+export const MAX_OUT_CHARS = 50_000_000;
+
+export function runWithTimeout(file: string, text: string, params: Record<string, unknown>, timeoutMs: number, maxOutChars = MAX_OUT_CHARS): Promise<Row[]> {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, ["--no-warnings", "-e", CHILD], { stdio: ["pipe", "pipe", "pipe"] });
-    let out = "", err = "", timedOut = false;
+    let out = "", err = "", timedOut = false, tooBig = false;
     const timer = setTimeout(() => { timedOut = true; child.kill(); }, timeoutMs);
-    child.stdout.setEncoding("utf8").on("data", (d: string) => { out += d; });
-    child.stderr.setEncoding("utf8").on("data", (d: string) => { err += d; });
+    child.stdout.setEncoding("utf8").on("data", (d: string) => {
+      if (tooBig) return;
+      out += d;
+      if (out.length > maxOutChars) { tooBig = true; out = ""; child.kill(); }
+    });
+    child.stderr.setEncoding("utf8").on("data", (d: string) => { if (err.length < 10_000) err += d; });
     child.on("error", (e) => { clearTimeout(timer); reject(e); });
     child.on("close", (code) => {
       clearTimeout(timer);
-      if (timedOut) reject(new QueryTimeout(timeoutMs));
-      else if (code !== 0) reject(new Error(err || `질문 프로세스가 ${code}로 끝났다`));
-      else resolve(JSON.parse(out) as Row[]);
+      if (timedOut) return reject(new QueryTimeout(timeoutMs));
+      if (tooBig) return reject(new Error(`질문 결과가 ${maxOutChars.toLocaleString("en-US")}글자를 넘어 멈췄다`));
+      if (code !== 0) return reject(new Error(err || `질문 프로세스가 ${code}로 끝났다`));
+      try { resolve(JSON.parse(out) as Row[]); } catch (e) { reject(new Error(`질문 결과를 읽지 못했다: ${String((e as Error).message ?? e)}`)); }
     });
     child.stdin.end(JSON.stringify({ file, text, params }));
   });

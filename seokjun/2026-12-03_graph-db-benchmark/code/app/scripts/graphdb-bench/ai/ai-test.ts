@@ -10,14 +10,14 @@
  *     --price-in <입력 100만 토큰당 달러> --price-out <출력 100만 토큰당 달러> [--stores events,graph-sqlite,neo4j] [--tries 10] [--estimate]
  * --estimate는 AI를 부르지 않고 프롬프트 글자 수로 예상 비용만 보인다. 열쇠는 OPENAI_API_KEY 환경변수로만 읽는다.
  */
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import OpenAI from "openai";
 import type { Catalog } from "../catalog";
 import { oracle } from "../oracle";
 import { pickParams } from "../params";
-import { COLUMNS, sameAnswer, toAnswer, type Answers, type Params, type QName } from "../questions";
+import { COLUMNS, sameAnswer, toAnswer, type Answers, type Params, type QName, type Row } from "../questions";
 import type { Line } from "../records";
 import { PERIOD_DAYS } from "../run";
 import { eventsStore } from "../stores/events";
@@ -28,12 +28,15 @@ import { paramsOf, type Store, type StoreName } from "../stores/store";
 import { COMMON_KO, QUESTION_KO, ROWS_KO } from "./questions-ko";
 
 export type Message = { role: "system" | "user"; content: string };
-export interface ChatClient { complete(messages: Message[]): Promise<{ text: string; usage: { prompt: number; completion: number } }> }
+/** finishReason은 모델이 답을 끝낸 까닭(stop, length 등). 코드 블록이 없을 때 까닭을 보려고 적는다 */
+export interface ChatClient { complete(messages: Message[]): Promise<{ text: string; usage: { prompt: number; completion: number }; finishReason?: string }> }
 export type Reason = "ok" | "wrong" | "error" | "timeout" | "no-query";
 /** ai.jsonl 한 줄 */
 export interface AiRow {
   store: StoreName; q: QName; try: number; ok: boolean; reason: Reason;
   usage: { prompt: number; completion: number }; params: unknown; query: string | null; detail?: string;
+  /** 코드 블록이 없을 때만: 끝낸 까닭과 답의 앞 500글자 */
+  finishReason?: string; reply?: string;
 }
 
 /** 로봇 밤 AI 설정과 같다(생각 켜기 = reasoning_effort medium, temperature는 보내지 않는다) */
@@ -61,6 +64,7 @@ export function openaiClient(): ChatClient {
       return {
         text: res.choices[0]?.message.content ?? "",
         usage: { prompt: res.usage?.prompt_tokens ?? 0, completion: res.usage?.completion_tokens ?? 0 },
+        finishReason: res.choices[0]?.finish_reason ?? undefined,
       };
     },
   };
@@ -121,6 +125,38 @@ export function estimateCost(promptTokens: number, completionTokens: number, pri
   return (promptTokens * pricePerM.input + completionTokens * pricePerM.output) / 1_000_000;
 }
 
+/**
+ * AI 질문 글이 낸 행의 모양 검사. toAnswer는 믿는 질문 글(사람이 쓴 것)에 맞춰 너그럽게 읽는다(A·C·D는 첫 행만,
+ * G는 첫 행의 판본·거리만 본다). 그래서 AI 답은 바꾸기 전에 행 규칙(questions-ko.ts의 ROWS_KO)을 지켰는지 본다.
+ * 어긋나면 그 까닭, 맞으면 null.
+ */
+export function shapeProblem(q: QName, rows: Row[]): string | null {
+  const key = (r: Row, cols: string[]): string => JSON.stringify(cols.map((c) => r[c] ?? null));
+  const dup = (cols: string[]): string | null => {
+    const seen = new Set<string>();
+    for (const r of rows) {
+      const k = key(r, cols);
+      if (seen.has(k)) return `같은 행이 두 번 나왔다: ${cols.join(", ")} = ${k}`;
+      seen.add(k);
+    }
+    return null;
+  };
+  switch (q) {
+    case "A": return rows.length <= 1 ? null : `행이 ${rows.length}개다(0개 또는 1개여야 한다)`;
+    case "C": case "D": return rows.length === 1 ? null : `행이 ${rows.length}개다(1개여야 한다)`;
+    case "B": {
+      const depths = rows.map((r) => Number(r.depth)).sort((a, b) => a - b);
+      if (depths.some((d, i) => d !== i + 1)) return `depth가 1부터 1씩 늘지 않는다: ${JSON.stringify(depths)}`;
+      if (new Set(rows.map((r) => key(r, ["room"]))).size > 1) return "room이 행마다 다르다";
+      return null;
+    }
+    case "G": return new Set(rows.map((r) => key(r, ["drop_version", "hops"]))).size <= 1 ? null : "drop_version이나 hops가 행마다 다르다";
+    case "E": return dup(COLUMNS.E);
+    case "F": return dup(["version", "arrow"]);
+    case "H": return rows.length > 3 ? `행이 ${rows.length}개다(3개까지)` : dup(["object"]);
+  }
+}
+
 export interface AiTestOptions {
   stores: Store[]; client: ChatClient;
   /** 저장소에 넣고 정답 계산기·시작점 고르기에 쓰는 기록(셋이 같은 기록을 본다) */
@@ -138,7 +174,9 @@ export async function runAiTest(o: AiTestOptions): Promise<void> {
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new Error(`제한 시간은 유한한 양수다: ${timeoutMs}`);
   mkdirSync(o.out, { recursive: true });
   const file = join(o.out, "ai.jsonl");
-  writeFileSync(file, "");
+  // 돈을 내고 받은 줄을 지우지 않는다: 이미 있으면 시작하지 않는다
+  if (existsSync(file)) throw new Error(`이미 ai.jsonl이 있다: ${file}. 새 폴더를 쓴다`);
+  writeFileSync(file, "", { flag: "wx" });
   const or = oracle(o.lines, o.catalog);
   const points = QS.map((q) => {
     const p = pickParams(q, o.lines, o.catalog, o.seed, 1)[0];
@@ -151,13 +189,18 @@ export async function runAiTest(o: AiTestOptions): Promise<void> {
     for (const { q, p, want } of points) {
       const messages = buildPrompt(s.name, q, p as never);
       for (let i = 0; i < tries; i++) {
-        const { text, usage } = await o.client.complete(messages);
+        const { text, usage, finishReason } = await o.client.complete(messages);
         const query = extractQuery(text);
         const row: AiRow = { store: s.name, q, try: i, ok: false, reason: "no-query", usage, params: p, query };
-        if (query !== null) {
+        if (query === null) {
+          row.finishReason = finishReason;
+          row.reply = text.slice(0, 500);
+        } else {
           try {
             const { rows } = await s.runRaw(query, paramsOf(p), timeoutMs);
-            row.reason = sameAnswer(q, want, toAnswer[q](rows) as Answers[QName]) ? "ok" : "wrong";
+            const bad = shapeProblem(q, rows);
+            if (bad) { row.reason = "wrong"; row.detail = bad; }
+            else row.reason = sameAnswer(q, want, toAnswer[q](rows) as Answers[QName]) ? "ok" : "wrong";
           } catch (e) {
             row.reason = e instanceof QueryTimeout ? "timeout" : "error";
             row.detail = String((e as Error)?.message ?? e).slice(0, 500);
@@ -176,6 +219,12 @@ export async function runAiTest(o: AiTestOptions): Promise<void> {
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
   return i >= 0 ? process.argv[i + 1] : undefined;
+}
+function positiveInt(name: string): number | undefined {
+  const v = arg(name);
+  if (v === undefined) return undefined;
+  if (!/^[1-9]\d*$/.test(v)) throw new Error(`--${name}은 양의 정수다: ${v}`);
+  return Number(v);
 }
 function positive(name: string): number | undefined {
   const v = arg(name);
@@ -211,9 +260,9 @@ function summarize(file: string, price: { input: number; output: number }): void
 
 async function main(): Promise<void> {
   const gen = arg("gen"), out = arg("out");
-  const months = positive("months"), days = positive("days");
+  const months = positiveInt("months"), days = positiveInt("days");
   const input = positive("price-in"), output = positive("price-out");
-  const tries = positive("tries") ?? 10;
+  const tries = positiveInt("tries") ?? 10;
   if (!gen || !out || (months === undefined) === (days === undefined) || input === undefined || output === undefined) {
     console.error("사용법: ai-test.ts --gen <생성 폴더> --out <폴더> (--months M | --days N) --price-in <달러> --price-out <달러> [--stores events,graph-sqlite,neo4j] [--tries 10] [--estimate]");
     process.exit(1);
@@ -228,13 +277,20 @@ async function main(): Promise<void> {
   if (!n || n > nights.length) throw new Error(`자를 수 없는 기간: ${months ?? ""}달 ${days ?? ""}일(기록 ${nights.length}일)`);
   const lines = all.slice(0, nights[n - 1] + 1);
   const names = (arg("stores") ?? "events,graph-sqlite,neo4j").split(",") as StoreName[];
+  const unknown = names.filter((x) => !(x in LANG));
+  if (unknown.length || !names.length) throw new Error(`모르는 저장소: ${unknown.join(", ")} (events, graph-sqlite, neo4j 중에서)`);
   log(`${n}일, ${lines.length.toLocaleString("en-US")}줄, 저장소 ${names.join(", ")}, 질문마다 ${tries}번`);
 
   if (process.argv.includes("--estimate")) {
     // AI를 부르지 않는다: 프롬프트 글자 수로 입력 토큰을 어림하고, 출력은 한 번에 최대(MAX_COMPLETION_TOKENS)로 잡는다
     let chars = 0;
+    const points = QS.map((q) => {
+      const p = pickParams(q, lines, catalog, genMeta.seed, 1)[0];
+      if (!p) throw new Error(`${q}: 시작점을 고르지 못했다`);
+      return { q, p };
+    });
     for (const s of names) {
-      const sc = QS.reduce((a, q) => a + buildPrompt(s, q, pickParams(q, lines, catalog, genMeta.seed, 1)[0] as never).reduce((b, m) => b + m.content.length, 0), 0);
+      const sc = points.reduce((a, { q, p }) => a + buildPrompt(s, q, p as never).reduce((b, m) => b + m.content.length, 0), 0);
       console.log(`${s}: 질문 8개 프롬프트 ${sc.toLocaleString("en-US")}글자(한 번 평균 ${Math.round(sc / QS.length).toLocaleString("en-US")}글자)`);
       chars += sc * tries;
     }

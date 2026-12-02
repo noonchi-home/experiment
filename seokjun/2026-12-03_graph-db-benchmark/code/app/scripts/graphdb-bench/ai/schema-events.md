@@ -46,6 +46,7 @@
 ## 고정 목록 (`kind = 'catalog'` 행의 data)
 
 `{activities, actions, finishing, rooms, containers, objects}`
+- 이 행은 `at_ms = 0`이고 `id`가 모든 기록 줄보다 크다(기록 줄을 다 넣은 뒤 넣었다). 기록 줄만 볼 때는 `kind`로 거른다.
 - `finishing`: 마무리 신호 대응표. 하나는 `{signal, activity, action}`: 사람의 마무리 신호 `signal`은 활동 `activity`의 마무리이고, 로봇 행동 `action`이 대신할 수 있는 일이다.
 - `activities`: 활동 목록 `{name, startSignal, stopSignal, help}`. `actions`: 로봇 행동 이름 목록.
 - `rooms`: 방 이름 목록(앞말 없음). `containers`, `objects`: 칸과 물건 목록 `{id, kind}`.
