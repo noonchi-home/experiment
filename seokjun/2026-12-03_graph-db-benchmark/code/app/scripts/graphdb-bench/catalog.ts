@@ -82,5 +82,9 @@ export const CATALOG: Catalog = {
     { id: "aircon_1", kind: "aircon" }, { id: "pan_1", kind: "pan" }, { id: "dish_tub_1", kind: "dish_tub" }, { id: "snack_bag_1", kind: "snack_bag" },
     { id: "delivery_box_1", kind: "delivery_box" }, { id: "parcel_box_1", kind: "parcel_box" }, { id: "laundry_1", kind: "laundry" },
     { id: "laundry_basket_1", kind: "laundry_basket" }, { id: "oven_tray_1", kind: "tray" }, { id: "vacuum_1", kind: "vacuum" },
+    // 상자 깊이 두는 물건(여권은 여행 때 가방으로 간다)
+    { id: "passport_1", kind: "passport" }, { id: "spare_key_1", kind: "spare_key" },
+    // 해 중간에 새로 사는 컵(처음에는 집에 없다: 사기 전에는 놓인 줄이 없다)
+    { id: "glass_3", kind: "glass" }, { id: "mug_3", kind: "mug" },
   ],
 };

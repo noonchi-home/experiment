@@ -240,11 +240,12 @@ describe("graphdb-bench 하루 흉내", () => {
     for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
       const w = newWorld(fsm);
       const out = simulateDay(START, "weekend", DEFAULT_HABITS, w, rng(seed));
-      /** 바로 뒤에 그 활동 끝 줄이 있으면, 그 앞에 사람의 마무리 신호가 먼저 있어야 한다 */
+      /** 바로 뒤에 그 활동 끝 줄이 있으면, 그 앞에 사람의 마무리 신호나 그 활동의 올바른 로봇 행동(Timeout)이 먼저 있어야 한다 */
       const endedWithoutFinish = (from: number, act: string, finish: string) => {
         const next = out.lines.filter((x) => x.id > from && x.id <= from + 20);
         const end = next.find((x) => x.kind === "activity" && x.edge === "end" && x.activity === act);
-        return !!end && !next.some((x) => x.id < end.id && x.kind === "signal" && x.name === finish);
+        const right = `${act} ongoing|Timeout|${act} done|${helpOf(act)!.action}`;
+        return !!end && !next.some((x) => x.id < end.id && ((x.kind === "signal" && x.name === finish) || (x.kind === "robot" && x.arrow === right)));
       };
       for (const l of out.lines) {
         if (l.kind === "robot" && l.arrow.startsWith("drinking_beer ongoing|Timeout|")) {

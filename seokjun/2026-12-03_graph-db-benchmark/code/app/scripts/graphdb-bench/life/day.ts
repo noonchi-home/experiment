@@ -25,6 +25,8 @@ export interface Habits {
   follows: { from: string; to: string; p: number }[];
   /** 도움 있는 활동을 마무리하지 않고 두고 떠날 확률 */
   leaveBehindP: number;
+  /** 주말 낮에 나갔다 올 확률(없으면 0.5). 비 오는 날은 낮춘다 */
+  goOutP?: number;
 }
 
 export interface World {
@@ -47,6 +49,9 @@ export interface TruthRun { activity: string; start: Ms; end: Ms | null; how: "f
  * 끝나는 날의 simulateDay가 같은 객체를 고친다. 12달을 이어 붙이면 끝난 값이 들어 있다.
  */
 export interface DayOut { lines: Line[]; truth: { runs: TruthRun[] } }
+
+/** 그날 집에서 쉬는 시간이 처음 시작될 때 한 번 하는 일(year.ts가 넘긴다: 컵 사 오기·깨뜨리기, 상자·소파 옮기기). */
+export type Errand = (s: Sim) => void;
 
 export const DEFAULT_HABITS: Habits = {
   perDay: {
@@ -86,6 +91,7 @@ const PLACED0: [string, string][] = [
   ["glasses_1", "coffee_table"], ["phone_1", "bed"], ["laptop_1", "desk"], ["book_1", "bookshelf"], ["book_2", "desk_drawer"],
   ["keys_1", "bag"], ["wallet_1", "bag"], ["controller_1", "tv_stand_drawer"], ["medicine_1", "small_box_b"], ["watering_can_1", "wall_shelf"],
   ["yoga_mat_1", "wardrobe"], ["towel_1", "bathroom_shelf"], ["charger_1", "desk_drawer"], ["headphones_1", "box_c"],
+  ["passport_1", "small_box_b"], ["spare_key_1", "small_box_a"],
   ["tv_1", "tv_stand"], ["bathroom_light_1", "bathroom_shelf"], ["desk_lamp_1", "desk"], ["speaker_1", "bookshelf"], ["aircon_1", "tv_stand"],
   ["pan_1", "cupboard"], ["dish_tub_1", "sink"], ["snack_bag_1", "cupboard"], ["delivery_box_1", "trash_bin"], ["parcel_box_1", "trash_bin"],
   ["laundry_1", "basket"], ["laundry_basket_1", "wardrobe"], ["oven_tray_1", "cupboard"], ["vacuum_1", "wardrobe"],
@@ -110,11 +116,11 @@ function setup(s: Sim): void {
   s.c.started = true;
 }
 
-export function simulateDay(dayStart: Ms, kind: DayKind, habits: Habits, world: World, r: ReturnType<typeof rng>): DayOut {
+export function simulateDay(dayStart: Ms, kind: DayKind, habits: Habits, world: World, r: ReturnType<typeof rng>, errand?: Errand): DayOut {
   const s = new Sim(world, habits, r, Math.max(dayStart, world.carry.t));
   if (!world.carry.started) setup(s);
   s.pace = PACE[kind];
-  const d: Ctx = { s, kind, day0: dayStart, showered: false };
+  const d: Ctx = { s, kind, day0: dayStart, showered: false, errand };
   PLAN[kind](d);
   s.until(dayStart + DAY_MS - 1);
   world.carry.t = s.t;
@@ -126,7 +132,7 @@ export function simulateDay(dayStart: Ms, kind: DayKind, habits: Habits, world: 
 /** 날 종류별 움직임 배율: 주말은 늘어지고 출근날 저녁은 바쁘다(제 판단) */
 const PACE: Record<DayKind, number> = { workday: 1.25, remote: 0.95, weekend: 0.8, away: 1, sick: 1, late: 1 };
 
-interface Ctx { s: Sim; kind: DayKind; day0: Ms; showered: boolean }
+interface Ctx { s: Sim; kind: DayKind; day0: Ms; showered: boolean; errand?: Errand }
 /** 그날 h시(소수 가능)부터 h2시 사이 아무 시각 */
 const at = (d: Ctx, h: number, h2 = h): Ms => d.day0 + Math.round((h + d.s.r.next() * (h2 - h)) * 3600_000);
 const hourOf = (d: Ctx): number => (d.s.t - d.day0) / 3600_000;
@@ -362,7 +368,7 @@ function takeMedicine(d: Ctx): void {
   act(d, "taking_medicine");
   if (s.c.holding.includes("medicine_1")) {
     // 약은 보통 상자에 다시 넣지만 가끔 부엌에 둔다
-    if (s.r.chance(0.7)) { s.goTo("tv_stand", "stand"); s.put("medicine_1", "small_box_b"); } else s.put("medicine_1", "kitchen_counter");
+    if (s.r.chance(0.7)) { s.goTo("small_box_b", "stand"); s.put("medicine_1", "small_box_b"); } else s.put("medicine_1", "kitchen_counter");
   }
 }
 
@@ -458,6 +464,7 @@ function pickBase(d: Ctx): string {
 /** 쉬는 시간: 앉아서 하는 활동을 이어 가며 곁들인다. */
 function leisure(d: Ctx, until: Ms): void {
   const { s } = d;
+  if (d.errand) { const e = d.errand; d.errand = undefined; e(s); }
   let prev: string | null = null;
   while (s.t < until - 10 * 60_000) {
     const name: string = (prev && follow(d, prev)) || pickBase(d);
@@ -524,7 +531,7 @@ const PLAN: Record<DayKind, (d: Ctx) => void> = {
     if (!home(d)) { d.s.until(at(d, 13, 18)); arrive(d); }
     else { wake(d, at(d, 8.5, 10.5)); bathroom(d, want(d, "showering", 0.7)); breakfast(d, d.s.r.int(15, 40)); }
     chores(d);
-    if (d.s.r.chance(0.5) && hourOf(d) < 14) { // 나갔다 온다
+    if (d.s.r.chance(d.s.h.goOutP ?? 0.5) && hourOf(d) < 14) { // 나갔다 온다
       d.s.until(at(d, 13, 14.5));
       leave(d);
       d.s.until(at(d, 17, 18.5));
