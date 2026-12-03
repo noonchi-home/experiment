@@ -43,8 +43,7 @@ for a, key, title, cmap in ((ax[0], "사건 잡음(", "Episodes caught (of 12, h
                 runs = int(c["판 수"])
                 a.text(xi, yi, f"{f(col(c, key)):.1f}{mark}" + (f"\n({runs} runs)" if runs > 1 else ""), ha="center", va="center", fontsize=7.5)
     fig.colorbar(im, ax=a, fraction=0.046)
-fig.suptitle("× = text window shorter than that interval's median photo-model time (shown for reference only). Cells with more than one run show the mean.", fontsize=7.5, y=0.005)
-fig.tight_layout(rect=(0, 0.05, 1, 1))
+fig.tight_layout()
 fig.savefig(OUT / "fig1-grid.png", dpi=170)
 plt.close(fig)
 
