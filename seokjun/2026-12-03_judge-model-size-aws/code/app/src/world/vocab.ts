@@ -246,6 +246,8 @@ export interface RelationEntry {
 export const RELATIONS = {
   holding: { label: "들고 있다", from: "person", to: "object", hint: "a hand of the person grips the object in CURRENT" },
   mouth_on: { label: "입에 대고 있다", from: "person", to: "object", hint: "the rim of that cup or bottle touches the person's lips in CURRENT" },
+  drinking_from: { label: "마시고 있다", from: "person", to: "object", hint: "the person is drinking from that cup or bottle" },
+  eating_from: { label: "먹고 있다", from: "person", to: "object", hint: "the person is eating that food" },
   placed_on: { label: "위에 있다", from: "object", to: "furniture", hint: "the object rests on top of that furniture" },
   inside: { label: "안에 있다", from: "object", to: "furniture", hint: "the object is inside that furniture, such as a cup in the sink basin" },
   sitting_on: { label: "앉아 있다", from: "person", to: "furniture", hint: "the person sits on that furniture" },
