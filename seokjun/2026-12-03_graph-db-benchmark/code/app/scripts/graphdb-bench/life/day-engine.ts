@@ -512,11 +512,12 @@ export class Sim {
    * 물건을 옮기고 활동을 끝낸다(두고 떠남). 아니면(잘못된 화살표) 줄만 남고 활동은 그대로다 → 질문 F의 헛울림 재료.
    */
   private robot(run: OpenRun, a: Arrow): void {
+    // 사람 손에 있는 물건은 로봇이 건드리지 않는다(실제 로봇도 대상이 손에 있으면 검사가 막혀 기다린다): 울림 줄만 남고 사람이 마무리한다
+    if (run.object && this.c.holding.includes(run.object)) return;
     this.emit({ kind: "robot", action: a.action!, arrow: a.key, ...(run.object ? { object: run.object } : {}) });
     if (a.to !== `${run.name} done` || a.action !== DEF[run.name].help?.action) return;
     const to = PROF[run.name].doneTo;
     if (run.object && to && !PROF[run.name].fixed) {
-      if (this.c.holding.includes(run.object)) this.put(run.object, TABLE[this.c.spot ?? ""] ?? to);
       this.pick(run.object, "robot");
       this.put(run.object, to, "robot");
     }

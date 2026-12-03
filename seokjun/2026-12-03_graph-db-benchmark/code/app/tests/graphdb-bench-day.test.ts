@@ -3,7 +3,7 @@ import { CATALOG } from "../scripts/graphdb-bench/catalog";
 import { rng } from "../scripts/graphdb-bench/rng";
 import { arrowKey, DAY_MS, ROOM_PREFIX, type Arrow, type Line } from "../scripts/graphdb-bench/records";
 import { simulateDay, newWorld, DEFAULT_HABITS, type DayKind, type DayOut, type TruthRun } from "../scripts/graphdb-bench/life/day";
-import { PROF } from "../scripts/graphdb-bench/life/day-engine";
+import { PROF, Sim } from "../scripts/graphdb-bench/life/day-engine";
 
 const START = Date.UTC(2026, 0, 5) - 9 * 3600_000; // 2026-01-05(월) 00:00 서울 시각
 const TIMER: Record<string, number> = Object.fromEntries(CATALOG.activities.filter((a) => a.help).map((a) => [a.name, a.help!.timerSec]));
@@ -160,6 +160,31 @@ describe("graphdb-bench 하루 흉내", () => {
       }
     }
     expect(robots).toBeGreaterThan(0);
+  });
+
+  it("robot never takes an object out of the person's hand", () => {
+    // 사람이 물건을 든 채 타이머가 끝나면: 울림 줄만 남고 로봇 줄은 없으며 활동은 그대로다(사람이 마무리한다)
+    const w = newWorld(fullFsm());
+    w.version = 7;
+    const s = new Sim(w, DEFAULT_HABITS, rng(1), START);
+    const obj = "beer_can_1";
+    const run = s.start("drinking_beer", obj)!;
+    s.pick(obj);
+    s.signal("Timeout", obj, "drinking_beer");
+    expect(s.lines.some((l) => l.kind === "fire" && l.arrow.startsWith("drinking_beer ongoing|Timeout|"))).toBe(true);
+    expect(s.lines.some((l) => l.kind === "robot")).toBe(false);
+    expect(s.open("drinking_beer")).toBe(run);
+    expect(s.c.holding).toContain(obj);
+    // 흉내 낸 날들에서도 로봇 줄의 물건은 그때 사람 손에 없다
+    for (const { out } of SAMPLE) {
+      const held = new Set<string>();
+      for (const l of out.lines) {
+        if (l.kind === "scene" && l.subject === "person" && l.relation === "holding") {
+          if (l.edge === "start") held.add(l.target); else held.delete(l.target);
+        }
+        if (l.kind === "robot" && l.object) expect(held.has(l.object), `robot @${l.id} on ${l.object}`).toBe(false);
+      }
+    }
   });
 
   it("fire lines point at an existing arrow and a cause line", () => {
