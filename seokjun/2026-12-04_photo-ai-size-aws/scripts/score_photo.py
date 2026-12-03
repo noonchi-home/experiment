@@ -75,6 +75,22 @@ def intervals(rows, wsecs):
     return spans
 
 
+def sink_spans(world):
+    """사진 AI 답 기록(월드 스테이트)에서 컵의 장소가 in_sink였던 구간(느린 영상 초). 판단 글은 이 장소를 줄로 쓰지 않는다."""
+    start_epoch = world[0]["at"] - world[0]["sec"] * 1000
+    end = world[-1]["sec"]
+    firsts = []
+    for r in world:
+        for o in r["world"]["objects"]:
+            f = (o.get("facts") or {}).get("place")
+            if o["id"].startswith("cup") and f and f.get("value") == "in_sink":
+                firsts.append((o["id"], f["since_ms"]))
+    seen = {}
+    for oid, since in firsts:
+        seen[oid] = min(seen.get(oid, since), since)
+    return [(min(max((s - start_epoch) / 1000, 0.0), end), end) for s in seen.values()]
+
+
 def union(sp):
     out = []
     for a, b in sorted(sp):
@@ -96,6 +112,7 @@ def score_run(root, r):
         rows = jl(d / f"kw-{c}-slow15.keywords.jsonl")
         w = jl(d / f"kw-{c}-slow15.keywords.world.jsonl")
         spans = intervals(rows, [x["sec"] for x in w])
+        spans["sink"] = sink_spans(w)
         for k in PAT:
             u = union(spans[k])
             wins = [(a * SLOW, (b + 1) * SLOW) for a, b in WIN[k][c]]
