@@ -5,6 +5,7 @@
  *   resources.json  저장소·기간마다 넣는 시간, 디스크, 메모리(Resource[])
  *   code-length.json 저장소·질문마다 질문 글 길이(CodeLen[])
  *   ai.json         AI가 짠 질문으로 맞힌 횟수(AiResult[], 있으면). ai/ai-test.ts가 끝날 때 쓴다: ai-test의 --out에 이 실행 폴더를 준다
+ *   load.jsonl      YOLO 부하 컨테이너 로그(load/yolo-load.ts의 줄들, 있으면). 조건 줄에 요약을 적는다
  *   run-meta.json   조건(Meta). 생성 폴더의 meta.json과 이름을 달리 해 --out이 생성 폴더여도 덮어쓰지 않는다
  * 보고서에는 컴퓨터 경로를 적지 않는다.
  */
@@ -243,12 +244,20 @@ export function writeReport(dir: string): void {
     notes.push(`- 시작점 개수/서로 다른 개수/정답이 빈 답인 개수 (${label(p.months)}, 0개 묶음은 재지 않음): ${ss.map((x) => `${x.q}${x.depth === null ? "" : ` 깊이 ${x.depth}`} ${x.count}/${x.distinct}/${x.empty}`).join(" · ")}.`);
   }
 
+  // YOLO 부하 요약: 초당 장 수 가운데 값, 관절 돈 장 수 합, 장당 시간 가운데 값
+  const loadLines = readJsonl<{ frames?: number; poses?: number; medianMs?: number }>(join(dir, "load.jsonl"))
+    .filter((l) => typeof l.frames === "number" && typeof l.medianMs === "number");
+  const loadInfo = loadLines.length
+    ? `YOLO 부하: 초당 ${Math.round(summarize(loadLines.map((l) => l.frames!)).median)}장(가운데 값), 관절 돈 장 ${loadLines.reduce((a, l) => a + (l.poses ?? 0), 0)}장, 장당 ${fmt(summarize(loadLines.map((l) => l.medianMs!)).median)}밀리초(가운데 값).`
+    : null;
+
   const md = [
     "# 그래프 DB 비교: 결과 한 장",
     "",
     `조건: ${meta.cond ?? "idle"}. **이상적 조건에서, 1인 가정.** 기록 ${lineInfo} (만든 기록 전체 ${meta.genDays}일 ${meta.lineCount.toLocaleString("en-US")}줄).`,
     `컴퓨터: 논리 코어 ${m.cores}개 ${m.mhz}MHz, 메모리 ${m.memGiB}GiB, ${m.os}, Node ${m.node}. Neo4j 메모리 설정: ${meta.neo4jMemory ?? "Neo4j를 재지 않음"}.`,
     ...(meta.docker ? [`Docker: CPU ${meta.docker.cpus}개, 메모리 ${(meta.docker.memBytes / 2 ** 30).toFixed(1)}GiB, ${meta.inContainer ? "측정 컨테이너 안에서" : "컨테이너 밖에서"}.`] : []),
+    ...(loadInfo ? [loadInfo] : []),
     "",
     "이상적 조건(된다고 치는 것):",
     "",

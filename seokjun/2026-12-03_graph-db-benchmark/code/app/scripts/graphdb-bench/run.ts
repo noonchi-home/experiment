@@ -2,7 +2,8 @@
  * 측정 실행:
  *   npx tsx scripts/graphdb-bench/run.ts --gen <생성 폴더> --out runs/graphdb/<폴더>
  *     [--stores events,graph-sqlite,neo4j] [--months 3,6,9,12] [--days N] [--warmup 20] [--n 200] [--neo4j-fresh]
- *     [--cond idle] [--qs A,B,H]
+ *     [--cond idle] [--qs A,B,H] [--load]
+ * --load는 시간 재기 동안 YOLO 부하 컨테이너(GRAPHDB_BENCH_LOAD_CONTAINER)를 켜 둔다(load/control.ts). --cond 기본값이 "yolo"가 된다.
  * --cond는 조건 이름(기본 idle), --qs는 잴 질문만 고른다(기본 8개 모두. B·G 깊이 묶음은 그 질문이 들어 있을 때만).
  * 시간 재기 전후에 beforeTiming·afterTiming을 한 번씩 부른다(부하를 켜고 끄는 데 쓴다).
  * --days N은 시험용이다: N일 기간 하나만 재고 기간 이름을 months 0으로 적는다.
@@ -22,6 +23,7 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import type { Catalog } from "./catalog";
 import { containerMem, codeLength, evictCacheArgs, sqliteMemContainer, timePing, timeQuestion, usedParams, type Sample } from "./measure";
+import { loadControl } from "./load/control";
 import { filled, oracleOf, pickParams } from "./params";
 import { sameAnswer, type Answers, type Params, type QName } from "./questions";
 import type { Line } from "./records";
@@ -265,7 +267,7 @@ const num = (name: string): number | undefined => {
 async function main(): Promise<void> {
   const gen = arg("gen"), out = arg("out");
   if (!gen || !out) {
-    console.error("사용법: run.ts --gen <생성 폴더> --out <폴더> [--stores events,graph-sqlite,neo4j] [--months 3,6,9,12] [--days N] [--warmup 20] [--n 200] [--neo4j-fresh] [--cond idle] [--qs A,B,H]");
+    console.error("사용법: run.ts --gen <생성 폴더> --out <폴더> [--stores events,graph-sqlite,neo4j] [--months 3,6,9,12] [--days N] [--warmup 20] [--n 200] [--neo4j-fresh] [--cond idle] [--qs A,B,H] [--load]");
     process.exit(1);
   }
   mkdirSync(out, { recursive: true });
@@ -286,7 +288,16 @@ async function main(): Promise<void> {
     if (!ALL_QS.includes(q as QName)) throw new Error(`--qs는 A~H를 쉼표로 이은 것이다: ${q}`);
     return q as QName;
   });
-  await runBench({ gen, out, benches, months, days: num("days"), warmup: num("warmup"), n: num("n"), cond: arg("cond"), qs });
+  let load: ReturnType<typeof loadControl> | undefined;
+  if (process.argv.includes("--load")) {
+    const container = process.env.GRAPHDB_BENCH_LOAD_CONTAINER;
+    if (!container) throw new Error("--load에는 환경변수 GRAPHDB_BENCH_LOAD_CONTAINER(부하 컨테이너 이름)가 필요하다");
+    load = loadControl(container, out);
+  }
+  await runBench({
+    gen, out, benches, months, days: num("days"), warmup: num("warmup"), n: num("n"), cond: arg("cond") ?? (load ? "yolo" : undefined), qs,
+    beforeTiming: load?.start, afterTiming: load?.stop,
+  });
   log(`보고서: ${join(out, "report.md")}`);
 }
 

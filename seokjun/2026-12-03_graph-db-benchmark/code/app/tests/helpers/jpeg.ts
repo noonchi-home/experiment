@@ -5,8 +5,8 @@ import { readPng } from "./png.js";
 
 const PNG = fileURLToPath(new URL("../fixtures/twin-pixels/hub-1920.png", import.meta.url));
 
-export function fixtureJpeg(width = 360, height = 640, quality = 80): Buffer {
-  const png = readPng(PNG);
+export function fixtureJpeg(width = 360, height = 640, quality = 80, pngPath = PNG): Buffer {
+  const png = readPng(pngPath);
   const data = new Uint8Array(width * height * 4);
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
     const [r, g, b] = png.pixels[(y % png.height) * png.width + (x % png.width)]!;
