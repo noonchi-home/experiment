@@ -2,6 +2,9 @@
  * 측정 실행:
  *   npx tsx scripts/graphdb-bench/run.ts --gen <생성 폴더> --out runs/graphdb/<폴더>
  *     [--stores events,graph-sqlite,neo4j] [--months 3,6,9,12] [--days N] [--warmup 20] [--n 200] [--neo4j-fresh]
+ *     [--cond idle] [--qs A,B,H]
+ * --cond는 조건 이름(기본 idle), --qs는 잴 질문만 고른다(기본 8개 모두. B·G 깊이 묶음은 그 질문이 들어 있을 때만).
+ * 시간 재기 전후에 beforeTiming·afterTiming을 한 번씩 부른다(부하를 켜고 끄는 데 쓴다).
  * --days N은 시험용이다: N일 기간 하나만 재고 기간 이름을 months 0으로 적는다.
  * --neo4j-fresh는 기간마다 넣기 전에 Neo4j 컨테이너를 멈추고 neo4j 데이터베이스의 저장 파일과 거래 기록을 지운 뒤 다시 켠다
  *   (stores/neo4j.ts freshCommands. 컨테이너 자료를 지우므로 허락받은 실행에서만 쓴다. 지우는 시간은 넣는 시간에 넣지 않는다).
@@ -14,7 +17,7 @@ import { cpus, release, totalmem, type as osType } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Catalog } from "./catalog";
-import { codeLength, dockerMem, sqliteRss, timeQuestion, usedParams, type Sample } from "./measure";
+import { codeLength, dockerMem, sqliteRss, timePing, timeQuestion, usedParams, type Sample } from "./measure";
 import { filled, oracleOf, pickParams } from "./params";
 import { sameAnswer, type Answers, type Params, type QName } from "./questions";
 import type { Line } from "./records";
@@ -29,12 +32,20 @@ import { ask, type Store, type StoreName } from "./stores/store";
  * fresh는 기간마다 넣기 전에 부르는 「새 저장소로 되돌리기」(넣는 시간에 넣지 않는다)
  */
 export interface Bench { store: Store; file?: string; container?: string; fresh?: () => Promise<void> }
-export interface RunOptions { gen: string; out: string; benches: Bench[]; months?: number[]; days?: number; warmup?: number; n?: number }
+export interface RunOptions { gen: string; out: string; benches: Bench[]; months?: number[]; days?: number; warmup?: number; n?: number
+  /** 조건 이름. 기본 "idle" */
+  cond?: string;
+  /** 잴 질문. 기본 8개 모두 */
+  qs?: QName[];
+  /** 시간 재기 전(첫 저장소의 첫 회 앞)과 뒤(마지막 저장소의 마지막 회 뒤, 실패해도 끝에 한 번)에 한 번씩 부른다 */
+  beforeTiming?: () => Promise<void>;
+  afterTiming?: () => Promise<void>;
+}
 
 /** 기간(달) → 날 수 */
 export const PERIOD_DAYS: Record<number, number> = { 3: 91, 6: 182, 9: 273, 12: 365 };
 const COUNT = 20;
-const QS: QName[] = ["A", "B", "C", "D", "E", "F", "G", "H"];
+const ALL_QS: QName[] = ["A", "B", "C", "D", "E", "F", "G", "H"];
 const DEPTHS: [QName, number[]][] = [["B", [1, 2, 3, 4, 5, 6]], ["G", [2, 3, 4, 5, 6]]];
 const NEO4J_CONTAINER = "noonchi-neo4j-bench";
 
@@ -66,6 +77,8 @@ async function neo4jMemory(s: Store): Promise<{ text: string; pageCacheBytes: nu
 
 export async function runBench(o: RunOptions): Promise<void> {
   const warmup = o.warmup ?? 20, n = o.n ?? 200;
+  const QS = ALL_QS.filter((q) => (o.qs ?? ALL_QS).includes(q));
+  if (!QS.length) throw new Error("잴 질문이 없다");
   mkdirSync(o.out, { recursive: true });
   const genMeta = readJson<{ seed: number; days: number; lineCount: number }>(join(o.gen, "meta.json"));
   const catalog = readJson<Catalog>(join(o.gen, "catalog.json"));
@@ -82,6 +95,13 @@ export async function runBench(o: RunOptions): Promise<void> {
   const stores = o.benches.map((b) => b.store.name);
   const samplesFile = join(o.out, "samples.jsonl");
   writeFileSync(samplesFile, "");
+  let timingOn = false, timingDone = false;
+  /** 시간 재기 뒤 처리는 한 번만 부른다 */
+  const stopTiming = async (): Promise<void> => {
+    if (!timingOn || timingDone) return;
+    timingDone = true;
+    await o.afterTiming?.();
+  };
   const same: SameAnswer[] = [], res: Resource[] = [];
   const code: CodeLen[] = o.benches.flatMap((b) =>
     QS.map((q) => ({ store: b.store.name, q, ...codeLength(b.store.queryText(q), b.store.name === "neo4j" ? "//" : "--") })));
@@ -97,6 +117,8 @@ export async function runBench(o: RunOptions): Promise<void> {
     neo4jMemory: neoMem?.text ?? null,
     neo4jPageCacheBytes: neoMem?.pageCacheBytes ?? null,
     neo4jFresh: !!neo?.fresh,
+    cond: o.cond ?? "idle",
+    qs: QS,
     sets: [],
   };
   /** 지금까지의 결과를 파일로 쓰고 보고서를 다시 만든다 */
@@ -119,7 +141,7 @@ export async function runBench(o: RunOptions): Promise<void> {
       const or = oracleOf(cut, catalog); // pickParams와 같은 정답 계산기(같은 cut 배열이면 한 번만 만든다)
       const sets: { q: QName; depth: number | null; ps: Params[QName][] }[] = [];
       for (const q of QS) sets.push({ q, depth: null, ps: pickParams(q, cut, catalog, genMeta.seed, COUNT) });
-      for (const [q, ds] of DEPTHS) for (const d of ds) sets.push({ q, depth: d, ps: pickParams(q, cut, catalog, genMeta.seed, COUNT, d) });
+      for (const [q, ds] of DEPTHS.filter(([q]) => QS.includes(q))) for (const d of ds) sets.push({ q, depth: d, ps: pickParams(q, cut, catalog, genMeta.seed, COUNT, d) });
       for (const { q, depth, ps } of sets) {
         meta.sets.push({
           months, q, depth, count: ps.length,
@@ -157,9 +179,13 @@ export async function runBench(o: RunOptions): Promise<void> {
       if (mismatches.length) { flush(); continue; }
 
       // 시간: 저장소마다 3번, 반복마다 다시 연다
-      for (const b of o.benches) {
+      for (const [bi, b] of o.benches.entries()) {
         for (const trial of [1, 2, 3] as const) {
           await b.store.reopen();
+          if (!timingOn) { timingOn = true; await o.beforeTiming?.(); }
+          // 빈 질문을 질문보다 먼저 잰다
+          const pr = await timePing(b.store, { warmup, n });
+          appendFileSync(samplesFile, pr.ms.map((ms, i) => JSON.stringify({ store: b.store.name, q: "ping", months, depth: null, trial, ms, innerMs: pr.innerMs[i] ?? null } satisfies Sample)).join("\n") + "\n");
           for (const { q, depth, ps } of usable) {
             const r = await timeQuestion(b.store, q, ps, { warmup, n });
             const out: Sample[] = r.ms.map((ms, i) => ({ store: b.store.name, q, months, depth, trial, ms, innerMs: r.innerMs[i] ?? null }));
@@ -167,6 +193,8 @@ export async function runBench(o: RunOptions): Promise<void> {
           }
           log(`  ${b.store.name} ${trial}번째 끝`);
         }
+        // 마지막 저장소의 마지막 회까지 재면 부하를 끈다(메모리는 그 뒤에 잰다)
+        if (bi === o.benches.length - 1 && months === periods[periods.length - 1].months) await stopTiming();
         // 메모리: 시간을 잰 뒤
         const row = res.find((x) => x.store === b.store.name && x.months === months)!;
         if (b.file) {
@@ -186,6 +214,7 @@ export async function runBench(o: RunOptions): Promise<void> {
   } finally {
     // 도중에 멈춰도 그때까지의 결과(지금 기간의 넣는 시간·디스크·같은 답 포함)와 보고서를 남긴다
     try { flush(); } catch (e) { console.error("결과 파일을 쓰지 못했다:", e); }
+    try { await stopTiming(); } catch (e) { console.error("시간 재기 뒤 처리를 하지 못했다:", e); }
     for (const b of o.benches) await b.store.close();
   }
 }
@@ -204,7 +233,7 @@ const num = (name: string): number | undefined => {
 async function main(): Promise<void> {
   const gen = arg("gen"), out = arg("out");
   if (!gen || !out) {
-    console.error("사용법: run.ts --gen <생성 폴더> --out <폴더> [--stores events,graph-sqlite,neo4j] [--months 3,6,9,12] [--days N] [--warmup 20] [--n 200] [--neo4j-fresh]");
+    console.error("사용법: run.ts --gen <생성 폴더> --out <폴더> [--stores events,graph-sqlite,neo4j] [--months 3,6,9,12] [--days N] [--warmup 20] [--n 200] [--neo4j-fresh] [--cond idle] [--qs A,B,H]");
     process.exit(1);
   }
   mkdirSync(out, { recursive: true });
@@ -221,7 +250,11 @@ async function main(): Promise<void> {
     }
   });
   const months = arg("months")?.split(",").map(Number);
-  await runBench({ gen, out, benches, months, days: num("days"), warmup: num("warmup"), n: num("n") });
+  const qs = arg("qs")?.split(",").map((q) => {
+    if (!ALL_QS.includes(q as QName)) throw new Error(`--qs는 A~H를 쉼표로 이은 것이다: ${q}`);
+    return q as QName;
+  });
+  await runBench({ gen, out, benches, months, days: num("days"), warmup: num("warmup"), n: num("n"), cond: arg("cond"), qs });
   log(`보고서: ${join(out, "report.md")}`);
 }
 

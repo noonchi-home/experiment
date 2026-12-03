@@ -9,7 +9,8 @@ import { promisify } from "node:util";
 import { DAY_QUESTIONS, type Params, type QName } from "./questions";
 import { ask, paramsOf, type Store, type StoreName } from "./stores/store";
 
-export interface Sample { store: StoreName; q: QName; months: number; depth: number | null; trial: 1 | 2 | 3; ms: number; innerMs: number | null }
+/** q가 "ping"인 줄은 빈 질문(왕복 비용만) 잰 값이다 */
+export interface Sample { store: StoreName; q: QName | "ping"; months: number; depth: number | null; trial: 1 | 2 | 3; ms: number; innerMs: number | null }
 
 /** 시간 예산: 낮 질문(A, B, H) 50밀리초, 밤 질문 1분 */
 export const BUDGET_MS = Object.fromEntries(
@@ -25,6 +26,23 @@ export async function timeQuestion<Q extends QName>(
     const p = ps[i % ps.length];
     const t0 = performance.now();
     const r = await ask(s, q, p);
+    const t = performance.now() - t0;
+    if (i < o.warmup) continue;
+    ms.push(t);
+    if (r.innerMs !== undefined) innerMs.push(r.innerMs);
+  }
+  return { ms, innerMs };
+}
+
+/** 빈 질문: 저장소가 하는 일 없이 왕복만 하는 질문 */
+export const PING: Record<StoreName, string> = { events: "SELECT 1", "graph-sqlite": "SELECT 1", neo4j: "RETURN 1" };
+
+/** 빈 질문 시간 재기: timeQuestion과 같은 방법(처음 warmup번 버리고 n번)이고 시작점이 없다 */
+export async function timePing(s: Store, o: { warmup: number; n: number } = { warmup: 20, n: 200 }): Promise<{ ms: number[]; innerMs: number[] }> {
+  const ms: number[] = [], innerMs: number[] = [];
+  for (let i = 0; i < o.warmup + o.n; i++) {
+    const t0 = performance.now();
+    const r = await s.runRaw(PING[s.name], {}, Infinity);
     const t = performance.now() - t0;
     if (i < o.warmup) continue;
     ms.push(t);

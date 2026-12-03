@@ -8,7 +8,7 @@ import { simulateYear } from "../scripts/graphdb-bench/life/year";
 import { oracle } from "../scripts/graphdb-bench/oracle";
 import type { QName, Row } from "../scripts/graphdb-bench/questions";
 import { pickParams } from "../scripts/graphdb-bench/params";
-import { BUDGET_MS, codeLength, parseDockerMem, summarize, timeQuestion, type Sample } from "../scripts/graphdb-bench/measure";
+import { BUDGET_MS, PING, codeLength, parseDockerMem, summarize, timePing, timeQuestion, type Sample } from "../scripts/graphdb-bench/measure";
 import { writeReport, type Meta, type Resource, type SameAnswer } from "../scripts/graphdb-bench/report";
 import { runBench, settingBytes } from "../scripts/graphdb-bench/run";
 import { eventsStore } from "../scripts/graphdb-bench/stores/events";
@@ -120,7 +120,7 @@ describe("graphdb-bench 측정: 시작점, 시간 재기, 보고서", () => {
       const meta: Meta = {
         seed: 1, lineCount: 100, genDays: 365, periods: [{ months: 3, days: 91, lines: 10 }, { months: 12, days: 365, lines: 40 }],
         stores: ["events", "neo4j"], count: 20, warmup: 20, n: 200, machine: { cores: 8, mhz: 1000, memGiB: 16, os: "os", node: "v22" },
-        neo4jMemory: "설정", neo4jPageCacheBytes: 512 * 2 ** 20, neo4jFresh: true,
+        neo4jMemory: "설정", neo4jPageCacheBytes: 512 * 2 ** 20, neo4jFresh: true, cond: "idle", qs: QS,
         sets: [{ months: 12, q: "G", depth: null, count: 20, distinct: 3, empty: 20 }],
       };
       writeFileSync(join(dir, "run-meta.json"), JSON.stringify(meta));
@@ -142,6 +142,61 @@ describe("graphdb-bench 측정: 시작점, 시간 재기, 보고서", () => {
     }
   });
 
+  it("timePing on a fake store sends PING text with no params, drops warmup", async () => {
+    const texts: string[] = [], params: Record<string, unknown>[] = [];
+    const s: Store = {
+      ...fakeStore(), runRaw: async (text, p) => { texts.push(text); params.push(p); return { rows: [] as Row[] }; },
+    };
+    const r = await timePing(s, { warmup: 2, n: 3 });
+    expect(texts).toEqual(Array(5).fill("SELECT 1"));
+    expect(params).toEqual(Array(5).fill({}));
+    expect(r.ms).toHaveLength(3);
+    expect(PING.neo4j).toBe("RETURN 1");
+  });
+
+  /** 보고서 시험용 실행 폴더: samples만 바꿔 쓴다 */
+  function reportDir(rows: Sample[], metaPatch: Partial<Meta> = {}, files: Record<string, string> = {}): string {
+    const dir = mkdtempSync(join(tmpdir(), "graphdb-bench-report2-"));
+    writeFileSync(join(dir, "samples.jsonl"), rows.map((x) => JSON.stringify(x)).join("\n") + "\n");
+    writeFileSync(join(dir, "same-answer.json"), JSON.stringify([{ months: 12, days: 365, ok: true, stores: ["events"], checked: 1, mismatches: [] }]));
+    writeFileSync(join(dir, "resources.json"), "[]");
+    writeFileSync(join(dir, "code-length.json"), "[]");
+    const meta: Meta = {
+      seed: 1, lineCount: 100, genDays: 365, periods: [{ months: 12, days: 365, lines: 40 }],
+      stores: ["events"], count: 20, warmup: 20, n: 200, machine: { cores: 8, mhz: 1000, memGiB: 16, os: "os", node: "v22" },
+      neo4jMemory: null, neo4jPageCacheBytes: null, neo4jFresh: false, cond: "idle", qs: QS, sets: [], ...metaPatch,
+    };
+    writeFileSync(join(dir, "run-meta.json"), JSON.stringify(meta));
+    for (const [f, t] of Object.entries(files)) writeFileSync(join(dir, f), t);
+    return dir;
+  }
+  const sample = (q: Sample["q"], ms: number): Sample => ({ store: "events", q, months: 12, depth: null, trial: 1, ms, innerMs: null });
+  const rep = (dir: string): string => { writeReport(dir); const md = readFileSync(join(dir, "report.md"), "utf8"); rmSync(dir, { recursive: true, force: true }); return md; };
+
+  it("report shows a ping row and minus-ping medians", () => {
+    const rows = [...Array(200).fill(0).map(() => sample("ping", 1)), ...Array(200).fill(0).map(() => sample("A", 3)), ...Array(200).fill(0).map(() => sample("B", 0.5))];
+    const md = rep(reportDir(rows));
+    expect(md).toMatch(/\| 빈 질문 \(SELECT 1 \/ RETURN 1\): 가운데 값 \/ 느린 쪽 5% \(밀리초, [^)]*\) \| 1\.00 \/ 1\.00/);
+    expect(md).toContain("A 한 칸 찾기: 가운데 값");
+    expect(md).toMatch(/\| A 한 칸 찾기[^\n]*빈 질문 빼면 2\.00/);
+    expect(md).toMatch(/\| B 여러 겹 칸[^\n]*빈 질문 빼면 -0\.500/);
+    // 빈 질문은 예산·기간별 행에 나오지 않는다
+    expect(md).not.toContain("ping");
+    expect(md.split("\n").filter((l) => l.startsWith("| 빈 질문")).length).toBe(1);
+  });
+
+  it("report reads ai.jsonl when ai.json is missing", () => {
+    const ai = [{ store: "events", q: "A", ok: true }, { store: "events", q: "A", ok: false }, { store: "events", q: "B", ok: true }, { store: "events", q: "B", ok: true }];
+    const md = rep(reportDir([sample("A", 1)], {}, { "ai.jsonl": ai.map((x) => JSON.stringify(x)).join("\n") + "\n" }));
+    expect(md).toContain("| AI가 질문을 짜서 맞힌 비율 (%) | 75.0 (3/4) |");
+    expect(rep(reportDir([sample("A", 1)]))).toContain("아직 안 함");
+  });
+
+  it("report title line shows cond", () => {
+    const md = rep(reportDir([sample("A", 1)], { cond: "yolo" }));
+    expect(md).toContain("조건: yolo");
+  });
+
   it("settingBytes reads Neo4j memory setting values", () => {
     expect(settingBytes("512.00MiB")).toBe(512 * 2 ** 20);
     expect(settingBytes("2.00GiB")).toBe(2 * 2 ** 30);
@@ -156,7 +211,7 @@ describe("graphdb-bench 측정: 시작점, 시간 재기, 보고서", () => {
     const calls: [string, string[]][] = [];
     await resetNeo4j("bench-c", async (cmd, args) => { calls.push([cmd, args]); });
     expect(calls).toEqual([
-      ["docker", ["stop", "bench-c"]],
+      ["docker", ["stop", "-t", "120", "bench-c"]],
       ["docker", ["run", "--rm", "--volumes-from", "bench-c", "--entrypoint", "rm", "neo4j:5.26", "-rf", "/data/databases/neo4j", "/data/transactions/neo4j"]],
       ["docker", ["start", "bench-c"]],
     ]);
@@ -232,6 +287,29 @@ describe("graphdb-bench 측정: 시작점, 시간 재기, 보고서", () => {
       expect(order).toEqual(["fresh", "load"]);
       const meta = JSON.parse(readFileSync(join(out, "run-meta.json"), "utf8")) as Meta;
       expect(meta.neo4jFresh).toBe(false); // fresh가 있어도 Neo4j 저장소가 아니면 false
+    }, 120_000);
+
+    it("--qs, cond and timing hooks: only chosen questions and ping are timed, hooks run once around timing", async () => {
+      const out = join(tmp, "qs");
+      const real = eventsStore(join(tmp, "qs.db"));
+      const order: string[] = [];
+      const store: Store = { ...real, reopen: async () => { order.push("reopen"); return real.reopen(); } };
+      try {
+        await runBench({
+          gen, out, benches: [{ store }], days: 20, warmup: 1, n: 2, cond: "yolo", qs: ["A", "H"],
+          beforeTiming: async () => { order.push("before"); }, afterTiming: async () => { order.push("after"); },
+        });
+      } finally {
+        await real.close();
+      }
+      expect(order).toEqual(["reopen", "before", "reopen", "reopen", "after"]);
+      const samples = readJsonl<Sample>(join(out, "samples.jsonl"));
+      expect([...new Set(samples.map((x) => x.q))].sort()).toEqual(["A", "H", "ping"]);
+      expect(samples.filter((x) => x.q === "ping")).toHaveLength(3 * 2);
+      const meta = JSON.parse(readFileSync(join(out, "run-meta.json"), "utf8")) as Meta;
+      expect(meta).toMatchObject({ cond: "yolo", qs: ["A", "H"] });
+      expect(meta.sets).toHaveLength(2);
+      expect(readFileSync(join(out, "report.md"), "utf8")).toContain("조건: yolo");
     }, 120_000);
 
     it("a crash while timing still writes this period's files and the report", async () => {

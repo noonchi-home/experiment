@@ -73,7 +73,7 @@ describe("graphdb-bench AI 질문 짜기 시험", () => {
     // ai-test의 --out이 run.ts 실행 폴더면 보고서의 AI 줄에 ai.json의 맞힌 수가 나온다
     const meta: Meta = {
       seed: 2, lineCount: 1, genDays: 20, periods: [{ months: 0, days: 20, lines: 1 }], stores: ["graph-sqlite"], count: 20, warmup: 1, n: 1,
-      machine: { cores: 1, mhz: 1, memGiB: 1, os: "os", node: "v22" }, neo4jMemory: null, neo4jPageCacheBytes: null, neo4jFresh: false, sets: [],
+      machine: { cores: 1, mhz: 1, memGiB: 1, os: "os", node: "v22" }, neo4jMemory: null, neo4jPageCacheBytes: null, neo4jFresh: false, cond: "idle", qs: ["A", "B", "C", "D", "E", "F", "G", "H"], sets: [],
     };
     writeFileSync(join(dir, "run-meta.json"), JSON.stringify(meta));
     for (const f of ["same-answer.json", "resources.json", "code-length.json"]) writeFileSync(join(dir, f), "[]");

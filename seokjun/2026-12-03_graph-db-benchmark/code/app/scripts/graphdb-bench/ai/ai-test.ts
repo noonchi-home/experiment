@@ -21,7 +21,7 @@ import { oracle } from "../oracle";
 import { pickParams } from "../params";
 import { COLUMNS, sameAnswer, toAnswer, type Answers, type Params, type QName, type Row } from "../questions";
 import type { Line } from "../records";
-import { writeReport, type AiResult } from "../report";
+import { aiResults, writeReport } from "../report";
 import { PERIOD_DAYS } from "../run";
 import { eventsStore } from "../stores/events";
 import { graphSqliteStore } from "../stores/graph-sqlite";
@@ -219,18 +219,6 @@ export async function runAiTest(o: AiTestOptions): Promise<void> {
     }
   }
   writeFileSync(join(o.out, "ai.json"), JSON.stringify(aiResults(file), null, 2));
-}
-
-/** ai.jsonl → 저장소·질문마다 맞힌 수와 부른 수 */
-export function aiResults(file: string): AiResult[] {
-  const out: AiResult[] = [];
-  for (const r of readFileSync(file, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as AiRow)) {
-    let x = out.find((y) => y.store === r.store && y.q === r.q);
-    if (!x) out.push((x = { store: r.store, q: r.q, correct: 0, tries: 0 }));
-    x.tries++;
-    if (r.ok) x.correct++;
-  }
-  return out;
 }
 
 // ── 명령 ──

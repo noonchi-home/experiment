@@ -70,7 +70,7 @@ export const NEO4J_IMAGE = "neo4j:5.26";
  */
 export function freshCommands(container: string): string[][] {
   return [
-    ["stop", container],
+    ["stop", "-t", "120", container],
     ["run", "--rm", "--volumes-from", container, "--entrypoint", "rm", NEO4J_IMAGE, "-rf", "/data/databases/neo4j", "/data/transactions/neo4j"],
     ["start", container],
   ];
@@ -101,7 +101,7 @@ export function neo4jStore(url: string, container: string): Store & { fresh(): P
   /** 컨테이너를 다시 켜고 접속될 때까지 기다린다 */
   const reopen = async (): Promise<void> => {
     await shut();
-    await run("docker", ["restart", container]);
+    await run("docker", ["restart", "-t", "120", container]); // 끄기를 120초까지 기다린다
     await conn();
   };
 
