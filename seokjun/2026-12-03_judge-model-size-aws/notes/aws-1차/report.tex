@@ -123,10 +123,10 @@ Always \emph{unknown} & --- & 0 & 123 (68.3\%) & 0 & 0 & --- & --- & --- \\
   yticklabels={4B,9B,35B-A3B,27B},xlabel={Judge time (s, log scale)},
   grid=major,grid style={gray!20},label style={font=\footnotesize},tick label style={font=\footnotesize},
   boxplot/draw direction=x]
-\addplot+[c4,fill=c4!30,boxplot prepared={lower whisker=1.06,lower quartile=1.19,median=1.42,upper quartile=1.63,upper whisker=1.89}] coordinates {(0,26.99)};
-\addplot+[c9,fill=c9!30,boxplot prepared={lower whisker=1.78,lower quartile=2.20,median=2.44,upper quartile=2.84,upper whisker=3.50}] coordinates {(0,26.86)};
-\addplot+[c35,fill=c35!30,boxplot prepared={lower whisker=1.06,lower quartile=1.20,median=1.31,upper quartile=1.46,upper whisker=1.74}] coordinates {(0,22.12)};
-\addplot+[c27,fill=c27!30,boxplot prepared={lower whisker=5.20,lower quartile=5.68,median=6.22,upper quartile=7.10,upper whisker=8.07}] coordinates {(0,10.46)};
+\addplot+[c4,mark=*,mark options={fill=c4},fill=c4!30,boxplot prepared={lower whisker=1.06,lower quartile=1.19,median=1.42,upper quartile=1.63,upper whisker=1.89}] coordinates {(0,26.99)};
+\addplot+[c9,mark=*,mark options={fill=c9},fill=c9!30,boxplot prepared={lower whisker=1.78,lower quartile=2.20,median=2.44,upper quartile=2.84,upper whisker=3.50}] coordinates {(0,26.86)};
+\addplot+[c35,mark=*,mark options={fill=c35},fill=c35!30,boxplot prepared={lower whisker=1.06,lower quartile=1.20,median=1.31,upper quartile=1.46,upper whisker=1.74}] coordinates {(0,22.12)};
+\addplot+[c27,mark=*,mark options={fill=c27},fill=c27!30,boxplot prepared={lower whisker=5.20,lower quartile=5.68,median=6.22,upper quartile=7.10,upper whisker=8.07}] coordinates {(0,10.46)};
 \end{axis}
 \end{tikzpicture}
 \caption{Judge time distribution (box = middle 50\%, whiskers = 5--95\%, dot = slowest question).}\label{fig:box}
