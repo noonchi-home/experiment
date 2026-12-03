@@ -3,7 +3,7 @@
 This repository collects every experiment the four team members ran, whether or not it made it into the final product (noonchi).
 
 - Final product code: [noonchi-home/noonchi](https://github.com/noonchi-home/noonchi)
-- Development story: [noonchi-home/wiki](https://github.com/noonchi-home/wiki)
+- Development story: [noonchi-home/blog](https://github.com/noonchi-home/blog)
 
 ## Folders by person
 
