@@ -30,14 +30,17 @@ WHERE r.from <= $t AND (r.to IS NULL OR r.to > $t)
 UNWIND range(1, length(path) + 1) AS depth
 RETURN depth, nodes(path)[depth - 1].id AS container, room.name AS room`,
 
-  // C: 지난 30일에 끝난 $from 실행마다, 그 끝 기록 뒤 $withinSec초 안에(그리고 $t까지) 시작한 $to 실행이 있으면 센다
+  // C: 지난 30일에 끝난 $from 실행마다, 그 끝 기록 뒤 $withinSec초 안에(그리고 $t까지) 시작한 $to 실행이 있으면 센다.
+  //    $to 실행은 그 시간 안의 기록(기록 시각 색인)에서 실행 시작(RUN_START) 선을 거슬러 찾는다($to 실행 전체를 훑지 않게).
+  //    시작 기록의 t·line은 그 실행의 start·startLine과 같다
   C: `
 MATCH (p:Run {activity: $from})
 WHERE p.end >= $t - $windowMs AND p.end <= $t
   AND EXISTS {
-    MATCH (q:Run {activity: $to})
-    WHERE q.start >= p.end AND q.start <= p.end + $withinSec * 1000 AND q.start <= $t
-      AND q.startLine > p.endLine
+    MATCH (r:Record)<-[:RUN_START]-(q:Run)
+    USING INDEX r:Record(t)
+    WHERE r.t >= p.end AND r.t <= p.end + $withinSec * 1000 AND r.t <= $t
+      AND r.line > p.endLine AND q.activity = $to
   }
 RETURN count(p) AS n`,
 
@@ -50,8 +53,10 @@ MATCH (l:Record)
 WHERE l.t >= run.start AND l.t >= $t - $windowMs AND l.t <= coalesce(endMs, $t)
   AND l.kind = 'signal' AND l.name = 'left seat'
 CALL (l) {
-  // 자리 떠남 뒤 처음 앉음·사람 나타남
+  // 자리 떠남 뒤 처음 앉음·사람 나타남. (시각, 줄 번호) 색인 순서로 읽다가 첫 것에서 멈춘다
+  // (지정하지 않으면 (신호 이름, 시각) 색인으로 $t까지 모두 읽은 뒤 줄 세웠다)
   MATCH (b:Record)
+  USING INDEX b:Record(t, line)
   WHERE b.t >= l.t AND b.t <= $t AND b.line > l.line
     AND b.kind = 'signal' AND b.name IN ['sat down', 'person appeared']
   RETURN b.t AS backMs
@@ -63,12 +68,19 @@ WHERE endMs IS NULL OR backMs < endMs
 RETURN count(sec) AS n, avg(sec) AS mean_sec, percentileCont(sec, 0.5) AS median_sec`,
 
   // E: 지난 30일의 사람 마무리 신호(로봇 행동 목록 점 Action의 finishSignal) 중, 그 활동 실행 안(시작 ≤ 신호 < 끝)에 나왔고
-  //    실행 시작부터 그 신호까지 같은 행동·같은 물건의 로봇 행동 점이 없는 것
+  //    실행 시작부터 그 신호까지 같은 행동·같은 물건의 로봇 행동 점이 없는 것.
+  //    로봇 행동마다 지난 30일과 겹치는 실행을 먼저 모으고, 마무리 신호 기록은 (신호 이름, 시각) 색인으로 그 이름만 찾는다
   E: `
+MATCH (a:Action)
+CALL (a) {
+  MATCH (run:Run {activity: a.activity})
+  WHERE run.start <= $t AND (run.end IS NULL OR run.end > $t - $windowMs)
+  RETURN collect(run) AS runs
+}
 MATCH (s:Record)
-WHERE s.t >= $t - $windowMs AND s.t <= $t AND s.kind = 'signal'
-MATCH (a:Action {finishSignal: s.name})
-MATCH (run:Run {activity: a.activity})
+WHERE s.name = a.finishSignal AND s.t >= $t - $windowMs AND s.t <= $t AND s.kind = 'signal'
+UNWIND runs AS run
+WITH a, s, run
 WHERE run.start <= s.t AND (run.end IS NULL OR s.t < run.end)
   AND NOT EXISTS {
     MATCH (b:Robot)
@@ -109,22 +121,28 @@ RETURN v.version AS drop_version, hops, r.line AS evidence`,
 
   // H: 물건이 마지막으로 보인 지 $unseenMin분이 넘었으면, 지난 30일 같은 칸에 같이 놓여 있던 시간이 가장 긴 물건 3개와 그 물건의 지금 칸
   H: `
-MATCH (o:Object {id: $object})<-[s:ABOUT]-(:Record {kind: 'scene'})
-WHERE s.from <= $t
-WITH o, max(s.from) AS seenMs
-WHERE $t - seenMs > $unseenMin * 60000
-// $object의 놓임 선을 지난 30일로 자른 것. 끝이 없거나 $t 뒤면 $t까지
+// 마지막으로 보인 지 $unseenMin분이 넘었다 = 그 전에 보인 적이 있고, 최근 $unseenMin분(양 끝 포함) 안에는 보인 적이 없다.
+// 최근 몇 분은 기록 시각 색인으로 보고, 그 전에 보인 적은 첫 것만 찾는다(그 물건의 장면 선을 모두 읽지 않게)
+MATCH (o:Object {id: $object})
+WHERE EXISTS { MATCH (o)<-[s:ABOUT]-(:Record {kind: 'scene'}) WHERE s.from < $t - $unseenMin * 60000 }
+  AND NOT EXISTS {
+    MATCH (r:Record)-[:ABOUT]->(o)
+    USING INDEX r:Record(t)
+    WHERE r.t >= $t - $unseenMin * 60000 AND r.t <= $t AND r.kind = 'scene'
+  }
+// $object의 놓임 선을 지난 30일로 자른 것을 칸마다 모은다(칸마다 다른 물건의 놓임 선을 한 번만 펼친다)
 MATCH (o)-[mine:PLACED]->(c)
 WHERE mine.from <= $t AND (mine.to IS NULL OR mine.to > $t - $windowMs)
-WITH o, c,
-  CASE WHEN mine.from > $t - $windowMs THEN mine.from ELSE $t - $windowMs END AS myFrom,
-  CASE WHEN mine.to IS NULL OR mine.to > $t THEN $t ELSE mine.to END AS myTo
-// 같은 칸에 들어온 다른 물건의 놓임 선과 겹친 밀리초
+WITH o, c, collect([
+  CASE WHEN mine.from > $t - $windowMs THEN mine.from ELSE $t - $windowMs END,
+  CASE WHEN mine.to IS NULL OR mine.to > $t THEN $t ELSE mine.to END]) AS mines
+// 같은 칸에 들어온 다른 물건의 놓임 선과 겹친 밀리초(지난 30일과 겹칠 수 없는 선은 먼저 거른다)
 MATCH (other)-[p:PLACED]->(c)
-WHERE other <> o AND p.from < myTo
+WHERE other <> o AND p.from < $t AND (p.to IS NULL OR p.to > $t - $windowMs)
+UNWIND mines AS m
 WITH other,
-  CASE WHEN p.to IS NULL OR p.to > myTo THEN myTo ELSE p.to END
-    - CASE WHEN p.from > myFrom THEN p.from ELSE myFrom END AS ms
+  CASE WHEN p.to IS NULL OR p.to > m[1] THEN m[1] ELSE p.to END
+    - CASE WHEN p.from > m[0] THEN p.from ELSE m[0] END AS ms
 WHERE ms > 0
 WITH other, sum(ms) AS total
 ORDER BY total DESC, other.id

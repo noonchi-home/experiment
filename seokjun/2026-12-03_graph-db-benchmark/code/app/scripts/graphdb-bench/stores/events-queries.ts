@@ -154,9 +154,11 @@ today AS (
   ORDER BY at_ms DESC, id DESC LIMIT 1
 ),
 dropped AS (
+  -- 시각 조건(at_ms <= $t)은 n.id <= today.id와 같은 밤 줄을 고르지만, 이것이 있어야 시각 색인으로 $t부터 거꾸로 읽는다
+  -- (없으면 기록 맨 끝 줄부터 거꾸로 읽었다)
   SELECT json_extract(n.data, '$.version') AS version, d.value AS item
   FROM events n, json_each(n.data, '$.dropped') d, wanted, today
-  WHERE n.kind = 'night' AND n.id <= today.id AND json_extract(d.value, '$.key') = wanted.arrow
+  WHERE n.kind = 'night' AND n.at_ms <= $t AND n.id <= today.id AND json_extract(d.value, '$.key') = wanted.arrow
   ORDER BY n.at_ms DESC, n.id DESC LIMIT 1
 )
 SELECT dropped.version AS drop_version, today.version - dropped.version AS hops, ev.value AS evidence

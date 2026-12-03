@@ -24,6 +24,7 @@ const LABELS: NodeType[] = ["Record", "Person", "Object", "Container", "Room", "
 // 점마다 id 유일 제약(선을 넣을 때 양 끝을 id로 찾는다). 넣은 뒤 만드는 색인은 질문이 거르는 값이다.
 // 나 저장소 색인과 맞춘 것: 기록의 (시각, 줄 번호) 복합 색인(나의 (type, 시각, 줄 번호) 식 색인), 로봇 행동·울림·판본의 시각.
 // 기록 시각 단독 색인, 판본 번호, 화살표·뺀 화살표 key, 실행의 활동 이름은 브리프 목록이다.
+// 기록의 (신호 이름, 시각)은 2판 질문 다듬기에서 더했다(E, D가 쓴다). 가 기록 표의 (kind, subject, at_ms) 색인과 같은 성격이다.
 const INDEXES = [
   "CREATE INDEX record_t FOR (n:Record) ON (n.t)",
   "CREATE INDEX record_t_line FOR (n:Record) ON (n.t, n.line)",
@@ -34,6 +35,7 @@ const INDEXES = [
   "CREATE INDEX arrow_key FOR (n:Arrow) ON (n.key)",
   "CREATE INDEX drop_key FOR (n:Drop) ON (n.key)",
   "CREATE INDEX run_activity FOR (n:Run) ON (n.activity)",
+  "CREATE INDEX record_name_t FOR (n:Record) ON (n.name, n.t)",
 ];
 
 /** 정수 number → Neo4j 정수(소수는 그대로). null 속성은 뺀다 */

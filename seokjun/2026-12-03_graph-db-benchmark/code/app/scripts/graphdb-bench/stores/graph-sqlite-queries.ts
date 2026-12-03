@@ -39,15 +39,17 @@ FROM chain c JOIN nodes n ON n.id = c.id
 WHERE n.type = 'Container'`,
 
   // C: 지난 30일에 끝난 $from 실행마다, 그 끝 기록 뒤 $withinSec초 안에(그리고 $t까지) 시작한 $to 실행이 있으면 센다
+  //    $from 실행 점은 (활동, 끝 시각) 색인으로 바로 찾는다. 실행 점의 end·endLine은 그 실행의 끝 선(RUN_END) 시각·줄 번호와 같다
   C: `
 SELECT COUNT(*) AS n
-FROM edges e JOIN nodes p ON p.id = e.src
-WHERE e.type = 'RUN_END' AND e.from_ms BETWEEN $t - $windowMs AND $t
-  AND json_extract(p.props, '$.activity') = $from
+FROM nodes p
+WHERE p.type = 'Run' AND json_extract(p.props, '$.activity') = $from
+  AND json_extract(p.props, '$.end') BETWEEN $t - $windowMs AND $t
   AND EXISTS (
     SELECT 1 FROM edges s JOIN nodes q ON q.id = s.src
-    WHERE s.type = 'RUN_START' AND s.from_ms BETWEEN e.from_ms AND min(e.from_ms + $withinSec * 1000, $t)
-      AND json_extract(s.props, '$.line') > json_extract(e.props, '$.line')
+    WHERE s.type = 'RUN_START'
+      AND s.from_ms BETWEEN json_extract(p.props, '$.end') AND min(json_extract(p.props, '$.end') + $withinSec * 1000, $t)
+      AND json_extract(s.props, '$.line') > json_extract(p.props, '$.endLine')
       AND json_extract(q.props, '$.activity') = $to)`,
 
   // D: 지난 30일, $activity 실행 안의 자리 떠남 기록마다 그 뒤 처음 앉음·사람 나타남까지의 초. 실행이 끝나기 전에 돌아온 것만
@@ -98,14 +100,16 @@ WITH runs AS MATERIALIZED (
     AND (json_extract(r.props, '$.end') IS NULL OR json_extract(r.props, '$.end') > $t - $windowMs)
 ),
 finishes AS (
-  -- 지난 30일의 마무리 신호 기록 중 그 활동 실행 안(시작 ≤ 신호 < 끝)인 것
+  -- 지난 30일의 마무리 신호 기록 중 그 활동 실행 안(시작 ≤ 신호 < 끝)인 것.
+  -- 실행마다 (신호 이름, 시각) 색인으로 그 신호 기록만 찾는다. CROSS JOIN은 실행을 바깥에 두라는 SQLite 순서 지정이다
+  -- (그냥 JOIN이면 SQLite가 30일 기록 전체를 바깥에서 훑는 순서를 골랐다)
   SELECT runs.start_ms, runs.activity, runs.action,
     json_extract(s.props, '$.t') AS t, json_extract(s.props, '$.object') AS object
-  FROM nodes s JOIN runs
-    ON runs.signal = json_extract(s.props, '$.name') AND json_extract(s.props, '$.t') >= runs.start_ms
+  FROM runs CROSS JOIN nodes s
+    ON s.type = 'Record' AND json_extract(s.props, '$.name') = runs.signal
+      AND json_extract(s.props, '$.t') BETWEEN max(runs.start_ms, $t - $windowMs) AND $t
       AND (runs.end_ms IS NULL OR json_extract(s.props, '$.t') < runs.end_ms)
-  WHERE s.type = 'Record' AND json_extract(s.props, '$.t') BETWEEN $t - $windowMs AND $t
-    AND json_extract(s.props, '$.kind') = 'signal'
+  WHERE json_extract(s.props, '$.kind') = 'signal'
 )
 SELECT t, activity, action, object
 FROM finishes f
