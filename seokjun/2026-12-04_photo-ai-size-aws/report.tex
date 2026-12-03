@@ -52,7 +52,7 @@ object's place except ``in hand''. Both models had in fact recorded the cup's pl
 
 \section{Results}
 \begin{table}[h]\centering\small
-\caption{Photo stage per photo, 5 videos $\times$ 3 runs. A photo is dropped when its answer is malformed twice in a row; none was dropped for being late.}
+\caption{Photo stage per photo, 5 videos $\times$ 3 runs. A photo is dropped when its answer is malformed twice in a row; none was dropped for being late. Retries are photos asked again after a malformed answer; calls cut off when a run ended (78 for 9B, 40 for 35B-A3B) are not counted.}
 \label{tab:speed}
 \begin{tabular}{lcccccccc}
 \toprule
@@ -60,8 +60,8 @@ Photo model & YOLO (s) & \multicolumn{4}{c}{Photo model time (s)} & Photos & Dro
 \cmidrule(lr){3-6}
  & median & median & 95\% & max & answers & used & & \\
 \midrule
-Qwen3.5-9B & 0.33 & 7.18 & 14.05 & 17.17 & 806 & 806 & 22 (2.7\%) & 195 \\
-Qwen3.5-35B-A3B & 0.33 & \textbf{4.02} & \textbf{8.21} & \textbf{11.81} & 861 & 861 & \textbf{10 (1.1\%)} & \textbf{97} \\
+Qwen3.5-9B & 0.33 & 7.18 & 14.05 & 17.17 & 806 & 806 & 22 (2.7\%) & 117 \\
+Qwen3.5-35B-A3B & 0.33 & \textbf{4.02} & \textbf{8.21} & \textbf{11.81} & 861 & 861 & \textbf{10 (1.1\%)} & \textbf{57} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -106,6 +106,21 @@ Part of the gain may come from the memory setting (92\% alone vs.\ 55\% shared w
 the faster model caught more episodes. We have not checked photo times one by one. One 9B run recorded \rel{in\_sink} at 10.6\,s, long before any cup was there (58 false seconds).
 \item \textbf{The photo stage is still the bottleneck.} At 4.0\,s per photo, 35B-A3B is faster than 9B but still twice the photo interval; the same model as judge needs 1.3\,s (12-03 report).
 \end{enumerate}
+
+\section{Time and cost}
+\begin{table}[h]\centering\small
+\caption{Time and estimated cost of this study. Times are server clock (UTC, 3 December 2026). Cost is hours $\times$ \$2.7565 per hour (AWS on-demand price list for \texttt{g6e.2xlarge}, Seoul, checked 4 December 2026), not read from the bill; disk and data transfer are not included.}
+\label{tab:cost}
+\begin{tabular}{lrr}
+\toprule
+ & Time & Estimated cost \\
+\midrule
+Warm-up run and three runs of the 35B-A3B photo stage (16:55--17:29) & 34 min & \$1.5 \\
+Model server on, from its start to the results download (16:52--17:37) & 44 min & \$2.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+The photo stage is 15 video runs of about 2 minutes each. The 9B runs of the comparison belong to the 12-03 study (3.0 hours of test time in total, see its report).
 
 \section{Limitations}
 \begin{itemize}[leftmargin=*]

@@ -1,6 +1,6 @@
 # Can Qwen3.5-35B-A3B replace Qwen3.5-9B as the photo model? (2026-12-04)
 
-**Short report: [report.pdf](report.pdf)** (2 pages, LaTeX source `report.tex`) · Photo stage of the [judge-size study](../2026-12-03_judge-model-size-aws/)
+**Short report: [report.pdf](report.pdf)** (3 pages, LaTeX source `report.tex`) · Photo stage of the [judge-size study](../2026-12-03_judge-model-size-aws/)
 
 The robot's photo model answers one numbered scene graph per photo. With Qwen3.5-9B it needed 7.2 s per photo, far more than the 2-second photo interval. We ran the same five home videos three times with Qwen3.5-35B-A3B (FP8) as the photo model on one AWS L40S GPU and compared speed and keyword accuracy with the 9B runs of 12-03.
 
@@ -10,8 +10,10 @@ The robot's photo model answers one numbered scene graph per photo. With Qwen3.5
 
 | Photo model | Time per photo, median | 95% | Slowest | Photos dropped (malformed answer twice) | Retries |
 |---|---|---|---|---|---|
-| Qwen3.5-9B | 7.18 s | 14.05 s | 17.17 s | 22 of 828 (2.7%) | 195 |
-| **Qwen3.5-35B-A3B** | **4.02 s** | **8.21 s** | **11.81 s** | **10 of 871 (1.1%)** | **97** |
+| Qwen3.5-9B | 7.18 s | 14.05 s | 17.17 s | 22 of 828 (2.7%) | 117 |
+| **Qwen3.5-35B-A3B** | **4.02 s** | **8.21 s** | **11.81 s** | **10 of 871 (1.1%)** | **57** |
+
+*Retries* are photos asked again after a malformed answer. Calls cut off when a run ended (78 for 9B, 40 for 35B-A3B) are not counted. An earlier version of this table counted them (195 and 97) by mistake.
 
 | Line | Episodes | 9B caught (runs 1 / 2 / 3) | 35B-A3B caught |
 |---|---|---|---|
@@ -30,6 +32,15 @@ The robot's photo model answers one numbered scene graph per photo. With Qwen3.5
 - **Same for both:** five home videos slowed 1.5×, a photo every 2 s, thinking off, YOLO26s-seg and YOLO26n-pose on the server CPU, same code (`noonchi` branch `exp/kw-numbered`, commit `8d7f73e6`), three runs per video.
 - **Different:** the photo model and its GPU memory share. 9B (BF16) used 55% of the GPU while Qwen3.5-4B sat idle; 35B-A3B (FP8) ran alone with 92%. 9B ran on 12-03, 35B-A3B on 12-04, so the speed ratio is not a pure model comparison.
 - **Scoring:** [plan.md](plan.md), written before the 35B-A3B run. For four kinds of line, the time span the line was present is compared with the author-checked answer timeline (±3 s margin).
+
+## Time and cost
+
+| | Time | Estimated cost |
+|---|---|---|
+| Warm-up run and three runs of the 35B-A3B photo stage (16:55–17:29 UTC) | 34 min | $1.5 |
+| Model server on, from its start to the results download (16:52–17:37 UTC) | 44 min | $2.0 |
+
+Cost = hours × $2.7565 per hour (AWS on-demand price list for `g6e.2xlarge`, Seoul, checked 2026-12-04). It is an estimate, not read from the bill, and leaves out disk and data transfer.
 
 ## Limitations
 

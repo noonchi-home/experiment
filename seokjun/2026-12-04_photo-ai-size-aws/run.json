@@ -10,5 +10,12 @@
   "yolo": { "models": ["yolo26s-seg", "yolo26n-pose"], "device": "cpu" },
   "inputs": ["5 home videos slowed 1.5x: water, water2, sink, tv, reenter"],
   "scoring": "plan.md, scripts/score_photo.py",
-  "cost_usd": "about 2.76 per hour of server time; this run took about 35 minutes of GPU time"
+  "cost_usd": "estimated 1.5 for the test run itself, 2.0 for the time the model server was on (see time_cost)",
+  "time_cost": {
+    "price_usd_per_hour": 2.7565,
+    "price_source": "AWS price list, on-demand Linux g6e.2xlarge, ap-northeast-2, checked 2026-12-04 (estimate, not from the bill; disk and data transfer excluded)",
+    "test_run": { "start_utc": "2026-12-03T16:55:11", "end_utc": "2026-12-03T17:28:48", "minutes": 33.6, "estimated_usd": 1.54 },
+    "model_server_on": { "start_utc": "2026-12-03T16:52:28", "end_utc": "2026-12-03T17:36:39", "minutes": 44.2, "estimated_usd": 2.03 }
+  },
+  "corrections": "table 'retries' counted calls cut off at the end of a run; fixed 9B 195 to 117 and 35B-A3B 97 to 57 (cut-off calls: 78 and 40)"
 }

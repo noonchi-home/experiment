@@ -1,6 +1,6 @@
 # Can a smaller judge model replace Qwen3.5-27B? (2026-12-03)
 
-**Report: [report.pdf](report.pdf)** (3 pages, LaTeX source `report.tex`)
+**Report: [report.pdf](report.pdf)** (4 pages, LaTeX source `report.tex`)
 
 The robot's judge reads a short text of scene-graph lines every 2 seconds and decides the person's state (for example *drinking ongoing* or *drinking done*). It runs on Qwen3.5-27B today. We tested three alternatives on one AWS L40S GPU using the same exam: 199 decision points from five home videos, three runs per model.
 
@@ -35,6 +35,18 @@ The robot's judge reads a short text of scene-graph lines every 2 seconds and de
 - **Closed loop:** as on the robot, the judge sees its own previous state, never the reference answer.
 - **Videos:** five home videos of one person, slowed 1.5×. The photo stage ran three times; run 1 is the exam.
 - **Scoring:** 180 drinking decision points with 10 drinking episodes. An episode counts as caught if the judge names its state at least once before the next episode starts; a late answer is still correct. Judge time is measured separately.
+
+## Time and cost
+
+| | Time | Estimated cost |
+|---|---|---|
+| Photo stage: two warm-up runs (5.8 min) and 15 runs (31.9 min) | 38 min | $1.7 |
+| Judge stage: answering the exam, 12 runs (27B 63.8, 35B-A3B 14.4, 9B 28.5, 4B 15.6 min) | 122 min | $5.6 |
+| Judge stage on the clock, with model changes and warm-up questions | 139 min | $6.4 |
+| **Test run in total** (12:58–15:58 UTC) | **3.0 h** | **$8.2** |
+| Server on, from launch to the first results download (11:44–16:16 UTC) | 4.5 h | $12.5 |
+
+Cost = hours × $2.7565 per hour (AWS on-demand price list for `g6e.2xlarge`, Seoul, checked 2026-12-04). It is an estimate, not read from the bill, and leaves out disk and data transfer. In `tables/table3-photo-stage-time.csv` the retry column now counts only photos asked again after a malformed answer (117 for the 15 runs); an earlier version also counted 78 calls cut off when a run ended.
 
 ## Limitations
 

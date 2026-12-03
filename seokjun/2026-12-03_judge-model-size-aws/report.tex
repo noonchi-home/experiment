@@ -204,6 +204,25 @@ until the token limit or returned an empty reply, taking 22--27\,s; 27B never di
 \item \textbf{Weights differ in precision} (FP8 for 27B and 35B-A3B, unquantized for 9B and 4B).
 \end{itemize}
 
+\section{Time and cost}
+\begin{table}[h]\centering\small
+\caption{Time and estimated cost of this study. Times are server clock (UTC, 3 December 2026). Cost is hours $\times$ \$2.7565 per hour (AWS on-demand price list for \texttt{g6e.2xlarge}, Seoul, checked 4 December 2026), not read from the bill; disk and data transfer are not included.}
+\label{tab:cost}
+\begin{tabular}{lrr}
+\toprule
+ & Time & Estimated cost \\
+\midrule
+Photo stage: two warm-up runs (5.8 min) and 15 runs (31.9 min) & 38 min & \$1.7 \\
+Judge stage: answering the exam, 12 runs (27B 63.8, 35B-A3B 14.4, 9B 28.5, 4B 15.6 min) & 122 min & \$5.6 \\
+Judge stage on the clock, with model changes and warm-up questions & 139 min & \$6.4 \\
+\midrule
+\textbf{Test run in total} (12:58--15:58) & \textbf{3.0 h} & \textbf{\$8.2} \\
+Server on, from launch to the first results download (11:44--16:16) & 4.5 h & \$12.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+The test run is the time from the first photo-stage warm-up to the last judge answer. The server was on 1.25 hours longer before it, for setup.
+
 \section{Next steps}
 \begin{enumerate}[leftmargin=*]
 \item Split the late drinking lines into photo-model time and the two-of-three vote, using the per-photo logs already recorded.
