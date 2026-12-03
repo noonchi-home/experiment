@@ -1,0 +1,26 @@
+{
+  "experiment": "2026-12-03_judge-model-size-aws",
+  "run": "aws-round-1",
+  "started": "2026-12-03T20:43:52+09:00",
+  "code": {
+    "repo": "noonchi-home/noonchi",
+    "photo_stage": { "branch": "exp/kw-numbered", "commit": "8d7f73e6", "pushed": false },
+    "judge_stage": { "branch": "exp/judge-model-size", "commit": "482970aa", "pushed": false },
+    "note": "Scripts specific to this run are copied into scripts/."
+  },
+  "hardware": "AWS g6e.2xlarge (NVIDIA L40S 46 GB, 8 vCPU), ap-northeast-2",
+  "serving": "vLLM 0.17.0 (docker vllm/vllm-openai:v0.17.0), max-model-len 32768, max-num-seqs 16",
+  "photo_model": { "name": "Qwen/Qwen3.5-9B", "weights": "BF16", "thinking": false, "every_ms": 2000, "runs": 3 },
+  "yolo": { "models": ["yolo26s-seg", "yolo26n-pose"], "device": "cpu" },
+  "judges": [
+    { "name": "Qwen/Qwen3.5-27B-FP8", "weights": "FP8", "temperature": 0, "thinking": false, "runs": 3 },
+    { "name": "Qwen/Qwen3.5-35B-A3B-FP8", "weights": "FP8", "temperature": 0, "thinking": false, "runs": 3 },
+    { "name": "Qwen/Qwen3.5-9B", "weights": "BF16", "temperature": 0, "thinking": false, "runs": 3 },
+    { "name": "Qwen/Qwen3.5-4B", "weights": "BF16", "temperature": 0, "thinking": false, "runs": 3 }
+  ],
+  "judge_timeout_s": 600,
+  "warmup_questions_discarded": 5,
+  "inputs": ["5 home videos slowed 1.5x: water, water2, sink, tv, reenter"],
+  "exam": "runs/judge/exam.json (199 decision points, built from photo-stage run 1)",
+  "cost_usd": "about 2.76 per hour of server time (on-demand g6e.2xlarge); about 13 for this run"
+}

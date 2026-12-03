@@ -135,6 +135,7 @@ I went back over my experiments with fixed criteria. Original numbers are kept; 
 | **Real videos** | | | | |
 | 11-04 | Does memory help? | 4 days of routine videos I recorded myself | With memory 0.41 / without 0.04 (day 2); single runs, reruns planned | [2026-11-04_four-day-routine-videos](2026-11-04_four-day-routine-videos/) |
 | 12-01–02 | User FSM replay (day and night AI) | 5 real videos as 1–5 days, World State judgment text, DeepSeek | Best run learned 10 of 12 answer arrows and kept them; 0 wrong help in every five-day run | [2026-12-01_user-fsm-replay](2026-12-01_user-fsm-replay/) |
+| 12-03–04 | Can a smaller judge model replace Qwen3.5-27B? | Judgment text from 5 real videos (photo AI Qwen3.5-9B), 4 Qwen3.5 judges on one AWS L40S, 3 runs each | 35B-A3B (FP8) judges 4.7× faster than 27B (1.31 s vs 6.22 s) and is as accurate (134 vs 132 of 180) | [2026-12-03_judge-model-size-aws](2026-12-03_judge-model-size-aws/) |
 | 12-01–02 | Keyword judgment text from videos (scored against answer timelines) | 5 real videos, photo AI gpt-5.4-mini | Single-photo facts: pouring never written as drinking (was 4 of 4 videos before); 1 of 6 drinks missed | [noonchi docs/experiments](https://github.com/noonchi-home/noonchi/tree/main/docs/experiments) |
 | 11-18 | Real-video cup clearing | 4 real videos recorded by teammate Junhyeong Kim at my request + synthetic log | Grouping into chunks: 2 of 4 → 3 of 4 | [2026-11-18_real-video-cup-clearing](2026-11-18_real-video-cup-clearing/) |
 | **Single photos** | | | | |
