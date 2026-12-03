@@ -13,8 +13,8 @@
   늦음: 잡은 사건마다 정답표의 사건 시작부터 처음 맞게 답한 문제의 영상 초까지(초), 중간값. 점수에는 안 쓰고 규칙 2에만 쓴다.
   사진 단계는 영상이 끝난 뒤 찍은 사진(꼬리)을 빼고 센다.
 최적 고르는 규칙(계획서, 결과 보기 전에 고정)
-  0. 모으는 시간(장수 × 실제 간격)이 4초보다 짧은 칸은 «예상: 실패»라 후보에서 뺀다.
-  1. 사건 잡음이 (예상 실패가 아닌 칸 중) 가장 많은 칸보다 1개 이내, 오경보가 가장 적은 칸보다 2문제 이내로 많고, 그 간격의 버려진 사진이 5% 이하인 칸.
+  0. (없음) 모으는 시간이 사진 AI 답 시간보다 짧은 칸은 표에 «참고» 표시(×)만 하고 후보에서 빼지 않는다(석준 결정 12-04: 예상을 믿지 않고 20칸을 다 잰다).
+  1. 사건 잡음이 (20칸 중) 가장 많은 칸보다 1개 이내, 오경보가 가장 적은 칸보다 2문제 이내로 많고, 그 간격의 버려진 사진이 5% 이하인 칸.
   2. 위 후보 중 늦음 중간값이 가장 빠른 칸보다 4초 넘게 느린 칸은 뺀다.
   3. 남은 칸 중 실제 간격이 가장 긴 칸(사진 AI 호출이 가장 적음), 같으면 장수가 가장 작은 칸.
   4. 후보가 없으면 «지금 값(2초, 5장)이 가장 낫다».
@@ -32,7 +32,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 GT = json.loads((Path(__file__).resolve().parents[2] / "docs/experiments/judge-model-size-2026-12-03/gt-spans.json").read_text(encoding="utf-8"))
 CLIPS = ["water", "water2", "sink", "tv", "reenter"]
 TV = lambda s: s.startswith("watching_tv")
-DEAD_SEC, MAX_DROP = 4.0, 0.05
+MAX_DROP = 0.05
 
 
 def jl(p):
@@ -154,14 +154,14 @@ for iv in ivs:
         alone = any(seq)  # 혼자 돌린 판이 있으면 판단 시간은 그 판들만, 없으면 병렬로 잰 값
         ms = [m for p, sq in zip(per, seq) if sq or not alone for m in p["ms"]]
         win = n * photo[iv]["actual"] if photo[iv]["actual"] else None
-        c = {"iv": iv, "n": n, "runs": len(per), "actual": photo[iv]["actual"], "window": win, "dead": win is not None and win < DEAD_SEC,
+        c = {"iv": iv, "n": n, "runs": len(per), "actual": photo[iv]["actual"], "window": win, "dead": win is not None and photo[iv]["med"] is not None and win < photo[iv]["med"],
              "caught": mean([p["caught"] for p in per]), "caught_drink": mean([p["caught_drink"] for p in per]), "events": per[0]["events"], "events_drink": per[0]["events_drink"],
              "false": mean([p["false"] for p in per]), "ok": mean([p["ok"] for p in per]), "nq": per[0]["n"], "fail": mean([p["fail"] for p in per]),
              "ms_med": statistics.median(ms), "ms_p95": q(ms, 95), "lines": mean([mean(p["lines"]) for p in per]),
              "lat": mean([statistics.median(p["lat"]) if p["lat"] else None for p in per]), "drop": photo[iv]["drop"]}
         c["ms_kind"] = "혼자" if alone else "병렬"
         cells[(iv, n)] = c
-        rows.append({"간격 설정(ms)": iv, "실제 간격 중간값(초)": c["actual"], "장수": n, "모으는 시간(초)": win, "예상 실패(4초 미만)": "예" if c["dead"] else "",
+        rows.append({"간격 설정(ms)": iv, "실제 간격 중간값(초)": c["actual"], "장수": n, "모으는 시간(초)": win, "참고: 모으는 시간이 사진 AI 답 중간값보다 짧음": "예" if c["dead"] else "",
                      "판 수": c["runs"], f"사건 잡음({c['events']}개 중)": c["caught"], f"마시기만({c['events_drink']}개 중)": c["caught_drink"], "오경보": c["false"],
                      f"맞은 문제({c['nq']}개 중)": c["ok"], "답 실패": c["fail"], "판단 시간 측정": c["ms_kind"], "판단 시간 중간값(초)": c["ms_med"], "판단 시간 95%(초)": c["ms_p95"],
                      "글 줄 수 평균": c["lines"], "늦음 중간값(초)": c["lat"], "버려진 사진 비율(%)": None if c["drop"] is None else 100 * c["drop"]})
@@ -172,7 +172,7 @@ write("사진표", [{"간격 설정(ms)": iv, "실제 간격 중간값(초)": p[
 
 # ── 최적 고르기 ──
 pool = [c for c in cells.values() if (not FINAL or c["runs"] >= 3)]
-live = [c for c in pool if not c["dead"]]
+live = list(pool)
 log = []
 if not live:
     pick, cand = None, []
@@ -223,7 +223,7 @@ try:
                 if (iv, n) in cells:
                     a.text(xi, yi, f"{cells[(iv, n)][key]:.1f}" + ("×" if cells[(iv, n)]["dead"] else ""), ha="center", va="center", fontsize=8)
         fig.colorbar(im, ax=a, fraction=0.046)
-    fig.suptitle("× = 모으는 시간이 4초보다 짧아 예상 실패인 칸")
+    fig.suptitle("× = 모으는 시간이 그 간격의 사진 AI 답 중간값보다 짧은 칸(참고 표시, 후보에서 빼지 않음)")
     fig.tight_layout()
     fig.savefig(OUT / "그림1-칸별.png", dpi=160)
 except ImportError:
