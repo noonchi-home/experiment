@@ -1,0 +1,5 @@
+started q9 (Qwen/Qwen3.5-9B); keys=4; waiting for /health (max 20 min)
+READY after 265s
+serve --model Qwen/Qwen3.5-9B --served-model-name q9 --max-model-len 32768 --gpu-memory-utilization 0.90 --max-num-seqs 16 --limit-mm-per-prompt {"image":6} --reasoning-parser qwen3 
+
+

@@ -1,0 +1,5 @@
+(APIServer pid=1) WARNING 12-03 08:15:56 [model.py:1355] Default vLLM sampling parameters have been overridden by the model's `generation_config.json`: `{'temperature': 0.6, 'top_k': 20, 'top_p': 0.95}`. If this is not intended, please relaunch vLLM instance with `--generation-config vllm`.
+(APIServer pid=1) WARNING 12-03 10:18:32 [model.py:1355] Default vLLM sampling parameters have been overridden by the model's `generation_config.json`: `{'temperature': 0.6, 'top_k': 20, 'top_p': 0.95}`. If this is not intended, please relaunch vLLM instance with `--generation-config vllm`.
+serve --model Qwen/Qwen3.5-27B-FP8 --served-model-name q27 --max-model-len 32768 --gpu-memory-utilization 0.92 --max-num-seqs 16 --limit-mm-per-prompt {"image":6} --reasoning-parser qwen3 
+NVIDIA L40S, 595.112.07, 46068 MiB
+
