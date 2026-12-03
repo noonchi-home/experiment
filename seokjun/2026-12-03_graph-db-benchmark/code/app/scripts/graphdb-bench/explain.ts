@@ -5,6 +5,8 @@
  * - Neo4j(다): 지금 들어 있는 자료에 `PROFILE <질문 글>`: 연산자 이름·행 수·db hits 표.
  * 시작점은 run.ts와 같다: 기록을 같은 기간으로 자르고 pickParams(q, 자른 기록, 목록, 씨앗, 20)의 첫 시작점.
  * 결과는 실행 폴더의 plans.md. 저장소에 아직 자료가 없으면 그 저장소 칸에 못 읽었다고 적는다.
+ * seed1 실행 직후에 돌린다(그 뒤 다른 실행이 Neo4j에 자료를 덮어쓰면 계획이 그 자료의 것이 된다).
+ * 시작 전에 Neo4j의 Record 점 수가 이 기간의 기록 줄 수와 같은지 보고, plans.md 머리에 적는다. 다르면 큰 소리로 경고한다.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
@@ -44,6 +46,16 @@ function sqlitePlan(file: string, store: Store, q: QName, p: object): string {
   } finally { db.close(); }
 }
 
+/** Neo4j에 든 Record 점 수. 못 읽으면 null */
+async function neo4jRecordCount(url: string): Promise<number | null> {
+  const driver = neo4j.driver(url);
+  const s = driver.session();
+  try {
+    const r = await s.run("MATCH (n:Record) RETURN count(n) AS n");
+    return num(r.records[0]?.get("n"));
+  } catch { return null; } finally { await s.close(); await driver.close(); }
+}
+
 /** Neo4j 질문 글의 PROFILE */
 async function neo4jProfile(url: string, store: Store, q: QName, p: object): Promise<string> {
   const driver = neo4j.driver(url);
@@ -72,8 +84,15 @@ async function main(): Promise<void> {
   const cut = lines.slice(0, nights[days - 1] + 1);
 
   const fileA = join(out, "events.db"), fileB = join(out, "graph-sqlite.db");
-  const a = eventsStore(fileA), b = graphSqliteStore(fileB), c = neo4jStore(process.env.GRAPHDB_BENCH_NEO4J ?? "bolt://127.0.0.1:7687", process.env.GRAPHDB_BENCH_NEO4J_CONTAINER ?? "noonchi-neo4j-bench");
-  const md = ["# 실행 계획", "",
+  const url = process.env.GRAPHDB_BENCH_NEO4J ?? "bolt://127.0.0.1:7687";
+  const a = eventsStore(fileA), b = graphSqliteStore(fileB), c = neo4jStore(url, process.env.GRAPHDB_BENCH_NEO4J_CONTAINER ?? "noonchi-neo4j-bench");
+  const have = await neo4jRecordCount(url);
+  const countLine = have === null ? "Neo4j의 Record 점 수를 읽지 못했다."
+    : have === cut.length ? `Neo4j의 Record 점 ${have.toLocaleString("en-US")}개 = 이 기간의 기록 줄 수(같음).`
+      : `**경고: Neo4j의 Record 점 ${have.toLocaleString("en-US")}개 ≠ 이 기간의 기록 줄 ${cut.length.toLocaleString("en-US")}줄. Neo4j에 든 자료가 이 기간이 아니라서 아래 Neo4j 계획은 믿을 수 없다. seed1을 돌린 직후에 다시 돌린다.**`;
+  if (have !== cut.length) console.error(`[경고] ${countLine}`);
+  console.log(countLine);
+  const md = ["# 실행 계획", "", countLine, "",
     `${months}달 기록(${cut.length.toLocaleString("en-US")}줄)에서 질문마다 첫 시작점 하나로 본 것이다. SQLite는 \`EXPLAIN QUERY PLAN\`, Neo4j는 \`PROFILE\`(연산자마다 행 수와 db hits = 저장소를 읽은 횟수). 저장소를 다시 넣지 않았다.`, ""];
   for (const q of QS) {
     const [p] = pickParams(q, cut, catalog, genMeta.seed, 20);
@@ -82,7 +101,7 @@ async function main(): Promise<void> {
     md.push(`시작점: \`${JSON.stringify(p)}\``, "",
       "가 (기록 표):", "", sqlitePlan(fileA, a, q, p), "",
       "나 (SQLite 점·선 표):", "", sqlitePlan(fileB, b, q, p), "",
-      "다 (Neo4j):", "", await neo4jProfile(process.env.GRAPHDB_BENCH_NEO4J ?? "bolt://127.0.0.1:7687", c, q, p), "");
+      "다 (Neo4j):", "", await neo4jProfile(url, c, q, p), "");
   }
   writeFileSync(join(out, "plans.md"), md.join("\n"));
   console.log(`실행 계획: ${join(out, "plans.md")}`);
