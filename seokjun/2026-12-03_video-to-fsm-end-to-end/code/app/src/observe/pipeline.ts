@@ -21,7 +21,7 @@ import { sameDrinkware } from "../world/vocab.js";
 import { hasPrice } from "../infer/cost.js";
 import { vlmTimeoutMs } from "../infer/endpoints.js";
 import { createInference } from "../infer/inference.js";
-import type { VlmClient } from "../infer/vlm.js";
+import { rawLog, type VlmClient } from "../infer/vlm.js";
 import type { TraceOutput, TracePort } from "../contract/trace.js";
 import { measuredTrace } from "../shared/trace.js";
 import type { FrameHeader, EyeEvent } from "../phone/index.js";
@@ -433,7 +433,9 @@ export class ObservationPipeline {
       let dets: Detection[] | null;
       let poses: Pose[] | undefined;
       try {
+        const startedAt = Date.now();
         const r = await this.o.detector!.detect(frame.jpeg);
+        rawLog({ kind: "yolo", capturedAtMs: frame.capturedAtMs, startedAt, ms: r.ms, poseMs: r.poseMs, totalMs: Date.now() - startedAt, queued: this.queue.length });
         this.detected++;
         this.detectMs = [...this.detectMs.slice(-49), r.ms];
         if (r.poseMs !== undefined) {
