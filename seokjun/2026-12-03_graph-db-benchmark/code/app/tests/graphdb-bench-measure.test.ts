@@ -10,7 +10,7 @@ import type { QName, Row } from "../scripts/graphdb-bench/questions";
 import { pickParams } from "../scripts/graphdb-bench/params";
 import { BUDGET_MS, PING, codeLength, containerMem, evictCacheArgs, parseMemoryStat, sqliteMemContainer, summarize, timePing, timeQuestion, type Sample } from "../scripts/graphdb-bench/measure";
 import { writeReport, type Meta, type Resource, type SameAnswer } from "../scripts/graphdb-bench/report";
-import { parseDockerInfo, runBench, settingBytes } from "../scripts/graphdb-bench/run";
+import { parseDockerInfo, parseVmstatSwap, runBench, settingBytes } from "../scripts/graphdb-bench/run";
 import { eventsStore } from "../scripts/graphdb-bench/stores/events";
 import { freshCommands, resetNeo4j } from "../scripts/graphdb-bench/stores/neo4j";
 import type { Store } from "../scripts/graphdb-bench/stores/store";
@@ -73,17 +73,34 @@ describe("graphdb-bench 측정: 시작점, 시간 재기, 보고서", () => {
     expect(codeLength("// 설명\nMATCH (a)-->(b)\n  RETURN a // 끝", "//")).toEqual({ lines: 2, chars: "MATCH (a)-->(b)".length + "RETURN a".length });
   });
 
-  it("parseMemoryStat reads anon and file", () => {
-    expect(parseMemoryStat("anon 1048576\nfile 2097152\nkernel 5\n")).toEqual({ anonBytes: 1048576, fileBytes: 2097152 });
+  // 실제 Docker(cgroup 1판)의 memory.stat 모양 그대로(앞부분)
+  const V1 = "cache 1290240\nrss 352256\nrss_huge 0\nshmem 0\nmapped_file 344064\ndirty 0\nswap 4096\ninactive_anon 299008\ntotal_cache 1290240\ntotal_rss 352256\ntotal_swap 4096\n";
+
+  it("parseMemoryStat reads cgroup v2 anon and file", () => {
+    expect(parseMemoryStat("anon 1048576\nfile 2097152\nkernel 5\n")).toEqual({ anonBytes: 1048576, fileBytes: 2097152, cgroup: 2, swapBytes: null });
     expect(() => parseMemoryStat("file 1\n")).toThrow();
     expect(() => parseMemoryStat("anon 1\n")).toThrow();
   });
 
-  it("containerMem runs docker exec cat memory.stat", async () => {
+  it("parseMemoryStat reads cgroup v1 rss and cache (plus swap), not the total_ lines", () => {
+    expect(parseMemoryStat(V1)).toEqual({ anonBytes: 352256, fileBytes: 1290240, cgroup: 1, swapBytes: 4096 });
+    // 1판에 swap 줄이 없으면 null
+    expect(parseMemoryStat("cache 10\nrss 20\n")).toEqual({ anonBytes: 20, fileBytes: 10, cgroup: 1, swapBytes: null });
+    expect(() => parseMemoryStat("cache 10\n")).toThrow(/rss/);
+    expect(() => parseMemoryStat("")).toThrow();
+  });
+
+  it("containerMem reads the v2 file, falling back to the v1 file, inside the container", async () => {
     const calls: string[][] = [];
     const r = await containerMem("c1", async (_cmd, args) => { calls.push(args); return { stdout: "anon 10\nfile 20\n" }; });
-    expect(calls).toEqual([["exec", "c1", "cat", "/sys/fs/cgroup/memory.stat"]]);
-    expect(r).toEqual({ anonBytes: 10, fileBytes: 20 });
+    expect(calls).toEqual([["exec", "c1", "sh", "-c", "cat /sys/fs/cgroup/memory.stat 2>/dev/null || cat /sys/fs/cgroup/memory/memory.stat"]]);
+    expect(r).toEqual({ anonBytes: 10, fileBytes: 20, cgroup: 2, swapBytes: null });
+    expect(await containerMem("c1", async () => ({ stdout: V1 }))).toMatchObject({ anonBytes: 352256, fileBytes: 1290240, cgroup: 1 });
+  });
+
+  it("parseVmstatSwap reads pswpin and pswpout", () => {
+    expect(parseVmstatSwap("nr_free_pages 5\npswpin 12\npswpout 34\npgpgin 9\n")).toEqual({ swapIn: 12, swapOut: 34 });
+    expect(parseVmstatSwap("nr_free_pages 5\n")).toBeNull();
   });
 
   it("evictCacheArgs drops the clean cache of one file", () => {
@@ -105,13 +122,31 @@ describe("graphdb-bench 측정: 시작점, 시간 재기, 보고서", () => {
       try {
         const calls: string[][] = [];
         const r = await sqliteMemContainer(opts("/work/a.db", dir), fake(calls, false));
-        expect(r).toEqual({ anonBytes: 5, fileBytes: 6 });
+        expect(r).toEqual({ anonBytes: 5, fileBytes: 6, cgroup: 2, swapBytes: null });
         const run = calls.find((a) => a[0] === "run")!;
-        expect(run.slice(0, 3)).toEqual(["run", "-d", "--rm"]);
+        expect(run.slice(0, 2)).toEqual(["run", "-d"]);
+        expect(run).not.toContain("--rm"); // 죽어도 로그가 남게 한다. finally가 지운다
         expect(run).toContain(`vol:${dir}`);
         expect(run).toContain("img");
         expect(calls).toContainEqual(["rm", "-f", nameOf(calls)]);
         expect(readdirSync(dir)).toEqual([]); // 질문 목록 임시 파일을 지웠다
+      } finally { rmSync(dir, { recursive: true, force: true }); }
+    });
+
+    it("a container that stopped before ready fails with its last log lines and is still removed", async () => {
+      const dir = mkdtempSync(join(tmpdir(), "graphdb-bench-mem-"));
+      try {
+        const calls: string[][] = [];
+        const exec = async (_cmd: string, args: string[]): Promise<unknown> => {
+          calls.push(args);
+          if (args[0] === "logs") return { stdout: args.includes("--tail") ? "Error: 파일이 없다\n" : "" };
+          if (args[0] === "inspect") return { stdout: "false\n" };
+          return { stdout: "" };
+        };
+        await expect(sqliteMemContainer(opts("/work/a.db", dir), exec)).rejects.toThrow(/멈췄다[\s\S]*끝 20줄[\s\S]*Error: 파일이 없다/);
+        expect(calls).toContainEqual(["logs", "--tail", "20", nameOf(calls)]);
+        expect(calls).toContainEqual(["rm", "-f", nameOf(calls)]);
+        expect(readdirSync(dir)).toEqual([]);
       } finally { rmSync(dir, { recursive: true, force: true }); }
     });
 
@@ -223,13 +258,50 @@ describe("graphdb-bench 측정: 시작점, 시간 재기, 보고서", () => {
   it("report shows a ping row and minus-ping medians", () => {
     const rows = [...Array(200).fill(0).map(() => sample("ping", 1)), ...Array(200).fill(0).map(() => sample("A", 3)), ...Array(200).fill(0).map(() => sample("B", 0.5))];
     const md = rep(reportDir(rows));
-    expect(md).toMatch(/\| 빈 질문 \(SELECT 1 \/ RETURN 1\): 가운데 값 \/ 느린 쪽 5% \(밀리초, [^)]*\) \| 1\.00 \/ 1\.00/);
+    expect(md).toMatch(/\| 빈 질문 \(SELECT 1 \/ RETURN 1\), 질문 전: 가운데 값 \/ 느린 쪽 5% \(밀리초, [^)]*\) \| 1\.00 \/ 1\.00/);
     expect(md).toContain("A 한 칸 찾기: 가운데 값");
     expect(md).toMatch(/\| A 한 칸 찾기[^\n]*빈 질문 빼면 2\.00/);
     expect(md).toMatch(/\| B 여러 겹 칸[^\n]*빈 질문 빼면 -0\.500/);
     // 빈 질문은 예산·기간별 행에 나오지 않는다
     expect(md).not.toContain("ping");
-    expect(md.split("\n").filter((l) => l.startsWith("| 빈 질문")).length).toBe(1);
+    expect(md.split("\n").filter((l) => l.startsWith("| 빈 질문")).length).toBe(2); // 질문 전·뒤 두 줄
+  });
+
+  it("report: minus-ping uses the after-questions ping; both ping rows are shown", () => {
+    const rows = [...Array(200).fill(0).map(() => sample("ping", 5)), ...Array(200).fill(0).map(() => sample("ping-after", 1)), ...Array(200).fill(0).map(() => sample("A", 3))];
+    const md = rep(reportDir(rows));
+    expect(md).toMatch(/\| 빈 질문[^\n]*질문 전[^\n]*\| 5\.00 \/ 5\.00/);
+    expect(md).toMatch(/\| 빈 질문[^\n]*질문 뒤[^\n]*\| 1\.00 \/ 1\.00/);
+    expect(md).toMatch(/\| A 한 칸 찾기[^\n]*빈 질문 빼면 2\.00/);
+    expect(md).not.toContain("ping");
+  });
+
+  it("report notes: memory ruler version, Neo4j file-cache caveat, swap, bench peak, load-run memory skip", () => {
+    const res = [{ store: "events", months: 12, loadMs: 1000, diskBytes: 2 ** 20, mem: { anonBytes: 2 ** 20, fileBytes: 2 ** 21, cgroup: 1 }, baseMem: null }];
+    const dir = reportDir([sample("A", 1)], { swap: { inStart: 10, outStart: 20, inEnd: 10, outEnd: 20 }, benchPeakRssKiB: 204800 }, { "resources.json": JSON.stringify(res) });
+    const md = rep(dir);
+    expect(md).toContain("cgroup 1판(rss·cache)");
+    expect(md).toContain("컨테이너를 마지막으로 다시 켠 뒤에 처음 읽힌 쪽만 센다");
+    expect(md).toContain("측정 중 스왑: 들어옴 0쪽, 나감 0쪽.");
+    expect(md).toContain("측정 프로그램 자신의 최대 메모리: 200MiB");
+    expect(md).not.toContain("부하 실행이라 메모리는 재지 않음");
+    const md2 = rep(reportDir([sample("A", 1)], { swap: { inStart: 0, outStart: 0, inEnd: 5, outEnd: 1500 }, memSkippedForLoad: true }));
+    expect(md2).toContain("측정 중 스왑: 들어옴 5쪽, 나감 1,500쪽 (0보다 크다");
+    expect(md2).toContain("부하 실행이라 메모리는 재지 않음.");
+    expect(md2).toContain("이번 실행에는 읽은 값이 없다");
+  });
+
+  it("report: YOLO line shows CPU median and fps per store window", () => {
+    const base = 1_700_000_000_000;
+    const rows = [{ ready: true, startMs: base }, ...[1, 2, 3, 4, 5, 6].map((t) => ({ t, frames: t <= 3 ? 10 : 6, poses: 3, medianMs: 40, cpuPct: 700 + t }))];
+    // 가 저장소의 구간은 처음 3초, 다 저장소는 4~6초
+    const meta: Partial<Meta> = { loadStartMs: base, windows: [
+      { store: "events", months: 12, trial: 1, startMs: base, endMs: base + 3000 },
+      { store: "neo4j", months: 12, trial: 1, startMs: base + 3000, endMs: base + 6000 },
+    ], stores: ["events", "neo4j"] };
+    const md = rep(reportDir([sample("A", 1)], meta, { "load.jsonl": rows.map((r) => JSON.stringify(r)).join("\n") + "\n" }));
+    expect(md).toContain("CPU 704%(가운데 값, 100% = 코어 1개)");
+    expect(md).toContain("events 10장(3초), neo4j 6장(3초)");
   });
 
   it("report reads ai.jsonl when ai.json is missing", () => {
@@ -367,10 +439,19 @@ describe("graphdb-bench 측정: 시작점, 시간 재기, 보고서", () => {
       }
       expect(order).toEqual(["reopen", "before", "reopen", "reopen", "after"]);
       const samples = readJsonl<Sample>(join(out, "samples.jsonl"));
-      expect([...new Set(samples.map((x) => x.q))].sort()).toEqual(["A", "H", "ping"]);
+      expect([...new Set(samples.map((x) => x.q))].sort()).toEqual(["A", "H", "ping", "ping-after"]);
       expect(samples.filter((x) => x.q === "ping")).toHaveLength(3 * 2);
+      expect(samples.filter((x) => x.q === "ping-after")).toHaveLength(3 * 2);
+      // 회마다: 빈 질문 → 질문 → 빈 질문 순서
+      const firstTrial = samples.filter((x) => x.trial === 1).map((x) => x.q);
+      expect(firstTrial[0]).toBe("ping");
+      expect(firstTrial.at(-1)).toBe("ping-after");
       const meta = JSON.parse(readFileSync(join(out, "run-meta.json"), "utf8")) as Meta;
-      expect(meta).toMatchObject({ cond: "yolo", qs: ["A", "H"] });
+      expect(meta).toMatchObject({ cond: "yolo", qs: ["A", "H"], memSkippedForLoad: true });
+      // 시간 재기 구간: 회마다 하나
+      expect(meta.windows).toHaveLength(3);
+      expect(meta.windows!.every((w) => w.store === "events" && w.endMs >= w.startMs)).toBe(true);
+      expect(meta.benchPeakRssKiB).toBeGreaterThan(0);
       expect(meta.sets).toHaveLength(2);
       expect(readFileSync(join(out, "report.md"), "utf8")).toContain("조건: yolo");
     }, 120_000);

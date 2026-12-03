@@ -36,7 +36,7 @@ function fakeRun(name: string, values: Partial<Record<St, Record<string, number>
   if (o.load) writeFileSync(join(dir, "load.jsonl"), "npm 안내 줄\n" + JSON.stringify({ frames: 9, poses: 3, medianMs: 40 }) + "\n" + JSON.stringify({ frames: 7, poses: 2, medianMs: 60 }) + "\n");
   return { name, dir };
 }
-const all = (a: number, b: number, h: number, ping = 0.1) => ({ ping, A: a, B: b, H: h });
+const all = (a: number, b: number, h: number, ping = 0.1) => ({ ping, "ping-after": ping / 2, A: a, B: b, H: h });
 
 describe("graphdb-bench 종합 보고서", () => {
   const seed1 = fakeRun("seed1", { events: all(1, 2, 3), "graph-sqlite": all(2, 2, 2), neo4j: all(4, 5, 6, 1) });
@@ -45,8 +45,17 @@ describe("graphdb-bench 종합 보고서", () => {
   const yolo = fakeRun("yolo", { events: all(10, 20, 30), "graph-sqlite": all(10, 20, 30), neo4j: all(40, 50, 60, 2) }, { cond: "yolo", load: true });
   const sweep = ["neo4j-2g-1g", "neo4j-1g-512m", "neo4j-512m-256m"].map((n, i) => fakeRun(n, { neo4j: all(4 * (i + 1), 5, 6, 1) }, { neoMem: 300 - i * 50 }));
   const md = buildSummary([seed1, seed2, seed3, yolo, ...sweep]);
-  const sec = (title: string): string => md.split("\n## ").find((x) => x.startsWith(title)) ?? "";
+  const sec2 = (text: string, title: string): string => text.split("\n## ").find((x) => x.startsWith(title)) ?? "";
+  const sec = (title: string): string => sec2(md, title);
 
+  it("ping table shows the after-questions ping with the before one in brackets", () => {
+    const section = sec("2.");
+    expect(section).toMatch(/seed1[^\n]*\b0\.050 \(앞 0\.100\)[^\n]*\b0\.500 \(앞 1\.00\)/);
+  });
+  it("seed table keeps sub-0.01 ms medians", () => {
+    const tiny = fakeRun("tiny", { events: all(0.004, 1, 1) });
+    expect(sec2(buildSummary([{ ...tiny, name: "seed1" }]), "3.")).toMatch(/A[^\n]*0\.004/);
+  });
   it("seed table shows A's three values and the spread", () => {
     expect(md).toMatch(/A[^\n]*\b1\.00\b[^\n]*\b1\.50\b[^\n]*\b3\.00\b[^\n]*×3\.0/);
   });

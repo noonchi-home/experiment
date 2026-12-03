@@ -18,8 +18,13 @@ import { BUDGET_MS, summarize, type Sample } from "./measure";
 export interface Mismatch { store: StoreName; q: QName; depth: number | null; params: unknown; want: unknown; got: unknown }
 /** 기간 하나의 같은 답 검사. months 0은 시험용 일 수(--days) 기간이다 */
 export interface SameAnswer { months: number; days: number; ok: boolean; stores: StoreName[]; checked: number; mismatches: Mismatch[] }
-/** mem·baseMem은 시간을 잰 기간에만 있다. anon = 프로그램 메모리, file = 파일 캐시. baseMem은 아무것도 열지 않은 같은 이미지 컨테이너(SQLite만) */
-export interface Resource { store: StoreName; months: number; loadMs: number; diskBytes: number; mem: { anonBytes: number; fileBytes: number } | null; baseMem: { anonBytes: number; fileBytes: number } | null }
+/**
+ * 읽은 메모리. anonBytes = 프로그램 메모리(cgroup 2판은 anon, 1판은 rss), fileBytes = 파일 캐시(2판 file, 1판 cache).
+ * cgroup: 읽은 판. 옛 파일에는 없다
+ */
+export interface MemRead { anonBytes: number; fileBytes: number; cgroup?: 1 | 2; swapBytes?: number | null }
+/** mem·baseMem은 시간을 잰 기간에만 있다. baseMem은 아무것도 열지 않은 같은 이미지 컨테이너(SQLite만) */
+export interface Resource { store: StoreName; months: number; loadMs: number; diskBytes: number; mem: MemRead | null; baseMem: MemRead | null }
 export interface CodeLen { store: StoreName; q: QName; lines: number; chars: number }
 export interface AiResult { store: StoreName; q: QName; correct: number; tries: number }
 export interface Meta {
@@ -47,6 +52,16 @@ export interface Meta {
   qs: QName[];
   /** 기간·질문·깊이마다 시작점 묶음: 개수(0이면 재지 못함), 서로 다른 개수, 정답이 빈 답(답 없음, 0, 빈 목록)인 개수. 저장소와 상관없다 */
   sets: { months: number; q: QName; depth: number | null; count: number; distinct: number; empty: number }[];
+  /** 저장소·기간·회마다 시간 재기 구간의 달력 시각(밀리초). 부하 실행에서 구간별 초당 장 수를 맞춰 보는 데 쓴다. 옛 파일에는 없다 */
+  windows?: { store: StoreName; months: number; trial: number; startMs: number; endMs: number }[];
+  /** 부하 프로그램이 일을 시작한 달력 시각(밀리초): 부하 줄의 t(초)는 이 시각부터 센다. 부하가 없으면 null */
+  loadStartMs?: number | null;
+  /** 부하를 걸어서 메모리를 재지 않았나. 옛 파일에는 없다 */
+  memSkippedForLoad?: boolean;
+  /** 측정 중 스왑(/proc/vmstat의 pswpin·pswpout, 쪽 수). 읽지 못했으면 null. 옛 파일에는 없다 */
+  swap?: { inStart: number; outStart: number; inEnd: number; outEnd: number } | null;
+  /** 측정 프로그램 자신의 최대 메모리(KiB). 옛 파일에는 없다 */
+  benchPeakRssKiB?: number;
 }
 
 const STORES: StoreName[] = ["events", "graph-sqlite", "neo4j"];
@@ -94,7 +109,7 @@ const times = (r: number): string => `×${r.toFixed(1)}`;
 export const mib = (b: number): string => (b / 2 ** 20).toFixed(1);
 
 /** load.jsonl의 한 줄: 초마다 낸 부하 요약 */
-export interface LoadLine { frames?: number; poses?: number; medianMs?: number; partial?: boolean }
+export interface LoadLine { t?: number; frames?: number; poses?: number; medianMs?: number; cpuPct?: number; partial?: boolean }
 /**
  * YOLO 부하 로그 읽기. 컨테이너 로그 그대로라 JSON이 아닌 줄(npm·tsx 안내 등)이 섞일 수 있다: 못 읽는 줄은 건너뛴다.
  * 파일이 없으면 빈 목록.
@@ -106,6 +121,12 @@ export function readLoadLines(dir: string): LoadLine[] {
     try { const j = JSON.parse(l) as LoadLine | null; if (j && typeof j.frames === "number" && typeof j.medianMs === "number") out.push(j); } catch { /* 건너뜀 */ }
   }
   return out;
+}
+
+/** 부하 줄의 CPU 사용률(%) 가운데 값을 문장 뒤에 붙일 글로. 800 = 코어 8개 전부. 없으면 빈 글 */
+export function loadCpuText(lines: LoadLine[]): string {
+  const cpu = lines.filter((l) => !l.partial && typeof l.cpuPct === "number").map((l) => l.cpuPct!);
+  return cpu.length ? `, CPU ${Math.round(summarize(cpu).median)}%(가운데 값, 100% = 코어 1개)` : "";
 }
 
 export function writeReport(dir: string): void {
@@ -127,6 +148,9 @@ export function writeReport(dir: string): void {
   }
   const get = (store: StoreName, q: QName, months: number, depth: number | null = null): Sample[] => groups.get(`${store}|${q}|${months}|${depth}`) ?? [];
   const getPing = (store: StoreName, months: number): Sample[] => groups.get(`${store}|ping|${months}|null`) ?? [];
+  const getPingAfter = (store: StoreName, months: number): Sample[] => groups.get(`${store}|ping-after|${months}|null`) ?? [];
+  /** 「빈 질문 빼면」에 쓰는 빈 질문: 질문 뒤에 잰 것(데워진 상태). 옛 실행에는 없어 앞에서 잰 것으로 대신한다 */
+  const getPingBase = (store: StoreName, months: number): Sample[] => (getPingAfter(store, months).length ? getPingAfter(store, months) : getPing(store, months));
   const median = (xs: Sample[]): number | null => (xs.length ? summarize(xs.map((x) => x.ms)).median : null);
   // 기준 기간: 시간을 잰 가장 긴 기간
   const measured = [...new Set(samples.map((s) => s.months))].sort((a, b) => a - b);
@@ -161,14 +185,18 @@ export function writeReport(dir: string): void {
       if (pingMedian !== null) c += `, 빈 질문 빼면 ${fmt(all.median - pingMedian)}`;
       return c;
     };
-    row(`빈 질문 (SELECT 1 / RETURN 1): 가운데 값 / 느린 쪽 5% (밀리초, ${at})`, (s) => {
+    row(`빈 질문 (SELECT 1 / RETURN 1), 질문 전: 가운데 값 / 느린 쪽 5% (밀리초, ${at})`, (s) => {
       const xs = getPing(s, main);
+      return xs.length ? cell(xs, null) : "—";
+    });
+    row(`빈 질문 (SELECT 1 / RETURN 1), 질문 뒤: 가운데 값 / 느린 쪽 5% (밀리초, ${at})`, (s) => {
+      const xs = getPingAfter(s, main);
       return xs.length ? cell(xs, null) : "—";
     });
     for (const q of qs) {
       row(`${q} ${Q_NAME[q]}: 가운데 값 / 느린 쪽 5% (밀리초, ${at})`, (s) => {
         const xs = get(s, q, main);
-        return xs.length ? cell(xs, median(getPing(s, main))) : "—";
+        return xs.length ? cell(xs, median(getPingBase(s, main))) : "—";
       });
     }
     // 3. 예산 안 비율
@@ -225,7 +253,7 @@ export function writeReport(dir: string): void {
     const r = res.find((x) => x.store === s && x.months === resAt);
     if (!r) return "—";
     // SQLite 메모리에는 빈 컨테이너의 몫이 들어 있다: 뺀 값을 괄호에 같이 적는다
-    const mem = r.mem === null ? "—"
+    const mem = r.mem === null ? (meta.memSkippedForLoad ? "부하 실행이라 안 잼" : "—")
       : `프로그램 ${mib(r.mem.anonBytes)} · 파일 캐시 ${mib(r.mem.fileBytes)}`
         + (r.baseMem === null ? "" : ` (빈 컨테이너 빼면 ${mib(r.mem.anonBytes - r.baseMem.anonBytes)} · ${mib(r.mem.fileBytes - r.baseMem.fileBytes)})`);
     return `${(r.loadMs / 1000).toFixed(1)}초, ${mib(r.diskBytes)}MiB, ${mem}`;
@@ -234,16 +262,27 @@ export function writeReport(dir: string): void {
   // ── 조건 줄과 이상적 조건 ──
   const m = meta.machine;
   const lineInfo = meta.periods.map((p) => `${label(p.months)} ${p.lines.toLocaleString("en-US")}줄`).join(", ");
+  const cgroups = [...new Set(res.flatMap((r) => [r.mem?.cgroup, r.baseMem?.cgroup]).filter((c): c is 1 | 2 => c !== undefined))].sort();
+  const cgroupNote = cgroups.length
+    ? `이번에 읽은 것은 cgroup ${cgroups.join("판과 ")}판(${cgroups.map((c) => (c === 2 ? "anon·file" : "rss·cache")).join(", ")})`
+    : "이번 실행에는 읽은 값이 없다";
   const notes = [
     `- 잰 방법: 질문마다 시작점 ${meta.count}개를 돌려 쓰고, 처음 ${meta.warmup}번은 버리고 ${meta.n}번을 잰다. 저장소를 닫았다 다시 열고(Neo4j는 컨테이너 재시작) 3번 반복한다. 세 저장소에 같은 시작점을 준다(시드 ${meta.seed}).`,
-    "- 빈 질문: SQLite 저장소는 `SELECT 1`, Neo4j는 `RETURN 1`을 질문과 같은 방법으로 잰 것이다. 저장소가 하는 일 없이 묻고 답을 받는 왕복 비용만 든다. 질문 칸의 「빈 질문 빼면」은 같은 저장소·기간의 질문 가운데 값에서 빈 질문 가운데 값을 뺀 것이다(음수면 그대로 적는다).",
+    "- 빈 질문: SQLite 저장소는 `SELECT 1`, Neo4j는 `RETURN 1`을 질문과 같은 방법으로 잰 것이다. 저장소가 하는 일 없이 묻고 답을 받는 왕복 비용만 든다. 회마다 질문 앞(저장소를 막 다시 연 직후, Neo4j는 막 켠 JVM)과 뒤(질문으로 데워진 뒤)에 한 번씩 잰다. 질문 칸의 「빈 질문 빼면」은 같은 저장소·기간의 질문 가운데 값에서 질문 뒤 빈 질문 가운데 값을 뺀 것이다(음수면 그대로 적는다. 옛 실행처럼 질문 뒤 값이 없으면 앞 값).",
     "- 시간은 로봇 쪽에서 묻고 답을 받기까지다. 「3번」은 3번 각각의 가운데 값 중 가장 빠른 값~가장 느린 값, 「안쪽」은 Neo4j가 스스로 알려 주는 계산 시간의 가운데 값이다.",
     "- 3→12달 몇 배 = 12달 가운데 값 ÷ 3달 가운데 값. 2→6 몇 배 = 깊이 6 가운데 값 ÷ 깊이 2 가운데 값. 예산 안 비율 = 잰 값 중 예산 이하의 비율(3번을 합침).",
     `- 디스크: 체크포인트 뒤에 잰다. SQLite는 넣기 끝(넣는 시간 안)에 체크포인트한 DB 파일(-wal은 0바이트), Neo4j는 넣은 뒤 컨테이너를 다시 켜(정상 종료 때 체크포인트, 넣는 시간 밖) 잰 데이터베이스 저장 파일(거래 기록 제외). ${meta.neo4jFresh ? "Neo4j는 기간마다 저장 파일과 거래 기록을 지운 빈 저장소에 넣었다." : "Neo4j는 기간마다 빈 저장소로 되돌리지 않았다(--neo4j-fresh 없음): 지운 앞 자료만큼 저장 파일이 남아 있을 수 있다."}`,
-    "- 메모리: 세 저장소 모두 컨테이너의 cgroup `memory.stat`로 잰다. 「프로그램」은 anon(프로그램이 잡은 메모리), 「파일 캐시」는 file(OS가 파일을 읽어 둔 캐시). SQLite는 그 저장소 파일만 연 새 컨테이너에서 질문마다 시작점을 한 번씩 돌린 뒤 재고(그 전에 그 파일의 OS 캐시를 버린다), 아무것도 열지 않은 같은 이미지 컨테이너의 값을 뺀 것을 괄호에 적는다. Neo4j는 Neo4j 컨테이너를 그대로 잰다. MiB = 2^20바이트.",
+    `- 메모리 자: ${cgroupNote}. 「프로그램」은 프로그램이 잡은 메모리(2판 anon, 1판 rss), 「파일 캐시」는 OS가 파일을 읽어 둔 캐시(2판 file, 1판 cache). 세 저장소 모두 컨테이너의 cgroup \`memory.stat\`로 잰다. SQLite는 그 저장소 파일만 연 새 컨테이너에서 질문마다 시작점을 한 번씩 돌린 뒤 재고(그 전에 그 파일의 OS 캐시를 버린다), 아무것도 열지 않은 같은 이미지 컨테이너의 값을 뺀 것을 괄호에 적는다. Neo4j는 Neo4j 컨테이너를 그대로 잰다. MiB = 2^20바이트.`,
+    "- Neo4j의 파일 캐시 칸은 컨테이너를 마지막으로 다시 켠 뒤에 처음 읽힌 쪽만 센다(다시 켜면 새 cgroup이 생기기 때문이다). 그래서 SQLite의 파일 캐시와 같은 뜻의 숫자가 아니다.",
     `- 메모리를 견줄 때: SQLite는 OS 파일 캐시(파일 캐시 칸)에 기대고, Neo4j는 자기 페이지 캐시(설정 ${meta.neo4jPageCacheBytes === null ? "모름" : `${mib(meta.neo4jPageCacheBytes)}MiB`})에 기대며 그것은 프로그램 칸에 들어 있다.`,
     "- 질문 코드 길이: 설명을 지우고 앞뒤 빈칸을 자르고 빈칸 여러 개를 하나로 줄인 뒤, 빈 줄이 아닌 줄 수와 글자 수.",
   ];
+  if (meta.memSkippedForLoad) notes.push("- 부하 실행이라 메모리는 재지 않음.");
+  if (meta.swap) {
+    const din = meta.swap.inEnd - meta.swap.inStart, dout = meta.swap.outEnd - meta.swap.outStart;
+    notes.push(`- 측정 중 스왑: 들어옴 ${din.toLocaleString("en-US")}쪽, 나감 ${dout.toLocaleString("en-US")}쪽${din > 0 || dout > 0 ? " (0보다 크다: 메모리가 모자라 디스크로 밀려난 적이 있어 잰 시간이 틀어졌을 수 있다)" : ""}.`);
+  }
+  if (meta.benchPeakRssKiB) notes.push(`- 측정 프로그램 자신의 최대 메모리: ${(meta.benchPeakRssKiB / 1024).toFixed(0)}MiB.`);
   // 기간마다 Neo4j 저장 파일이 페이지 캐시에 다 들어가는가
   const neoDisk = res.filter((r) => r.store === "neo4j");
   if (neoDisk.length && meta.neo4jPageCacheBytes !== null) {
@@ -265,8 +304,17 @@ export function writeReport(dir: string): void {
   // 마지막 불완전한 초(partial)는 초당 장 수에서 빼고, 관절 합에는 넣는다
   const fullSec = loadLines.filter((l) => !l.partial);
   const loadInfo = loadLines.length
-    ? `YOLO 부하: 초당 ${fullSec.length ? Math.round(summarize(fullSec.map((l) => l.frames!)).median) : "?"}장(가운데 값), 관절 돈 장 ${loadLines.reduce((a, l) => a + (l.poses ?? 0), 0)}장, 장당 ${fmt(summarize(loadLines.map((l) => l.medianMs!)).median)}밀리초(가운데 값).`
+    ? `YOLO 부하: 초당 ${fullSec.length ? Math.round(summarize(fullSec.map((l) => l.frames!)).median) : "?"}장(가운데 값), 관절 돈 장 ${loadLines.reduce((a, l) => a + (l.poses ?? 0), 0)}장, 장당 ${fmt(summarize(loadLines.map((l) => l.medianMs!)).median)}밀리초(가운데 값)${loadCpuText(loadLines)}.`
     : null;
+  // 저장소별 재는 구간 안에서의 초당 장 수(가운데 값): 구간에 온전히 든 초만 센다
+  if (loadLines.length && meta.windows?.length && typeof meta.loadStartMs === "number") {
+    const parts = STORES.filter((s) => meta.stores.includes(s)).map((s) => {
+      const ws = meta.windows!.filter((w) => w.store === s);
+      const fps = fullSec.filter((l) => typeof l.t === "number" && ws.some((w) => meta.loadStartMs! + (l.t! - 1) * 1000 >= w.startMs && meta.loadStartMs! + l.t! * 1000 <= w.endMs)).map((l) => l.frames!);
+      return `${s} ${fps.length ? Math.round(summarize(fps).median) : "?"}장(${fps.length}초)`;
+    });
+    notes.push(`- 저장소별 재는 동안의 부하 초당 장 수(가운데 값, 구간에 온전히 든 초만): ${parts.join(", ")}. 장 수가 저장소마다 크게 다르면 부하가 같은 조건이 아니었다는 뜻이다.`);
+  }
 
   const md = [
     "# 그래프 DB 비교: 결과 한 장",

@@ -46,6 +46,8 @@ export interface RunOptions { gen: string; out: string; benches: Bench[]; months
   /** 시간 재기 전(첫 저장소의 첫 회 앞)과 뒤(마지막 저장소의 마지막 회 뒤, 실패해도 끝에 한 번)에 한 번씩 부른다 */
   beforeTiming?: () => Promise<void>;
   afterTiming?: () => Promise<void>;
+  /** 부하 프로그램이 일을 시작한 시각(밀리초, 달력 시각). beforeTiming 뒤에 부른다. 부하가 없으면 없다 */
+  loadStartMs?: () => number | null;
 }
 
 /** 기간(달) → 날 수 */
@@ -55,6 +57,16 @@ const ALL_QS: QName[] = ["A", "B", "C", "D", "E", "F", "G", "H"];
 const DEPTHS: [QName, number[]][] = [["B", [1, 2, 3, 4, 5, 6]], ["G", [2, 3, 4, 5, 6]]];
 const NEO4J_CONTAINER = process.env.GRAPHDB_BENCH_NEO4J_CONTAINER ?? "noonchi-neo4j-bench";
 const execCmd = (cmd: string, args: string[]): Promise<unknown> => promisify(execFile)(cmd, args);
+/** `/proc/vmstat` 글 → 스왑으로 들어온 쪽 수와 나간 쪽 수(한 쪽 = 4KiB). 못 읽으면 null */
+export function parseVmstatSwap(text: string): { swapIn: number; swapOut: number } | null {
+  const get = (key: string): number | null => { const m = new RegExp(`^${key} (\\d+)$`, "m").exec(text); return m ? Number(m[1]) : null; };
+  const swapIn = get("pswpin"), swapOut = get("pswpout");
+  return swapIn === null || swapOut === null ? null : { swapIn, swapOut };
+}
+const readSwap = (): { swapIn: number; swapOut: number } | null => {
+  try { return parseVmstatSwap(readFileSync("/proc/vmstat", "utf8")); } catch { return null; }
+};
+
 /** 측정 컨테이너 설정(환경변수 셋 모두 있어야 SQLite 메모리를 잰다) */
 function memEnv(): { image: string; volume: string; mountAt: string } | null {
   const { GRAPHDB_BENCH_IMAGE: image, GRAPHDB_BENCH_VOLUME: volume, GRAPHDB_BENCH_MOUNT: mountAt } = process.env;
@@ -149,9 +161,19 @@ export async function runBench(o: RunOptions): Promise<void> {
     cond: o.cond ?? "idle",
     qs: QS,
     sets: [],
+    windows: [],
+    loadStartMs: null,
+    memSkippedForLoad: !!o.beforeTiming,
+    swap: null,
+    benchPeakRssKiB: process.resourceUsage().maxRSS,
   };
+  const swap0 = readSwap();
+  if (swap0) meta.swap = { inStart: swap0.swapIn, outStart: swap0.swapOut, inEnd: swap0.swapIn, outEnd: swap0.swapOut };
   /** 지금까지의 결과를 파일로 쓰고 보고서를 다시 만든다 */
   const flush = (): void => {
+    const sw = readSwap();
+    if (meta.swap && sw) { meta.swap.inEnd = sw.swapIn; meta.swap.outEnd = sw.swapOut; }
+    meta.benchPeakRssKiB = process.resourceUsage().maxRSS;
     writeFileSync(join(o.out, "same-answer.json"), JSON.stringify(same, null, 2));
     writeFileSync(join(o.out, "resources.json"), JSON.stringify(res, null, 2));
     writeFileSync(join(o.out, "code-length.json"), JSON.stringify(code, null, 2));
@@ -212,36 +234,46 @@ export async function runBench(o: RunOptions): Promise<void> {
       for (const [bi, b] of o.benches.entries()) {
         for (const trial of [1, 2, 3] as const) {
           await b.store.reopen();
-          if (!timingOn) { timingOn = true; await o.beforeTiming?.(); }
-          // 빈 질문을 질문보다 먼저 잰다
-          const pr = await timePing(b.store, { warmup, n });
-          appendFileSync(samplesFile, pr.ms.map((ms, i) => JSON.stringify({ store: b.store.name, q: "ping", months, depth: null, trial, ms, innerMs: pr.innerMs[i] ?? null } satisfies Sample)).join("\n") + "\n");
+          if (!timingOn) { timingOn = true; await o.beforeTiming?.(); meta.loadStartMs = o.loadStartMs?.() ?? null; }
+          const startMs = Date.now();
+          // 빈 질문을 질문 앞(저장소를 막 다시 연 뒤)과 뒤(질문으로 데워진 뒤) 두 번 잰다
+          const ping = async (q: "ping" | "ping-after"): Promise<void> => {
+            const pr = await timePing(b.store, { warmup, n });
+            appendFileSync(samplesFile, pr.ms.map((ms, i) => JSON.stringify({ store: b.store.name, q, months, depth: null, trial, ms, innerMs: pr.innerMs[i] ?? null } satisfies Sample)).join("\n") + "\n");
+          };
+          await ping("ping");
           for (const { q, depth, ps } of usable) {
             const r = await timeQuestion(b.store, q, ps, { warmup, n });
             const out: Sample[] = r.ms.map((ms, i) => ({ store: b.store.name, q, months, depth, trial, ms, innerMs: r.innerMs[i] ?? null }));
             appendFileSync(samplesFile, out.map((x) => JSON.stringify(x)).join("\n") + "\n");
           }
+          await ping("ping-after");
+          meta.windows!.push({ store: b.store.name, months, trial, startMs, endMs: Date.now() });
           log(`  ${b.store.name} ${trial}번째 끝`);
         }
         // 마지막 저장소의 마지막 회까지 재면 부하를 끈다(메모리는 그 뒤에 잰다)
         if (bi === o.benches.length - 1 && months === periods[periods.length - 1].months) await stopTiming();
-        // 메모리: 시간을 잰 뒤
+        // 메모리: 시간을 잰 뒤. 부하를 건 실행에서는 재지 않는다(메모리 컨테이너가 부하와 겹치지 않게)
+        if (o.beforeTiming) continue;
         const row = res.find((x) => x.store === b.store.name && x.months === months)!;
-        if (b.file) {
-          const env = memEnv();
-          if (!env) continue; // 측정 컨테이너 설정이 없으면 SQLite 메모리는 null(보고서 「—」)
-          const jobs = usable.filter((x) => x.depth === null).map(({ q, ps }) => {
-            const text = b.store.queryText(q);
-            return { text, params: ps.map((p) => usedParams(text, p)) };
-          });
-          // 그 파일의 깨끗한 OS 캐시를 버려, 질문을 돌며 읽은 만큼만 파일 캐시로 잡히게 한다
-          await execCmd("dd", evictCacheArgs(b.file));
-          row.mem = await sqliteMemContainer({ ...env, file: b.file, jobs });
-          emptyMem ??= await sqliteMemContainer({ ...env, file: null, jobs: [] }); // 빈 컨테이너는 기간마다 한 번만
-          row.baseMem = emptyMem;
-        } else if (b.container) {
-          try { row.mem = await containerMem(b.container); } catch (e) { log(`  ${b.store.name} 컨테이너 메모리를 읽지 못했다(null로 둔다): ${String(e)}`); }
-        }
+        // 메모리 재기가 실패해도 시간 잰 결과는 남긴다: 오류를 적고 null로 둔다
+        try {
+          if (b.file) {
+            const env = memEnv();
+            if (!env) continue; // 측정 컨테이너 설정이 없으면 SQLite 메모리는 null(보고서 「—」)
+            const jobs = usable.filter((x) => x.depth === null).map(({ q, ps }) => {
+              const text = b.store.queryText(q);
+              return { text, params: ps.map((p) => usedParams(text, p)) };
+            });
+            // 그 파일의 깨끗한 OS 캐시를 버려, 질문을 돌며 읽은 만큼만 파일 캐시로 잡히게 한다
+            await execCmd("dd", evictCacheArgs(b.file));
+            row.mem = await sqliteMemContainer({ ...env, file: b.file, jobs });
+            emptyMem ??= await sqliteMemContainer({ ...env, file: null, jobs: [] }); // 빈 컨테이너는 기간마다 한 번만
+            row.baseMem = emptyMem;
+          } else if (b.container) {
+            row.mem = await containerMem(b.container);
+          }
+        } catch (e) { log(`  ${b.store.name} 메모리를 재지 못했다(null로 둔다): ${String(e)}`); }
       }
       flush();
     }
@@ -296,7 +328,7 @@ async function main(): Promise<void> {
   }
   await runBench({
     gen, out, benches, months, days: num("days"), warmup: num("warmup"), n: num("n"), cond: arg("cond") ?? (load ? "yolo" : undefined), qs,
-    beforeTiming: load?.start, afterTiming: load?.stop,
+    beforeTiming: load?.start, afterTiming: load?.stop, loadStartMs: load?.loadStartMs,
   });
   log(`보고서: ${join(out, "report.md")}`);
 }

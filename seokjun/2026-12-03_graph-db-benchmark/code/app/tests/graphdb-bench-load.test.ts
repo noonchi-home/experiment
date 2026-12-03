@@ -7,7 +7,7 @@ import { loadLoop, type LoadReport } from "../scripts/graphdb-bench/load/yolo-lo
 import { writeReport, type Meta } from "../scripts/graphdb-bench/report";
 
 /** 가짜 시계: 감지하면 detectMs가 흐르고, 쉬면 쉰 만큼 흐른다 */
-function fakeLoop(detectMs: number, runMs: number, poseOn: (i: number) => boolean = () => false) {
+function fakeLoop(detectMs: number, runMs: number, poseOn: (i: number) => boolean = () => false, cpuPerMs?: number) {
   const clock = { t: 0 };
   const sleeps: number[] = [];
   const lines: LoadReport[] = [];
@@ -18,6 +18,7 @@ function fakeLoop(detectMs: number, runMs: number, poseOn: (i: number) => boolea
     sleep: async (ms) => { sleeps.push(ms); clock.t += ms; },
     report: (l) => lines.push(l),
     stop: () => clock.t >= runMs,
+    ...(cpuPerMs === undefined ? {} : { cpuMicros: () => clock.t * 1000 * cpuPerMs }),
   });
   return { run, sleeps, lines, clock };
 }
@@ -42,7 +43,7 @@ describe("graphdb-bench 부하 프로그램", () => {
   it("loadLoop reports ready after the first frame and per-second lines", async () => {
     const f = fakeLoop(30, 3200, (i) => i % 3 === 0);
     await f.run;
-    expect(f.lines[0]).toEqual({ ready: true });
+    expect(f.lines[0]).toEqual({ ready: true, startMs: 0 });
     const all = f.lines.slice(1) as { t: number; frames: number; poses: number; medianMs: number; partial?: true }[];
     const sec = all.filter((l) => !l.partial);
     expect(sec.map((l) => l.t)).toEqual([1, 2, 3]);
@@ -53,6 +54,18 @@ describe("graphdb-bench 부하 프로그램", () => {
     expect(sec[0]).toMatchObject({ frames: 10, medianMs: 30 });
     expect(sec[0]!.poses).toBeGreaterThanOrEqual(3);
     expect(sec[0]!.poses).toBeLessThanOrEqual(4);
+  });
+
+  it("loadLoop reports cpuPct = cpu time / wall time x 100 when it can read the cpu time", async () => {
+    const f = fakeLoop(30, 3200, () => false, 6); // 6코어를 계속 쓰는 척
+    await f.run;
+    const sec = f.lines.filter((l): l is Exclude<LoadReport, { ready: true }> => "frames" in l && !l.partial);
+    expect(sec.length).toBeGreaterThanOrEqual(3);
+    for (const l of sec) expect(l.cpuPct).toBeGreaterThanOrEqual(590), expect(l.cpuPct).toBeLessThanOrEqual(610);
+    // CPU 시간을 읽지 못하면 cpuPct를 적지 않는다
+    const g = fakeLoop(30, 2200);
+    await g.run;
+    expect(g.lines.some((l) => "cpuPct" in l)).toBe(false);
   });
 
   it("loadControl writes load.jsonl and stops the container even if logs fail", async () => {
@@ -74,6 +87,7 @@ describe("graphdb-bench 부하 프로그램", () => {
       expect(calls[0]).toEqual(["docker", "start", "gb-load"]);
       expect(calls[1]).toEqual(["docker", "logs", "--since", "1700000000", "gb-load"]);
       expect(polls).toBe(3);
+      expect(c.loadStartMs()).toBe(1_700_000_000_000); // 준비 줄에 startMs가 없으면 켠 시각
       await c.stop();
       expect(readFileSync(join(dir, "load.jsonl"), "utf8")).toContain('"frames":10');
       expect(calls.at(-1)).toEqual(["docker", "stop", "-t", "10", "gb-load"]);
@@ -82,6 +96,33 @@ describe("graphdb-bench 부하 프로그램", () => {
       failLogs = true;
       calls.length = 0;
       await expect(c.stop()).rejects.toThrow("logs 실패");
+      expect(calls.at(-1)).toEqual(["docker", "stop", "-t", "10", "gb-load"]);
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+
+  it("loadControl start waits a 60 s settle after ready and takes the loop start time from the ready line", async () => {
+    const sleeps: number[] = [];
+    const exec = async (_cmd: string, args: string[]): Promise<unknown> => ({ stdout: args[0] === "logs" ? '{"ready":true,"startMs":1700000012345}\n' : "" });
+    const c = loadControl("gb-load", tmpdir(), exec, { sleep: async (ms) => { sleeps.push(ms); }, now: () => 1_700_000_000_000 });
+    await c.start();
+    expect(sleeps).toEqual([60_000]);
+    expect(c.loadStartMs()).toBe(1_700_000_012_345);
+  });
+
+  it("loadControl stop saves the log, stops the container, then throws when the load container had died", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "graphdb-bench-load-"));
+    try {
+      const calls: string[][] = [];
+      const exec = async (cmd: string, args: string[]): Promise<unknown> => {
+        calls.push([cmd, ...args]);
+        if (args[0] === "inspect") return { stdout: "false\n" };
+        if (args[0] === "logs") return { stdout: '{"ready":true}\n{"t":1,"frames":10,"poses":3,"medianMs":30}\n' };
+        return { stdout: "" };
+      };
+      const c = loadControl("gb-load", dir, exec, { sleep: async () => {}, now: () => 0 });
+      await expect(c.stop()).rejects.toThrow(/도중에 멈췄다/);
+      expect(calls[0]).toEqual(["docker", "inspect", "-f", "{{.State.Running}}", "gb-load"]);
+      expect(readFileSync(join(dir, "load.jsonl"), "utf8")).toContain('"frames":10');
       expect(calls.at(-1)).toEqual(["docker", "stop", "-t", "10", "gb-load"]);
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });

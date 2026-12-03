@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import type { QName } from "./questions";
 import type { StoreName } from "./stores/store";
 import { BUDGET_MS, summarize, type Sample } from "./measure";
-import { fmt, mib, Q_NAME, QS, readLoadLines, type Meta, type Resource } from "./report";
+import { fmt, loadCpuText, mib, Q_NAME, QS, readLoadLines, type Meta, type Resource } from "./report";
 
 const NOT_MEASURED = "재지 않음";
 const STORES: StoreName[] = ["events", "graph-sqlite", "neo4j"];
@@ -36,7 +36,7 @@ function load(run: RunRef | undefined): Loaded | null {
 }
 
 /** 12달(없으면 가장 긴 기간)의 질문 값(깊이 묶음 아닌 것) */
-function values(r: Loaded, store: StoreName, q: QName | "ping"): number[] {
+function values(r: Loaded, store: StoreName, q: QName | "ping" | "ping-after"): number[] {
   const mainMonths = r.samples.some((s) => s.months === MAIN_MONTHS) ? MAIN_MONTHS : Math.max(...r.samples.map((s) => s.months));
   return r.samples.filter((s) => s.store === store && s.q === q && s.months === mainMonths && s.depth === null).map((s) => s.ms);
 }
@@ -62,10 +62,14 @@ export function buildSummary(runs: RunRef[]): string {
   out.push("- **이 노트북 숫자는 실제 서버 숫자가 아니다.** 같은 노트북에서 저장소끼리 견준 값이고, 서로 견주는 데만 쓴다.", "");
 
   // 2. 빈 질문
-  out.push("## 2. 빈 질문 가운데 값 (밀리초, 12달)", "");
+  out.push("## 2. 빈 질문 가운데 값 (밀리초, 12달): 질문 뒤에 잰 값 (괄호 = 질문 앞에 잰 값)", "");
   out.push(...table(["실행", ...STORES.map((s) => STORE_LABEL[s])], runs.map((ref) => {
     const r = load(ref);
-    return [ref.name, ...STORES.map((s) => { const m = r ? median(values(r, s, "ping")) : null; return m === null ? NOT_MEASURED : fmt(m); })];
+    return [ref.name, ...STORES.map((s) => {
+      const before = r ? median(values(r, s, "ping")) : null, after = r ? median(values(r, s, "ping-after")) : null;
+      if (before === null && after === null) return NOT_MEASURED;
+      return `${after === null ? "—" : fmt(after)} (앞 ${before === null ? "—" : fmt(before)})`;
+    })];
   })));
   if (!runs.length) out.push(`- ${NOT_MEASURED}`);
   out.push("");
@@ -81,7 +85,7 @@ export function buildSummary(runs: RunRef[]): string {
       const got = ms.filter((m): m is number => m !== null);
       if (!got.length) return NOT_MEASURED;
       const spread = got.length > 1 ? ` (×${(Math.max(...got) / Math.min(...got)).toFixed(1)})` : "";
-      return ms.map((m) => (m === null ? NOT_MEASURED : m.toFixed(2))).join(" / ") + spread;
+      return ms.map((m) => (m === null ? NOT_MEASURED : fmt(m))).join(" / ") + spread;
     })])));
   }
   out.push("");
@@ -104,7 +108,7 @@ export function buildSummary(runs: RunRef[]): string {
   const ll = yolo ? readLoadLines(yolo.dir) : [];
   const full = ll.filter((l) => !l.partial);
   out.push("", ll.length && full.length
-    ? `- 부하: 초당 ${Math.round(summarize(full.map((l) => l.frames!)).median)}장(가운데 값), 장당 ${fmt(summarize(ll.map((l) => l.medianMs!)).median)}밀리초(가운데 값).`
+    ? `- 부하: 초당 ${Math.round(summarize(full.map((l) => l.frames!)).median)}장(가운데 값), 장당 ${fmt(summarize(ll.map((l) => l.medianMs!)).median)}밀리초(가운데 값)${loadCpuText(ll)}.`
     : `- 부하: ${NOT_MEASURED}`, "");
 
   // 5. Neo4j 메모리 내려 보기
@@ -123,13 +127,13 @@ export function buildSummary(runs: RunRef[]): string {
   out.push("");
 
   // 6. 메모리
-  out.push("## 6. 메모리 (같은 자: 컨테이너 cgroup의 프로그램 anon · 파일 캐시 file, MiB = 2^20바이트)", "");
+  out.push("## 6. 메모리 (같은 자: 컨테이너 cgroup memory.stat의 프로그램(2판 anon, 1판 rss) · 파일 캐시(2판 file, 1판 cache), MiB = 2^20바이트. Neo4j 파일 캐시는 컨테이너를 마지막으로 다시 켠 뒤 처음 읽힌 쪽만 센다)", "");
   const memRows: string[][] = [];
   const memOf = (name: string, r: Loaded | null, store: StoreName): string[] => {
     const x = r?.res.find((y) => y.store === store && y.months === MAIN_MONTHS) ?? r?.res.filter((y) => y.store === store).at(-1);
     if (!x?.mem) return [name, STORE_LABEL[store], NOT_MEASURED];
     const sub = x.baseMem ? ` (빈 컨테이너 빼면 ${mib(x.mem.anonBytes - x.baseMem.anonBytes)} · ${mib(x.mem.fileBytes - x.baseMem.fileBytes)})` : "";
-    return [name, STORE_LABEL[store], `프로그램 ${mib(x.mem.anonBytes)} · 파일 캐시 ${mib(x.mem.fileBytes)}${sub}`];
+    return [name, STORE_LABEL[store], `프로그램 ${mib(x.mem.anonBytes)} · 파일 캐시 ${mib(x.mem.fileBytes)}${sub}${x.mem.cgroup ? ` [cgroup ${x.mem.cgroup}판]` : ""}`];
   };
   for (const s of STORES) memRows.push(memOf("seed1", seed1, s));
   for (const { name, run } of sweep) memRows.push(memOf(name, run, "neo4j"));
