@@ -196,6 +196,10 @@ if not FINAL:
     first = sorted([c for c in live if c in cand], key=lambda c: (-c["caught"], c["false"]))[:5]
     lines += ["2·3번째 판을 풀 후보(사건 잡음이 많은 순서, 최대 5칸):"] + [f"- {name(c)}: 사건 잡음 {c['caught']:.2f}, 오경보 {c['false']:.2f}" for c in first]
     (OUT / "후보.json").write_text(json.dumps([{"iv": c["iv"], "n": c["n"]} for c in first], ensure_ascii=False), encoding="utf-8")
+if pick is not None and pick["ms_kind"] == "혼자" and pick["ms_med"] > 2.0:
+    lines += ["", f"⚠ 경고: 고른 칸의 판단 시간 중간값이 {pick['ms_med']:.2f}초로 판단 AI를 부르는 간격(2초)보다 길다. 판단이 밀릴 수 있다."]
+elif pick is not None and pick["ms_kind"] != "혼자":
+    lines += ["", "참고: 고른 칸의 판단 시간은 병렬로 잰 값이라 부풀어 있다. 혼자 돌려 잰 값은 최종 단계에서 확인한다."]
 lines += ["", "후보 전체(위 순서):"] + [f"- {name(c)}: 사건 잡음 {c['caught']:.2f}, 마시기만 {c['caught_drink']:.2f}, 오경보 {c['false']:.2f}, 늦음 {c['lat']}" for c in cand]
 (OUT / "선택.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
