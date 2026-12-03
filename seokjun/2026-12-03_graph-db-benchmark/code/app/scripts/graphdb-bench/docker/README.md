@@ -11,11 +11,24 @@
    `load` 서비스에만 쓰지만, 컴포즈는 파일 전체를 읽을 때 이 값을 확인하므로 `neo4j`·`bench`만 켤 때도 꼭 있어야 한다(없으면 오류).
    - PowerShell: `$env:GRAPHDB_BENCH_MODELS = "<모델 폴더>"`
    - bash: `export GRAPHDB_BENCH_MODELS="<모델 폴더>"`
+   - Git Bash(윈도)에서는 경로를 `C:/...` 꼴로 쓴다. `/c/...` 꼴로 쓰면 도구가 윈도 경로로 바꿔 버리므로(`MSYS_NO_PATHCONV=1`을 주면 바꾸지 않는다) 컴포즈가 모델 폴더를 못 찾는다.
 2. 이미지 빌드: `docker build -f scripts/graphdb-bench/docker/Dockerfile -t graphdb-bench:v2 .`
 3. 측정·Neo4j 켜기: `docker compose -f scripts/graphdb-bench/docker/compose.yaml up -d neo4j bench`
 4. 부하 컨테이너 만들기(켜지는 않는다. 측정 코드가 `docker start`/`docker stop`으로 켜고 끈다): `docker compose -f scripts/graphdb-bench/docker/compose.yaml create load`
 5. 측정: `docker compose -f scripts/graphdb-bench/docker/compose.yaml exec bench npx tsx scripts/graphdb-bench/run.ts …`
 6. 끄기: `docker compose -f scripts/graphdb-bench/docker/compose.yaml down` (볼륨은 남는다. 지우려면 `-v`)
+
+## Docker 메모리가 빠듯할 때
+
+Docker 가상 머신 메모리가 7.8GB쯤이라(남는 것 5.5GB, 스왑 2GB) 따로 켜 둔 Neo4j(`noonchi-neo4j-bench`)가 돌고 있으면 측정 숫자가 틀어질 수 있다.
+`run-v2.sh`의 `up` 단계가 그 컨테이너가 돌고 있으면 `docker stop -t 120`으로 끈다. 측정이 끝나면 `docker start noonchi-neo4j-bench`로 다시 켠다.
+`run-v2.sh restore` 단계가 그 일을 하고, `all`은 끝에 `restore`까지 한다(단계를 따로 돌렸다면 끝에 직접 `restore`를 돌린다).
+측정 중에 스왑이 일어났는지는 보고서의 「측정 중 스왑」 줄에 나온다.
+
+## 메모리를 재는 방법
+
+컨테이너 안에서 cgroup의 `memory.stat`를 읽는다. 이 Docker(cgroup 1판)는 `/sys/fs/cgroup/memory/memory.stat`의 `rss`(프로그램)·`cache`(파일 캐시), cgroup 2판은 `/sys/fs/cgroup/memory.stat`의 `anon`·`file`이다. 어느 판을 읽었는지는 보고서의 「메모리 자」 줄에 나온다.
+`explain` 단계는 `seed1` 바로 뒤에 돌린다(Neo4j에 seed1의 12달 자료가 든 동안만 Neo4j 계획이 맞다).
 
 ## 설정
 
