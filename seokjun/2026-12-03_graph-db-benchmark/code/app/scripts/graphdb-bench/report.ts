@@ -245,10 +245,17 @@ export function writeReport(dir: string): void {
   }
 
   // YOLO 부하 요약: 초당 장 수 가운데 값, 관절 돈 장 수 합, 장당 시간 가운데 값
-  const loadLines = readJsonl<{ frames?: number; poses?: number; medianMs?: number }>(join(dir, "load.jsonl"))
-    .filter((l) => typeof l.frames === "number" && typeof l.medianMs === "number");
+  // load.jsonl은 컨테이너 로그 그대로라 JSON이 아닌 줄(npm·tsx 안내 등)이 섞일 수 있다: 못 읽는 줄은 건너뛴다
+  const loadLines: { frames?: number; poses?: number; medianMs?: number; partial?: boolean }[] = [];
+  if (existsSync(join(dir, "load.jsonl"))) {
+    for (const l of readFileSync(join(dir, "load.jsonl"), "utf8").split(/\r?\n/)) {
+      try { const j = JSON.parse(l) as (typeof loadLines)[number] | null; if (j && typeof j.frames === "number" && typeof j.medianMs === "number") loadLines.push(j); } catch { /* 건너뜀 */ }
+    }
+  }
+  // 마지막 불완전한 초(partial)는 초당 장 수에서 빼고, 관절 합에는 넣는다
+  const fullSec = loadLines.filter((l) => !l.partial);
   const loadInfo = loadLines.length
-    ? `YOLO 부하: 초당 ${Math.round(summarize(loadLines.map((l) => l.frames!)).median)}장(가운데 값), 관절 돈 장 ${loadLines.reduce((a, l) => a + (l.poses ?? 0), 0)}장, 장당 ${fmt(summarize(loadLines.map((l) => l.medianMs!)).median)}밀리초(가운데 값).`
+    ? `YOLO 부하: 초당 ${fullSec.length ? Math.round(summarize(fullSec.map((l) => l.frames!)).median) : "?"}장(가운데 값), 관절 돈 장 ${loadLines.reduce((a, l) => a + (l.poses ?? 0), 0)}장, 장당 ${fmt(summarize(loadLines.map((l) => l.medianMs!)).median)}밀리초(가운데 값).`
     : null;
 
   const md = [

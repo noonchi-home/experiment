@@ -11,7 +11,8 @@ import { resolve } from "node:path";
 import { OnnxDetector } from "../../../src/observe/detector";
 import { fixtureJpeg } from "../../../tests/helpers/jpeg";
 
-export interface LoadLine { t: number; frames: number; poses: number; medianMs: number }
+/** partial: 루프가 끝나 1초를 못 채운 마지막 줄 */
+export interface LoadLine { t: number; frames: number; poses: number; medianMs: number; partial?: true }
 export type LoadReport = LoadLine | { ready: true };
 export interface LoopOptions {
   frameMs: number;
@@ -54,6 +55,7 @@ export async function loadLoop(
     const rest = o.frameMs - took;
     if (rest > 0) await o.sleep(rest);
   }
+  if (ms.length) o.report({ t: Math.floor((windowEnd - start) / 1000), frames: ms.length, poses, medianMs: median(ms), partial: true });
 }
 
 async function main(): Promise<void> {

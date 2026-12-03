@@ -43,8 +43,12 @@ describe("graphdb-bench 부하 프로그램", () => {
     const f = fakeLoop(30, 3200, (i) => i % 3 === 0);
     await f.run;
     expect(f.lines[0]).toEqual({ ready: true });
-    const sec = f.lines.slice(1) as { t: number; frames: number; poses: number; medianMs: number }[];
+    const all = f.lines.slice(1) as { t: number; frames: number; poses: number; medianMs: number; partial?: true }[];
+    const sec = all.filter((l) => !l.partial);
     expect(sec.map((l) => l.t)).toEqual([1, 2, 3]);
+    // 끝날 때 1초를 못 채운 장이 있으면 partial 줄 하나가 맨 끝에 나온다
+    expect(all.filter((l) => l.partial)).toHaveLength(1);
+    expect(all.at(-1)!.partial).toBe(true);
     // 100밀리초마다 한 장이라 초당 약 10장, 관절은 3장에 한 번쯤
     expect(sec[0]).toMatchObject({ frames: 10, medianMs: 30 });
     expect(sec[0]!.poses).toBeGreaterThanOrEqual(3);
@@ -106,6 +110,11 @@ describe("graphdb-bench 부하 프로그램", () => {
       const rows = [{ ready: true }, { t: 1, frames: 8, poses: 2, medianMs: 40 }, { t: 2, frames: 10, poses: 3, medianMs: 50 }, { t: 3, frames: 9, poses: 3, medianMs: 60 }];
       writeFileSync(join(dir, "load.jsonl"), rows.map((r) => JSON.stringify(r)).join("\n") + "\n");
       expect(out()).toContain("YOLO 부하: 초당 9장(가운데 값), 관절 돈 장 8장, 장당 50.0밀리초(가운데 값)");
+      // 컨테이너 로그에 섞인 JSON 아닌 줄은 건너뛰고, 마지막 불완전한 초는 초당 장 수에서 빼되 관절 합에는 넣는다
+      const junk = ["npm notice New version available", ...rows.map((r) => JSON.stringify(r)), "npm error signal SIGTERM", JSON.stringify({ t: 4, frames: 1, poses: 1, medianMs: 70, partial: true }), ""];
+      writeFileSync(join(dir, "load.jsonl"), junk.join("\n"));
+      const md2 = out();
+      expect(md2).toContain("YOLO 부하: 초당 9장(가운데 값), 관절 돈 장 9장, 장당 55.0밀리초(가운데 값)");
       expect(existsSync(join(dir, "report.md"))).toBe(true);
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
