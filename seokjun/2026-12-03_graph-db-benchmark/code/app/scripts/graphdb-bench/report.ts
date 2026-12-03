@@ -30,6 +30,10 @@ export interface Meta {
   count: number; warmup: number; n: number;
   /** memGiB: 메모리(2^30바이트 단위로 반올림) */
   machine: { cores: number; mhz: number; memGiB: number; os: string; node: string };
+  /** `docker info`의 CPU 수·메모리·서버 버전. 못 읽으면 null. 옛 파일에는 없다 */
+  docker?: { cpus: number; memBytes: number; serverVersion: string } | null;
+  /** 측정 코드가 컨테이너 안에서 돌았나(/.dockerenv가 있나). 옛 파일에는 없다 */
+  inContainer?: boolean;
   /** Neo4j 메모리 설정 글. Neo4j를 재지 않았으면 null */
   neo4jMemory: string | null;
   /** Neo4j 페이지 캐시 설정(바이트). Neo4j를 재지 않았거나 설정 값을 읽지 못했으면 null */
@@ -244,6 +248,7 @@ export function writeReport(dir: string): void {
     "",
     `조건: ${meta.cond ?? "idle"}. **이상적 조건에서, 1인 가정.** 기록 ${lineInfo} (만든 기록 전체 ${meta.genDays}일 ${meta.lineCount.toLocaleString("en-US")}줄).`,
     `컴퓨터: 논리 코어 ${m.cores}개 ${m.mhz}MHz, 메모리 ${m.memGiB}GiB, ${m.os}, Node ${m.node}. Neo4j 메모리 설정: ${meta.neo4jMemory ?? "Neo4j를 재지 않음"}.`,
+    ...(meta.docker ? [`Docker: CPU ${meta.docker.cpus}개, 메모리 ${(meta.docker.memBytes / 2 ** 30).toFixed(1)}GiB, ${meta.inContainer ? "측정 컨테이너 안에서" : "컨테이너 밖에서"}.`] : []),
     "",
     "이상적 조건(된다고 치는 것):",
     "",

@@ -10,7 +10,7 @@ import type { QName, Row } from "../scripts/graphdb-bench/questions";
 import { pickParams } from "../scripts/graphdb-bench/params";
 import { BUDGET_MS, PING, codeLength, containerMem, evictCacheArgs, parseMemoryStat, sqliteMemContainer, summarize, timePing, timeQuestion, type Sample } from "../scripts/graphdb-bench/measure";
 import { writeReport, type Meta, type Resource, type SameAnswer } from "../scripts/graphdb-bench/report";
-import { runBench, settingBytes } from "../scripts/graphdb-bench/run";
+import { parseDockerInfo, runBench, settingBytes } from "../scripts/graphdb-bench/run";
 import { eventsStore } from "../scripts/graphdb-bench/stores/events";
 import { freshCommands, resetNeo4j } from "../scripts/graphdb-bench/stores/neo4j";
 import type { Store } from "../scripts/graphdb-bench/stores/store";
@@ -242,6 +242,22 @@ describe("graphdb-bench 측정: 시작점, 시간 재기, 보고서", () => {
   it("report title line shows cond", () => {
     const md = rep(reportDir([sample("A", 1)], { cond: "yolo" }));
     expect(md).toContain("조건: yolo");
+  });
+
+  it("docker info parse: NCPU, MemTotal and ServerVersion, broken text gives null", () => {
+    expect(parseDockerInfo('{"NCPU":8,"MemTotal":8164233216,"ServerVersion":"27.0.1"}')).toEqual({ cpus: 8, memBytes: 8164233216, serverVersion: "27.0.1" });
+    expect(parseDockerInfo("not json")).toBeNull();
+    expect(parseDockerInfo('{"NCPU":8}')).toBeNull();
+    expect(parseDockerInfo("")).toBeNull();
+  });
+
+  it("report condition line shows Docker info inside / outside the container, or nothing when unknown", () => {
+    const docker = { cpus: 8, memBytes: 8 * 2 ** 30, serverVersion: "27.0.1" };
+    expect(rep(reportDir([sample("A", 1)], { docker, inContainer: true }))).toContain("Docker: CPU 8개, 메모리 8.0GiB, 측정 컨테이너 안에서");
+    expect(rep(reportDir([sample("A", 1)], { docker, inContainer: false }))).toContain("Docker: CPU 8개, 메모리 8.0GiB, 컨테이너 밖에서");
+    const none = rep(reportDir([sample("A", 1)]));
+    expect(none).not.toContain("Docker:");
+    expect(rep(reportDir([sample("A", 1)], { docker: null, inContainer: false }))).not.toContain("Docker:");
   });
 
   it("settingBytes reads Neo4j memory setting values", () => {

@@ -14,7 +14,7 @@
  *   → 3번 반복(반복마다 다시 열기) 시간 재기(B·G는 깊이별로도) → 메모리.
  * 결과 파일은 report.ts 맨 위 설명에 있다. 기간이 끝날 때마다 파일을 쓰고 보고서를 다시 만든다.
  */
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { execFile } from "node:child_process";
 import { cpus, release, totalmem, type as osType } from "node:os";
 import { join, resolve } from "node:path";
@@ -57,6 +57,21 @@ const execCmd = (cmd: string, args: string[]): Promise<unknown> => promisify(exe
 function memEnv(): { image: string; volume: string; mountAt: string } | null {
   const { GRAPHDB_BENCH_IMAGE: image, GRAPHDB_BENCH_VOLUME: volume, GRAPHDB_BENCH_MOUNT: mountAt } = process.env;
   return image && volume && mountAt ? { image, volume, mountAt } : null;
+}
+
+/** `docker info --format '{{json .}}'` 글 → CPU 수·메모리·서버 버전. 읽지 못하면 null */
+export function parseDockerInfo(text: string): { cpus: number; memBytes: number; serverVersion: string } | null {
+  try {
+    const j = JSON.parse(text) as { NCPU?: unknown; MemTotal?: unknown; ServerVersion?: unknown };
+    if (typeof j.NCPU !== "number" || typeof j.MemTotal !== "number" || typeof j.ServerVersion !== "string") return null;
+    return { cpus: j.NCPU, memBytes: j.MemTotal, serverVersion: j.ServerVersion };
+  } catch { return null; }
+}
+async function readDockerInfo(): Promise<ReturnType<typeof parseDockerInfo>> {
+  try {
+    const { stdout } = await promisify(execFile)("docker", ["info", "--format", "{{json .}}"]);
+    return parseDockerInfo(stdout);
+  } catch { return null; }
 }
 
 const readJson = <T>(f: string): T => JSON.parse(readFileSync(f, "utf8")) as T;
@@ -127,6 +142,8 @@ export async function runBench(o: RunOptions): Promise<void> {
     neo4jMemory: neoMem?.text ?? null,
     neo4jPageCacheBytes: neoMem?.pageCacheBytes ?? null,
     neo4jFresh: !!neo?.fresh,
+    docker: await readDockerInfo(),
+    inContainer: existsSync("/.dockerenv"),
     cond: o.cond ?? "idle",
     qs: QS,
     sets: [],

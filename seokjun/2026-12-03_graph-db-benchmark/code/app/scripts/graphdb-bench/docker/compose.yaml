@@ -1,0 +1,51 @@
+# 측정 꾸러미: bench(측정 코드·SQLite 저장소), neo4j, load(YOLO 부하, 필요할 때만)
+name: graphdb-bench
+
+services:
+  neo4j:
+    image: neo4j:5.26
+    container_name: gb-neo4j
+    environment:
+      NEO4J_AUTH: none
+      NEO4J_server_memory_heap_initial__size: ${NEO4J_HEAP:-2g}
+      NEO4J_server_memory_heap_max__size: ${NEO4J_HEAP:-2g}
+      NEO4J_server_memory_pagecache_size: ${NEO4J_PAGECACHE:-1g}
+    volumes:
+      - gb-neo4j-data:/data
+    stop_grace_period: 120s
+
+  bench:
+    image: graphdb-bench:v2
+    build:
+      context: ../../..
+      dockerfile: scripts/graphdb-bench/docker/Dockerfile
+    container_name: gb-bench
+    command: sleep infinity
+    environment:
+      GRAPHDB_BENCH_NEO4J: bolt://gb-neo4j:7687
+      GRAPHDB_BENCH_NEO4J_CONTAINER: gb-neo4j
+      GRAPHDB_BENCH_IMAGE: graphdb-bench:v2
+      GRAPHDB_BENCH_VOLUME: graphdb-bench_gb-work
+      GRAPHDB_BENCH_MOUNT: /work
+      GRAPHDB_BENCH_LOAD_CONTAINER: gb-load
+    volumes:
+      - gb-work:/work
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      - neo4j
+
+  # 같이 켜지지 않는다: `docker compose create load`로 만들어 두면 측정 코드가 docker start/stop으로 켜고 끈다
+  load:
+    image: graphdb-bench:v2
+    container_name: gb-load
+    profiles: [load]
+    command: npx tsx scripts/graphdb-bench/load/yolo-load.ts
+    environment:
+      BRAIN_YOLO_PATH: /models/yolo26s-seg.onnx
+      BRAIN_POSE_PATH: /models/yolo26n-pose.onnx
+    volumes:
+      - ${GRAPHDB_BENCH_MODELS:?모델 폴더(yolo26s-seg.onnx, yolo26n-pose.onnx가 있는 폴더)를 GRAPHDB_BENCH_MODELS에 적는다}:/models:ro
+
+volumes:
+  gb-neo4j-data:
+  gb-work:
