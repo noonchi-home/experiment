@@ -50,8 +50,8 @@ export interface Meta {
 }
 
 const STORES: StoreName[] = ["events", "graph-sqlite", "neo4j"];
-const QS: QName[] = ["A", "B", "C", "D", "E", "F", "G", "H"];
-const Q_NAME: Record<QName, string> = {
+export const QS: QName[] = ["A", "B", "C", "D", "E", "F", "G", "H"];
+export const Q_NAME: Record<QName, string> = {
   A: "한 칸 찾기", B: "여러 겹 칸", C: "이어진 활동 세기", D: "자리 떠난 시간", E: "놓친 도움", F: "트리거 점검", G: "「왜」 거슬러 찾기", H: "같이 있던 물건",
 };
 const DEPTHS: Partial<Record<QName, number[]>> = { B: [1, 2, 3, 4, 5, 6], G: [2, 3, 4, 5, 6] };
@@ -83,7 +83,7 @@ export function aiResults(file: string): AiResult[] {
 const readJsonl = <T>(f: string): T[] => (existsSync(f) ? readFileSync(f, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as T) : []);
 
 /** 밀리초: 크기에 맞게 자릿수를 줄인다 */
-function fmt(x: number): string {
+export function fmt(x: number): string {
   if (x >= 100) return Math.round(x).toLocaleString("en-US");
   if (x >= 10) return x.toFixed(1);
   if (x >= 1) return x.toFixed(2);
@@ -91,7 +91,22 @@ function fmt(x: number): string {
 }
 const times = (r: number): string => `×${r.toFixed(1)}`;
 /** MiB(2^20바이트) */
-const mib = (b: number): string => (b / 2 ** 20).toFixed(1);
+export const mib = (b: number): string => (b / 2 ** 20).toFixed(1);
+
+/** load.jsonl의 한 줄: 초마다 낸 부하 요약 */
+export interface LoadLine { frames?: number; poses?: number; medianMs?: number; partial?: boolean }
+/**
+ * YOLO 부하 로그 읽기. 컨테이너 로그 그대로라 JSON이 아닌 줄(npm·tsx 안내 등)이 섞일 수 있다: 못 읽는 줄은 건너뛴다.
+ * 파일이 없으면 빈 목록.
+ */
+export function readLoadLines(dir: string): LoadLine[] {
+  const out: LoadLine[] = [];
+  if (!existsSync(join(dir, "load.jsonl"))) return out;
+  for (const l of readFileSync(join(dir, "load.jsonl"), "utf8").split(/\r?\n/)) {
+    try { const j = JSON.parse(l) as LoadLine | null; if (j && typeof j.frames === "number" && typeof j.medianMs === "number") out.push(j); } catch { /* 건너뜀 */ }
+  }
+  return out;
+}
 
 export function writeReport(dir: string): void {
   const samples = readJsonl<Sample>(join(dir, "samples.jsonl"));
@@ -246,12 +261,7 @@ export function writeReport(dir: string): void {
 
   // YOLO 부하 요약: 초당 장 수 가운데 값, 관절 돈 장 수 합, 장당 시간 가운데 값
   // load.jsonl은 컨테이너 로그 그대로라 JSON이 아닌 줄(npm·tsx 안내 등)이 섞일 수 있다: 못 읽는 줄은 건너뛴다
-  const loadLines: { frames?: number; poses?: number; medianMs?: number; partial?: boolean }[] = [];
-  if (existsSync(join(dir, "load.jsonl"))) {
-    for (const l of readFileSync(join(dir, "load.jsonl"), "utf8").split(/\r?\n/)) {
-      try { const j = JSON.parse(l) as (typeof loadLines)[number] | null; if (j && typeof j.frames === "number" && typeof j.medianMs === "number") loadLines.push(j); } catch { /* 건너뜀 */ }
-    }
-  }
+  const loadLines = readLoadLines(dir);
   // 마지막 불완전한 초(partial)는 초당 장 수에서 빼고, 관절 합에는 넣는다
   const fullSec = loadLines.filter((l) => !l.partial);
   const loadInfo = loadLines.length
