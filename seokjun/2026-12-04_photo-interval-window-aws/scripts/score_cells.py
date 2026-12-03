@@ -14,7 +14,7 @@
   사진 단계는 영상이 끝난 뒤 찍은 사진(꼬리)을 빼고 센다.
 최적 고르는 규칙(계획서, 결과 보기 전에 고정)
   0. (없음) 모으는 시간이 사진 AI 답 시간보다 짧은 칸은 표에 «참고» 표시(×)만 하고 후보에서 빼지 않는다(석준 결정 12-04: 예상을 믿지 않고 20칸을 다 잰다).
-  1. 사건 잡음이 (20칸 중) 가장 많은 칸보다 1개 이내, 오경보가 가장 적은 칸보다 2문제 이내로 많고, 그 간격의 버려진 사진이 5% 이하인 칸.
+  1. 사건 잡음이 (20칸 중) 가장 많은 칸보다 1개 이내, 오경보가 가장 적은 칸보다 2문제 이내로 많고, 그 간격에서 시간 초과로 버려진 사진이 5% 이하인 칸(답 모양 깨짐은 간격과 무관해서 뺀다).
   2. 위 후보 중 늦음 중간값이 가장 빠른 칸보다 4초 넘게 느린 칸은 뺀다.
   3. 남은 칸 중 실제 간격이 가장 긴 칸(사진 AI 호출이 가장 적음), 같으면 장수가 가장 작은 칸.
   4. 후보가 없으면 «지금 값(2초, 5장)이 가장 낫다».
@@ -32,7 +32,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 GT = json.loads((Path(__file__).resolve().parents[2] / "docs/experiments/judge-model-size-2026-12-03/gt-spans.json").read_text(encoding="utf-8"))
 CLIPS = ["water", "water2", "sink", "tv", "reenter"]
 TV = lambda s: s.startswith("watching_tv")
-MAX_DROP = 0.05
+MAX_TMO = 0.05  # 시간 초과로 버려진 사진 비율의 한계(사진 AI가 간격을 못 따라가는지). 답 모양 깨짐은 간격과 무관해서 제외(12-04 고침, 계획서 «기준을 바꾼 기록»)
 
 
 def jl(p):
@@ -119,7 +119,7 @@ def photo_stats(iv):
                 elif x["kind"] == "call" and x.get("ok") and int(x["sentAt"]) <= ended_at:
                     vlm.append(x["ms"] / 1000)
     total = sum(res.values())
-    return {"actual": statistics.median(gaps) if gaps else None, "n": total, "res": res, "drop": (total - res.get("ok", 0)) / total if total else None,
+    return {"actual": statistics.median(gaps) if gaps else None, "n": total, "res": res, "drop": (total - res.get("ok", 0)) / total if total else None, "tmo": res.get("timeout", 0) / total if total else None,
             "med": statistics.median(vlm) if vlm else None, "p95": q(vlm, 95), "max": max(vlm) if vlm else None}
 
 
@@ -158,7 +158,7 @@ for iv in ivs:
              "caught": mean([p["caught"] for p in per]), "caught_drink": mean([p["caught_drink"] for p in per]), "events": per[0]["events"], "events_drink": per[0]["events_drink"],
              "false": mean([p["false"] for p in per]), "ok": mean([p["ok"] for p in per]), "nq": per[0]["n"], "fail": mean([p["fail"] for p in per]),
              "ms_med": statistics.median(ms), "ms_p95": q(ms, 95), "lines": mean([mean(p["lines"]) for p in per]),
-             "lat": mean([statistics.median(p["lat"]) if p["lat"] else None for p in per]), "drop": photo[iv]["drop"]}
+             "lat": mean([statistics.median(p["lat"]) if p["lat"] else None for p in per]), "drop": photo[iv]["drop"], "tmo": photo[iv]["tmo"]}
         c["ms_kind"] = "혼자" if alone else "병렬"
         rng = lambda k: f"{min(p[k] for p in per):g}~{max(p[k] for p in per):g}"
         c["caught_rng"], c["false_rng"] = rng("caught"), rng("false")
@@ -166,10 +166,10 @@ for iv in ivs:
         rows.append({"간격 설정(ms)": iv, "실제 간격 중간값(초)": c["actual"], "장수": n, "모으는 시간(초)": win, "참고: 모으는 시간이 사진 AI 답 중간값보다 짧음": "예" if c["dead"] else "",
                      "판 수": c["runs"], f"사건 잡음({c['events']}개 중)": c["caught"], "사건 잡음 판별 범위": c["caught_rng"], f"마시기만({c['events_drink']}개 중)": c["caught_drink"], "오경보": c["false"], "오경보 판별 범위": c["false_rng"],
                      f"맞은 문제({c['nq']}개 중)": c["ok"], "답 실패": c["fail"], "판단 시간 측정": c["ms_kind"], "판단 시간 중간값(초)": c["ms_med"], "판단 시간 95%(초)": c["ms_p95"],
-                     "글 줄 수 평균": c["lines"], "늦음 중간값(초)": c["lat"], "버려진 사진 비율(%)": None if c["drop"] is None else 100 * c["drop"]})
+                     "글 줄 수 평균": c["lines"], "늦음 중간값(초)": c["lat"], "버려진 사진 비율(%)": None if c["drop"] is None else 100 * c["drop"], "시간 초과로 버려진 비율(%)": None if c["tmo"] is None else 100 * c["tmo"]})
 write("칸표", rows)
 write("사진표", [{"간격 설정(ms)": iv, "실제 간격 중간값(초)": p["actual"], "사진 수": p["n"], "반영": p["res"].get("ok", 0),
-                 "버려짐(원인별)": ", ".join(f"{k} {v}" for k, v in sorted(p["res"].items()) if k != "ok") or "없음", "버려진 비율(%)": None if p["drop"] is None else 100 * p["drop"],
+                 "버려짐(원인별)": ", ".join(f"{k} {v}" for k, v in sorted(p["res"].items()) if k != "ok") or "없음", "버려진 비율(%)": None if p["drop"] is None else 100 * p["drop"], "시간 초과 비율(%)": None if p["tmo"] is None else 100 * p["tmo"],
                  "사진 AI 중간값(초)": p["med"], "95%(초)": p["95"] if "95" in p else p["p95"], "최대(초)": p["max"]} for iv, p in photo.items()])
 
 # ── 최적 고르기 ──
@@ -180,7 +180,7 @@ if not live:
     pick, cand = None, []
 else:
     best, minf = max(c["caught"] for c in live), min(c["false"] for c in live)
-    cand = [c for c in live if c["caught"] >= best - 1 and c["false"] <= minf + 2 and (c["drop"] or 0) <= MAX_DROP]
+    cand = [c for c in live if c["caught"] >= best - 1 and c["false"] <= minf + 2 and (c["tmo"] or 0) <= MAX_TMO]
     log.append(f"규칙 1: 사건 잡음 최고 {best:.2f}, 오경보 최저 {minf:.2f} → 후보 {len(cand)}칸")
     if cand:
         fast = min((c["lat"] for c in cand if c["lat"] is not None), default=None)
@@ -193,7 +193,8 @@ name = lambda c: f"간격 {c['actual']:.2f}초(설정 {c['iv']}ms) × {c['n']}�
 lines = ["# 최적 고르기 (" + ("최종: 3판이 다 있는 칸만" if FINAL else "1차: 있는 판의 평균") + ")", ""] + [f"- {x}" for x in log]
 lines += ["", "**결과: " + (name(pick) if pick else "후보 없음 → 지금 값(2초, 5장)이 가장 낫다") + "**", ""]
 if not FINAL:
-    first = sorted([c for c in live if c in cand], key=lambda c: (-c["caught"], c["false"]))[:5]
+    ordered = sorted([c for c in live if (c["tmo"] or 0) <= MAX_TMO], key=lambda c: (-c["caught"], c["false"]))
+    first = ([c for c in ordered if c in cand] + [c for c in ordered if c not in cand])[:5]  # 규칙 1 후보가 5칸보다 적으면 사건 잡음 순서로 채운다(12-04)
     lines += ["2·3번째 판을 풀 후보(사건 잡음이 많은 순서, 최대 5칸):"] + [f"- {name(c)}: 사건 잡음 {c['caught']:.2f}, 오경보 {c['false']:.2f}" for c in first]
     (OUT / "후보.json").write_text(json.dumps([{"iv": c["iv"], "n": c["n"]} for c in first], ensure_ascii=False), encoding="utf-8")
 if pick is not None and pick["ms_kind"] == "혼자" and pick["ms_med"] > 2.0:
