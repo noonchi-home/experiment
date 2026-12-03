@@ -11,7 +11,7 @@ import type { WorldFixture, WorldView } from "../src/contract/world.js";
 import { writeRecords, type Row } from "./keyword-video.js";
 
 /** 가전 신호: 원래 영상 초 [켜짐, 꺼짐)에 TV가 켜져 있다. 그 줄의 시작은 신호가 바뀐 때(촬영 시각)다. 사진 AI가 본 TV 설비는 빼고 신호 설비 하나로 바꾼다. */
-function withTvSignal(r: Required<Row>, [on, off]: [number, number], slow: number): WorldView {
+export function withTvSignal(r: Required<Row>, [on, off]: [number, number], slow: number): WorldView {
   const orig = r.sec / slow;
   const wall = (origSec: number) => r.at - (r.sec - origSec * slow) * 1000; // 느리게 틀어도 영상 초는 실제 초로 흐른다
   const lit = orig >= on && orig < off;
