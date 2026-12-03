@@ -21,6 +21,8 @@ export const SEAT_VACANT = `{${PERSON}}{left_seat}`;
 export const SEAT_OUT_OF_VIEW = `{${PERSON}}{seat_out_of_view}`;
 /** 장소·상태를 모를 때 칸에 쓰는 말. */
 export const UNKNOWN = "unknown";
+/** 실험용(판단 AI 크기 실험): 트윈이 방을 못 정하면 이 정답 방을 쓴다. 방은 트윈이 정하는 것이라 사진 AI에 묻지 않는다. */
+const ROOM = () => process.env.KEYWORD_ROOM?.trim() || null;
 
 /** 물건 상태 줄로 쓰는 면(순서대로). 몸통(속이 비침·불투명)은 판단에 쓰지 않아 뺀다. */
 const OBJECT_STATE_FACETS: readonly Facet[] = ["contents", "open", "screen", "use"];
@@ -64,7 +66,7 @@ export function graphLines(world: WorldView, o: { nowMs: number; lastPersonPlace
   const p = world.person;
   let personPlace: string | null = null;
   if (p.visible) {
-    personPlace = p.room ?? UNKNOWN;
+    personPlace = p.room ?? ROOM() ?? UNKNOWN;
     add(`${node(PERSON)}${node(personPlace)}`, p.since_ms ?? o.nowMs);
     const post = value("person|posture", "person", "posture", p.facts.posture);
     const spot = value("person|place", "person", "place", p.facts.place);
@@ -85,7 +87,7 @@ export function graphLines(world: WorldView, o: { nowMs: number; lastPersonPlace
     if (ob.status === "gone") continue;
     const placeFact = value(`${ob.id}|place`, "object", "place", ob.facts.place);
     const inHand = placeFact?.value === "in_hand" || p.holding.includes(ob.id);
-    const place = ob.room ?? UNKNOWN;
+    const place = ob.room ?? ROOM() ?? UNKNOWN;
     const placeSince = ob.first_seen_ms;
     let stated = false;
     for (const facet of OBJECT_STATE_FACETS) {
@@ -106,7 +108,7 @@ export function graphLines(world: WorldView, o: { nowMs: number; lastPersonPlace
   for (const fx of world.fixtures) {
     for (const facet of OBJECT_STATE_FACETS) {
       const f = value(`${fx.id}|${facet}`, "fixture", facet, fx.facts[facet]);
-      if (f) add(line(fx.id, f.value, fx.room ?? UNKNOWN), f.since);
+      if (f) add(line(fx.id, f.value, fx.room ?? ROOM() ?? UNKNOWN), f.since);
     }
     if (p.visible) relations(fx.facts, "fixture", fx.id, value, add);
   }

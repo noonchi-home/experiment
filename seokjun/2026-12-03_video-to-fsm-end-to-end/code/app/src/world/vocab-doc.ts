@@ -113,6 +113,7 @@ export const STATE_DOC: Record<StateKey, { how?: string; example: string }> = {
   at_tv: { how: "Asked only in keyword mode (VLM_FACTS_ONLY=1) with posture standing.", example: "A person stands in front of the TV holding the remote." },
   drinking_from: { how: "Asked only in keyword mode (VLM_FACTS_ONLY=1). Recorded on the item the person drinks from.", example: "A person drinks from a mug." },
   mouth_on: { how: "Asked only in keyword mode (VLM_FACTS_ONLY=1). Recorded on the item touching the lips that is not something to drink from (a drink container at the lips is drinking_from).", example: "A person bites a sandwich." },
+  eating_from: { how: "Asked only in keyword mode (VLM_FACTS_ONLY=1), numbered photo answers. Recorded on the food the person is eating.", example: "A person bites a sandwich." },
   pouring_into: { how: "Asked only in keyword mode (VLM_FACTS_ONLY=1). Recorded on the vessel that receives the liquid.", example: "A person pours water from a bottle into a cup." },
   rinsing: { how: "Asked only in keyword mode (VLM_FACTS_ONLY=1). Recorded on the item held under running water.", example: "A person rinses a cup under the tap." },
   wiping: { how: "Asked only in keyword mode (VLM_FACTS_ONLY=1). Recorded on the item being wiped.", example: "A person wipes a bowl with a cloth." },

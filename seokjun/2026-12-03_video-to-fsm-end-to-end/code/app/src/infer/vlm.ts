@@ -1,3 +1,4 @@
+import { appendFileSync } from "node:fs";
 // VLM 사진 분석 어댑터(모델 호출 하나에 어댑터 하나). 형식이 틀리면 한 번만 다시 묻는다(maxAttempts, 기본 2).
 // signal이 끊기면 HTTP 요청도 끊고 다시 묻지 않는다(aborted: true). 다시 묻는 요청도 같은 signal·같은 제한 시간 안에서 한다.
 import { estimateCostUsd } from "./cost.js";
@@ -42,16 +43,31 @@ export class VlmClient {
     let cost = 0, model = this.ep.model, attempts = 0;
     while (attempts < max && !o.signal?.aborted) {
       attempts++;
+      const sentAt = Date.now();
       try {
         const r = await this.chat.chat({ messages: [{ role: "user", content }], schema: o.schema, signal: o.signal });
         cost += estimateCostUsd(r.model, r.usage);
         model = r.model;
-        try { return { value: o.parse(r.text), costUsd: cost, model, attempts }; } catch { /* 형식 오류: 다시 묻는다 */ }
+        try {
+          const value = o.parse(r.text);
+          rawLog({ kind: "call", sentAt, ms: Date.now() - sentAt, attempt: attempts, ok: true, images: o.images.length, usage: r.usage, text: r.text });
+          return { value, costUsd: cost, model, attempts };
+        } catch (e) {
+          rawLog({ kind: "call", sentAt, ms: Date.now() - sentAt, attempt: attempts, ok: false, why: String((e as Error).message).slice(0, 1500), images: o.images.length, usage: r.usage, text: r.text });
+          /* 형식 오류: 다시 묻는다 */
+        }
       } catch (e) {
+        rawLog({ kind: "call", sentAt, ms: Date.now() - sentAt, attempt: attempts, ok: false, why: `호출 오류: ${(e as Error).message}`, images: o.images.length });
         return { value: null, costUsd: cost, model, attempts, error: (e as Error).message, ...(o.signal?.aborted ? { aborted: true } : {}) };
       }
     }
     if (o.signal?.aborted) return { value: null, costUsd: cost, model, attempts, error: reasonOf(o.signal), aborted: true };
     return { value: null, costUsd: cost, model, attempts, error: `형식이 ${attempts}번 틀림` };
   }
+}
+
+/** 실험 기록(판단 AI 크기 실험): VLM_RAW_LOG 파일이 있으면 사진 AI 호출·사진 결과를 한 줄씩 남긴다. */
+export function rawLog(row: Record<string, unknown>): void {
+  const path = process.env.VLM_RAW_LOG;
+  if (path) appendFileSync(path, JSON.stringify({ at: Date.now(), ...row }) + "\n");
 }

@@ -179,6 +179,7 @@ export const STATES = {
   // 키워드 실험 모드: 사람 → 물건 관계. 그 물건·가전 사실로 쌓고 {person}{관계}{물건}으로 쓴다. 붙을 물건을 정하지 않고 짧은 설명만 둔다(사용자 「간단한 디스크립션만」, 예시 물건은 넣지 않음).
   drinking_from: { facet: "contact", label: "마심", for: ["object"], hint: "the person is drinking from it", keyword: true },
   mouth_on: { facet: "contact", label: "입에 댐", for: ["object"], hint: "it touches the person's lips and it is not something to drink from", keyword: true },
+  eating_from: { facet: "contact", label: "먹음", for: ["object"], hint: "the person is eating it: the food is at the mouth or being chewed", keyword: true },
   pouring_into: { facet: "contact", label: "따름", for: ["object"], hint: "liquid from a container the person holds flows into it", keyword: true },
   rinsing: { facet: "contact", label: "헹굼", for: ["object"], hint: "the person holds it under running water", keyword: true },
   wiping: { facet: "contact", label: "닦음", for: ["object"], hint: "the person rubs it with a cloth or sponge", keyword: true },
