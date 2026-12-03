@@ -160,9 +160,11 @@ for iv in ivs:
              "ms_med": statistics.median(ms), "ms_p95": q(ms, 95), "lines": mean([mean(p["lines"]) for p in per]),
              "lat": mean([statistics.median(p["lat"]) if p["lat"] else None for p in per]), "drop": photo[iv]["drop"]}
         c["ms_kind"] = "혼자" if alone else "병렬"
+        rng = lambda k: f"{min(p[k] for p in per):g}~{max(p[k] for p in per):g}"
+        c["caught_rng"], c["false_rng"] = rng("caught"), rng("false")
         cells[(iv, n)] = c
         rows.append({"간격 설정(ms)": iv, "실제 간격 중간값(초)": c["actual"], "장수": n, "모으는 시간(초)": win, "참고: 모으는 시간이 사진 AI 답 중간값보다 짧음": "예" if c["dead"] else "",
-                     "판 수": c["runs"], f"사건 잡음({c['events']}개 중)": c["caught"], f"마시기만({c['events_drink']}개 중)": c["caught_drink"], "오경보": c["false"],
+                     "판 수": c["runs"], f"사건 잡음({c['events']}개 중)": c["caught"], "사건 잡음 판별 범위": c["caught_rng"], f"마시기만({c['events_drink']}개 중)": c["caught_drink"], "오경보": c["false"], "오경보 판별 범위": c["false_rng"],
                      f"맞은 문제({c['nq']}개 중)": c["ok"], "답 실패": c["fail"], "판단 시간 측정": c["ms_kind"], "판단 시간 중간값(초)": c["ms_med"], "판단 시간 95%(초)": c["ms_p95"],
                      "글 줄 수 평균": c["lines"], "늦음 중간값(초)": c["lat"], "버려진 사진 비율(%)": None if c["drop"] is None else 100 * c["drop"]})
 write("칸표", rows)
