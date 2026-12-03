@@ -200,7 +200,7 @@ for (const arm of ARM_ORDER) {
   const d = S.describe[arm];
   if (!d) continue;
   md.push(d.stability ? `| ${arm} | ${d.reps} | ${pct(d.stability.all)} | ${pct(d.stability.r12)} | ${d.stability.cells} | ${Object.entries(d.stability.dist).sort().map(([k, v]) => `${k}: ${v}`).join(", ")} |`
-    : `| ${arm} | ${d.reps} | - (1회) | - | - | PR #6 OpenRouter 2회분 참고: O27 89%, O9 74% |`);
+    : `| ${arm} | ${d.reps} | - (1회) | - | - | PR #6 OpenRouter 2회분 참고: O27 89%, O9 72%(정답표 고친 뒤 셈) |`);
 }
 md.push("", "### 형식 깨짐 (회차 합)", "", "| 방식 | JSON 깨짐 | 낱말장 밖 낱말 | 서버가 버릴 관찰 | 해석 실패 | 호출 오류 |", "|---|---|---|---|---|---|");
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);

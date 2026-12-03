@@ -5,7 +5,7 @@
 
 ## 0. 준비 (Mac)
 ```bash
-cd jihoon/2026-12-03_ontology-stability   # 사진 33장은 data/frames에 따로 넣는다(저장소에 없음, PR #6 README 참고)
+cd jihoon/2026-12-03_ontology-vs-freetext-27b-9b   # 사진 33장은 data/frames에 따로 넣는다(저장소에 없음, PR #6 README 참고)
 export PATH=/opt/homebrew/opt/node@22/bin:$PATH
 TSX=~/Desktop/소웨공/오케스트레이션/noonchi-kw/node_modules/.bin/tsx
 export LLM_BASE_URL=http://<서버 주소>:8000/v1                                         # 저장소에 적지 않는다
