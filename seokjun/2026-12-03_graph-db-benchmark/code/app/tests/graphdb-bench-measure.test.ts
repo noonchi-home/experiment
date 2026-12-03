@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { CATALOG } from "../scripts/graphdb-bench/catalog";
@@ -8,7 +8,7 @@ import { simulateYear } from "../scripts/graphdb-bench/life/year";
 import { oracle } from "../scripts/graphdb-bench/oracle";
 import type { QName, Row } from "../scripts/graphdb-bench/questions";
 import { pickParams } from "../scripts/graphdb-bench/params";
-import { BUDGET_MS, PING, codeLength, parseDockerMem, summarize, timePing, timeQuestion, type Sample } from "../scripts/graphdb-bench/measure";
+import { BUDGET_MS, PING, codeLength, containerMem, evictCacheArgs, parseMemoryStat, sqliteMemContainer, summarize, timePing, timeQuestion, type Sample } from "../scripts/graphdb-bench/measure";
 import { writeReport, type Meta, type Resource, type SameAnswer } from "../scripts/graphdb-bench/report";
 import { runBench, settingBytes } from "../scripts/graphdb-bench/run";
 import { eventsStore } from "../scripts/graphdb-bench/stores/events";
@@ -73,10 +73,57 @@ describe("graphdb-bench 측정: 시작점, 시간 재기, 보고서", () => {
     expect(codeLength("// 설명\nMATCH (a)-->(b)\n  RETURN a // 끝", "//")).toEqual({ lines: 2, chars: "MATCH (a)-->(b)".length + "RETURN a".length });
   });
 
-  it("parseDockerMem reads the used part of docker stats memory", () => {
-    expect(parseDockerMem("434.5MiB / 7.604GiB\n")).toBe(Math.round(434.5 * 2 ** 20));
-    expect(parseDockerMem("1.2GiB / 7.604GiB")).toBe(Math.round(1.2 * 2 ** 30));
-    expect(() => parseDockerMem("--")).toThrow();
+  it("parseMemoryStat reads anon and file", () => {
+    expect(parseMemoryStat("anon 1048576\nfile 2097152\nkernel 5\n")).toEqual({ anonBytes: 1048576, fileBytes: 2097152 });
+    expect(() => parseMemoryStat("file 1\n")).toThrow();
+    expect(() => parseMemoryStat("anon 1\n")).toThrow();
+  });
+
+  it("containerMem runs docker exec cat memory.stat", async () => {
+    const calls: string[][] = [];
+    const r = await containerMem("c1", async (_cmd, args) => { calls.push(args); return { stdout: "anon 10\nfile 20\n" }; });
+    expect(calls).toEqual([["exec", "c1", "cat", "/sys/fs/cgroup/memory.stat"]]);
+    expect(r).toEqual({ anonBytes: 10, fileBytes: 20 });
+  });
+
+  it("evictCacheArgs drops the clean cache of one file", () => {
+    expect(evictCacheArgs("/work/x.db")).toEqual(["if=/work/x.db", "iflag=nocache", "count=0"]);
+  });
+
+  describe("sqliteMemContainer", () => {
+    const opts = (file: string | null, mountAt: string) => ({ image: "img", volume: "vol", mountAt, file, jobs: [{ text: "SELECT 1", params: [{}] }] });
+    const fake = (calls: string[][], failCat: boolean) => async (_cmd: string, args: string[]): Promise<unknown> => {
+      calls.push(args);
+      if (args[0] === "logs") return { stdout: "ready\n" };
+      if (args[0] === "exec") { if (failCat) throw new Error("cat 실패"); return { stdout: "anon 5\nfile 6\n" }; }
+      return { stdout: "" };
+    };
+    const nameOf = (calls: string[][]): string => { const run = calls.find((a) => a[0] === "run")!; return run[run.indexOf("--name") + 1]; };
+
+    it("starts a container on the volume, reads memory.stat, removes it and the jobs file", async () => {
+      const dir = mkdtempSync(join(tmpdir(), "graphdb-bench-mem-"));
+      try {
+        const calls: string[][] = [];
+        const r = await sqliteMemContainer(opts("/work/a.db", dir), fake(calls, false));
+        expect(r).toEqual({ anonBytes: 5, fileBytes: 6 });
+        const run = calls.find((a) => a[0] === "run")!;
+        expect(run.slice(0, 3)).toEqual(["run", "-d", "--rm"]);
+        expect(run).toContain(`vol:${dir}`);
+        expect(run).toContain("img");
+        expect(calls).toContainEqual(["rm", "-f", nameOf(calls)]);
+        expect(readdirSync(dir)).toEqual([]); // 질문 목록 임시 파일을 지웠다
+      } finally { rmSync(dir, { recursive: true, force: true }); }
+    });
+
+    it("removes the container even when reading fails", async () => {
+      const dir = mkdtempSync(join(tmpdir(), "graphdb-bench-mem-"));
+      try {
+        const calls: string[][] = [];
+        await expect(sqliteMemContainer(opts(null, dir), fake(calls, true))).rejects.toThrow("cat 실패");
+        expect(calls).toContainEqual(["rm", "-f", nameOf(calls)]);
+        expect(readdirSync(dir)).toEqual([]);
+      } finally { rmSync(dir, { recursive: true, force: true }); }
+    });
   });
 
   it("timeQuestion drops warmup and returns n samples", async () => {
@@ -111,9 +158,9 @@ describe("graphdb-bench 측정: 시작점, 시간 재기, 보고서", () => {
       const same: SameAnswer[] = [3, 12].map((months) => ({ months, days: months === 3 ? 91 : 365, ok: true, stores: ["events"], checked: 1, mismatches: [] }));
       writeFileSync(join(dir, "same-answer.json"), JSON.stringify(same));
       const res: Resource[] = [
-        { store: "events", months: 12, loadMs: 1_500, diskBytes: 10 * 2 ** 20, rssBytes: 60 * 2 ** 20, baseRssBytes: 48 * 2 ** 20 },
-        { store: "neo4j", months: 3, loadMs: 2_000, diskBytes: 32 * 2 ** 20, rssBytes: null, baseRssBytes: null },
-        { store: "neo4j", months: 12, loadMs: 3_000, diskBytes: 128 * 2 ** 20, rssBytes: 900 * 2 ** 20, baseRssBytes: null },
+        { store: "events", months: 12, loadMs: 1_500, diskBytes: 10 * 2 ** 20, mem: { anonBytes: 100 * 2 ** 20, fileBytes: 50 * 2 ** 20 }, baseMem: { anonBytes: 30 * 2 ** 20, fileBytes: 1 * 2 ** 20 } },
+        { store: "neo4j", months: 3, loadMs: 2_000, diskBytes: 32 * 2 ** 20, mem: null, baseMem: null },
+        { store: "neo4j", months: 12, loadMs: 3_000, diskBytes: 128 * 2 ** 20, mem: { anonBytes: 800 * 2 ** 20, fileBytes: 100 * 2 ** 20 }, baseMem: null },
       ];
       writeFileSync(join(dir, "resources.json"), JSON.stringify(res));
       writeFileSync(join(dir, "code-length.json"), "[]");
@@ -130,9 +177,9 @@ describe("graphdb-bench 측정: 시작점, 시간 재기, 보고서", () => {
       expect(md).toContain("| B: 칸 사슬 길이별 가운데 값 (밀리초, 12달), 2→6 몇 배 | 2: 1.00 · 6: 4.00 (×4.0) | — | — |");
       expect(md).toContain("| G: 거슬러 간 판본 수별 가운데 값 (밀리초, 12달), 2→6 몇 배 | 2: 10.0 · 6: 50.0 (×5.0) | — | — |");
       expect(md).toContain("| H: 예산 50밀리초 안에 든 비율 (%, 12달) | 80.0 | — | — |");
-      expect(md).toContain("| 넣는 시간 (초), 디스크 (MiB), 메모리 (MiB), 12달 | 1.5초, 10.0MiB, 60.0MiB (빈 node 48.0 빼면 12.0) | — | 3.0초, 128.0MiB, 900.0MiB |");
+      expect(md).toContain("| 넣는 시간 (초), 디스크 (MiB), 메모리 (MiB), 12달 | 1.5초, 10.0MiB, 프로그램 100.0 · 파일 캐시 50.0 (빈 컨테이너 빼면 70.0 · 49.0) | — | 3.0초, 128.0MiB, 프로그램 800.0 · 파일 캐시 100.0 |");
       // 메모리를 견줄 때의 주의, 기간마다 Neo4j 저장 파일과 페이지 캐시
-      expect(md).toContain("SQLite rss에는 SQLite가 기대는 OS 파일 캐시가 들어 있지 않고, Neo4j 컨테이너 메모리에는 Neo4j가 직접 잡는 페이지 캐시(설정 512.0MiB)가 쓴 만큼 들어 있다.");
+      expect(md).toContain("SQLite는 OS 파일 캐시(파일 캐시 칸)에 기대고, Neo4j는 자기 페이지 캐시(설정 512.0MiB)에 기대며 그것은 프로그램 칸에 들어 있다.");
       expect(md).toContain("- Neo4j 저장 파일 / 페이지 캐시 512.0MiB: 3달 32.0MiB (6%), 12달 128.0MiB (25%).");
       expect(md).toContain("Neo4j는 기간마다 저장 파일과 거래 기록을 지운 빈 저장소에 넣었다.");
       expect(md).toContain("메모리 16GiB,");
@@ -266,11 +313,11 @@ describe("graphdb-bench 측정: 시작점, 시간 재기, 보고서", () => {
       // B는 깊이별로도 잰다(20일 기록에는 1~5겹이 있다)
       expect(samples.some((x) => x.q === "B" && x.depth === 1)).toBe(true);
 
-      const res = JSON.parse(readFileSync(join(out, "resources.json"), "utf8")) as { store: string; diskBytes: number; rssBytes: number | null }[];
+      const res = JSON.parse(readFileSync(join(out, "resources.json"), "utf8")) as { store: string; diskBytes: number; mem: unknown }[];
       expect(res.map((r) => r.store)).toEqual(["events", "graph-sqlite"]);
       for (const r of res) {
         expect(r.diskBytes).toBeGreaterThan(0);
-        expect(r.rssBytes).toBeGreaterThan(0);
+        expect(r.mem).toBeNull(); // 측정 컨테이너 환경변수가 없으면 SQLite 메모리는 null
       }
     }, 300_000);
 

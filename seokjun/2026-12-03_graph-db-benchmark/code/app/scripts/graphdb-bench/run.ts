@@ -8,16 +8,20 @@
  * --days N은 시험용이다: N일 기간 하나만 재고 기간 이름을 months 0으로 적는다.
  * --neo4j-fresh는 기간마다 넣기 전에 Neo4j 컨테이너를 멈추고 neo4j 데이터베이스의 저장 파일과 거래 기록을 지운 뒤 다시 켠다
  *   (stores/neo4j.ts freshCommands. 컨테이너 자료를 지우므로 허락받은 실행에서만 쓴다. 지우는 시간은 넣는 시간에 넣지 않는다).
+ * SQLite 메모리는 GRAPHDB_BENCH_IMAGE·GRAPHDB_BENCH_VOLUME·GRAPHDB_BENCH_MOUNT가 모두 있을 때만 잰다(없으면 null).
+ * Neo4j 컨테이너 이름은 GRAPHDB_BENCH_NEO4J_CONTAINER(없으면 noonchi-neo4j-bench).
  * 기간마다: 기록 자르기 → 저장소마다 (새 저장소로 되돌리기 →) 넣기(넣는 시간, 디스크) → 같은 답 검사(다르면 그 기간은 재지 않는다)
  *   → 3번 반복(반복마다 다시 열기) 시간 재기(B·G는 깊이별로도) → 메모리.
  * 결과 파일은 report.ts 맨 위 설명에 있다. 기간이 끝날 때마다 파일을 쓰고 보고서를 다시 만든다.
  */
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { execFile } from "node:child_process";
 import { cpus, release, totalmem, type as osType } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 import type { Catalog } from "./catalog";
-import { codeLength, dockerMem, sqliteRss, timePing, timeQuestion, usedParams, type Sample } from "./measure";
+import { containerMem, codeLength, evictCacheArgs, sqliteMemContainer, timePing, timeQuestion, usedParams, type Sample } from "./measure";
 import { filled, oracleOf, pickParams } from "./params";
 import { sameAnswer, type Answers, type Params, type QName } from "./questions";
 import type { Line } from "./records";
@@ -47,7 +51,13 @@ export const PERIOD_DAYS: Record<number, number> = { 3: 91, 6: 182, 9: 273, 12: 
 const COUNT = 20;
 const ALL_QS: QName[] = ["A", "B", "C", "D", "E", "F", "G", "H"];
 const DEPTHS: [QName, number[]][] = [["B", [1, 2, 3, 4, 5, 6]], ["G", [2, 3, 4, 5, 6]]];
-const NEO4J_CONTAINER = "noonchi-neo4j-bench";
+const NEO4J_CONTAINER = process.env.GRAPHDB_BENCH_NEO4J_CONTAINER ?? "noonchi-neo4j-bench";
+const execCmd = (cmd: string, args: string[]): Promise<unknown> => promisify(execFile)(cmd, args);
+/** 측정 컨테이너 설정(환경변수 셋 모두 있어야 SQLite 메모리를 잰다) */
+function memEnv(): { image: string; volume: string; mountAt: string } | null {
+  const { GRAPHDB_BENCH_IMAGE: image, GRAPHDB_BENCH_VOLUME: volume, GRAPHDB_BENCH_MOUNT: mountAt } = process.env;
+  return image && volume && mountAt ? { image, volume, mountAt } : null;
+}
 
 const readJson = <T>(f: string): T => JSON.parse(readFileSync(f, "utf8")) as T;
 const log = (msg: string): void => { console.log(`[${new Date().toTimeString().slice(0, 8)}] ${msg}`); };
@@ -156,7 +166,7 @@ export async function runBench(o: RunOptions): Promise<void> {
         if (b.fresh) await b.fresh();
         const { ms } = await b.store.load(cut, catalog);
         const { diskBytes } = await b.store.size();
-        res.push({ store: b.store.name, months, loadMs: ms, diskBytes, rssBytes: null, baseRssBytes: null });
+        res.push({ store: b.store.name, months, loadMs: ms, diskBytes, mem: null, baseMem: null });
         log(`  ${b.store.name} 넣기 ${(ms / 1000).toFixed(1)}초, 디스크 ${(diskBytes / 2 ** 20).toFixed(1)}MiB`);
       }
 
@@ -179,6 +189,7 @@ export async function runBench(o: RunOptions): Promise<void> {
       if (mismatches.length) { flush(); continue; }
 
       // 시간: 저장소마다 3번, 반복마다 다시 연다
+      let emptyMem: { anonBytes: number; fileBytes: number } | null = null;
       for (const [bi, b] of o.benches.entries()) {
         for (const trial of [1, 2, 3] as const) {
           await b.store.reopen();
@@ -198,15 +209,19 @@ export async function runBench(o: RunOptions): Promise<void> {
         // 메모리: 시간을 잰 뒤
         const row = res.find((x) => x.store === b.store.name && x.months === months)!;
         if (b.file) {
+          const env = memEnv();
+          if (!env) continue; // 측정 컨테이너 설정이 없으면 SQLite 메모리는 null(보고서 「—」)
           const jobs = usable.filter((x) => x.depth === null).map(({ q, ps }) => {
             const text = b.store.queryText(q);
             return { text, params: ps.map((p) => usedParams(text, p)) };
           });
-          const m = await sqliteRss(b.file, jobs);
-          row.rssBytes = m.rssBytes;
-          row.baseRssBytes = m.baseBytes;
+          // 그 파일의 깨끗한 OS 캐시를 버려, 질문을 돌며 읽은 만큼만 파일 캐시로 잡히게 한다
+          await execCmd("dd", evictCacheArgs(b.file));
+          row.mem = await sqliteMemContainer({ ...env, file: b.file, jobs });
+          emptyMem ??= await sqliteMemContainer({ ...env, file: null, jobs: [] }); // 빈 컨테이너는 기간마다 한 번만
+          row.baseMem = emptyMem;
         } else if (b.container) {
-          row.rssBytes = await dockerMem(b.container);
+          try { row.mem = await containerMem(b.container); } catch (e) { log(`  ${b.store.name} 컨테이너 메모리를 읽지 못했다(null로 둔다): ${String(e)}`); }
         }
       }
       flush();

@@ -17,8 +17,8 @@ import { BUDGET_MS, summarize, type Sample } from "./measure";
 export interface Mismatch { store: StoreName; q: QName; depth: number | null; params: unknown; want: unknown; got: unknown }
 /** 기간 하나의 같은 답 검사. months 0은 시험용 일 수(--days) 기간이다 */
 export interface SameAnswer { months: number; days: number; ok: boolean; stores: StoreName[]; checked: number; mismatches: Mismatch[] }
-/** rssBytes·baseRssBytes는 시간을 잰 기간에만 있다. baseRssBytes는 SQLite 메모리 프로세스가 파일을 열기 전의 rss */
-export interface Resource { store: StoreName; months: number; loadMs: number; diskBytes: number; rssBytes: number | null; baseRssBytes: number | null }
+/** mem·baseMem은 시간을 잰 기간에만 있다. anon = 프로그램 메모리, file = 파일 캐시. baseMem은 아무것도 열지 않은 같은 이미지 컨테이너(SQLite만) */
+export interface Resource { store: StoreName; months: number; loadMs: number; diskBytes: number; mem: { anonBytes: number; fileBytes: number } | null; baseMem: { anonBytes: number; fileBytes: number } | null }
 export interface CodeLen { store: StoreName; q: QName; lines: number; chars: number }
 export interface AiResult { store: StoreName; q: QName; correct: number; tries: number }
 export interface Meta {
@@ -204,10 +204,10 @@ export function writeReport(dir: string): void {
   row(`넣는 시간 (초), 디스크 (MiB), 메모리 (MiB), ${label(resAt)}`, (s) => {
     const r = res.find((x) => x.store === s && x.months === resAt);
     if (!r) return "—";
-    // SQLite 메모리에는 빈 node 프로세스의 rss가 들어 있다: 뺀 값을 괄호에 같이 적는다
-    const mem = r.rssBytes === null ? "—"
-      : r.baseRssBytes === null ? `${mib(r.rssBytes)}MiB`
-      : `${mib(r.rssBytes)}MiB (빈 node ${mib(r.baseRssBytes)} 빼면 ${mib(r.rssBytes - r.baseRssBytes)})`;
+    // SQLite 메모리에는 빈 컨테이너의 몫이 들어 있다: 뺀 값을 괄호에 같이 적는다
+    const mem = r.mem === null ? "—"
+      : `프로그램 ${mib(r.mem.anonBytes)} · 파일 캐시 ${mib(r.mem.fileBytes)}`
+        + (r.baseMem === null ? "" : ` (빈 컨테이너 빼면 ${mib(r.mem.anonBytes - r.baseMem.anonBytes)} · ${mib(r.mem.fileBytes - r.baseMem.fileBytes)})`);
     return `${(r.loadMs / 1000).toFixed(1)}초, ${mib(r.diskBytes)}MiB, ${mem}`;
   });
 
@@ -220,8 +220,8 @@ export function writeReport(dir: string): void {
     "- 시간은 로봇 쪽에서 묻고 답을 받기까지다. 「3번」은 3번 각각의 가운데 값 중 가장 빠른 값~가장 느린 값, 「안쪽」은 Neo4j가 스스로 알려 주는 계산 시간의 가운데 값이다.",
     "- 3→12달 몇 배 = 12달 가운데 값 ÷ 3달 가운데 값. 2→6 몇 배 = 깊이 6 가운데 값 ÷ 깊이 2 가운데 값. 예산 안 비율 = 잰 값 중 예산 이하의 비율(3번을 합침).",
     `- 디스크: 체크포인트 뒤에 잰다. SQLite는 넣기 끝(넣는 시간 안)에 체크포인트한 DB 파일(-wal은 0바이트), Neo4j는 넣은 뒤 컨테이너를 다시 켜(정상 종료 때 체크포인트, 넣는 시간 밖) 잰 데이터베이스 저장 파일(거래 기록 제외). ${meta.neo4jFresh ? "Neo4j는 기간마다 저장 파일과 거래 기록을 지운 빈 저장소에 넣었다." : "Neo4j는 기간마다 빈 저장소로 되돌리지 않았다(--neo4j-fresh 없음): 지운 앞 자료만큼 저장 파일이 남아 있을 수 있다."}`,
-    "- 메모리: SQLite는 그 저장소 파일만 연 별도 프로세스에서 질문마다 시작점을 한 번씩 돌린 뒤의 rss(파일을 열기 전 빈 node 프로세스의 rss가 들어 있어, 그것을 뺀 값을 괄호에 적는다), Neo4j는 `docker stats --no-stream`의 컨테이너 메모리. MiB = 2^20바이트.",
-    `- 메모리를 견줄 때: SQLite rss에는 SQLite가 기대는 OS 파일 캐시가 들어 있지 않고, Neo4j 컨테이너 메모리에는 Neo4j가 직접 잡는 페이지 캐시(설정 ${meta.neo4jPageCacheBytes === null ? "모름" : `${mib(meta.neo4jPageCacheBytes)}MiB`})가 쓴 만큼 들어 있다.`,
+    "- 메모리: 세 저장소 모두 컨테이너의 cgroup `memory.stat`로 잰다. 「프로그램」은 anon(프로그램이 잡은 메모리), 「파일 캐시」는 file(OS가 파일을 읽어 둔 캐시). SQLite는 그 저장소 파일만 연 새 컨테이너에서 질문마다 시작점을 한 번씩 돌린 뒤 재고(그 전에 그 파일의 OS 캐시를 버린다), 아무것도 열지 않은 같은 이미지 컨테이너의 값을 뺀 것을 괄호에 적는다. Neo4j는 Neo4j 컨테이너를 그대로 잰다. MiB = 2^20바이트.",
+    `- 메모리를 견줄 때: SQLite는 OS 파일 캐시(파일 캐시 칸)에 기대고, Neo4j는 자기 페이지 캐시(설정 ${meta.neo4jPageCacheBytes === null ? "모름" : `${mib(meta.neo4jPageCacheBytes)}MiB`})에 기대며 그것은 프로그램 칸에 들어 있다.`,
     "- 질문 코드 길이: 설명을 지우고 앞뒤 빈칸을 자르고 빈칸 여러 개를 하나로 줄인 뒤, 빈 줄이 아닌 줄 수와 글자 수.",
   ];
   // 기간마다 Neo4j 저장 파일이 페이지 캐시에 다 들어가는가

@@ -2,11 +2,13 @@
  * 시간 재기(설계 7.2절)와 자원 재기.
  * - 같은 질문을 시작점을 돌려 가며 던진다. 처음 warmup번은 버리고 다음 n번을 잰다.
  * - 잰 시간은 로봇 쪽에서 묻고 답(toAnswer까지)을 받기까지다. Neo4j는 스스로 알려 주는 안쪽 시간도 따로 적는다.
- * - 메모리: SQLite는 그 저장소 파일만 연 별도 프로세스의 rss, Neo4j는 `docker stats --no-stream`.
+ * - 메모리: 세 저장소 모두 컨테이너의 cgroup memory.stat(anon = 프로그램 메모리, file = 파일 캐시). SQLite는 파일만 연 측정 컨테이너를 따로 띄워 잰다.
  */
-import { execFile, spawn } from "node:child_process";
+import { execFile } from "node:child_process";
+import { rmSync, writeFileSync } from "node:fs";
 import { promisify } from "node:util";
 import { DAY_QUESTIONS, type Params, type QName } from "./questions";
+import type { Exec } from "./stores/neo4j";
 import { ask, paramsOf, type Store, type StoreName } from "./stores/store";
 
 /** q가 "ping"인 줄은 빈 질문(왕복 비용만) 잰 값이다 */
@@ -79,52 +81,67 @@ export function usedParams(text: string, p: object): Record<string, unknown> {
   return Object.fromEntries(Object.entries(paramsOf(p)).filter(([k]) => new RegExp(`\\$${k}\\b`).test(text)));
 }
 
-/** 메모리 재는 별도 프로세스: 표준 입력으로 {file, jobs}를 받아, 파일을 읽기 전용으로 열고 질문마다 시작점을 한 번씩 돌린 뒤 rss를 낸다 */
+/** cgroup v2 memory.stat에서 anon(프로그램이 잡은 것)과 file(파일 캐시)의 바이트 */
+export interface MemStat { anonBytes: number; fileBytes: number }
+
+export function parseMemoryStat(text: string): MemStat {
+  const get = (key: string): number => {
+    const m = new RegExp(`^${key} (\\d+)$`, "m").exec(text);
+    if (!m) throw new Error(`memory.stat에 ${key} 줄이 없다`);
+    return Number(m[1]);
+  };
+  return { anonBytes: get("anon"), fileBytes: get("file") };
+}
+
+/** 명령 하나를 돌려 표준 출력을 받는다(시험에서 바꿔 끼운다) */
+const dockerExec: Exec = (cmd, args) => promisify(execFile)(cmd, args);
+const stdoutOf = (r: unknown): string => String((r as { stdout?: unknown } | undefined)?.stdout ?? "");
+
+/** 컨테이너의 메모리: 컨테이너 안에서 cgroup memory.stat을 읽는다 */
+export async function containerMem(container: string, exec: Exec = dockerExec): Promise<MemStat> {
+  return parseMemoryStat(stdoutOf(await exec("docker", ["exec", container, "cat", "/sys/fs/cgroup/memory.stat"])));
+}
+
+/** `dd`에 주는 인자: 그 파일의 깨끗한 OS 파일 캐시를 버린다 */
+export const evictCacheArgs = (file: string): string[] => ["if=" + file, "iflag=nocache", "count=0"];
+
+/**
+ * 메모리 재는 컨테이너 안에서 도는 글: 질문 목록 파일({file, jobs})을 읽고, file이 있으면 읽기 전용으로 열어
+ * 질문마다 시작점을 한 번씩 돌린 뒤(file이 null이면 아무것도 열지 않고) `ready`를 찍고 기다린다.
+ */
 const MEM_CHILD = `
 const { DatabaseSync } = require("node:sqlite");
-let input = "";
-process.stdin.setEncoding("utf8").on("data", (d) => { input += d; }).on("end", () => {
-  const { file, jobs } = JSON.parse(input);
-  input = "";
-  const base = process.memoryUsage().rss;
+const { file, jobs } = JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8"));
+if (file) {
   const db = new DatabaseSync(file, { readOnly: true });
   for (const { text, params } of jobs) { const st = db.prepare(text); for (const p of params) st.all(p); }
-  process.stdout.write(JSON.stringify({ base, rss: process.memoryUsage().rss }));
-  db.close();
-});`;
-
-/** SQLite 저장소 메모리: rssBytes는 질문을 돈 뒤, baseBytes는 파일을 열기 전(빈 node 프로세스) */
-export function sqliteRss(file: string, jobs: { text: string; params: Record<string, unknown>[] }[]): Promise<{ rssBytes: number; baseBytes: number }> {
-  return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, ["--no-warnings", "-e", MEM_CHILD], { stdio: ["pipe", "pipe", "pipe"] });
-    let out = "", err = "";
-    child.stdout.setEncoding("utf8").on("data", (d: string) => { out += d; });
-    child.stderr.setEncoding("utf8").on("data", (d: string) => { err += d; });
-    child.on("error", reject);
-    child.on("close", (code) => {
-      if (code !== 0) return reject(new Error(err || `메모리 재는 프로세스가 ${code}로 끝났다`));
-      try {
-        const { base, rss } = JSON.parse(out) as { base: number; rss: number };
-        resolve({ rssBytes: rss, baseBytes: base });
-      } catch (e) {
-        reject(new Error(`메모리 재는 프로세스의 출력을 읽지 못했다: ${String(e)} / ${out.slice(0, 200)}`));
-      }
-    });
-    child.stdin.end(JSON.stringify({ file, jobs }));
-  });
 }
+console.log("ready");
+setInterval(() => {}, 1 << 30);`;
 
-const UNITS: Record<string, number> = { B: 1, KIB: 2 ** 10, MIB: 2 ** 20, GIB: 2 ** 30, TIB: 2 ** 40, KB: 1e3, MB: 1e6, GB: 1e9 };
-/** 「434.5MiB / 7.604GiB」 → 앞 값의 바이트 */
-export function parseDockerMem(s: string): number {
-  const m = /^\s*([\d.]+)\s*([A-Za-z]+)/.exec(s);
-  const unit = m && UNITS[m[2].toUpperCase()];
-  if (!m || !unit) throw new Error(`docker stats 메모리 값을 읽지 못했다: ${s}`);
-  return Math.round(Number(m[1]) * unit);
-}
+const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
-/** Neo4j 컨테이너 메모리(`docker stats --no-stream`) */
-export async function dockerMem(container: string): Promise<number> {
-  const { stdout } = await promisify(execFile)("docker", ["stats", "--no-stream", "--format", "{{.MemUsage}}", container]);
-  return parseDockerMem(stdout);
+/**
+ * SQLite 저장소 메모리: 측정 이미지로 새 컨테이너를 띄워(실행 폴더가 든 볼륨을 같은 경로에 붙인다) 파일을 열고 질문을 돈 뒤
+ * 컨테이너 메모리를 읽는다. file이 null이면 아무것도 열지 않은 빈 컨테이너다. 질문 목록은 볼륨 안 임시 파일로 넘기고 끝나면 지운다.
+ */
+export async function sqliteMemContainer(
+  o: { image: string; volume: string; mountAt: string; file: string | null; jobs: { text: string; params: Record<string, unknown>[] }[] },
+  exec: Exec = dockerExec,
+): Promise<MemStat> {
+  const name = `noonchi-mem-${process.pid}-${Date.now()}`;
+  const jobsFile = `${o.mountAt}/.mem-jobs-${name}.json`;
+  writeFileSync(jobsFile, JSON.stringify({ file: o.file, jobs: o.jobs }));
+  try {
+    await exec("docker", ["run", "-d", "--rm", "--name", name, "-v", `${o.volume}:${o.mountAt}`, o.image, "node", "--no-warnings", "-e", MEM_CHILD, jobsFile]);
+    const deadline = Date.now() + 60_000;
+    while (!stdoutOf(await exec("docker", ["logs", name])).includes("ready")) {
+      if (Date.now() > deadline) throw new Error("메모리 재는 컨테이너가 60초 안에 준비되지 않았다");
+      await sleep(500);
+    }
+    return await containerMem(name, exec);
+  } finally {
+    try { await exec("docker", ["rm", "-f", name]); } catch (e) { console.error("메모리 재는 컨테이너를 지우지 못했다:", e); }
+    rmSync(jobsFile, { force: true });
+  }
 }
