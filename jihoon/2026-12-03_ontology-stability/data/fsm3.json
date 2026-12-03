@@ -1,0 +1,24 @@
+{
+  "_source": "noonchi docs/experiments/keyword-video-2026-12-01/answer-days.md 정답 FSM 3(4일차 = 물 마시기 2는 FSM 3 그대로). 타이머 초는 docs/experiments/keyword-video-2026-12-02/plan-lang-compare.md(FSM 2 T=30초, TV U=30초). 처음 상태 idle의 화살표(drinking started → drinking ongoing, tv on → watching_tv ongoing)는 fsm 형식상 상태 목록에 둘 수 없어 runner의 상태 맞춤으로 들어간다.",
+  "states": [
+    { "id": "drinking ongoing", "timerSec": 30, "next": [
+      { "on": ["left seat"], "action": "Start_Timer", "to": "drinking ongoing" },
+      { "on": ["sat down", "person appeared"], "action": "Stop_Timer", "to": "drinking ongoing" },
+      { "on": ["put cup in sink"], "to": "drinking done" },
+      { "on": ["Timeout"], "action": "clear cup", "to": "drinking done" }
+    ] },
+    { "id": "drinking done", "next": [
+      { "on": ["drinking started"], "to": "drinking ongoing" },
+      { "on": ["tv on"], "to": "watching_tv ongoing" }
+    ] },
+    { "id": "watching_tv ongoing", "timerSec": 30, "next": [
+      { "on": ["left seat"], "action": "Start_Timer", "to": "watching_tv ongoing" },
+      { "on": ["sat down"], "action": "Stop_Timer", "to": "watching_tv ongoing" },
+      { "on": ["tv off"], "to": "watching_tv done" },
+      { "on": ["Timeout"], "action": "turn off tv", "to": "watching_tv done" }
+    ] },
+    { "id": "watching_tv done", "next": [
+      { "on": ["tv on"], "to": "watching_tv ongoing" }
+    ] }
+  ]
+}
