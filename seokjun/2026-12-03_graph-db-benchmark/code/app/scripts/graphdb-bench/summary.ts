@@ -113,6 +113,7 @@ export function buildSummary(runs: RunRef[]): string {
   if (!sweepRuns.length) out.push(`- ${NOT_MEASURED}`);
   else {
     const base = sweepRuns[0].run!;
+    out.push(`- 기준: ${sweepRuns[0].name}`, "");
     out.push(...table(["설정 (힙-페이지 캐시)", ...QS], sweep.map(({ name, run }) => [name, ...QS.map((q) => {
       if (!run) return NOT_MEASURED;
       const m = median(values(run, "neo4j", q)), b = median(values(base, "neo4j", q));

@@ -26,17 +26,17 @@ in_bench() { "${COMPOSE[@]}" exec -T bench "$@"; }
 # 이름의 실행 폴더를 고른다: 색인에 이미 있으면 그것, 없으면 새로 정해 적는다
 run_dir() {
   local name=$1 found
-  found=$(in_bench sh -c "touch $INDEX; grep '^$name=' $INDEX | tail -1 | cut -d= -f2-" || true)
+  found=$(in_bench sh -c "touch $INDEX; grep '^$name=' $INDEX | tail -1 | cut -d= -f2- || true") || return 1
   if [ -z "$found" ]; then
     found="/work/runs/$(date +%Y-%m-%d_%H%M)-v2-$name"
-    in_bench sh -c "mkdir -p /work/runs && echo '$name=$found' >> $INDEX"
+    in_bench sh -c "mkdir -p /work/runs && echo '$name=$found' >> $INDEX" || return 1
   fi
   echo "$found"
 }
 # 이번에 새로 돌리는 단계는 새 폴더를 쓴다(앞 줄을 지우고 다시 정한다)
 fresh_dir() {
   local name=$1
-  in_bench sh -c "mkdir -p /work/runs && touch $INDEX && grep -v '^$name=' $INDEX > $INDEX.tmp || true; mv $INDEX.tmp $INDEX"
+  in_bench sh -c "mkdir -p /work/runs && touch $INDEX && { grep -v '^$name=' $INDEX > $INDEX.tmp || true; } && mv $INDEX.tmp $INDEX" || return 1
   run_dir "$name"
 }
 
@@ -58,41 +58,47 @@ step_gen() {
 }
 
 step_seed1() {
-  local d; d=$(fresh_dir seed1)
+  local d; d=$(fresh_dir seed1) || exit 1
   "${BENCH[@]}/run.ts" --gen "$GEN/seed1" --out "$d" --months 3,6,9,12 --neo4j-fresh --cond idle
 }
 
 step_explain() {
-  local d; d=$(run_dir seed1)
+  local d; d=$(run_dir seed1) || exit 1
   "${BENCH[@]}/explain.ts" --gen "$GEN/seed1" --out "$d" --months 12
 }
 
 step_seed2() {
-  local d; d=$(fresh_dir seed2)
+  local d; d=$(fresh_dir seed2) || exit 1
   "${BENCH[@]}/run.ts" --gen "$GEN/seed2" --out "$d" --months 12 --neo4j-fresh --cond idle
 }
 
 step_seed3() {
-  local d; d=$(fresh_dir seed3)
+  local d; d=$(fresh_dir seed3) || exit 1
   "${BENCH[@]}/run.ts" --gen "$GEN/seed3" --out "$d" --months 12 --neo4j-fresh --cond idle
 }
 
 step_yolo() {
-  local d; d=$(fresh_dir yolo)
+  local d; d=$(fresh_dir yolo) || exit 1
   "${BENCH[@]}/run.ts" --gen "$GEN/seed1" --out "$d" --months 12 --neo4j-fresh --load --qs A,B,H
 }
 
 step_sweep() {
+  # 도중에 실패해도 Neo4j를 본 설정(힙 2g, 페이지 캐시 1g)으로 되돌리고, 실패는 그대로 알린다
+  local status=0
+  ( sweep_loop ) || status=$?
+  neo4j_up 2g 1g
+  return "$status"
+}
+
+sweep_loop() {
   local cfg heap pc name d
   for cfg in "${SWEEP[@]}"; do
     read -r heap pc <<<"$cfg"
     name="neo4j-$heap-$pc"
-    neo4j_up "$heap" "$pc"
-    d=$(fresh_dir "$name")
-    "${BENCH[@]}/run.ts" --gen "$GEN/seed1" --out "$d" --stores neo4j --months 12 --neo4j-fresh --cond "$name"
+    neo4j_up "$heap" "$pc" || exit 1
+    d=$(fresh_dir "$name") || exit 1
+    "${BENCH[@]}/run.ts" --gen "$GEN/seed1" --out "$d" --stores neo4j --months 12 --neo4j-fresh --cond "$name" || exit 1
   done
-  # 본 설정(힙 2g, 페이지 캐시 1g)으로 되돌린다
-  neo4j_up 2g 1g
 }
 
 # 색인의 이름=폴더 줄들
@@ -106,11 +112,12 @@ step_summary() {
 
 step_copy() {
   mkdir -p runs/graphdb
-  local line folder
+  local line folder lines
+  lines=$(index_lines | tr -d '\015') || return 1
   while IFS= read -r line; do
     folder=${line#*=}
     docker cp "gb-bench:$folder" runs/graphdb/
-  done < <(index_lines | tr -d '\r')
+  done <<<"$lines"
   docker cp gb-bench:/work/runs/v2-summary.md runs/graphdb/ 2>/dev/null || true
   docker cp gb-bench:/work/runs/v2-index.txt runs/graphdb/
 }

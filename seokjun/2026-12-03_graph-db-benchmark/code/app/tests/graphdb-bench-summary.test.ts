@@ -45,12 +45,13 @@ describe("graphdb-bench 종합 보고서", () => {
   const yolo = fakeRun("yolo", { events: all(10, 20, 30), "graph-sqlite": all(10, 20, 30), neo4j: all(40, 50, 60, 2) }, { cond: "yolo", load: true });
   const sweep = ["neo4j-2g-1g", "neo4j-1g-512m", "neo4j-512m-256m"].map((n, i) => fakeRun(n, { neo4j: all(4 * (i + 1), 5, 6, 1) }, { neoMem: 300 - i * 50 }));
   const md = buildSummary([seed1, seed2, seed3, yolo, ...sweep]);
+  const sec = (title: string): string => md.split("\n## ").find((x) => x.startsWith(title)) ?? "";
 
   it("seed table shows A's three values and the spread", () => {
     expect(md).toMatch(/A[^\n]*\b1\.00\b[^\n]*\b1\.50\b[^\n]*\b3\.00\b[^\n]*×3\.0/);
   });
   it("idle-vs-yolo table has only A, B, H", () => {
-    const section = md.split("## ")[4];
+    const section = sec("4.");
     expect(section).toMatch(/YOLO/);
     expect(section).toMatch(/\| A /);
     expect(section).toMatch(/\| H /);
@@ -58,7 +59,7 @@ describe("graphdb-bench 종합 보고서", () => {
     expect(section).toMatch(/초당 8장/);
   });
   it("sweep table gives multiples against the first setting", () => {
-    const section = md.split("## ")[5];
+    const section = sec("5.");
     expect(section).toMatch(/neo4j-512m-256m[^\n]*×3\.0/);
     expect(section).toMatch(/neo4j-2g-1g[^\n]*×1\.0/);
   });
@@ -68,7 +69,7 @@ describe("graphdb-bench 종합 보고서", () => {
     expect(buildSummary([])).toMatch(/재지 않음/);
   });
   it("memory table is in the same ruler", () => {
-    const section = md.split("## ")[6];
+    const section = sec("6.");
     expect(section).toMatch(/MiB/);
     expect(section).toMatch(/neo4j-512m-256m/);
   });

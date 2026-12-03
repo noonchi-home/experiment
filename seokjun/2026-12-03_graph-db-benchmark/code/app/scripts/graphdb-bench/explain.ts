@@ -28,7 +28,7 @@ const num = (v: unknown): number => (neo4j.isInt(v) ? v.toNumber() : Number(v ??
 
 /** Neo4j 실행 계획 나무를 들여쓴 표 줄로 펼친다 */
 function profileRows(p: ProfiledPlan, depth = 0): string[] {
-  const rows = [`| ${"· ".repeat(depth)}${p.operatorType} | ${num(p.arguments.Rows ?? p.arguments.rows)} | ${num(p.dbHits)} |`];
+  const rows = [`| ${"· ".repeat(depth)}${p.operatorType} | ${num(p.rows ?? p.arguments.Rows)} | ${num(p.dbHits ?? p.arguments.DbHits)} |`];
   for (const c of p.children) rows.push(...profileRows(c, depth + 1));
   return rows;
 }
