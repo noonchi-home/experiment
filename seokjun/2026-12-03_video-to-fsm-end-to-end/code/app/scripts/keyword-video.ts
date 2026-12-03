@@ -69,7 +69,7 @@ async function main(): Promise<number> {
       ...(process.env.VLM_FRAME_MS ? { VLM_FRAME_MS: process.env.VLM_FRAME_MS } : {}),
       ...(process.env.VLM_WINDOW_FRAMES ? { VLM_WINDOW_FRAMES: process.env.VLM_WINDOW_FRAMES } : {}),
       // 실험: 사진을 버리지 않게 상한·제한 시간을 셸에서 넘긴다(2026-12-03 사용자 결정 「버려지는 건 없어」)
-      ...Object.fromEntries(["VLM_MAX_INFLIGHT", "VLM_TIMEOUT_MS", "DETECT_QUEUE_MAX", "ENGINE_FRAME_MS", "BRAIN_YOLO_THREADS", "BRAIN_YOLO_PROVIDER"].filter((k) => process.env[k]).map((k) => [k, process.env[k]])),
+      ...Object.fromEntries(["VLM_MAX_INFLIGHT", "VLM_MAX_ATTEMPTS", "VLM_TIMEOUT_MS", "DETECT_QUEUE_MAX", "ENGINE_FRAME_MS", "BRAIN_YOLO_THREADS", "BRAIN_YOLO_PROVIDER"].filter((k) => process.env[k]).map((k) => [k, process.env[k]])),
     },
     log: (line) => { logs.push(line); if (logs.length > 300) logs.shift(); },
     openBus: async (env, o) => (bus = await openBus(env, o)),

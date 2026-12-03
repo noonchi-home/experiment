@@ -39,7 +39,7 @@ export class VlmClient {
       if (caption) content.push({ type: "text", text: caption });
       content.push({ type: "image_url", image_url: { url: `data:image/jpeg;base64,${img.toString("base64")}`, detail: "high" } });
     });
-    const max = Math.max(1, Math.min(2, o.maxAttempts ?? 2));
+    const max = Math.max(1, Math.min(2, o.maxAttempts ?? (Number(process.env.VLM_MAX_ATTEMPTS) || 2)));
     let cost = 0, model = this.ep.model, attempts = 0;
     while (attempts < max && !o.signal?.aborted) {
       attempts++;
