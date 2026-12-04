@@ -1,6 +1,6 @@
 # How often should the robot take photos, and how many should the judge read? (2026-12-04)
 
-**Report: [report.pdf](report.pdf)** (5 pages, LaTeX source `report.tex`) · Follows the [judge-size study](../2026-12-03_judge-model-size-aws/) and the [photo-model study](../2026-12-04_photo-ai-size-aws/)
+**Report: [report.pdf](report.pdf)** (6 pages, LaTeX source `report.tex`) · Follows the [judge-size study](../2026-12-03_judge-model-size-aws/) and the [photo-model study](../2026-12-04_photo-ai-size-aws/)
 
 The robot takes a photo every *T* seconds; a photo model turns each photo into keywords; code writes the keywords of the last *N* photos into a judgment text; the judge reads that text every 2 s. Today *T* = 2 s and *N* = 5. With Qwen3.5-35B-A3B (FP8) as both photo model and judge on one L40S GPU, we tried 4 intervals × 5 numbers of photos (20 cells) on five home videos at original speed.
 
@@ -51,6 +51,19 @@ The robot takes a photo every *T* seconds; a photo model turns each photo into k
 
 Cost = hours × $2.7565 per hour (AWS on-demand price list for `g6e.2xlarge`, Seoul, checked 2026-12-04). It is an estimate, not read from the bill, and leaves out disk and data transfer. The server had been on for 10.9 h since its launch (about $30); the rest was setup and idle time between the three studies.
 
+## Follow-up: whitespace-free photo answers (4 December, UTC)
+
+The model server was restarted with whitespace forbidden in JSON answers (`--structured-outputs-config '{"backend":"xgrammar","disable_any_whitespace":true}'`). Photo model and judge ran together, the judge on a 2-second clock as on the robot; one run per setting. Plan: [plan-compact.md](plan-compact.md) (Korean).
+
+| Interval | Whitespace | Photo median | Photo tokens | Photos timed out | Judge median | Judge over 2 s |
+|---|---|---|---|---|---|---|
+| 2 s | off | 5.05 s | 252 | 10.0% | 2.19 s | 73% |
+| 2 s | **on** | **4.07 s** | 223 | **5.3%** | 2.19 s | 68% |
+| 1.5 s | off | 6.12 s | 270 | 16.3% | 2.48 s | 74% |
+| 1.5 s | **on** | **4.56 s** | 223 | **11.9%** | 2.25 s | 68% |
+
+Photos got 19–25% faster and timeouts fell, but the judge stayed at 2.19 s and fell 47–114 s behind its clock by the end of a run. Answers shrank less than the 161 tokens expected. No malformed answers. Measured runs 31 min (≈ $1.4); the server was stopped at 03:12 UTC after 15.5 h on in total (≈ $42.6).
+
 ## Limitations
 
 - 12 episodes, one person, five videos; one run varies by about ±2 episodes.
@@ -65,11 +78,13 @@ Cost = hours × $2.7565 per hour (AWS on-demand price list for `g6e.2xlarge`, Se
 |---|---|
 | `report.pdf`, `report.tex` | The report |
 | `plan.md` | Plan, scoring and choice rules fixed before the run, and the change made afterwards (Korean) |
-| `tables/` | Table 1 (photo stage by interval), Table 2 (all 20 cells), Table 4 (photo model and judge together) as CSV; the choice results (`selection-*.md`) |
+| `plan-compact.md` | Plan of the whitespace follow-up, fixed before its run (Korean) |
+| `tables/` | Table 1 (photo stage by interval), Table 2 (all 20 cells), Table 4 (photo model and judge together), Table 5 (whitespace follow-up) as CSV; the choice results (`selection-*.md`) |
 | `figures/` | Cell grid, photo stage, judge time against text length, three-run ranges |
 | `runs/kw/i<interval>/r<1-3>/<video>/` | Photo stage: `raw.jsonl` (every YOLO and photo-model call with timing), keyword lines, World State, GPU log |
 | `runs/cells/i<interval>/n<N>/r<run>/` | The exam (`exam.json`), every judge answer with time (`judge.jsonl`), log; `sequential.flag` marks runs measured with one cell at a time |
 | `runs/live/` | The two checks with photo model and judge at the same time |
+| `runs/compact/` | Follow-up: photo stage (`photo/<off|on|on2>/i<interval>/`), judge answers on the 2-second clock (`judge/…/judge.jsonl`, with `lagMs`), warm-up, logs; `on/i2000` is the warm-up-affected run, `on2/i2000` its repeat |
 | `scripts/` | Cell maker, exam maker, judge runner, scoring, figures, table maker, server run scripts |
 | `run.json` | Models, settings, code commits, time and cost |
 | `README.ko.md` | Korean summary |

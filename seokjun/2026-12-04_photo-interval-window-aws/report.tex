@@ -28,6 +28,7 @@ What the data do show:
 \item \textbf{The number of photos (3 to 20) made no clear difference.} Over three runs the mean number of episodes caught (of 12) was 6.7--8.0 for the five cells we repeated, and every run-to-run range overlaps (5--10).
 \item \textbf{A longer text slows the judge only a little.} Alone on the GPU the judge needed 1.42\,s (median) for a text of 6 lines and 1.61\,s for 16.5 lines, about 0.02\,s per extra line.
 \item \textbf{With the photo model running at the same time, the judge needed 2.2--2.4\,s per question, longer than the 2-second call interval,} and 7--14\,\% of the photos timed out instead of 1.2\,\%. One GPU is too small to run both stages at this rate.
+\item \textbf{Forbidding whitespace in the photo model's answers (follow-up, Section~\ref{sec:compact}) made photos 19--25\,\% faster but left the judge at 2.19\,s.}
 \end{itemize}
 With 12 episodes, one person and five videos, a difference of one or two episodes cannot be told from chance. The choice rules we fixed beforehand left no candidate after three runs, so the current setting stays.
 
@@ -164,6 +165,40 @@ Server on for this study (19:45--22:36) & 2.85 h & \$7.9 \tabularnewline
 \end{table}
 The earlier two studies cost \$12.5 (judge size, 4.5\,h) and \$2.0 (photo model size, 0.7\,h) of server time, see their reports. The server had been on for 10.9\,h since its launch at 11:44 (about \$30 in total); the remaining 2.7\,h (\$7.6) were setup and idle time between the studies.
 
+\section{Follow-up: whitespace-free photo answers, judge called every 2\,s}
+\label{sec:compact}
+After the main study we tested one change that does not touch the prompt or the code: the model server was restarted with
+\texttt{--structured-outputs-config '\{"backend":"xgrammar","disable\_any\_whitespace":true\}'}, so the photo model may not write line breaks or indentation inside its JSON answer.
+Counting 40 real answers with the server's tokenizer, the same answers without whitespace would be 161 instead of 280 tokens (median).
+This time the photo model and the judge ran \emph{together} and the judge was called \emph{on a 2-second clock}, as on the robot: one question every 2\,s from the 2\,s, $N=5$ exam, repeated until the photo stage ended.
+A late question is not skipped; the delay is recorded (``lag'') and the next question keeps the original clock.
+Each setting was run once (five videos, original speed). The plan was fixed before the run (\texttt{plan-compact.md}).
+
+\begin{table}[h]\centering\small
+\caption{Photo model and judge on the same GPU, judge every 2\,s. ``Off'' is the default server, ``on'' forbids whitespace. The first ``on'' run at 2\,s is not used: its first video ran right after the restart, and 14 of its first 21 photos timed out while the server warmed up; it was run again (shown). Malformed answers were 0\,\% in every run.}
+\label{tab:compact}
+\begin{tabular}{llrrrrrr}
+\toprule
+Interval & Whitespace & \multicolumn{3}{c}{Photo model} & \multicolumn{3}{c}{Judge (every 2\,s)} \tabularnewline
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+ & & median / 95\% (s) & tokens & timed out & median / 95\% (s) & over 2\,s & lag at end (s) \tabularnewline
+\midrule
+2\,s & off & 5.05 / 8.82 & 252 & 10.0\,\% & 2.19 / 2.92 & 73\,\% & 47 \tabularnewline
+2\,s & on & \textbf{4.07} / 7.22 & 223 & \textbf{5.3\,\%} & 2.19 / 3.14 & 68\,\% & 105 \tabularnewline
+1.5\,s & off & 6.12 / 9.28 & 270 & 16.3\,\% & 2.48 / 4.05 & 74\,\% & 100 \tabularnewline
+1.5\,s & on & \textbf{4.56} / 8.10 & 223 & \textbf{11.9\,\%} & 2.25 / 3.96 & 68\,\% & 114 \tabularnewline
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{The photo stage got faster.} With the judge running alongside, one photo took 19\,\% less time at 2\,s (5.05 to 4.07\,s) and 25\,\% less at 1.5\,s (6.12 to 4.56\,s); timeouts at 2\,s fell from 10.0 to 5.3\,\%.
+\item \textbf{The answers shrank less than expected} (223 instead of about 161 tokens, $-$11 to $-$17\,\%). The model does not write the old answer minus the spaces: with whitespace forbidden it wrote box coordinates with three decimals and sometimes the string \texttt{"null"} instead of \texttt{null} for an unlinked object (the code reads both as ``no link''). We did not check why.
+\item \textbf{The judge did not get faster.} Its median stayed at 2.19\,s, two out of three questions took longer than 2\,s, and by the end of a run the judge was 47 to 114\,s behind the clock. Alone it needs 1.49\,s, so sharing the GPU still costs about 1.5$\times$. A few questions took 31--40\,s in the ``on'' runs (8\,s at most in ``off'' 2\,s); we did not find the cause.
+\item \textbf{Where the time goes.} Fitting the photo model's time against its answer length for the 29 photos that ran with no other request gives about 0.16\,s for reading the photo and prompt plus 1/90\,s per answer token. Almost all of a photo's 3--4\,s is writing the answer, so shorter answers matter more than when the photos are sent.
+\end{enumerate}
+Time: off 00:40--00:53, on 01:15--01:28 and the repeat 03:03--03:09 (UTC, 4 December), 31 minutes of measured runs (\$1.4). A first restart without \texttt{backend} failed and cost 17 minutes. From the first to the last run 2.5\,h (\$6.9), including 1.6\,h of waiting. The server was stopped at 03:12; since its launch it had been on for 15.5\,h (about \$42.6 at the same price). A 1-second interval was started by mistake, stopped after its first video at the author's request and not used.
+
 \section{Limitations}
 \begin{itemize}[leftmargin=*]
 \item \textbf{Few episodes}: 12 (10 drinking), one person, five videos. One run varies by about $\pm2$ episodes, so most differences between cells are within chance.
@@ -176,7 +211,8 @@ The earlier two studies cost \$12.5 (judge size, 4.5\,h) and \$2.0 (photo model 
 
 \section{Next steps}
 \begin{enumerate}[leftmargin=*]
-\item Run the real pipeline (photo model and judge on the same GPU, judge every 2\,s) for the 2\,s and 1.5\,s cells and watch the judge time live.
+\item Make the judge's answer shorter (it writes an observation and a reason, about 480 characters, before the state): Section~\ref{sec:compact} shows that whitespace-free photo answers do not help the judge.
+\item Build the easy keyword lines (visible, posture, in hand, drinking) from YOLO detections, body keypoints and tracking instead of the photo model, and ask the photo model only for the hard ones (contents of a cup, pouring); a plan is kept in the code repository.
 \item Try a faster photo stage (a smaller photo model or a second GPU) before testing intervals below 1.5\,s again.
 \item Record more drinking episodes so that a difference of one or two episodes can be tested.
 \end{enumerate}

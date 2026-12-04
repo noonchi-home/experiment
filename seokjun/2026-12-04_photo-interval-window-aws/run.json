@@ -1,34 +1,149 @@
 {
-  "experiment": "2026-12-04_photo-interval-window-aws",
-  "run": "aws-interval-window",
-  "started": "2026-12-04T04:55:48+09:00",
-  "question": "Which photo interval (2, 1.5, 1, 0.5 s) and how many photos in the judgment text (3, 5, 8, 12, 20) are best, with Qwen3.5-35B-A3B for both photo model and judge?",
-  "code": {
-    "repo": "noonchi-home/noonchi",
-    "photo_stage": { "branch": "exp/kw-numbered", "commit": "e23aa86a", "pushed": false },
-    "judge_stage": { "branch": "exp/judge-model-size", "commit": "bf3d922a", "pushed": false },
-    "note": "Scripts specific to this run are copied into scripts/."
+ "experiment": "2026-12-04_photo-interval-window-aws",
+ "run": "aws-interval-window",
+ "started": "2026-12-04T04:55:48+09:00",
+ "question": "Which photo interval (2, 1.5, 1, 0.5 s) and how many photos in the judgment text (3, 5, 8, 12, 20) are best, with Qwen3.5-35B-A3B for both photo model and judge?",
+ "code": {
+  "repo": "noonchi-home/noonchi",
+  "photo_stage": {
+   "branch": "exp/kw-numbered",
+   "commit": "e23aa86a",
+   "pushed": false
   },
-  "hardware": "AWS g6e.2xlarge (NVIDIA L40S 46 GB, 8 vCPU), ap-northeast-2",
-  "serving": "vLLM 0.17.0 (docker vllm/vllm-openai:v0.17.0), max-model-len 32768, max-num-seqs 16, gpu-memory-utilization 0.92",
-  "photo_model": { "name": "Qwen/Qwen3.5-35B-A3B-FP8", "thinking": false, "intervals_ms": [2000, 1500, 1000, 500], "runs_per_interval": 3, "re_ask_on_malformed": false, "timeout_s": 10, "photos_per_call": 1 },
-  "judge": { "name": "Qwen/Qwen3.5-35B-A3B-FP8", "temperature": 0, "thinking": false, "called_every_s": 2, "window_photos": [3, 5, 8, 12, 20] },
-  "yolo": { "models": ["yolo26s-seg", "yolo26n-pose"], "device": "cpu" },
-  "inputs": ["5 home videos at original speed: water, water2, sink, tv, reenter"],
-  "exam": "134 decision points, 12 episodes (10 drinking, 2 TV), unknown also accepted after a drinking episode",
-  "cells": { "total": 20, "run_1_all": 20, "runs_2_3": ["2s x 20", "2s x 5", "2s x 8", "1.5s x 3", "1.5s x 12"], "live_checks": ["2s x 5", "2s x 8"] },
-  "plan": "plan.md (written before the run; one rule changed after round 1, see the end of plan.md)",
-  "result": "no cell better than the current setting (2 s, 5 photos); intervals of 1 s and shorter overload the photo model (19.6 % and 52.8 % timeouts)",
-  "cost_usd": "estimated 7.3 for the test run itself (2.65 h), 7.9 for the time the server was on for this study (2.85 h); see time_cost",
-  "time_cost": {
-    "price_usd_per_hour": 2.7565,
-    "price_source": "AWS price list, on-demand Linux g6e.2xlarge, ap-northeast-2, checked 2026-12-04 (estimate, not from the bill; disk and data transfer excluded)",
-    "photo_stage": { "start_utc": "2026-12-03T19:55:48", "end_utc": "2026-12-03T21:08:22", "minutes": 72.6, "estimated_usd": 3.33 },
-    "judge_20_cells_parallel": { "start_utc": "2026-12-03T21:10:05", "end_utc": "2026-12-03T21:41:39", "minutes": 31.6, "estimated_usd": 1.45 },
-    "judge_10_cell_runs_alone": { "start_utc": "2026-12-03T21:43:56", "end_utc": "2026-12-03T22:21:37", "minutes": 37.7, "estimated_usd": 1.73 },
-    "live_checks": { "start_utc": "2026-12-03T22:22:32", "end_utc": "2026-12-03T22:34:49", "minutes": 12.3, "estimated_usd": 0.56 },
-    "test_run": { "start_utc": "2026-12-03T19:55:48", "end_utc": "2026-12-03T22:34:49", "hours": 2.65, "estimated_usd": 7.30 },
-    "server_on_for_this_study": { "start_utc": "2026-12-03T19:45:11", "end_utc": "2026-12-03T22:36:00", "hours": 2.85, "estimated_usd": 7.85 },
-    "server_on_since_launch": { "start_utc": "2026-12-03T11:43:52", "end_utc": "2026-12-03T22:36:00", "hours": 10.87, "estimated_usd": 29.96 }
+  "judge_stage": {
+   "branch": "exp/judge-model-size",
+   "commit": "bf3d922a",
+   "pushed": false
+  },
+  "note": "Scripts specific to this run are copied into scripts/."
+ },
+ "hardware": "AWS g6e.2xlarge (NVIDIA L40S 46 GB, 8 vCPU), ap-northeast-2",
+ "serving": "vLLM 0.17.0 (docker vllm/vllm-openai:v0.17.0), max-model-len 32768, max-num-seqs 16, gpu-memory-utilization 0.92",
+ "photo_model": {
+  "name": "Qwen/Qwen3.5-35B-A3B-FP8",
+  "thinking": false,
+  "intervals_ms": [
+   2000,
+   1500,
+   1000,
+   500
+  ],
+  "runs_per_interval": 3,
+  "re_ask_on_malformed": false,
+  "timeout_s": 10,
+  "photos_per_call": 1
+ },
+ "judge": {
+  "name": "Qwen/Qwen3.5-35B-A3B-FP8",
+  "temperature": 0,
+  "thinking": false,
+  "called_every_s": 2,
+  "window_photos": [
+   3,
+   5,
+   8,
+   12,
+   20
+  ]
+ },
+ "yolo": {
+  "models": [
+   "yolo26s-seg",
+   "yolo26n-pose"
+  ],
+  "device": "cpu"
+ },
+ "inputs": [
+  "5 home videos at original speed: water, water2, sink, tv, reenter"
+ ],
+ "exam": "134 decision points, 12 episodes (10 drinking, 2 TV), unknown also accepted after a drinking episode",
+ "cells": {
+  "total": 20,
+  "run_1_all": 20,
+  "runs_2_3": [
+   "2s x 20",
+   "2s x 5",
+   "2s x 8",
+   "1.5s x 3",
+   "1.5s x 12"
+  ],
+  "live_checks": [
+   "2s x 5",
+   "2s x 8"
+  ]
+ },
+ "plan": "plan.md (written before the run; one rule changed after round 1, see the end of plan.md)",
+ "result": "no cell better than the current setting (2 s, 5 photos); intervals of 1 s and shorter overload the photo model (19.6 % and 52.8 % timeouts)",
+ "cost_usd": "estimated 7.3 for the test run itself (2.65 h), 7.9 for the time the server was on for this study (2.85 h); see time_cost",
+ "time_cost": {
+  "price_usd_per_hour": 2.7565,
+  "price_source": "AWS price list, on-demand Linux g6e.2xlarge, ap-northeast-2, checked 2026-12-04 (estimate, not from the bill; disk and data transfer excluded)",
+  "photo_stage": {
+   "start_utc": "2026-12-03T19:55:48",
+   "end_utc": "2026-12-03T21:08:22",
+   "minutes": 72.6,
+   "estimated_usd": 3.33
+  },
+  "judge_20_cells_parallel": {
+   "start_utc": "2026-12-03T21:10:05",
+   "end_utc": "2026-12-03T21:41:39",
+   "minutes": 31.6,
+   "estimated_usd": 1.45
+  },
+  "judge_10_cell_runs_alone": {
+   "start_utc": "2026-12-03T21:43:56",
+   "end_utc": "2026-12-03T22:21:37",
+   "minutes": 37.7,
+   "estimated_usd": 1.73
+  },
+  "live_checks": {
+   "start_utc": "2026-12-03T22:22:32",
+   "end_utc": "2026-12-03T22:34:49",
+   "minutes": 12.3,
+   "estimated_usd": 0.56
+  },
+  "test_run": {
+   "start_utc": "2026-12-03T19:55:48",
+   "end_utc": "2026-12-03T22:34:49",
+   "hours": 2.65,
+   "estimated_usd": 7.3
+  },
+  "server_on_for_this_study": {
+   "start_utc": "2026-12-03T19:45:11",
+   "end_utc": "2026-12-03T22:36:00",
+   "hours": 2.85,
+   "estimated_usd": 7.85
+  },
+  "server_on_since_launch": {
+   "start_utc": "2026-12-03T11:43:52",
+   "end_utc": "2026-12-03T22:36:00",
+   "hours": 10.87,
+   "estimated_usd": 29.96
   }
+ },
+ "follow_up_whitespace": {
+  "date_utc": "2026-12-04 00:40-03:09",
+  "plan": "plan-compact.md",
+  "server_change": "--structured-outputs-config '{\"backend\":\"xgrammar\",\"disable_any_whitespace\":true}' (first try without backend failed to start, 17 min lost)",
+  "judge": "same GPU as the photo model, one question every 2 s from the i2000 n5 exam, repeated until the photo stage ended (judge-closed.ts --every-ms 2000 --stop-file)",
+  "runs": {
+   "off_2s": "00:40:13-00:46:24",
+   "off_1.5s": "00:46:24-00:52:44",
+   "on_2s_warmup_affected": "01:15:21-01:21:33 (not used)",
+   "on_1.5s": "01:21:33-01:27:45",
+   "on_2s_repeat": "03:03:09-03:09:23",
+   "1s": "started by mistake 00:52:44, stopped after one video, not used"
+  },
+  "results_table": "tables/table5-compact.csv",
+  "time_and_cost": {
+   "measured_runs_min": 31,
+   "measured_runs_usd": 1.4,
+   "first_to_last_run_h": 2.5,
+   "first_to_last_run_usd": 6.9,
+   "server_stopped_utc": "2026-12-04 03:12:05",
+   "server_on_since_launch_h": 15.5,
+   "server_on_since_launch_usd": 42.6,
+   "price_usd_per_h": 2.7565
+  }
+ }
 }
