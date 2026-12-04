@@ -12,3 +12,4 @@
 | 2026-12-04 | 사진 속 사람은 늘 한 명이다 | 시선은 그 한 사람만 묻는다. 여러 사람 고르기는 만들지 않는다 |
 | 2026-12-04 | 시선이 사진 밖(Gaze-LLE inout 점수 낮음)이면 바라봄 줄을 쓰지 않는다 = 모름 | Gaze-LLE는 사진 안의 점만 가리킨다. 나쁜 점: TV가 사진 밖이면 TV를 보는지 모른다 |
 | 2026-12-04 | 바라봄 대상은 우리가 고른 가전·물건 목록만: 물건 cup·bottle·beer_can·bowl·pot·ramen(VLM_FIND), 가전 tv·refrigerator·air_conditioner | 시선 대상은 고른 가전·물건 목록만. 가구·사람은 대상이 아니다 |
+| 2026-12-04 | YOLO(COCO 80종류)가 못 찾는 beer_can·pot·ramen·air_conditioner는 목록에서 뺀다 | 나쁜 점: 맥주 캔·냄비·라면·에어컨 장면은 판단 글에 안 나온다 |
