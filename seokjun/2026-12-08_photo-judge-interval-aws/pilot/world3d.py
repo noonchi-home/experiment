@@ -11,6 +11,8 @@
 - 놓음: 면 위에서 손가락 끝이 하나도 안 닿을 때, 또는 면 위에서 STILL_N장 가만히 있을 때(손이 감싸고 있으면 만짐).
   손이 안 보인 시간으로 놓지 않는다.
 - 놓인 면은 트윈 가구로만 정한다(YOLO 가구 상자를 쓰지 않음).
+- 자리 고정: 손이 닿은 적 없는(또는 손이 떨어진 뒤 새 자리를 정한) 물건은 집 안 자리·놓인 면을 다시 계산하지 않는다.
+  카메라가 흔들려 계산 자리가 움직여도 물건은 안 움직인다(물건은 손으로만 움직인다).
 - 사라짐: 마지막 집 안 자리가 지금 사진 안에 보이는데 GONE_S초 안 보일 때만. 카메라가 딴 데를 보면 기억만 한다.
 - 놓인 면: 그 자리의 트윈 가구 종류(dining_table 등).
 카메라 자리를 모르는 사진, 자리 모름인 감지는 화면 자리 규칙(objects.Memory) 그대로.
@@ -126,6 +128,7 @@ class Memory3D(Memory):
         self.world, self.cam = world, None
         self.pos: dict[str, Spot] = {}            # 물건 이름 → 마지막 집 안 자리(손에 없을 때 본 것)
         self.still: dict[str, list] = {}          # 든 물건이 가구 윗면 위에서 본 최근 집 안 자리들
+        self.loose: set[str] = set()              # 손이 닿아서 자리를 다시 정해야 하는 물건
 
     def spot(self, box, margin=SURFACE_MARGIN_M):
         if self.cam is None:
@@ -137,10 +140,16 @@ class Memory3D(Memory):
         self.hand_lost_n = float("inf") if self.cam is not None else HAND_LOST_N   # 놓음은 손가락으로만(시간으로 놓지 않음)
         objs = super().step(row)
         for o in objs:
+            if o.held_by or o.touch_by:
+                self.loose.add(o.name)
             if o.seen_now and not o.held_by and not o.gone:
+                if o.name in self.pos and o.name not in self.loose:
+                    continue                      # 손이 안 닿은 물건은 자리 고정(카메라가 흔들려도 안 옮김, 12-06 결정)
                 s = self.spot(o.box)
                 if s is not None and s.surface:
                     self.pos[o.name] = s
+                    if not o.touch_by:
+                        self.loose.discard(o.name)
         return objs
 
     def _near_same(self, t, d, person):
@@ -189,6 +198,8 @@ class Memory3D(Memory):
     def _surface(self, o, furniture, h):
         if self.cam is None:
             return super()._surface(o, furniture, h)
+        if not o.held_by and o.name in self.pos and o.name not in self.loose:
+            return self.pos[o.name].surface       # 자리 고정 물건은 놓인 면도 고정
         s = self.spot(o.box)
         return s.surface if s is not None else None
 
