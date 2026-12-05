@@ -65,9 +65,9 @@
 
 **파일:** 만들기 `pilot/.gitignore`(`__pycache__/`), `pilot/keywords_rules.py`; 추적 해제 `pilot/__pycache__/*.pyc`
 
-- [ ] `git rm --cached` 로 pyc 2개 추적 해제, `.gitignore` 작성
-- [ ] `keywords_rules.py` 에 위 표의 이름·값을 그대로 적음
-- [ ] 커밋: «사진 키워드 규칙: 설정 숫자, 컴파일 파일 정리»
+- [x] `git rm --cached` 로 pyc 2개 추적 해제, `.gitignore` 작성
+- [x] `keywords_rules.py` 에 위 표의 이름·값을 그대로 적음
+- [x] 커밋: «사진 키워드 규칙: 설정 숫자, 컴파일 파일 정리»
 
 ### 작업 2: 손 계산 (`hands.py`)
 
@@ -84,7 +84,7 @@
 - `test_tips_near_edge_counts` — 끝이 윤곽 밖 4px, size 100 (0.05×100=5) → 닿음
 - `test_hand_seen_threshold` — 점수 평균 2.9 → False, 3.0 → True
 
-- [ ] 시험 작성 → 실패 확인 → 구현 → 통과 → 커밋
+- [x] 시험 작성 → 실패 확인 → 구현 → 통과 → 커밋
 
 ### 작업 3: 물건 기억 (`objects.py`)
 
@@ -112,7 +112,7 @@
 - `test_gone_and_revived` — 3.5초 안 보임 → `gone`, 같은 자리 다시 → 같은 이름, `gone False`
 - `test_far_same_class_is_new` — 긴 변 3배 떨어진 곳 같은 종류 5장 → `cup_2`
 
-- [ ] 시험 작성 → 실패 확인 → 구현 → 통과 → 커밋
+- [x] 시험 작성 → 실패 확인 → 구현 → 통과 → 커밋
 
 ### 작업 4: 키워드와 5장 규칙 (`keywords.py`)
 
@@ -139,26 +139,26 @@
   - end 뒤 `{bottle_1}{placed_on}{dining_table}` start (YOLO 식탁 확신이 약해 안 나오면 실패로 두고 결과를 그대로 보고)
   - 책 손에 듦 end ≤ 5.8초
 
-- [ ] 시험 작성 → 실패 확인 → 구현 → 통과 → 커밋
+- [x] 시험 작성 → 실패 확인 → 구현 → 통과 → 커밋
 
 ### 작업 5: 이름 그린 영상 (`draw_names.py`)
 
 **만드는 것:** `python draw_names.py --out <결과 폴더> --video <영상 이름>` — 원본 영상(`runtime/pilot-videos`)에서 0.1초마다 한 장을 뽑고, 그 사진의 물건 상자에 우리 이름(들림이면 빨강, 만짐이면 주황, 그 밖은 초록), 든 손 가운데와 물건을 잇는 선, 지나온 길(최근 3초), 왼쪽 위에 지금 이어지는 키워드를 그려 `keywords/<영상>-names.mp4` 로 저장. ffmpeg가 있으면 h264로 바꿔 둠.
 
-- [ ] 실제 결과로 실행해 영상이 생기고 사진 수(165장)와 길이가 맞는지 확인
-- [ ] 커밋
+- [x] 실제 결과로 실행해 영상이 생기고 사진 수(165장)와 길이가 맞는지 확인
+- [x] 커밋
 
 ### 작업 6: 다음 GPU 실행 준비 (`run_models.py`)
 
 **고침:** `--low` 결과 항목에 `poly`(윤곽)도 저장. 서버를 켜지 않으므로 이 PC에서 `python -m py_compile` 로 문법만 확인하고, 실제 확인은 다음 GPU 실행 때 한다.
 
-- [ ] 고침 → 문법 확인 → 커밋
+- [x] 고침 → 문법 확인 → 커밋
 
 ### 작업 7: 실제 결과로 돌리고 기록
 
-- [ ] 세 추적 설정 결과(`tracktrack`, `loose`, `loose-reid`) 모두에 `keywords.py` 실행 (우리 규칙은 추적 번호를 안 쓰므로 세 결과의 차이는 YOLO 확신 걸러짐뿐이어야 함)
-- [ ] 병·책 키워드 흐름과 이름 수를 `decisions.md` 에 기록, README 실행 순서 고침
-- [ ] 커밋
+- [x] 세 추적 설정 결과(`tracktrack`, `loose`, `loose-reid`) 모두에 `keywords.py` 실행 (우리 규칙은 추적 번호를 안 쓰므로 세 결과의 차이는 YOLO 확신 걸러짐뿐이어야 함)
+- [x] 병·책 키워드 흐름과 이름 수를 `decisions.md` 에 기록, README 실행 순서 고침
+- [x] 커밋
 
 ## 남겨 두는 것 (이 계획에서 안 함)
 
