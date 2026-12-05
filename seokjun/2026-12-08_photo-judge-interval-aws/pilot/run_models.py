@@ -21,6 +21,7 @@ from common import OUT, VIDEOS, CLASSES, FACE, HEAD, INOUT_THR, KPT_THR, heat_en
 
 HEAT_SHOW = 0.3  # 시선 열 지도에서 이 값 이상인 곳만 색칠
 YOLO_CONF = 0.1  # YOLO 확신 기준 (기본 0.25, 2026-12-05 결정)
+MASK_ALPHA = 0.2  # YOLO 윤곽 칠하기 투명도 (YOLO 기본 0.5는 사람이 진한 파랑으로 덮임, 2026-12-05 결정 A)
 
 YOLO_W = "yolo26l-seg.pt"
 RTMW_URL = ("https://download.openmmlab.com/mmpose/v1/projects/rtmw/onnx_sdk/"
@@ -102,6 +103,16 @@ def main():
     from rtmlib import RTMPose, draw_skeleton
     from ultralytics import YOLO
     import ultralytics
+    import inspect
+    from ultralytics.utils import plotting
+
+    _masks = plotting.Annotator.masks  # YOLO 자기 윤곽 칠하기 함수를 그대로 쓰고 투명도만 바꾼다(결과.plot()에는 투명도 설정이 없다)
+
+    def masks_light(self, *args, **kw):
+        kw["alpha"] = MASK_ALPHA
+        return _masks(self, *args, **kw)
+    plotting.Annotator.masks = masks_light
+    print("윤곽 칠하기 함수:", inspect.signature(_masks), "투명도", MASK_ALPHA, flush=True)
 
     mem0 = gpu_mem_mb()
     rtmw = RTMPose(onnx_model=RTMW_URL, model_input_size=RTMW_SIZE, backend="onnxruntime", device=a.device)
@@ -109,7 +120,7 @@ def main():
     gaze = gaze.to(a.device).eval()
     providers = rtmw.session.get_providers() if hasattr(rtmw, "session") else None
     print("RTMW 실행 장치:", providers, flush=True)
-    run = {"interval": a.interval, "yolo": YOLO_W, "tracker": a.tracker, "yolo_conf": YOLO_CONF, "heat_show": HEAT_SHOW, "rtmw": RTMW_URL,
+    run = {"interval": a.interval, "yolo": YOLO_W, "tracker": a.tracker, "yolo_conf": YOLO_CONF, "heat_show": HEAT_SHOW, "mask_alpha": MASK_ALPHA, "rtmw": RTMW_URL,
            "gaze": GAZE, "ultralytics": ultralytics.__version__, "torch": torch.__version__,
            "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
            "gpu_mem_before_mb": mem0, "rtmw_providers": providers, "started": time.strftime("%Y-%m-%d %H:%M:%S"), "videos": {}}
