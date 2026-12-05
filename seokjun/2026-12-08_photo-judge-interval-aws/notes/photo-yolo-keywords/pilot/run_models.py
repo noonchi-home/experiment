@@ -80,6 +80,7 @@ def main():
     ap.add_argument("--interval", type=float, default=0.1)
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--only", default="", help="이 영상 이름만 (예: read_193230597)")
+    ap.add_argument("--tracker", default="tracktrack.yaml", help="추적 설정 파일 (예: trackers/loose.yaml)")
     ap.add_argument("--overlay-width", type=int, default=1280, help="겹쳐 그린 영상의 긴 변 픽셀")
     a = ap.parse_args()
     out = Path(a.out)
@@ -99,7 +100,7 @@ def main():
     gaze = gaze.to(a.device).eval()
     providers = rtmw.session.get_providers() if hasattr(rtmw, "session") else None
     print("RTMW 실행 장치:", providers, flush=True)
-    run = {"interval": a.interval, "yolo": YOLO_W, "tracker": "tracktrack.yaml", "yolo_conf": YOLO_CONF, "heat_show": HEAT_SHOW, "rtmw": RTMW_URL,
+    run = {"interval": a.interval, "yolo": YOLO_W, "tracker": a.tracker, "yolo_conf": YOLO_CONF, "heat_show": HEAT_SHOW, "rtmw": RTMW_URL,
            "gaze": GAZE, "ultralytics": ultralytics.__version__, "torch": torch.__version__,
            "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
            "gpu_mem_before_mb": mem0, "rtmw_providers": providers, "started": time.strftime("%Y-%m-%d %H:%M:%S"), "videos": {}}
@@ -116,7 +117,7 @@ def main():
         for t, frame in sample_frames(vp, a.interval):
             h, w = frame.shape[:2]
             sync(); t0 = time.perf_counter()
-            r = yolo.track(frame, persist=True, tracker="tracktrack.yaml", classes=ids, conf=YOLO_CONF, verbose=False,
+            r = yolo.track(frame, persist=True, tracker=a.tracker, classes=ids, conf=YOLO_CONF, verbose=False,
                            device=a.device)[0]
             sync(); t1 = time.perf_counter()
             dets, person = [], None
