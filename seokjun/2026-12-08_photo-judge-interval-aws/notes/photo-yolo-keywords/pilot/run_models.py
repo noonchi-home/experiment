@@ -80,6 +80,7 @@ def main():
     ap.add_argument("--interval", type=float, default=0.1)
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--only", default="", help="이 영상 이름만 (예: read_193230597)")
+    ap.add_argument("--low", action="store_true", help="추적과 따로 YOLO만 한 번 더 돌려 확신 YOLO_CONF 이상 결과를 yolo_low에 저장 (추적은 0.25 아래를 버려서)")
     ap.add_argument("--tracker", default="tracktrack.yaml", help="추적 설정 파일 (예: trackers/loose.yaml)")
     ap.add_argument("--overlay-width", type=int, default=1280, help="겹쳐 그린 영상의 긴 변 픽셀")
     a = ap.parse_args()
@@ -173,7 +174,12 @@ def main():
                 vw = cv2.VideoWriter(str(out / "overlay" / f"{vp.stem}.mp4"), cv2.VideoWriter_fourcc(*"mp4v"),
                                      1 / a.interval, (vis.shape[1], vis.shape[0]))
             vw.write(vis)
-            rows.append({"t": t, "w": w, "h": h, "yolo": dets, "kpts": kpts, "head_box": hb, "head_src": src,
+            low = None
+            if a.low:
+                p = yolo.predict(frame, classes=ids, conf=YOLO_CONF, verbose=False, device=a.device)[0]
+                low = [{"cls": yolo.names[int(c)], "conf": round(float(f), 3), "box": [round(float(v), 1) for v in b]}
+                       for c, f, b in zip(p.boxes.cls, p.boxes.conf, p.boxes.xyxy)]
+            rows.append({"t": t, "yolo_low": low, "w": w, "h": h, "yolo": dets, "kpts": kpts, "head_box": hb, "head_src": src,
                          "gaze": g})
         if vw is not None:
             vw.release()
