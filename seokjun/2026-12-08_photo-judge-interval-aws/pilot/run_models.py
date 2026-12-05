@@ -43,6 +43,14 @@ def sync():
         torch.cuda.synchronize()
 
 
+def outline(xy):
+    """YOLO 윤곽 점들을 줄여 [[x, y], ...]로. 없으면 []."""
+    if xy is None or len(xy) < 3:
+        return []
+    p = cv2.approxPolyDP(np.asarray(xy, np.float32).reshape(-1, 1, 2), 1.5, True)
+    return p.reshape(-1, 2).round().astype(int).tolist()
+
+
 def head_box(kpts, w, h):
     """RTMW 얼굴 점(없으면 코·눈·귀)으로 머리 상자를 만든다. 정규화 (x1,y1,x2,y2) 또는 None."""
     k = np.array(kpts, np.float32)
@@ -129,10 +137,7 @@ def main():
                     cls = yolo.names[int(r.boxes.cls[i])]
                     box = [round(float(v), 1) for v in r.boxes.xyxy[i].tolist()]
                     conf = round(float(r.boxes.conf[i]), 3)
-                    poly = []
-                    if polys[i] is not None and len(polys[i]) >= 3:
-                        p = cv2.approxPolyDP(np.asarray(polys[i], np.float32).reshape(-1, 1, 2), 1.5, True)
-                        poly = p.reshape(-1, 2).round().astype(int).tolist()
+                    poly = outline(polys[i])
                     dets.append({"id": tid[i], "cls": cls, "conf": conf, "box": box, "poly": poly})
                     if cls == "person" and (person is None or conf > person["conf"]):
                         person = dets[-1]
@@ -177,8 +182,9 @@ def main():
             low = None
             if a.low:
                 p = yolo.predict(frame, classes=ids, conf=YOLO_CONF, verbose=False, device=a.device)[0]
-                low = [{"cls": yolo.names[int(c)], "conf": round(float(f), 3), "box": [round(float(v), 1) for v in b]}
-                       for c, f, b in zip(p.boxes.cls, p.boxes.conf, p.boxes.xyxy)]
+                lp = p.masks.xy if p.masks is not None else [None] * len(p.boxes)
+                low = [{"cls": yolo.names[int(c)], "conf": round(float(f), 3), "box": [round(float(v), 1) for v in b],
+                        "poly": outline(m)} for c, f, b, m in zip(p.boxes.cls, p.boxes.conf, p.boxes.xyxy, lp)]
             rows.append({"t": t, "yolo_low": low, "w": w, "h": h, "yolo": dets, "kpts": kpts, "head_box": hb, "head_src": src,
                          "gaze": g})
         if vw is not None:
