@@ -8,7 +8,9 @@
 - 물건: 윤곽 + 우리 이름표(YOLO 자기 함수 Annotator.box_label). 상자 색은 상태: 손에 듦 빨강, 만짐 주황, 그 밖 초록. 가구는 회색 이름표.
 - 시선: 열 지도 진한 곳(HEAT_SHOW 이상)만 색칠 + 눈 → 시선 점 화살표.
 YOLO 추적기 번호는 그리지 않는다(우리 이름만).
+--world <카메라 길 폴더>: 집 안 자리로 잇고(world3d.Memory3D) 오른쪽 위에 작은 도면(카메라·보는 쪽·물건 집 안 자리)을 그린다.
 """
+import json
 import argparse
 import shutil
 import subprocess
@@ -21,11 +23,11 @@ from rtmlib import draw_skeleton
 from ultralytics.utils import YAML
 from ultralytics.utils.plotting import Annotator, colors
 
-from common import FURNITURE, INOUT_THR, KPT_THR, OBJECTS, OUT, VIDEOS, heat_decode, read_raw, sample_frames
+from common import FURNITURE, INOUT_THR, KPT_THR, OUT, VIDEOS, heat_decode, read_raw, sample_frames
 from hands import hand_center
-from keywords import Debounce, photo_atoms
+from keywords import Debounce, memory_for, photo_atoms
 from keywords_rules import TRAIL_S
-from objects import Memory, merge_dets
+from objects import merge_dets
 from run_models import HEAT_SHOW, MASK_ALPHA, eyes
 
 RED, ORANGE, GREEN, GRAY, WHITE = (0, 0, 255), (0, 165, 255), (0, 200, 0), (160, 160, 160), (255, 255, 255)
@@ -44,7 +46,52 @@ def fill(poly, h, w):
     return m
 
 
-def draw(frame, row, objs, ongoing):
+MAP_BOX, MAP_PX = ((4.8, -0.9), (12.4, 5.0)), 55          # 작은 도면에 그릴 곳(주방·식당·식탁, m)과 1m 픽셀
+
+
+def draw_map(img, mem, objs):
+    """오른쪽 위 작은 도면: 벽·가구 윗면·카메라(보는 쪽)·물건의 기억한 집 안 자리."""
+    from world3d import HOME
+    (x0, y0), (x1, y1) = MAP_BOX
+    mw, mh = int((x1 - x0) * MAP_PX), int((y1 - y0) * MAP_PX)
+    ox = img.shape[1] - mw - 10
+    roi = img[10:10 + mh, ox:ox + mw]
+    roi[:] = (roi * 0.25 + 30).astype(np.uint8)
+    P = lambda p: (int(ox + (p[0] - x0) * MAP_PX), int(10 + (p[1] - y0) * MAP_PX))
+    if not hasattr(draw_map, "walls"):
+        draw_map.walls = json.load(open(HOME / "floorplan.json", encoding="utf-8"))["walls"]
+    cv2.rectangle(img, (ox, 10), (ox + mw, 10 + mh), WHITE, 1)
+    clip = lambda p: (min(max(p[0], ox), ox + mw), min(max(p[1], 10), 10 + mh))
+    for w in draw_map.walls:
+        a, b = P(w["a"]), P(w["b"])
+        if cv2.clipLine((ox, 10, mw, mh), a, b)[0]:
+            cv2.line(img, clip(a), clip(b), WHITE, 2)
+    for sf in mem.world.surfaces:
+        a = np.radians(sf["facing"])
+        dx, dy = np.array([np.cos(a), np.sin(a)]), np.array([-np.sin(a), np.cos(a)])
+        hd, hw = sf["size"][1] / 2, sf["size"][0] / 2
+        pts = [P(sf["center"] + i * hd * dx + j * hw * dy) for i, j in ((1, 1), (1, -1), (-1, -1), (-1, 1))]
+        cv2.polylines(img, [np.array(pts, np.int32)], True, GRAY, 1)
+    cam = mem.cam
+    if cam is not None:
+        c = P(cam.c[:2])
+        for k in (-0.5, 0.5):                                             # 보는 쪽: 사진 왼쪽·오른쪽 끝 방향
+            d = cam.A @ (cam.Ki @ np.array([cam.w * (0.5 + k), cam.h / 2, 1.0]))
+            d = d[:2] / (np.linalg.norm(d[:2]) + 1e-9)
+            cv2.line(img, c, P(cam.c[:2] + 1.5 * d), (0, 255, 255), 1, cv2.LINE_AA)
+        cv2.circle(img, c, 6, (0, 255, 255), -1)
+    for o in objs:
+        sp = mem.pos.get(o.name)
+        if sp is None:
+            continue
+        color = GRAY if o.gone else RED if o.held_by else ORANGE if o.touch_by else GREEN
+        p = P(sp.xy)
+        cv2.circle(img, p, 5, color, -1)
+        label = o.name + (" (in hand)" if o.held_by else "")
+        cv2.putText(img, label, (p[0] + 6, p[1] - 4), cv2.FONT_HERSHEY_SIMPLEX, 0.45, color, 1, cv2.LINE_AA)
+
+
+def draw(frame, row, objs, ongoing, mem=None):
     h, w = frame.shape[:2]
     t, kpts = row["t"], row["kpts"]
     named = {tuple(o.box) for o in objs if o.seen_now and not o.gone}
@@ -102,6 +149,8 @@ def draw(frame, row, objs, ongoing):
         for a in range(0, 360, 30):
             cv2.ellipse(img, (hx, hy), (60, 60), 0, a, a + 15, color, 4)
         text(img, f"{o.name} (hidden in hand)", (hx - 60, hy - 75), color)
+    if mem is not None and hasattr(mem, "pos"):
+        draw_map(img, mem, objs)
     # 5) 시각·지금 이어지는 키워드
     lines = [f"{t:.1f}s"] + [f"{a}  since {since:.1f}s" for since, a in ongoing]
     panel_w = max(cv2.getTextSize(s, cv2.FONT_HERSHEY_SIMPLEX, 1.1, 3)[0][0] for s in lines) + 40
@@ -118,13 +167,14 @@ def main():
     ap.add_argument("--video", required=True, help="영상 이름(확장자 없이)")
     ap.add_argument("--videos", default=str(VIDEOS))
     ap.add_argument("--width", type=int, default=1280)
+    ap.add_argument("--world", default="", help="카메라 길 폴더(twin_pose.npz). 주면 집 안 자리로 잇고 작은 도면을 그린다")
     a = ap.parse_args()
     out = Path(a.out)
     rows = {r["t"]: r for r in read_raw(out / "raw" / f"{a.video}.jsonl")}
     ts = sorted(rows)
     interval = round(ts[1] - ts[0], 3)
-    mem, deb = Memory(OBJECTS, FURNITURE), Debounce()
-    dst = out / "keywords" / f"{a.video}-all.mp4"
+    mem, deb = memory_for([rows[t] for t in ts], a.world), Debounce()
+    dst = out / ("keywords-3d" if a.world else "keywords") / f"{a.video}-all.mp4"
     dst.parent.mkdir(parents=True, exist_ok=True)
     writer, n = None, 0
     for t, frame in sample_frames(Path(a.videos) / f"{a.video}.mp4", interval):
@@ -133,7 +183,7 @@ def main():
             continue
         objs = mem.step(row)
         deb.step(t, photo_atoms(row, objs))
-        img = draw(frame, row, objs, deb.ongoing())
+        img = draw(frame, row, objs, deb.ongoing(), mem)
         s = a.width / max(img.shape[:2])
         img = cv2.resize(img, (int(img.shape[1] * s) // 2 * 2, int(img.shape[0] * s) // 2 * 2))
         if writer is None:

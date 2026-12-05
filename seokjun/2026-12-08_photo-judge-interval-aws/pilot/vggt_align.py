@@ -175,6 +175,17 @@ def main():
     (total, s, Rm, T, pairs, inside), flip, cl, cams2d = best
     if len(pairs) >= 3:                                           # 맞은 짝 모두로 다시 풂
         s, Rm, T = similarity(np.array([c["xy"] for c, _, _ in pairs]), np.array([t["xy"] for _, t, _ in pairs]))
+    # 바닥 높이 다시: 아래쪽 점 묶음은 바닥이 아니라 식탁 윗면을 잡을 수 있다(1차: 카메라 0.70m < 식탁 0.75m).
+    # 트윈과 짝지은 식탁 묶음의 점(윗면) 높이 + 트윈 식탁 높이를 바닥으로 쓴다.
+    floor_points = floor_h
+    tab = [c for c, tw, _ in pairs if tw["type"] == "dining_table"]
+    if tab:
+        to2d_ = lambda P: np.array([P @ e1, flip * (P @ e2)])
+        top = [np.array(d["center"]) @ g for r in dets["rows"] for d in r["dets"] if d["cls"] == "dining table"
+               and np.linalg.norm(to2d_(np.array(d["center"])) - tab[0]["xy"]) < 0.05 * extent]
+        table_h = json.load(open(HOME / "catalog/dining_table.json", encoding="utf-8"))["height"]
+        floor_h = float(np.median(top)) + table_h / s
+        cam_h = floor_h - C @ g
     to2d = lambda P: np.array([P @ e1, flip * (P @ e2)])
     W = lambda p: s * Rm @ p + T
     cam = np.array([W(p) for p in cams2d])
@@ -189,6 +200,7 @@ def main():
            "카메라 높이 m(중간값, 5~95%)": [round(float(np.median(height)), 2), round(float(np.percentile(height, 5)), 2),
                                     round(float(np.percentile(height, 95)), 2)],
            "카메라가 방 안인 사진 비율": round(float(np.mean([any(rp.contains_point(q) for rp in room_paths) for q in cam])), 3),
+           "바닥 높이(식탁 기준 - 아래쪽 점 기준) m": round(float((floor_h - floor_points) * s), 2),
            "바닥 방향 다듬기 각도": round(float(np.degrees(np.arccos(np.clip(g @ g0, -1, 1)))), 1),
            "가구 묶음": [{"종류": c["cls"], "본 장수": c["n"]} for c in cl],
            "맞은 짝": [{"YOLO": a_, "트윈": b_, "본 장수": n_, "어긋남 m": round(d_, 2)} for a_, b_, n_, d_ in resid]}
@@ -197,6 +209,12 @@ def main():
                                     "height": round(float(height[i]), 2), "yaw_deg": round(float(yaw[i]), 1)}
                                    for i in range(len(C))]}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(rep, ensure_ascii=False, indent=1))
+
+    # 사진마다 카메라(world3d.py가 읽음): 집 안 자리 (x, y, 높이)와 카메라 오른쪽·아래·앞 축을 집 좌표로(열, 길이 = 축척)
+    def vec(v):
+        return np.r_[s * Rm @ np.array([v @ e1, flip * (v @ e2)]), -s * (v @ g)]
+    axes = np.stack([np.stack([vec(R[i].T[:, k]) for k in range(3)], 1) for i in range(len(C))])
+    np.savez(res / "twin_pose.npz", t=tt, center=np.c_[cam, height], axes=axes, intrinsic=cams["intrinsic"], size=cams["size"])
 
     # 그림
     plt.rcParams["font.family"] = "Malgun Gothic"

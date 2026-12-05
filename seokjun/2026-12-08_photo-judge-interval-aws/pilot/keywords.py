@@ -90,9 +90,17 @@ class Debounce:
         return sorted((t0, a) for a, t0 in self.on.items())
 
 
-def run(raw_path, out_dir):
+def memory_for(rows, world):
+    """world: 카메라 길 폴더(twin_pose.npz). 있으면 집 안 자리로 잇기(world3d.Memory3D), 없으면 화면 자리."""
+    if not world:
+        return Memory(OBJECTS, FURNITURE)
+    from world3d import Memory3D, World
+    return Memory3D(OBJECTS, FURNITURE, World(world, rows[0]["w"], rows[0]["h"]))
+
+
+def run(raw_path, out_dir, world=None):
     rows = read_raw(raw_path)
-    mem, deb, ev = Memory(OBJECTS, FURNITURE), Debounce(), []
+    mem, deb, ev = memory_for(rows, world), Debounce(), []
     objs = []
     for row in rows:
         objs = mem.step(row)
@@ -114,12 +122,14 @@ def run(raw_path, out_dir):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(OUT), help="raw/ 가 있는 결과 폴더. keywords/ 에 쓴다")
+    ap.add_argument("--world", default="", help="카메라 길 폴더(twin_pose.npz). 주면 집 안 자리로 잇고 keywords-3d/ 에 쓴다")
     a = ap.parse_args()
     out = Path(a.out)
+    dst = out / ("keywords-3d" if a.world else "keywords")
     for raw in sorted((out / "raw").glob("*.jsonl")):
-        res = run(raw, out / "keywords")
+        res = run(raw, dst, a.world)
         print(f"== {res['video']} (사진 {res['photos']}장) 물건: {', '.join(o['name'] for o in res['objects'])}")
-        print((out / "keywords" / f"{res['video']}.txt").read_text(encoding="utf-8"))
+        print((dst / f"{res['video']}.txt").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
