@@ -1,8 +1,12 @@
-# GPU 서버에서 run_models.py를 돌릴 때 (torch는 서버의 CUDA에 맞는 판을 먼저 깐다)
+# GPU 서버에서 run_models.py를 돌릴 때 (torch·torchvision은 서버의 CUDA에 맞는 판)
+torch
+torchvision
 ultralytics>=8.4.63   # YOLO26-l-seg, TrackTrack
 rtmlib                # RTMW
-onnxruntime-gpu       # RTMW를 GPU로 (서버 CUDA 판과 맞아야 한다)
+onnxruntime-gpu       # RTMW를 GPU로
 timm                  # Gaze-LLE
+matplotlib            # Gaze-LLE 그리기 함수
+scikit-learn          # Gaze-LLE utils가 불러온다
 opencv-python-headless
 pillow
 numpy

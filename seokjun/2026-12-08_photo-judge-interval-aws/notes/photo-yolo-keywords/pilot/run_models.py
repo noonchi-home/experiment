@@ -1,5 +1,7 @@
 """GPU 서버에서 돌린다: 영상마다 interval초 간격 사진에 YOLO26-l-seg+TrackTrack, RTMW, Gaze-LLE를 돌려
 사진마다 한 줄씩 raw/<영상>.jsonl에 저장하고, 시간·GPU 메모리를 run.json에 남긴다.
+겹쳐 그린 영상 overlay/<영상>.mp4는 세 모델 자기 그리기 함수로 그린다
+(YOLO 결과.plot(), rtmlib draw_skeleton, Gaze-LLE visualize_heatmap). 우리가 더하는 것은 눈에서 나가는 시선 화살표 하나.
 
     python run_models.py   (기본: 영상 runtime/pilot-videos, 결과 runtime/pilot-out)
 """
@@ -14,7 +16,7 @@ import numpy as np
 import torch
 from PIL import Image
 
-from common import OUT, RUNTIME, VIDEOS, CLASSES, FACE, HEAD, KPT_THR, heat_encode, sample_frames
+from common import OUT, VIDEOS, CLASSES, FACE, HEAD, INOUT_THR, KPT_THR, heat_encode, sample_frames
 
 YOLO_W = "yolo26l-seg.pt"
 RTMW_URL = ("https://download.openmmlab.com/mmpose/v1/projects/rtmw/onnx_sdk/"
@@ -56,17 +58,44 @@ def head_box(kpts, w, h):
     return (x1 / w, y1 / h, x2 / w, y2 / h), src
 
 
+def eyes(kpts, hb, w, h):
+    """두 눈(RTMW 1·2번 점) 가운데. 눈이 안 보이면 머리 상자 가운데."""
+    k = np.array(kpts, np.float32)[[1, 2]]
+    k = k[k[:, 2] >= KPT_THR]
+    if len(k):
+        return int(k[:, 0].mean()), int(k[:, 1].mean())
+    if hb:
+        return int((hb[0] + hb[2]) / 2 * w), int((hb[1] + hb[3]) / 2 * h)
+    return None
+
+
+def gazelle_utils():
+    try:
+        from gazelle import utils
+    except ImportError:  # torch.hub가 받아 둔 저장소 폴더에서 읽는다
+        import sys
+        sys.path.insert(0, str(Path(torch.hub.get_dir()) / "fkryan_gazelle_main"))
+        from gazelle import utils
+    return utils
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--videos", default=str(VIDEOS))
     ap.add_argument("--out", default=str(OUT))
     ap.add_argument("--interval", type=float, default=0.1)
     ap.add_argument("--device", default="cuda")
+    ap.add_argument("--only", default="", help="이 영상 이름만 (예: read_193230597)")
+    ap.add_argument("--overlay-width", type=int, default=1280, help="겹쳐 그린 영상의 긴 변 픽셀")
     a = ap.parse_args()
     out = Path(a.out)
     (out / "raw").mkdir(parents=True, exist_ok=True)
+    (out / "overlay").mkdir(parents=True, exist_ok=True)
 
-    from rtmlib import RTMPose
+    import onnxruntime as ort
+    if hasattr(ort, "preload_dlls"):  # torch가 깐 CUDA 라이브러리를 onnxruntime도 쓰게
+        ort.preload_dlls()
+    from rtmlib import RTMPose, draw_skeleton
     from ultralytics import YOLO
     import ultralytics
 
@@ -74,17 +103,23 @@ def main():
     rtmw = RTMPose(onnx_model=RTMW_URL, model_input_size=RTMW_SIZE, backend="onnxruntime", device=a.device)
     gaze, gaze_tf = torch.hub.load("fkryan/gazelle", GAZE, trust_repo=True)
     gaze = gaze.to(a.device).eval()
+    visualize_heatmap = gazelle_utils().visualize_heatmap
+    providers = rtmw.session.get_providers() if hasattr(rtmw, "session") else None
+    print("RTMW 실행 장치:", providers, flush=True)
     run = {"interval": a.interval, "yolo": YOLO_W, "tracker": "tracktrack.yaml", "rtmw": RTMW_URL,
            "gaze": GAZE, "ultralytics": ultralytics.__version__, "torch": torch.__version__,
            "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
-           "gpu_mem_before_mb": mem0, "started": time.strftime("%Y-%m-%d %H:%M:%S"), "videos": {}}
+           "gpu_mem_before_mb": mem0, "rtmw_providers": providers, "started": time.strftime("%Y-%m-%d %H:%M:%S"), "videos": {}}
 
     videos = sorted(Path(a.videos).glob("*.mp4"))
+    if a.only:
+        videos = [v for v in videos if v.stem == a.only]
     for vi, vp in enumerate(videos):
         yolo = YOLO(YOLO_W)  # 영상마다 새로 만들어 추적 번호를 처음부터 센다
         ids = [k for k, v in yolo.names.items() if v in CLASSES]
         warm = vi == 0
         rows, ms = [], {"yolo": [], "rtmw": [], "gaze": []}
+        vw = None
         for t, frame in sample_frames(vp, a.interval):
             h, w = frame.shape[:2]
             sync(); t0 = time.perf_counter()
@@ -128,8 +163,25 @@ def main():
                 if person is not None:
                     ms["rtmw"].append((t2 - t1) * 1000)
                     ms["gaze"].append((t3 - t2) * 1000)
+            vis = r.plot()  # YOLO 그림: 윤곽·상자·종류·확신(·추적 번호)
+            if person is not None:
+                vis = draw_skeleton(vis, kp, sc)  # RTMW 그림 (기준 점수는 rtmlib 기본값)
+                pil = Image.fromarray(cv2.cvtColor(vis, cv2.COLOR_BGR2RGB))
+                pil = visualize_heatmap(pil, o["heatmap"][0][0], bbox=hb).convert("RGB")  # Gaze-LLE 그림
+                vis = cv2.cvtColor(np.array(pil), cv2.COLOR_RGB2BGR)
+                e = eyes(kpts, hb, w, h)
+                if e and g["inout"] >= INOUT_THR:  # 우리가 더한 것: 눈 → 시선 점 화살표 (시선이 화면 밖이면 안 그림)
+                    cv2.arrowedLine(vis, e, (int(g["x"]), int(g["y"])), (0, 0, 255), 4, tipLength=0.05)
+            s = a.overlay_width / max(w, h)
+            vis = cv2.resize(vis, (int(w * s) // 2 * 2, int(h * s) // 2 * 2))
+            if vw is None:
+                vw = cv2.VideoWriter(str(out / "overlay" / f"{vp.stem}.mp4"), cv2.VideoWriter_fourcc(*"mp4v"),
+                                     1 / a.interval, (vis.shape[1], vis.shape[0]))
+            vw.write(vis)
             rows.append({"t": t, "w": w, "h": h, "yolo": dets, "kpts": kpts, "head_box": hb, "head_src": src,
                          "gaze": g})
+        if vw is not None:
+            vw.release()
         with open(out / "raw" / f"{vp.stem}.jsonl", "w", encoding="utf-8") as f:
             for row in rows:
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")

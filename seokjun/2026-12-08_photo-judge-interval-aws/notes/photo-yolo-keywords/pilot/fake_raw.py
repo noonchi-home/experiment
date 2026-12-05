@@ -1,6 +1,6 @@
-"""이 PC 확인용: 모델 없이 가짜 결과 raw/<영상>.jsonl을 만든다(겹쳐 그리기·채점 코드의 오류만 잡는다. 숫자는 뜻이 없다).
+"""이 PC 확인용: 모델 없이 가짜 결과 raw/<영상>.jsonl을 만든다(채점 코드의 오류만 잡는다. 숫자는 뜻이 없다).
 
-    python fake_raw.py && python score.py --out ../../../../runtime/pilot-out-fake && python overlay.py --out ../../../../runtime/pilot-out-fake
+    python fake_raw.py && python score.py --out ../../../../runtime/pilot-out-fake
 """
 import argparse
 import json
