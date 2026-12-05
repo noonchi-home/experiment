@@ -118,8 +118,7 @@
 
 **만드는 것:**
 - `photo_atoms(row, objs) -> set[str]` — 이번 사진의 키워드 (형식은 판단 글과 같은 `{주어}{관계}{대상}`)
-  - `{person}{holding}{이름}` — `held_by` 있음
-  - `{person}{touching}{이름}` — `touch_by` 있음
+  - `{person}{holding}{이름}` — `held_by` 또는 `touch_by` 있음 (손이 닿아 있으면 잡고 있음. 만짐 줄은 따로 안 냄, 12-06 결정)
   - `{person}{mouth_on}{이름}` — 들린 물건의 든 손 가운데가 입에서 `MOUTH_HAND`×얼굴 높이 안, 또는 보인 윤곽이 입에서 `NEAR_FACE_RATIO`×얼굴 높이 안
   - `{이름}{placed_on}{가구}` — 안 들림·안 사라짐·`surface` 있음 (안 보이는 동안 마지막 값 유지). 가구 이름은 COCO 이름 빈칸을 `_` 로
   - `{person}{looking_at}{이름 또는 가구}` — 시선 화면 안 점수 ≥ `INOUT_THR` 이고 시선 점이 보인 윤곽 안
