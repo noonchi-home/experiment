@@ -8,7 +8,7 @@ import cv2
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-RUNTIME = HERE.parents[3] / "runtime"  # 공유 안 함 폴더
+RUNTIME = (HERE.parents[3] if len(HERE.parents) > 3 else HERE) / "runtime"  # 공유 안 함 폴더 (서버처럼 얕은 폴더면 이 폴더 안)
 VIDEOS = RUNTIME / "pilot-videos"
 OUT = RUNTIME / "pilot-out"
 
