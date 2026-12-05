@@ -1,0 +1,126 @@
+import sys
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from common import FURNITURE, OBJECTS  # noqa: E402
+from objects import Memory  # noqa: E402
+from tests.helpers import det, hand_points, make_row  # noqa: E402
+from world3d import Cam, Memory3D  # noqa: E402
+
+# 집 안 좌표: x·y 평면(m), 셋째 값은 높이. 식탁 가운데 (2, 0), 깊이 0.8은 x 방향(facing 0), 폭 1.4는 y 방향, 높이 0.75.
+TABLE = {"type": "dining_table", "label": "식탁", "center": np.array([2.0, 0.0]), "size": (1.4, 0.8), "facing": 0.0, "height": 0.75}
+K = [[500, 0, 500], [0, 500, 400], [0, 0, 1]]                     # 사진 1000×800
+
+
+def cam(at, forward_x=True):
+    """at(x, y, 높이)에서 수평으로 +x(아니면 -x)를 보는 카메라. 축 = 카메라 오른쪽·아래·앞을 집 좌표로."""
+    f = np.array([1.0, 0, 0]) if forward_x else np.array([-1.0, 0, 0])
+    down = np.array([0, 0, -1.0])
+    right = np.cross(down, f)
+    return Cam(np.array(at, float), np.stack([right, down, f], 1), K, [TABLE], 1000, 800)
+
+
+A = cam((0, 0, 1.0))           # 식탁을 정면으로
+B = cam((0, 1.0, 1.0))         # 왼쪽으로 1m 옮김: 같은 컵이 화면 오른쪽에
+AWAY = cam((0, 0, 1.0), False)  # 등 돌림: 식탁이 안 보임
+CUP_A = (480, 400, 520, 462.5)  # 바닥 가운데 (500, 462.5) = 식탁 위 (2, 0)
+CUP_B = (730, 400, 770, 462.5)  # 바닥 가운데 (750, 462.5) = 같은 자리
+
+
+class CamTest(unittest.TestCase):
+    def test_ray_hits_table_top(self):
+        s = A.place(500, 462.5)
+        np.testing.assert_allclose(s.xy, [2.0, 0.0], atol=1e-6)
+        self.assertEqual((s.height, s.surface), (0.75, "dining_table"))
+
+    def test_ray_misses_table_lands_on_floor(self):
+        s = A.place(500, 400 + 500 / 1.5)                           # 바닥 (1.5, 0)
+        np.testing.assert_allclose(s.xy, [1.5, 0.0], atol=1e-6)
+        self.assertEqual((s.height, s.surface), (0.0, None))
+
+    def test_table_edge_margin(self):
+        s = A.place(500, 400 + 500 * 0.25 / 1.5)                    # 식탁 높이에서 x 1.5 = 앞 끝(1.6)에서 0.1m 밖
+        self.assertEqual(s.surface, "dining_table")
+
+    def test_far_floor_is_unknown(self):
+        self.assertIsNone(A.place(500, 500))                        # 바닥 5m: FAR_FLOOR_M 넘음
+
+    def test_sees(self):
+        self.assertTrue(A.sees((2, 0, 0.75)))
+        self.assertFalse(A.sees((-1, 0, 0)))                        # 뒤
+        self.assertFalse(A.sees((2, 5, 0)))                         # 화면 밖 옆
+
+
+class FakeWorld:
+    def __init__(self):
+        self.cams = {}
+
+    def at(self, t):
+        return self.cams.get(round(t, 3))
+
+
+class Memory3DTest(unittest.TestCase):
+    def run_rows(self, m, plan):
+        """plan: (카메라, 컵 상자 또는 None, 장수) 차례. 사진 0.1초 간격."""
+        t, objs = 0.0, []
+        for c, box, n in plan:
+            for _ in range(n):
+                if isinstance(m, Memory3D):
+                    m.world.cams[round(t, 3)] = c
+                objs = m.step(make_row(t, [det("cup", box)] if box else []))
+                t = round(t + 0.1, 3)
+        return objs
+
+    def setUp(self):
+        self.m = Memory3D(OBJECTS, FURNITURE, FakeWorld())
+
+    def test_camera_moves_same_cup(self):
+        objs = self.run_rows(self.m, [(A, CUP_A, 5), (AWAY, None, 50), (B, CUP_B, 5)])
+        self.assertEqual([(o.name, o.gone) for o in objs], [("cup_1", False)])
+        self.assertEqual(objs[0].surface, "dining_table")
+
+    def test_screen_rule_would_split(self):
+        objs = self.run_rows(Memory(OBJECTS, FURNITURE), [(A, CUP_A, 5), (AWAY, None, 50), (B, CUP_B, 5)])
+        self.assertEqual(sorted(o.name for o in objs), ["cup_1", "cup_2"])
+
+    def test_not_gone_while_spot_out_of_view(self):
+        objs = self.run_rows(self.m, [(A, CUP_A, 5), (AWAY, None, 50)])
+        self.assertFalse(objs[0].gone)
+
+    def test_gone_when_spot_in_view_and_empty(self):
+        objs = self.run_rows(self.m, [(A, CUP_A, 5), (A, None, 31)])
+        self.assertTrue(objs[0].gone)
+
+    def test_no_camera_falls_back_to_screen_rule(self):
+        objs = self.run_rows(self.m, [(None, CUP_A, 5), (None, CUP_A, 3)])
+        self.assertEqual([o.name for o in objs], ["cup_1"])
+
+    def test_carried_in_air_stays_held_without_hand(self):
+        """병이 공중(면 위 아님)에 보이는 동안은 손가락이 안 보여도 손에 든 채(물건은 손으로만 움직인다)."""
+        bottle, grip = (600, 400, 640, 500), [(610, 420), (620, 440), (630, 460), (615, 480), (625, 490)]
+        t = 0.0
+        for n, hand in ((5, hand_points(620, 450, grip)), (10, None)):
+            for _ in range(n):
+                self.m.world.cams[round(t, 3)] = A
+                objs = self.m.step(make_row(t, [det("bottle", bottle)], left=hand))
+                t = round(t + 0.1, 3)
+        self.assertEqual([(o.name, o.held_by) for o in objs], [("bottle_1", "L")])
+
+    def test_in_air_not_put_down_when_tips_leave(self):
+        """손은 보이는데 손가락 끝이 병에서 떨어져 보여도(등 돌림) 공중이면 든 채."""
+        bottle, grip = (600, 400, 640, 500), [(610, 420), (620, 440), (630, 460), (615, 480), (625, 490)]
+        away = [(700, 300)] * 5
+        t = 0.0
+        for n, tips in ((5, grip), (5, away)):
+            for _ in range(n):
+                self.m.world.cams[round(t, 3)] = A
+                objs = self.m.step(make_row(t, [det("bottle", bottle)], left=hand_points(620, 450, tips)))
+                t = round(t + 0.1, 3)
+        self.assertEqual([(o.name, o.held_by) for o in objs], [("bottle_1", "L")])
+
+
+if __name__ == "__main__":
+    unittest.main()

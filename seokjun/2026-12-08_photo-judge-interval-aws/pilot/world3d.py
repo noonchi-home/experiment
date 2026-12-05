@@ -1,0 +1,180 @@
+"""집 안 자리(트윈 3D)로 같은 물건 잇기 — 정오 World State 방식을 우리 YOLO 물건에.
+
+카메라 길(twin_pose.npz, vggt_align.py가 만듦)이 있는 사진에서:
+- 사진 점 → 집 안 자리: 물건 상자 바닥 가운데로 쏜 광선이 트윈 가구 윗면(사각형·높이)에 먼저 닿으면 그 면,
+  아니면 바닥. 바닥이 카메라에서 FAR_FLOOR_M 넘게 멀면 자리 모름(정오 src/world/place.ts와 같은 생각).
+- 같은 물건: RECENT_S초 안에 본 물건은 화면 자리 규칙 그대로(들어 올린 물건은 집 안 자리가 틀리므로).
+  그보다 오래 안 본 물건은 같은 종류가 마지막 집 안 자리에서 MATCH_M 안(사라진 것 포함).
+- 집 안 자리는 가구 윗면 위일 때만 기억한다(바닥 광선은 공중에 든 물건과 구분이 안 된다).
+- 손에 든 물건이 공중(면 위 아님)에 보이는 동안은 손이 안 보이거나 손가락이 안 닿아 보여도 든 채(물건은 손으로만 움직인다).
+  그래서 바닥에 내려놓은 물건은 내려놓음으로 못 잡는다(바닥 광선은 공중과 구분 안 됨).
+- 놓음은 손가락으로만: 면 위에서 손가락 끝이 하나도 안 닿을 때. 손이 안 보인 시간으로 놓지 않는다.
+- 놓인 면은 트윈 가구로만 정한다(YOLO 가구 상자를 쓰지 않음).
+- 사라짐: 마지막 집 안 자리가 지금 사진 안에 보이는데 GONE_S초 안 보일 때만. 카메라가 딴 데를 보면 기억만 한다.
+- 놓인 면: 그 자리의 트윈 가구 종류(dining_table 등).
+카메라 자리를 모르는 사진, 자리 모름인 감지는 화면 자리 규칙(objects.Memory) 그대로.
+"""
+import json
+from collections import namedtuple
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+from hands import hand_seen
+from keywords_rules import FAR_FLOOR_M, GONE_S, HAND_LOST_N, KEEP_S, MATCH_M, RECENT_S, SURFACE_MARGIN_M
+from objects import Memory
+
+HOME = Path(__file__).resolve().parents[4] / "twin/data/homes/mokryeon_180b"
+SURFACE_TYPES = {"dining_table", "coffee_table", "tv_stand", "dish_cabinet", "kitchen_cabinet", "induction_counter",
+                 "storage_cabinet", "sink_counter", "counter"}
+Spot = namedtuple("Spot", "xy height surface")
+
+
+def load_surfaces(home=HOME):
+    """물건이 놓일 수 있는 트윈 가구 윗면: 가운데·크기[폭, 깊이]·facing(깊이 방향, 0 = +x)·높이."""
+    out = []
+    for i in json.load(open(home / "placement.json", encoding="utf-8"))["items"]:
+        if i["type"] in SURFACE_TYPES:
+            c = json.load(open(home / "catalog" / f"{i['type']}.json", encoding="utf-8"))
+            out.append({"type": i["type"], "label": i["label"], "center": np.array(i["position"], float),
+                        "size": c["footprint"], "facing": i.get("facing_deg", 0.0), "height": c["height"]})
+    for i in json.load(open(home / "drawn_fixtures.json", encoding="utf-8"))["items"]:
+        if i["kind"] in SURFACE_TYPES:
+            out.append({"type": i["kind"], "label": i["id"], "center": np.array(i["position"], float),
+                        "size": i["footprint"], "facing": i.get("facing_deg", 0.0), "height": i["height"]})
+    return out
+
+
+def in_rect(s, p, margin=0.0):
+    """정오 place.ts inBasin과 같은 셈. margin(m)만큼 넓혀 본다."""
+    a = np.radians(s["facing"])
+    dx, dy = p[0] - s["center"][0], p[1] - s["center"][1]
+    depth, width = dx * np.cos(a) + dy * np.sin(a), -dx * np.sin(a) + dy * np.cos(a)
+    return abs(depth) <= s["size"][1] / 2 + margin and abs(width) <= s["size"][0] / 2 + margin
+
+
+class Cam:
+    """한 사진의 카메라. center: 집 안 (x, y, 높이). axes: 카메라 오른쪽·아래·앞 축을 집 좌표로(열). K: 사진 픽셀 기준."""
+
+    def __init__(self, center, axes, K, surfaces, w, h):
+        self.c, self.A = np.asarray(center, float), np.asarray(axes, float)
+        self.Ai, self.K = np.linalg.inv(self.A), np.asarray(K, float)
+        self.Ki = np.linalg.inv(self.K)
+        self.surfaces, self.w, self.h = surfaces, w, h
+
+    def place(self, u, v, margin=SURFACE_MARGIN_M):
+        d = self.A @ (self.Ki @ np.array([u, v, 1.0]))
+        o = self.c
+        if d[2] >= 0:
+            return None
+        hits = []
+        for s in self.surfaces:
+            if s["height"] >= o[2]:
+                continue
+            lam = (s["height"] - o[2]) / d[2]
+            p = o[:2] + lam * d[:2]
+            if in_rect(s, p, margin):
+                hits.append((lam, p, s))
+        if hits:
+            _, p, s = min(hits, key=lambda x: x[0])
+            return Spot(p, s["height"], s["type"])
+        p = o[:2] + (-o[2] / d[2]) * d[:2]
+        return Spot(p, 0.0, None) if np.hypot(*(p - o[:2])) <= FAR_FLOOR_M else None
+
+    def project(self, q):
+        c = self.Ai @ (np.asarray(q, float) - self.c)
+        if c[2] <= 1e-6:
+            return None
+        u = self.K @ c
+        return u[0] / u[2], u[1] / u[2]
+
+    def sees(self, q):
+        p = self.project(q)
+        return p is not None and 0 <= p[0] <= self.w and 0 <= p[1] <= self.h
+
+
+class World:
+    """twin_pose.npz의 카메라 길. 사진 시각 사이는 앞뒤 두 장 사이를 잇는다(자리 직선, 방향 회전 보간)."""
+
+    def __init__(self, folder, w, h, home=HOME):
+        z = np.load(Path(folder) / "twin_pose.npz")
+        self.t, self.C, self.A = z["t"], z["center"], z["axes"]
+        self.K = z["intrinsic"].copy()
+        self.K[:, 0, :] *= w / z["size"][0]
+        self.K[:, 1, :] *= h / z["size"][1]
+        self.surfaces, self.w, self.h = load_surfaces(home), w, h
+
+    def at(self, t):
+        if t < self.t[0] - 1e-6 or t > self.t[-1] + 1e-6:
+            return None
+        i = min(max(int(np.searchsorted(self.t, t, side="right")) - 1, 0), len(self.t) - 2)
+        a = float(np.clip((t - self.t[i]) / (self.t[i + 1] - self.t[i]), 0, 1))
+        s0, s1 = np.linalg.norm(self.A[i], axis=0), np.linalg.norm(self.A[i + 1], axis=0)
+        U0, U1 = self.A[i] / s0, self.A[i + 1] / s1
+        rvec = cv2.Rodrigues(U0.T @ U1)[0]
+        A = U0 @ cv2.Rodrigues(rvec * a)[0] * ((1 - a) * s0 + a * s1)
+        return Cam((1 - a) * self.C[i] + a * self.C[i + 1], A, (1 - a) * self.K[i] + a * self.K[i + 1],
+                   self.surfaces, self.w, self.h)
+
+
+class Memory3D(Memory):
+    def __init__(self, object_classes, furniture_classes, world):
+        super().__init__(object_classes, furniture_classes)
+        self.world, self.cam = world, None
+        self.pos: dict[str, Spot] = {}            # 물건 이름 → 마지막 집 안 자리(손에 없을 때 본 것)
+
+    def spot(self, box, margin=SURFACE_MARGIN_M):
+        if self.cam is None:
+            return None
+        return self.cam.place((box[0] + box[2]) / 2, box[3], margin)
+
+    def step(self, row):
+        self.cam = self.world.at(row["t"])
+        self.hand_lost_n = float("inf") if self.cam is not None else HAND_LOST_N   # 놓음은 손가락으로만(시간으로 놓지 않음)
+        objs = super().step(row)
+        for o in objs:
+            if o.seen_now and not o.held_by and not o.gone:
+                s = self.spot(o.box)
+                if s is not None and s.surface:
+                    self.pos[o.name] = s
+        return objs
+
+    def _near_same(self, t, d, person):
+        o2 = super()._near_same(t, d, person)
+        s = self.spot(d["box"])
+        if s is None or not s.surface or (o2 is not None and t - o2.last_seen <= RECENT_S + 1e-6):
+            return o2
+        same = [(float(np.hypot(*(s.xy - self.pos[o.name].xy))), o) for o in self.objs
+                if o.name in self.pos and o.cls == d["cls"] and not o.seen_now and not o.held_by
+                and (not o.gone or t - o.gone_at <= KEEP_S)]
+        same = [x for x in same if x[0] <= MATCH_M]
+        return min(same, key=lambda x: x[0])[1] if same else None
+
+    def _contact(self, o, kpts, furniture, h):
+        was = o.held_by
+        super()._contact(o, kpts, furniture, h)
+        if self.cam is None:
+            return
+        s = self.spot(o.box, 0.0 if was else SURFACE_MARGIN_M)   # 든 물건의 내려놓음은 넓히지 않은 윗면으로(들고 지나가는 옆 가구에 놓이지 않게)
+        if s is not None and s.surface:
+            return
+        # 공중에 보임(면 위 아님): 물건은 손으로만 움직이니 내려놓을 수 없다
+        if was and not o.held_by:
+            o.held_by, o.touch_by, o.contact_from = was, None, None   # 손가락이 안 닿아 보여도(등 돌림) 든 채
+        if o.held_by and not hand_seen(kpts, o.held_by):
+            o.hand_miss = 0                                             # 손이 안 보여도 든 채
+
+    def _surface(self, o, furniture, h):
+        if self.cam is None:
+            return super()._surface(o, furniture, h)
+        s = self.spot(o.box)
+        return s.surface if s is not None else None
+
+    def _unseen(self, o, t, kpts, w, h):
+        p = self.pos.get(o.name)
+        if o.held_by or self.cam is None or p is None:
+            return super()._unseen(o, t, kpts, w, h)
+        o.touch_by, o.contact_from = None, None
+        if not o.gone and self.cam.sees((*p.xy, p.height)) and t - o.last_seen >= GONE_S - 1e-6:
+            o.gone, o.gone_at = True, t
