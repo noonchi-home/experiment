@@ -5,7 +5,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common import RUNTIME  # noqa: E402
-from keywords import Debounce, run  # noqa: E402
+from keywords import Debounce, photo_atoms, run  # noqa: E402
+from objects import Obj  # noqa: E402
 
 A = "{person}{holding}{bottle_1}"
 REAL = RUNTIME / "pilot-out" / "gpu-2차" / "out2" / "tracktrack" / "raw" / "read_193230597.jsonl"
@@ -67,6 +68,15 @@ class RealReadVideoTest(unittest.TestCase):
     def test_book_put_down(self):
         e = self.times("end", "{person}{holding}{book_1}")
         self.assertTrue(e and e[0] <= 5.8, e)
+
+
+class AtomsTest(unittest.TestCase):
+    def test_hand_on_cup_on_table_is_holding(self):
+        """손이 닿아 있으면 잡고 있음(만짐을 따로 두지 않음, 12-06 결정). 식탁 위면 놓여 있음도 같이."""
+        o = Obj("cup_1", "cup", {"cup": 1.0}, [0, 0, 10, 10], [[0, 0], [10, 0], [10, 10]], 0.0, 0.0,
+                touch_by="R", surface="dining table")
+        atoms = photo_atoms({"kpts": None, "gaze": None}, [o])
+        self.assertEqual(atoms, {"{person}{holding}{cup_1}", "{cup_1}{placed_on}{dining_table}"})
 
 
 if __name__ == "__main__":
