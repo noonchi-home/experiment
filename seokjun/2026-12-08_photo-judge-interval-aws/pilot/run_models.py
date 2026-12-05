@@ -1,7 +1,8 @@
 """GPU 서버에서 돌린다: 영상마다 interval초 간격 사진에 YOLO26-l-seg+TrackTrack, RTMW, Gaze-LLE를 돌려
 사진마다 한 줄씩 raw/<영상>.jsonl에 저장하고, 시간·GPU 메모리를 run.json에 남긴다.
-겹쳐 그린 영상 overlay/<영상>.mp4는 세 모델 자기 그리기 함수로 그린다
-(YOLO 결과.plot(), rtmlib draw_skeleton, Gaze-LLE visualize_heatmap). 우리가 더하는 것은 눈에서 나가는 시선 화살표 하나.
+겹쳐 그린 영상 overlay/<영상>.mp4: YOLO·RTMW는 자기 그리기 함수(결과.plot(), rtmlib draw_skeleton)로 그린다.
+시선은 Gaze-LLE 열 지도에서 진한 곳(HEAT_SHOW 이상)만 색칠하고 눈→시선 점 화살표를 더한다
+(Gaze-LLE 자기 함수는 화면 전체를 파랗게 덮어서 쓰지 않는다, 2026-12-05 결정 1번).
 
     python run_models.py   (기본: 영상 runtime/pilot-videos, 결과 runtime/pilot-out)
 """
@@ -17,6 +18,9 @@ import torch
 from PIL import Image
 
 from common import OUT, VIDEOS, CLASSES, FACE, HEAD, INOUT_THR, KPT_THR, heat_encode, sample_frames
+
+HEAT_SHOW = 0.3  # 시선 열 지도에서 이 값 이상인 곳만 색칠
+YOLO_CONF = 0.1  # YOLO 확신 기준 (기본 0.25, 2026-12-05 결정)
 
 YOLO_W = "yolo26l-seg.pt"
 RTMW_URL = ("https://download.openmmlab.com/mmpose/v1/projects/rtmw/onnx_sdk/"
@@ -69,16 +73,6 @@ def eyes(kpts, hb, w, h):
     return None
 
 
-def gazelle_utils():
-    try:
-        from gazelle import utils
-    except ImportError:  # torch.hub가 받아 둔 저장소 폴더에서 읽는다
-        import sys
-        sys.path.insert(0, str(Path(torch.hub.get_dir()) / "fkryan_gazelle_main"))
-        from gazelle import utils
-    return utils
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--videos", default=str(VIDEOS))
@@ -103,10 +97,9 @@ def main():
     rtmw = RTMPose(onnx_model=RTMW_URL, model_input_size=RTMW_SIZE, backend="onnxruntime", device=a.device)
     gaze, gaze_tf = torch.hub.load("fkryan/gazelle", GAZE, trust_repo=True)
     gaze = gaze.to(a.device).eval()
-    visualize_heatmap = gazelle_utils().visualize_heatmap
     providers = rtmw.session.get_providers() if hasattr(rtmw, "session") else None
     print("RTMW 실행 장치:", providers, flush=True)
-    run = {"interval": a.interval, "yolo": YOLO_W, "tracker": "tracktrack.yaml", "rtmw": RTMW_URL,
+    run = {"interval": a.interval, "yolo": YOLO_W, "tracker": "tracktrack.yaml", "yolo_conf": YOLO_CONF, "heat_show": HEAT_SHOW, "rtmw": RTMW_URL,
            "gaze": GAZE, "ultralytics": ultralytics.__version__, "torch": torch.__version__,
            "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
            "gpu_mem_before_mb": mem0, "rtmw_providers": providers, "started": time.strftime("%Y-%m-%d %H:%M:%S"), "videos": {}}
@@ -123,7 +116,7 @@ def main():
         for t, frame in sample_frames(vp, a.interval):
             h, w = frame.shape[:2]
             sync(); t0 = time.perf_counter()
-            r = yolo.track(frame, persist=True, tracker="tracktrack.yaml", classes=ids, verbose=False,
+            r = yolo.track(frame, persist=True, tracker="tracktrack.yaml", classes=ids, conf=YOLO_CONF, verbose=False,
                            device=a.device)[0]
             sync(); t1 = time.perf_counter()
             dets, person = [], None
@@ -163,12 +156,13 @@ def main():
                 if person is not None:
                     ms["rtmw"].append((t2 - t1) * 1000)
                     ms["gaze"].append((t3 - t2) * 1000)
-            vis = r.plot()  # YOLO 그림: 윤곽·상자·종류·확신(·추적 번호)
+            keep = r.boxes.conf >= 0.25 if r.boxes is not None else None  # 영상에는 기본 기준(0.25) 넘는 것만 그린다
+            vis = (r[keep] if keep is not None else r).plot()  # YOLO 그림: 윤곽·상자·종류·확신·추적 번호
             if person is not None:
                 vis = draw_skeleton(vis, kp, sc)  # RTMW 그림 (기준 점수는 rtmlib 기본값)
-                pil = Image.fromarray(cv2.cvtColor(vis, cv2.COLOR_BGR2RGB))
-                pil = visualize_heatmap(pil, o["heatmap"][0][0], bbox=hb).convert("RGB")  # Gaze-LLE 그림
-                vis = cv2.cvtColor(np.array(pil), cv2.COLOR_RGB2BGR)
+                hm = cv2.resize(heat, (w, h))  # Gaze-LLE 열 지도: 진한 곳만 색칠
+                cm = cv2.applyColorMap((np.clip(hm, 0, 1) * 255).astype(np.uint8), cv2.COLORMAP_JET)
+                vis = np.where((hm >= HEAT_SHOW)[..., None], (vis * 0.5 + cm * 0.5).astype(np.uint8), vis)
                 e = eyes(kpts, hb, w, h)
                 if e and g["inout"] >= INOUT_THR:  # 우리가 더한 것: 눈 → 시선 점 화살표 (시선이 화면 밖이면 안 그림)
                     cv2.arrowedLine(vis, e, (int(g["x"]), int(g["y"])), (0, 0, 255), 4, tipLength=0.05)
