@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common import FURNITURE, OBJECTS  # noqa: E402
 from objects import Memory  # noqa: E402
 from tests.helpers import det, hand_points, make_row  # noqa: E402
+from keywords_rules import STILL_N  # noqa: E402
 from world3d import Cam, Memory3D  # noqa: E402
 
 # 집 안 좌표: x·y 평면(m), 셋째 값은 높이. 식탁 가운데 (2, 0), 깊이 0.8은 x 방향(facing 0), 폭 1.4는 y 방향, 높이 0.75.
@@ -120,6 +121,19 @@ class Memory3DTest(unittest.TestCase):
                 objs = self.m.step(make_row(t, [det("bottle", bottle)], left=hand_points(620, 450, tips)))
                 t = round(t + 0.1, 3)
         self.assertEqual([(o.name, o.held_by) for o in objs], [("bottle_1", "L")])
+
+    def test_held_cup_set_on_table_with_hand_on_it_is_touching(self):
+        """들고 있던 컵을 식탁에 놓고 손을 감싼 채 가만히 두면 놓음 + 만짐."""
+        air, grip = (600, 400, 640, 500), [(610, 420), (620, 440), (630, 460), (615, 480), (625, 490)]
+        grip_t = [(490, 410), (500, 420), (510, 430), (495, 440), (505, 450)]
+        t = 0.0
+        for n, box, hand in ((5, air, hand_points(620, 450, grip)), (STILL_N + 1, CUP_A, hand_points(500, 430, grip_t))):
+            for _ in range(n):
+                self.m.world.cams[round(t, 3)] = A
+                objs = self.m.step(make_row(t, [det("cup", box)], left=hand))
+                t = round(t + 0.1, 3)
+        o = objs[0]
+        self.assertEqual((o.name, o.held_by, o.touch_by, o.surface), ("cup_1", None, "L", "dining_table"))
 
 
 if __name__ == "__main__":

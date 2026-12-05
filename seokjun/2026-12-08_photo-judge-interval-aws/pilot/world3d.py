@@ -8,7 +8,8 @@
 - 집 안 자리는 가구 윗면 위일 때만 기억한다(바닥 광선은 공중에 든 물건과 구분이 안 된다).
 - 손에 든 물건이 공중(면 위 아님)에 보이는 동안은 손이 안 보이거나 손가락이 안 닿아 보여도 든 채(물건은 손으로만 움직인다).
   그래서 바닥에 내려놓은 물건은 내려놓음으로 못 잡는다(바닥 광선은 공중과 구분 안 됨).
-- 놓음은 손가락으로만: 면 위에서 손가락 끝이 하나도 안 닿을 때. 손이 안 보인 시간으로 놓지 않는다.
+- 놓음: 면 위에서 손가락 끝이 하나도 안 닿을 때, 또는 면 위에서 STILL_N장 가만히 있을 때(손이 감싸고 있으면 만짐).
+  손이 안 보인 시간으로 놓지 않는다.
 - 놓인 면은 트윈 가구로만 정한다(YOLO 가구 상자를 쓰지 않음).
 - 사라짐: 마지막 집 안 자리가 지금 사진 안에 보이는데 GONE_S초 안 보일 때만. 카메라가 딴 데를 보면 기억만 한다.
 - 놓인 면: 그 자리의 트윈 가구 종류(dining_table 등).
@@ -21,8 +22,9 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from hands import hand_seen
-from keywords_rules import FAR_FLOOR_M, GONE_S, HAND_LOST_N, KEEP_S, MATCH_M, RECENT_S, SURFACE_MARGIN_M
+from hands import hand_seen, tips_on
+from keywords_rules import (FAR_FLOOR_M, GONE_S, HAND_LOST_N, KEEP_S, MATCH_M, RECENT_S, STILL_M, STILL_N,
+                            SURFACE_MARGIN_M, TIPS_MIN)
 from objects import Memory
 
 HOME = Path(__file__).resolve().parents[4] / "twin/data/homes/mokryeon_180b"
@@ -123,6 +125,7 @@ class Memory3D(Memory):
         super().__init__(object_classes, furniture_classes)
         self.world, self.cam = world, None
         self.pos: dict[str, Spot] = {}            # 물건 이름 → 마지막 집 안 자리(손에 없을 때 본 것)
+        self.still: dict[str, list] = {}          # 든 물건이 가구 윗면 위에서 본 최근 집 안 자리들
 
     def spot(self, box, margin=SURFACE_MARGIN_M):
         if self.cam is None:
@@ -158,12 +161,30 @@ class Memory3D(Memory):
             return
         s = self.spot(o.box, 0.0 if was else SURFACE_MARGIN_M)   # 든 물건의 내려놓음은 넓히지 않은 윗면으로(들고 지나가는 옆 가구에 놓이지 않게)
         if s is not None and s.surface:
+            self._rest(o, s, kpts)
             return
+        self.still.pop(o.name, None)
         # 공중에 보임(면 위 아님): 물건은 손으로만 움직이니 내려놓을 수 없다
         if was and not o.held_by:
             o.held_by, o.touch_by, o.contact_from = was, None, None   # 손가락이 안 닿아 보여도(등 돌림) 든 채
         if o.held_by and not hand_seen(kpts, o.held_by):
             o.hand_miss = 0                                             # 손이 안 보여도 든 채
+
+    def _rest(self, o, s, kpts):
+        """든 물건이 가구 윗면 위에서 STILL_N장 동안 STILL_M 안에 가만히 있으면 놓음(손가락이 닿아 있으면 만짐)."""
+        if not o.held_by:
+            self.still.pop(o.name, None)
+            return
+        seen = self.still.setdefault(o.name, [])
+        seen.append(s.xy)
+        del seen[:-STILL_N]
+        if len(seen) == STILL_N and max(np.hypot(*(p - np.mean(seen, 0))) for p in seen) <= STILL_M:
+            side = o.held_by
+            touching = hand_seen(kpts, side) and tips_on(kpts, side, o.poly, o.size) >= TIPS_MIN
+            o.held_by, o.hand_miss = None, 0
+            o.touch_by, o.contact_from = (side, o.center) if touching else (None, None)
+            o.surface = s.surface
+            self.still.pop(o.name, None)
 
     def _surface(self, o, furniture, h):
         if self.cam is None:
