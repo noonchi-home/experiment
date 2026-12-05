@@ -21,7 +21,7 @@ CLASSES = ["person"] + OBJECTS + FURNITURE
 DRINK = {"cup", "bottle"}  # 마시는 그릇: 머그컵·물병·캔은 YOLO가 cup 또는 bottle로 본다
 
 # 채점 설정 (결정 전, 결과를 보고 바꿀 수 있다)
-KPT_THR = 0.3          # RTMW 점을 «보임»으로 칠 최소 점수 (RTMW 점수는 0~1이 아니라 모델 원래 값)
+KPT_THR = 2.5          # RTMW 점을 «보임»으로 칠 최소 점수 (모델 원래 값: 가려진 점 1.1~2.4, 보이는 손 4.4~9. 2026-12-05 결정 2.5)
 NEAR_FACE_RATIO = 0.25  # 입 가운데가 컵 윤곽에서 «얼굴 높이 × 이 값» 안이면 «입이 컵 근처»
 INOUT_THR = 0.5         # Gaze-LLE 화면 안 점수가 이보다 낮으면 «시선: 밖»
 PASS = {"yolo": 0.80, "rtmw": 0.70, "gaze": 0.70, "track": 2}  # 합격선 (2026-12-05 결정)

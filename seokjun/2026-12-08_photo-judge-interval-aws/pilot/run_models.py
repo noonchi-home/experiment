@@ -177,7 +177,7 @@ def main():
             keep = r.boxes.conf >= 0.25 if r.boxes is not None else None  # 영상에는 기본 기준(0.25) 넘는 것만 그린다
             vis = (r[keep] if keep is not None else r).plot()  # YOLO 그림: 윤곽·상자·종류·확신·추적 번호
             if person is not None:
-                vis = draw_skeleton(vis, kp, sc)  # RTMW 그림 (기준 점수는 rtmlib 기본값)
+                vis = draw_skeleton(vis, kp, sc, kpt_thr=KPT_THR)  # RTMW 그림 (점수 KPT_THR 미만 점은 안 그림)
                 hm = cv2.resize(heat, (w, h))  # Gaze-LLE 열 지도: 진한 곳만 색칠
                 cm = cv2.applyColorMap((np.clip(hm, 0, 1) * 255).astype(np.uint8), cv2.COLORMAP_JET)
                 vis = np.where((hm >= HEAT_SHOW)[..., None], (vis * 0.5 + cm * 0.5).astype(np.uint8), vis)
