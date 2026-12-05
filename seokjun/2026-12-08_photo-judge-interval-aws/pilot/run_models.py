@@ -55,7 +55,7 @@ def head_box(kpts, w, h):
     side = max(np.ptp(pts[:, 0]), np.ptp(pts[:, 1]), 0.04 * max(w, h)) * 1.4
     x1, y1 = max(0, cx - side / 2), max(0, cy - side / 2)
     x2, y2 = min(w, cx + side / 2), min(h, cy + side / 2)
-    return (x1 / w, y1 / h, x2 / w, y2 / h), src
+    return tuple(round(float(v), 4) for v in (x1 / w, y1 / h, x2 / w, y2 / h)), src
 
 
 def eyes(kpts, hb, w, h):
