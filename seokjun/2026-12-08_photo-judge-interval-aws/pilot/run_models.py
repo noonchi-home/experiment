@@ -1,0 +1,146 @@
+"""GPU 서버에서 돌린다: 영상마다 interval초 간격 사진에 YOLO26-l-seg+TrackTrack, RTMW, Gaze-LLE를 돌려
+사진마다 한 줄씩 raw/<영상>.jsonl에 저장하고, 시간·GPU 메모리를 run.json에 남긴다.
+
+    python run_models.py   (기본: 영상 runtime/pilot-videos, 결과 runtime/pilot-out)
+"""
+import argparse
+import json
+import subprocess
+import time
+from pathlib import Path
+
+import cv2
+import numpy as np
+import torch
+from PIL import Image
+
+from common import OUT, RUNTIME, VIDEOS, CLASSES, FACE, HEAD, KPT_THR, heat_encode, sample_frames
+
+YOLO_W = "yolo26l-seg.pt"
+RTMW_URL = ("https://download.openmmlab.com/mmpose/v1/projects/rtmw/onnx_sdk/"
+            "rtmw-dw-x-l_simcc-cocktail14_270e-384x288_20231122.zip")
+RTMW_SIZE = (288, 384)  # (너비, 높이)
+GAZE = "gazelle_dinov2_vitb14_inout"
+
+
+def gpu_mem_mb():
+    try:
+        out = subprocess.run(["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
+                             capture_output=True, text=True, timeout=10).stdout
+        return int(out.split()[0])
+    except Exception:
+        return None
+
+
+def sync():
+    if torch.cuda.is_available():
+        torch.cuda.synchronize()
+
+
+def head_box(kpts, w, h):
+    """RTMW 얼굴 점(없으면 코·눈·귀)으로 머리 상자를 만든다. 정규화 (x1,y1,x2,y2) 또는 None."""
+    k = np.array(kpts, np.float32)
+    pts = k[list(FACE)]
+    pts = pts[pts[:, 2] >= KPT_THR]
+    src = "face"
+    if len(pts) < 10:
+        pts = k[list(HEAD)]
+        pts = pts[pts[:, 2] >= KPT_THR]
+        src = "head"
+    if len(pts) < 2:
+        return None, "none"
+    cx, cy = pts[:, 0].mean(), pts[:, 1].mean()
+    side = max(np.ptp(pts[:, 0]), np.ptp(pts[:, 1]), 0.04 * max(w, h)) * 1.4
+    x1, y1 = max(0, cx - side / 2), max(0, cy - side / 2)
+    x2, y2 = min(w, cx + side / 2), min(h, cy + side / 2)
+    return (x1 / w, y1 / h, x2 / w, y2 / h), src
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--videos", default=str(VIDEOS))
+    ap.add_argument("--out", default=str(OUT))
+    ap.add_argument("--interval", type=float, default=0.1)
+    ap.add_argument("--device", default="cuda")
+    a = ap.parse_args()
+    out = Path(a.out)
+    (out / "raw").mkdir(parents=True, exist_ok=True)
+
+    from rtmlib import RTMPose
+    from ultralytics import YOLO
+    import ultralytics
+
+    mem0 = gpu_mem_mb()
+    rtmw = RTMPose(onnx_model=RTMW_URL, model_input_size=RTMW_SIZE, backend="onnxruntime", device=a.device)
+    gaze, gaze_tf = torch.hub.load("fkryan/gazelle", GAZE, trust_repo=True)
+    gaze = gaze.to(a.device).eval()
+    run = {"interval": a.interval, "yolo": YOLO_W, "tracker": "tracktrack.yaml", "rtmw": RTMW_URL,
+           "gaze": GAZE, "ultralytics": ultralytics.__version__, "torch": torch.__version__,
+           "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
+           "gpu_mem_before_mb": mem0, "started": time.strftime("%Y-%m-%d %H:%M:%S"), "videos": {}}
+
+    videos = sorted(Path(a.videos).glob("*.mp4"))
+    for vi, vp in enumerate(videos):
+        yolo = YOLO(YOLO_W)  # 영상마다 새로 만들어 추적 번호를 처음부터 센다
+        ids = [k for k, v in yolo.names.items() if v in CLASSES]
+        warm = vi == 0
+        rows, ms = [], {"yolo": [], "rtmw": [], "gaze": []}
+        for t, frame in sample_frames(vp, a.interval):
+            h, w = frame.shape[:2]
+            sync(); t0 = time.perf_counter()
+            r = yolo.track(frame, persist=True, tracker="tracktrack.yaml", classes=ids, verbose=False,
+                           device=a.device)[0]
+            sync(); t1 = time.perf_counter()
+            dets, person = [], None
+            if r.boxes is not None and len(r.boxes):
+                tid = r.boxes.id.int().tolist() if r.boxes.is_track else [None] * len(r.boxes)
+                polys = r.masks.xy if r.masks is not None else [None] * len(r.boxes)
+                for i in range(len(r.boxes)):
+                    cls = yolo.names[int(r.boxes.cls[i])]
+                    box = [round(float(v), 1) for v in r.boxes.xyxy[i].tolist()]
+                    conf = round(float(r.boxes.conf[i]), 3)
+                    poly = []
+                    if polys[i] is not None and len(polys[i]) >= 3:
+                        p = cv2.approxPolyDP(np.asarray(polys[i], np.float32).reshape(-1, 1, 2), 1.5, True)
+                        poly = p.reshape(-1, 2).round().astype(int).tolist()
+                    dets.append({"id": tid[i], "cls": cls, "conf": conf, "box": box, "poly": poly})
+                    if cls == "person" and (person is None or conf > person["conf"]):
+                        person = dets[-1]
+            kpts = hb = None
+            src = "none"
+            g = None
+            t2 = t3 = time.perf_counter()
+            if person is not None:  # 사람은 늘 한 명: 가장 확신 높은 사람 하나만 본다
+                kp, sc = rtmw(frame, bboxes=[person["box"]])
+                sync(); t2 = time.perf_counter()
+                kpts = [[round(float(x), 1), round(float(y), 1), round(float(s), 3)] for (x, y), s in zip(kp[0], sc[0])]
+                hb, src = head_box(kpts, w, h)
+                img = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+                with torch.no_grad():
+                    o = gaze({"images": gaze_tf(img).unsqueeze(0).to(a.device), "bboxes": [[hb]]})
+                sync(); t3 = time.perf_counter()
+                heat = o["heatmap"][0][0].float().cpu().numpy()
+                yy, xx = np.unravel_index(int(heat.argmax()), heat.shape)
+                g = {"x": round((xx + 0.5) / heat.shape[1] * w, 1), "y": round((yy + 0.5) / heat.shape[0] * h, 1),
+                     "inout": round(float(o["inout"][0][0]), 3), "heat": heat_encode(heat)}
+            if not (warm and len(rows) < 20):  # 첫 영상 앞 20장은 예열: 시간은 버린다
+                ms["yolo"].append((t1 - t0) * 1000)
+                if person is not None:
+                    ms["rtmw"].append((t2 - t1) * 1000)
+                    ms["gaze"].append((t3 - t2) * 1000)
+            rows.append({"t": t, "w": w, "h": h, "yolo": dets, "kpts": kpts, "head_box": hb, "head_src": src,
+                         "gaze": g})
+        with open(out / "raw" / f"{vp.stem}.jsonl", "w", encoding="utf-8") as f:
+            for row in rows:
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        run["videos"][vp.stem] = {"photos": len(rows), "gpu_mem_mb": gpu_mem_mb(),
+                                  **{f"{k}_ms_median": round(float(np.median(v)), 1) if v else None for k, v in ms.items()},
+                                  **{f"{k}_ms_p95": round(float(np.percentile(v, 95)), 1) if v else None for k, v in ms.items()}}
+        print(vp.stem, run["videos"][vp.stem], flush=True)
+    run["torch_max_alloc_mb"] = round(torch.cuda.max_memory_allocated() / 2**20) if torch.cuda.is_available() else None
+    run["finished"] = time.strftime("%Y-%m-%d %H:%M:%S")
+    (out / "run.json").write_text(json.dumps(run, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
