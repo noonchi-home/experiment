@@ -99,6 +99,24 @@ class Memory3DTest(unittest.TestCase):
         objs = self.run_rows(self.m, [(None, CUP_A, 5), (None, CUP_A, 3)])
         self.assertEqual([o.name for o in objs], ["cup_1"])
 
+    def test_untouched_cup_keeps_its_spot(self):
+        """손이 안 닿은 물건은 카메라 흔들림으로 계산 자리가 바뀌어도 처음 자리 그대로(12-06 결정)."""
+        shifted = (480, 410, 520, 472.5)                              # 같은 컵이 사진에서 10픽셀 아래로 보임(카메라 흔들림)
+        self.run_rows(self.m, [(A, CUP_A, 5), (A, shifted, 5)])
+        np.testing.assert_allclose(self.m.pos["cup_1"].xy, [2.0, 0.0], atol=1e-6)
+
+    def test_cup_moved_by_hand_gets_new_spot(self):
+        """손이 닿았다 떨어진 물건은 새 자리로."""
+        grip = [(490, 410), (500, 420), (510, 430), (495, 440), (505, 450)]
+        moved = (480, 410, 520, 472.5)
+        t = 0.0
+        for n, box, hand in ((5, CUP_A, None), (5, moved, hand_points(500, 430, grip)), (5, moved, None)):
+            for _ in range(n):
+                self.m.world.cams[round(t, 3)] = A
+                self.m.step(make_row(t, [det("cup", box)], left=hand))
+                t = round(t + 0.1, 3)
+        self.assertGreater(abs(self.m.pos["cup_1"].xy[0] - 2.0), 0.05)
+
     def test_carried_in_air_stays_held_without_hand(self):
         """병이 공중(면 위 아님)에 보이는 동안은 손가락이 안 보여도 손에 든 채(물건은 손으로만 움직인다)."""
         bottle, grip = (600, 400, 640, 500), [(610, 420), (620, 440), (630, 460), (615, 480), (625, 490)]
