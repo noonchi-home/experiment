@@ -31,10 +31,8 @@ def photo_atoms(row, objs):
     for o in objs:
         if o.gone:
             continue
-        if o.held_by:
+        if o.held_by or o.touch_by:          # 손이 닿아 있으면 잡고 있음(만짐을 따로 두지 않음, 12-06 결정)
             out.add(line("person", "holding", o.name))
-        elif o.touch_by:
-            out.add(line("person", "touching", o.name))
         if not o.held_by and o.surface:
             out.add(line(o.name, "placed_on", word(o.surface)))
         if mc:
