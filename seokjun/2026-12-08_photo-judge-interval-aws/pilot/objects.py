@@ -1,7 +1,7 @@
 """물건 기억: 사진마다 YOLO 감지를 물건 이름(bottle_1)에 잇는다. 추적기 번호는 쓰지 않는다(plan-keyword-rules.md 작업 3).
 
 2D 화면 자리로만 잇는다(트윈 없는 시험 영상용). 순서:
-  1) 손에 든 물건: 그 손에 닿거나 손 옆인 감지 → 그 물건. 안 보이면 손이 보이는 동안 듦 유지.
+  1) 손에 든 물건: 그 손에 닿거나 손 옆인 감지 → 그 물건. 그 손엔 없고 다른 빈손에 있으면 손을 바꿈. 안 보이면 손이 보이는 동안 듦 유지.
   2) 남은 감지: 최근 본 물건 상자와 많이 겹침 → 그 물건(종류가 달라도), 같은 종류가 마지막 자리 근처 → 그 물건, 아니면 후보.
   3) 후보가 START_N장 이어지면 이름을 붙인다.
   4) 보인 물건: 손가락 끝 닿음 + 가구 위인지로 손에 듦·만짐·내려놓음을 정한다.
@@ -85,6 +85,7 @@ class Memory:
         self.objs: list[Obj] = []
         self.cands: list[dict] = []
         self.count: dict[str, int] = {}
+        self.hand_lost_n = HAND_LOST_N   # 든 손이 이만큼 이어 안 보이면 놓음
 
     # ---------- 한 사진 ----------
     def step(self, row):
@@ -114,18 +115,28 @@ class Memory:
             side = o.held_by
             if not hand_seen(kpts, side):
                 o.hand_miss += 1
-                if o.hand_miss >= HAND_LOST_N:
+                if o.hand_miss >= self.hand_lost_n:
                     o.held_by, o.hand_miss = None, 0
                 continue
             o.hand_miss = 0
-            hc = hand_center(kpts, side)
-            near = [d for d in left if tips_on(kpts, side, d["poly"], size_of(d["box"])) >= TIPS_MIN
-                    or box_dist(d["box"], hc) <= HAND_NEAR * size_of(d["box"])]
+            near = self._at_hand(kpts, side, left)
+            other = "R" if side == "L" else "L"
+            if not near and hand_seen(kpts, other) and not any(x.held_by == other for x in self.objs):
+                near = self._at_hand(kpts, other, left)   # 다른 빈손에 있음: 손을 바꿨거나 두 손이 겹칠 때 손을 잘못 골랐다
+                if near:
+                    o.held_by = side = other
             if near:
+                hc = hand_center(kpts, side)
                 d = min(near, key=lambda d: (d["cls"] != o.cls, box_dist(d["box"], hc), -d["conf"]))
                 self._assign(o, d, t)
                 left.remove(d)
         return left
+
+    @staticmethod
+    def _at_hand(kpts, side, dets):
+        hc = hand_center(kpts, side)
+        return [d for d in dets if tips_on(kpts, side, d["poly"], size_of(d["box"])) >= TIPS_MIN
+                or box_dist(d["box"], hc) <= HAND_NEAR * size_of(d["box"])]
 
     # 2) 남은 감지를 이름 있는 물건에
     def _match(self, t, things, person):
@@ -141,17 +152,22 @@ class Memory:
                 else:
                     self._assign(o, d, t)
                 continue
-            k = MATCH_SIZE if person else MATCH_SIZE_ALONE
-            c = center_of(d["box"])
-            same = [(float(np.hypot(c[0] - o.center[0], c[1] - o.center[1])), o) for o in self.objs
-                    if o.cls == d["cls"] and not o.seen_now and not o.held_by
-                    and (not o.gone or t - o.gone_at <= KEEP_S)]
-            same = [x for x in same if x[0] <= k * x[1].size]
-            if same:
-                self._assign(min(same, key=lambda x: x[0])[1], d, t)
+            o = self._near_same(t, d, person)
+            if o:
+                self._assign(o, d, t)
             else:
                 left.append(d)
         return left
+
+    def _near_same(self, t, d, person):
+        """같은 종류가 마지막 화면 자리 근처인 물건(사라진 것 포함). 없으면 None."""
+        k = MATCH_SIZE if person else MATCH_SIZE_ALONE
+        c = center_of(d["box"])
+        same = [(float(np.hypot(c[0] - o.center[0], c[1] - o.center[1])), o) for o in self.objs
+                if o.cls == d["cls"] and not o.seen_now and not o.held_by
+                and (not o.gone or t - o.gone_at <= KEEP_S)]
+        same = [x for x in same if x[0] <= k * x[1].size]
+        return min(same, key=lambda x: x[0])[1] if same else None
 
     # 3) 후보
     def _candidates(self, t, things):
@@ -194,11 +210,7 @@ class Memory:
 
     # 4) 보인 물건: 손에 듦·만짐·내려놓음
     def _contact(self, o, kpts, furniture, h):
-        cx, bottom = o.center[0], o.box[3]
-        pad = SURFACE_PAD * h
-        under = [f for f in furniture if f["box"][0] - pad <= cx <= f["box"][2] + pad
-                 and f["box"][1] - pad <= bottom <= f["box"][3] + pad]
-        o.surface = max(under, key=lambda f: f["conf"])["cls"] if under else None
+        o.surface = self._surface(o, furniture, h)
         tips = {s: tips_on(kpts, s, o.poly, o.size) for s in SIDES if hand_seen(kpts, s)}
         side = max(tips, key=tips.get) if tips else None
         if side and tips[side] >= TIPS_MIN:
@@ -218,6 +230,14 @@ class Memory:
         o.touch_by, o.contact_from = None, None
         if o.held_by and o.held_by in tips and tips[o.held_by] == 0:
             o.held_by, o.hand_miss = None, 0          # 손가락 끝이 하나도 안 닿음: 내려놓음
+
+    def _surface(self, o, furniture, h):
+        """물건 바닥 가운데가 든 YOLO 가구 상자(가장 확신 높은 것)의 종류. 없으면 None."""
+        cx, bottom = o.center[0], o.box[3]
+        pad = SURFACE_PAD * h
+        under = [f for f in furniture if f["box"][0] - pad <= cx <= f["box"][2] + pad
+                 and f["box"][1] - pad <= bottom <= f["box"][3] + pad]
+        return max(under, key=lambda f: f["conf"])["cls"] if under else None
 
     # 5) 안 보인 물건
     def _unseen(self, o, t, kpts, w, h):

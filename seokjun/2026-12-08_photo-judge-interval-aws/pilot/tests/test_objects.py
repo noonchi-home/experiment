@@ -33,6 +33,14 @@ class ObjectsTest(unittest.TestCase):
             objs = self.step([det("bottle", BOTTLE)], left=hand_points(620, 450, GRIP))
         return objs
 
+    def test_moves_to_other_empty_hand(self):
+        self.hold_bottle()
+        moved = (300, 400, 340, 500)
+        grip_r = [(310, 420), (320, 440), (330, 460), (315, 480), (325, 490)]
+        for _ in range(3):
+            objs = self.step([det("bottle", moved)], left=hand_points(900, 700), right=hand_points(320, 450, grip_r))
+        self.assertEqual([(o.name, o.held_by) for o in objs], [("bottle_1", "R")])
+
     def test_new_object_needs_five_photos(self):
         for _ in range(4):
             self.assertEqual(names(self.step([det("bottle", BOTTLE)])), [])
