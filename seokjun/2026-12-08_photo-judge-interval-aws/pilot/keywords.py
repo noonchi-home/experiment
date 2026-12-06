@@ -38,12 +38,12 @@ def photo_atoms(row, objs):
     for o in objs:
         if o.gone:
             continue
-        if o.held_by or o.touch_by:          # 손이 닿아 있으면 잡고 있음(만짐을 따로 두지 않음, 12-06 결정)
+        if o.held_by:                        # 손이 닿아 있으면 잡고 있음(식탁 위든 공중이든, 12-06 결정)
             out.add(line("person", "holding", o.name))
         if o.placed:
             out.add(line(o.name, "placed_on", word(o.placed)))
         # 물건 윤곽은 이번 사진 윤곽(view)만 본다: YOLO가 못 찾아도 기억으로 그린 자리(12-07)
-        if mc and (o.held_by or o.touch_by) and o.view and poly_dist(o.view, mc[0], mc[1]) >= 0:
+        if mc and o.held_by and o.view and poly_dist(o.view, mc[0], mc[1]) >= 0:
             out.add(line("person", "mouth_on", o.name))   # 잡은 물건 윤곽 안에 입 가운데(12-06)
     g = row.get("gaze")
     if g and g["inout"] >= INOUT_THR:
@@ -93,29 +93,27 @@ class Debounce:
 
 
 def memory_for(rows, world):
-    """world: 카메라 길 폴더(twin_pose.npz, depth.npz). 있으면 집 안 자리로 잇기(world3d.Memory3D), 없으면 화면 자리."""
-    if not world:
-        return Memory(OBJECTS, FURNITURE)
+    """world: 카메라 길 폴더(twin_pose.npz, 있으면 depth.npz). 집 안 자리로 물건을 잇는다(objects.Memory)."""
     from depth3d import Depth
-    from world3d import Memory3D, World
+    from world3d import World
     w, h = rows[0]["w"], rows[0]["h"]
     depth = Depth(world, w, h) if (Path(world) / "depth.npz").exists() else None
-    return Memory3D(OBJECTS, FURNITURE, World(world, w, h), depth)
+    return Memory(OBJECTS, World(world, w, h), depth)
 
 
 def body_for(mem):
     """자세(body.Body). 앉은 가구는 엉덩이 집 안 자리로 찾으니 카메라 길·깊이가 있을 때만."""
     from body import Body
-    if getattr(mem, "depth", None) is None:
+    if mem.depth is None:
         return Body([], 0.0, lambda t, pts: None)
     return Body(mem.world.seats, mem.world.margin, mem.depth.patch)
 
 
-def run(raw_path, out_dir, world=None):
+def run(raw_path, out_dir, world):
     rows = read_raw(raw_path)
     mem, deb, ev = memory_for(rows, world), Debounce(), []
     body = body_for(mem)
-    carry = Carry(mem.world.margin) if getattr(mem, "depth", None) is not None else None
+    carry = Carry(mem.world.margin) if mem.depth is not None else None
     objs, heights = [], {}
     for row in rows:
         objs = mem.step(row)
@@ -125,8 +123,8 @@ def run(raw_path, out_dir, world=None):
             atoms |= carry.step(objs, mem.depth.patch(row["t"], pts) if pts else None)
         ev += deb.step(row["t"], atoms)
         for o in objs:
-            if o.hand_at is not None:
-                heights.setdefault(o.name, []).append((row["t"], float(o.hand_at[2])))
+            if o.height is not None:
+                heights.setdefault(o.name, []).append((row["t"], o.height))
     for t0, t1, a in height_lines(heights):          # 올라감·내려감: 0.5초 창이 5장 규칙을 대신함
         ev += [(t0, "start", a), (t1, "end", a)]
     ev.sort(key=lambda e: (e[0], e[1] != "end", e[2]))
@@ -146,10 +144,10 @@ def run(raw_path, out_dir, world=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(OUT), help="raw/ 가 있는 결과 폴더. keywords/ 에 쓴다")
-    ap.add_argument("--world", default="", help="카메라 길 폴더(twin_pose.npz). 주면 집 안 자리로 잇고 keywords-3d/ 에 쓴다")
+    ap.add_argument("--world", required=True, help="카메라 길 폴더(twin_pose.npz). 집 안 자리로 잇고 keywords-3d/ 에 쓴다")
     a = ap.parse_args()
     out = Path(a.out)
-    dst = out / ("keywords-3d" if a.world else "keywords")
+    dst = out / "keywords-3d"
     for raw in sorted((out / "raw").glob("*.jsonl")):
         res = run(raw, dst, a.world)
         print(f"== {res['video']} (사진 {res['photos']}장) 물건: {', '.join(o['name'] for o in res['objects'])}")

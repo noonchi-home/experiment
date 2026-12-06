@@ -1,8 +1,10 @@
-"""잡은 물건의 움직임: 올라감·내려감(final-design 3.3), 옮김(3.4). 높이·평면 자리는 잡은 손의 집 안 자리.
+"""잡은 물건의 움직임: 올라감·내려감(final-design 3.3), 옮김(3.4). 높이는 잡은 물건 높이(objects.Obj.height), 평면 자리는 잡은 손의 집 안 자리.
 
 올라감·내려감: 사진마다 «지금 높이 − HEIGHT_WIN초 전 높이»가 HEIGHT_THR를 넘으면 그 창 안에서 움직임이 있다.
 겹치는 창을 합친 구간에서 실제로 높이가 바뀐 사진까지로 자른다(올라감: 가장 낮은 사진 → 가장 높은 사진).
 창이 이어짐 확인을 대신하므로 5장 규칙(원칙 7)을 쓰지 않는다.
+
+가구 위에 놓여 있는 물건(placed)은 손이 닿아 있어도 옮겨지는 중이 아니다.
 
 옮김: 잡은 순간 손 자리에서 평면으로 «넓힘 + CARRY_EXTRA»보다 멀어진 사진. 손을 모르면(뒤돌아 있음) 몸(어깨·엉덩이)
 자리로 추정한다. 추정은 옮김에만 쓴다. 손을 떼면 잡은 자리를 잊는다.
@@ -45,7 +47,7 @@ class Carry:
         """objs: 이번 사진 물건(hand_at = 잡은 손 집 안 자리). body_at: 몸 집 안 자리 또는 None."""
         out = set()
         for o in objs:
-            if o.gone or not o.held_by:               # 손만 닿은(윗면 위) 물건은 안 움직임
+            if o.gone or not o.held_by or o.placed:   # 가구 위에 놓인 물건은 옮기는 중 아님(손을 들어 올리면 거기서 다시 잼)
                 self.grab.pop(o.name, None)
                 continue
             p = o.hand_at if o.hand_at is not None else body_at

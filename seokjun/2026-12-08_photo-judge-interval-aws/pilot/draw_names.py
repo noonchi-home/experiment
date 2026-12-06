@@ -5,10 +5,10 @@
 저장된 결과(raw)로 이 PC에서 그린다(서버 필요 없음). ultralytics·rtmlib이 깔린 환경에서 돌린다(runtime/pilot-venv).
 - 윤곽: YOLO 자기 칠하기 함수(Annotator.masks)를 투명도 MASK_ALPHA로. 색은 YOLO처럼 종류마다.
 - 사람: 윤곽 + 관절(rtmlib draw_skeleton, 점수 KPT_THR 미만 점은 안 그림). 사람 상자는 안 그림(계산에만 씀).
-- 물건: 윤곽 + 우리 이름표(YOLO 자기 함수 Annotator.box_label). 상자 색은 상태: 손에 듦 빨강, 만짐 주황, 그 밖 초록. 가구는 회색 이름표.
+- 물건: 윤곽 + 우리 이름표(YOLO 자기 함수 Annotator.box_label). 상자 색은 상태: 잡고 있음 빨강, 그 밖 초록. 가구는 회색 이름표.
 - 시선: 열 지도 진한 곳(HEAT_SHOW 이상)만 색칠 + 눈 → 시선 점 화살표.
 YOLO 추적기 번호는 그리지 않는다(우리 이름만).
---world <카메라 길 폴더>: 집 안 자리로 잇고(world3d.Memory3D) 오른쪽 위에 작은 도면(카메라·보는 쪽·물건 집 안 자리)을 그린다.
+--world <카메라 길 폴더>: 집 안 자리로 잇고(objects.Memory) 오른쪽 위에 작은 도면(카메라·보는 쪽·물건 집 안 자리)을 그린다.
 """
 import json
 import argparse
@@ -30,7 +30,7 @@ from keywords_rules import TRAIL_S
 from objects import merge_dets
 from run_models import HEAT_SHOW, MASK_ALPHA, eyes
 
-RED, ORANGE, GREEN, GRAY, WHITE = (0, 0, 255), (0, 165, 255), (0, 200, 0), (160, 160, 160), (255, 255, 255)
+RED, GREEN, GRAY, WHITE = (0, 0, 255), (0, 200, 0), (160, 160, 160), (255, 255, 255)
 COCO = {v: k for k, v in YAML.load(Path(ultralytics.__file__).parent / "cfg/datasets/coco.yaml")["names"].items()}  # 종류 이름 → YOLO 색 번호
 
 
@@ -84,7 +84,7 @@ def draw_map(img, mem, objs):
         sp = mem.pos.get(o.name)
         if sp is None:
             continue
-        color = GRAY if o.gone else RED if o.held_by else ORANGE if o.touch_by else GREEN
+        color = GRAY if o.gone else RED if o.held_by else GREEN
         p = P(sp.xy)
         cv2.circle(img, p, 5, color, -1)
         label = o.name + (" (in hand)" if o.held_by else "")
@@ -125,7 +125,7 @@ def draw(frame, row, objs, ongoing, mem=None):
     for o in objs:
         if o.gone:
             continue
-        color = RED if o.held_by else ORANGE if o.touch_by else GREEN
+        color = RED if o.held_by else GREEN
         if o.seen_now:
             ann.box_label(o.box, o.name, color=color)
         elif o.held_by:
@@ -134,11 +134,11 @@ def draw(frame, row, objs, ongoing, mem=None):
     for o in objs:
         if o.gone or not (o.seen_now or o.held_by):
             continue
-        color = RED if o.held_by else ORANGE if o.touch_by else GREEN
+        color = RED if o.held_by else GREEN
         pts = [(int(x), int(y)) for tt, x, y in o.trail if t - tt <= TRAIL_S]
         if len(pts) > 1:
             cv2.polylines(img, [np.array(pts, np.int32)], False, color, 3, cv2.LINE_AA)
-        side = o.held_by or o.touch_by
+        side = o.held_by
         if side and kpts:                           # 사람이 안 보여도 잡은 채일 수 있음(원칙 10): 손 선은 사람이 보일 때만
             hx, hy = map(int, hand_center(kpts, side))
             anchor = (int(o.center[0]), int(o.center[1])) if o.seen_now else (hx, hy)
@@ -155,7 +155,7 @@ def draw(frame, row, objs, ongoing, mem=None):
         for a in range(0, 360, 30):
             cv2.ellipse(img, (hx, hy), (60, 60), 0, a, a + 15, color, 4)
         text(img, f"{o.name} (hidden in hand)", (hx - 60, hy - 75), color)
-    if mem is not None and hasattr(mem, "pos"):
+    if mem is not None:
         draw_map(img, mem, objs)
     # 5) 시각·지금 이어지는 키워드
     lines = [f"{t:.1f}s"] + [f"{a}  since {since:.1f}s" for since, a in ongoing]
@@ -173,14 +173,14 @@ def main():
     ap.add_argument("--video", required=True, help="영상 이름(확장자 없이)")
     ap.add_argument("--videos", default=str(VIDEOS))
     ap.add_argument("--width", type=int, default=1280)
-    ap.add_argument("--world", default="", help="카메라 길 폴더(twin_pose.npz). 주면 집 안 자리로 잇고 작은 도면을 그린다")
+    ap.add_argument("--world", required=True, help="카메라 길 폴더(twin_pose.npz). 집 안 자리로 잇고 작은 도면을 그린다")
     a = ap.parse_args()
     out = Path(a.out)
     rows = {r["t"]: r for r in read_raw(out / "raw" / f"{a.video}.jsonl")}
     ts = sorted(rows)
     interval = round(ts[1] - ts[0], 3)
     mem = memory_for([rows[t] for t in ts], a.world)
-    dst = out / ("keywords-3d" if a.world else "keywords") / f"{a.video}-all.mp4"
+    dst = out / "keywords-3d" / f"{a.video}-all.mp4"
     dst.parent.mkdir(parents=True, exist_ok=True)
     res = run(out / "raw" / f"{a.video}.jsonl", dst.parent, a.world)    # 키워드 줄은 keywords.py 결과 그대로
     spans, opened = [], {}

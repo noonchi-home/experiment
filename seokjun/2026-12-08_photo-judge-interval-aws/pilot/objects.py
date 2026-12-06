@@ -1,22 +1,35 @@
-"""물건 기억: 사진마다 YOLO 감지를 물건 이름(bottle_1)에 잇는다. 추적기 번호는 쓰지 않는다(plan-keyword-rules.md 작업 3).
+"""물건 기억: 사진마다 YOLO 감지를 물건 이름(bottle_1)에 잇는다. 추적기 번호는 쓰지 않는다.
 
-2D 화면 자리로만 잇는다(트윈 없는 시험 영상용). 순서:
-  1) 손에 든 물건: 그 손에 닿거나 손 옆인 감지 → 그 물건(손에 안 든 다른 물건 자리의 감지는 빼고). 그 손엔 없고
-     다른 빈손에 있으면 손을 바꿈. 안 보이면 손이 보이는 동안 듦 유지.
-  2) 남은 감지: 최근 본 물건 상자와 많이 겹침 → 그 물건(종류가 달라도), 같은 종류가 마지막 자리 근처 → 그 물건, 아니면 후보.
-  3) 후보가 START_N장 이어지면 이름을 붙인다.
-  4) 보인 물건: 손가락 끝 닿음 + 가구 위인지로 손에 듦·만짐·내려놓음을 정한다.
-  5) 안 보인 물건: 들렸으면 손을 따라가고, 아니면 GONE_S초 지나면 사라짐.
-  6) 이번 사진의 윤곽(view): 찾았으면 YOLO 윤곽, 못 찾았어도 든 손이 보이면 마지막 윤곽을 손이 움직인 만큼 옮김.
-     키워드는 이 윤곽만 본다(YOLO가 깜빡여도 물건은 그대로 있다 (12-07)).
+집 안 자리(트윈 3D, world3d.World의 카메라 길)를 쓴다. 사진마다 세 단계(12-07):
+  (가) 예상: 물건마다 이번 사진에서 있을 수 있는 상자를 먼저 그린다.
+       - 마지막에 본 상자 그대로
+       - 손에 안 든 물건: 집 안 자리를 지금 카메라로 다시 그린 상자(카메라가 움직인 만큼)
+       - 잡은 물건: 마지막 윤곽을 잡은 손이 움직인 만큼 옮긴 상자, 그리고 잡은 손 손가락 끝 TIPS_MIN개가
+         닿은 상자(겹침 MATCH_IOU로 친다: 다른 물건 예상과 그보다 많이 겹치는 상자는 그 물건 것)
+  (나) 짝짓기: YOLO 상자를 예상과 가장 많이 겹치는(MATCH_IOU 이상) 물건에 하나씩 붙인다(겹침 큰 짝부터).
+       YOLO가 붙인 이름(cup·bottle)은 짝짓기에 쓰지 않고 그 물건의 표로만 더한다.
+       남은 상자가 이미 짝지은 물건 자리면 그 물건 표만 더하고, 어느 예상과도 안 겹치면 후보. 후보가 START_N장 이어지면 새 이름.
+  (다) 잡음·손 뗌(원칙 10): 보인 물건에 손가락 끝 TIPS_MIN개가 닿은 손이 있으면 그 손이 잡고 있음(식탁 위든 공중이든).
+       잡은 물건이 보이는데 잡은 손이 안 보이거나, 손가락 끝 0개이고 손 가운데가 상자에서 긴 변 × HAND_NEAR보다 멀면 «떨어짐».
+       떨어짐이 END_N장 이어지면 손 뗌. 물건이 안 보이는 동안은 세지 않고 잡은 채.
+       잡은 손이 떨어졌을 때 다른 손 손가락 끝 TIPS_MIN개가 닿아 있으면 그 손이 잡은 손.
+       한 손은 물건 하나만 잡는다: 잡은 물건이 안 보이는데 그 손이 다른 물건을 잡으면 그것이 잡고 있던 물건(둘을 합침).
+- 잡은 물건 높이: 가구 위에 놓여 있으면 그 가구 높이, 아니면 손 높이 − 쥔 높이(쥔 높이를 모르면 손 높이).
+- 집 안 자리: 손에 안 든 물건 상자 바닥 가운데로 쏜 광선이 트윈 가구 윗면에 닿은 곳. 손이 옮기기 전까지 다시 계산하지 않는다
+  (카메라가 흔들려 계산 자리가 움직여도 물건은 안 움직인다).
+- 놓여 있음: 손에 안 든 물건(잡았어도 손이 떨어져 있는 동안 포함)은 그 자리의 트윈 가구. 잡은 물건은 잡을 때 쥔 높이(손 높이 − 윗면 높이)를 재고, 그 뒤
+  «손 높이 − 쥔 높이»가 손 아래 윗면 높이 ± PLACE_TOL이면 그 가구(쥔 높이를 모르면 손을 뗀 뒤에만).
+- 사라짐: 집 안 자리(모르면 마지막 화면 자리)가 지금 사진 안인데 GONE_S초 못 찾으면.
+- 이번 사진 윤곽(view, 원칙 11): 찾았으면 YOLO 윤곽. 못 찾았으면 (가)의 손을 따라 옮긴 윤곽(잡은 물건)이나
+  다시 그린 윤곽(손에 안 든 물건). 그 밖에는 모름. 키워드는 이 윤곽만 본다.
 """
 from dataclasses import dataclass, field
 
 import numpy as np
 
-from hands import box_dist, hand_center, hand_seen, tips_on
-from keywords_rules import (CAND_IOU, FLIP_IOU, FLIP_S, GONE_S, HAND_LOST_N, HAND_NEAR, KEEP_S, MATCH_SIZE,
-                            MATCH_SIZE_ALONE, MOVE_HOLD, START_N, SURFACE_PAD, TIPS_MIN, YOLO_MIN)
+from hands import HAND_BASE, box_dist, hand_center, hand_seen, tips_on
+from keywords_rules import END_N, GONE_S, HAND_NEAR, KEEP_S, MATCH_IOU, PLACE_TOL, START_N, TIPS_MIN, YOLO_MIN
+from world3d import in_rect
 
 SIDES = ("L", "R")
 
@@ -53,6 +66,11 @@ def merge_dets(row):
     return out
 
 
+def bbox(poly):
+    p = np.asarray(poly, float)
+    return [float(p[:, 0].min()), float(p[:, 1].min()), float(p[:, 0].max()), float(p[:, 1].max())]
+
+
 @dataclass
 class Obj:
     name: str
@@ -64,16 +82,14 @@ class Obj:
     last_seen: float
     seen_now: bool = True
     held_by: str | None = None
-    hand_miss: int = 0
-    touch_by: str | None = None
-    contact_from: tuple | None = None
     surface: str | None = None
     gone: bool = False
     gone_at: float | None = None
     trail: list = field(default_factory=list)
     view: list | None = None              # 이번 사진에서 이 물건의 윤곽. 모르면 None
-    hand_at: object = None                # 잡은 손의 집 안 (x, y, 높이). 집 안 자리 기억(world3d)만, 모르면 None
+    hand_at: object = None                # 잡은 손의 집 안 (x, y, 높이). 손에 붙어 있을 때만, 모르면 None
     placed: str | None = None             # 놓여 있음 줄의 가구. 아니면 None
+    height: float | None = None           # 잡은 물건 높이(m): 놓여 있으면 그 가구 높이, 아니면 손 높이 − 쥔 높이. 모르면 None
 
     @property
     def size(self):
@@ -85,110 +101,104 @@ class Obj:
 
 
 class Memory:
-    def __init__(self, object_classes, furniture_classes):
+    def __init__(self, object_classes, world, depth=None):
         self.object_classes = set(object_classes)
-        self.furniture_classes = set(furniture_classes)
+        self.world, self.depth, self.cam, self.t = world, depth, None, None
         self.objs: list[Obj] = []
         self.cands: list[dict] = []
         self.count: dict[str, int] = {}
-        self.hand_lost_n = HAND_LOST_N   # 든 손이 이만큼 이어 안 보이면 놓음
-        self.grip: dict[str, tuple] = {}  # 물건 이름 → 물건과 든 손을 같이 본 마지막 때의 (손, 손 가운데, 손 앞 거리)
+        self.grip: dict[str, tuple] = {}          # 물건 이름 → 물건과 잡은 손을 같이 본 마지막 때의 (손, 손 가운데, 손 앞 거리)
+        self.pos: dict = {}                       # 물건 이름 → 집 안 자리(world3d.Spot, 손에 없을 때 본 것)
+        self.loose: set[str] = set()              # 손이 닿아서 집 안 자리를 다시 정해야 하는 물건
+        self.off: dict[str, int] = {}             # 잡은 물건 → 떨어짐이 이어진 장 수
+        self.grip_h: dict[str, float | None] = {}  # 잡은 물건 → 쥔 높이(m). 모르면 None
 
     # ---------- 한 사진 ----------
     def step(self, row):
         t, kpts = row["t"], row["kpts"]
-        dets = sorted(merge_dets(row), key=lambda d: -d["conf"])
-        things = [d for d in dets if d["cls"] in self.object_classes]
-        furniture = [d for d in dets if d["cls"] in self.furniture_classes]
-        person = any(d["cls"] == "person" for d in dets)
+        self.t, self.cam = t, self.world.at(t)
+        dets = sorted((d for d in merge_dets(row) if d["cls"] in self.object_classes), key=lambda d: -d["conf"])
+        guesses = {o.name: self._guesses(o, t, kpts) for o in self.objs}
         for o in self.objs:
             o.seen_now = False
-        left = self._held(t, kpts, things, person)
-        left = self._match(t, left, person)
-        self._candidates(t, left)
+        self._candidates(t, self._match(t, dets, guesses, kpts))
+        self._one_object_per_hand(kpts)
         for o in self.objs:
             if o.seen_now:
-                self._contact(o, kpts, furniture, row["h"])
+                self._contact(o, kpts)
             else:
                 self._unseen(o, t, kpts, row["w"], row["h"])
-        self._views(t, kpts)
+        for o in self.objs:
+            self._after(o, t, kpts)
         return sorted(self.objs, key=lambda o: o.name)
 
-    # 1) 손에 든 물건
-    def _held(self, t, kpts, things, person):
-        left = list(things)
-        for o in self.objs:
-            if not o.held_by:
-                continue
-            side = o.held_by
-            if not hand_seen(kpts, side):
-                o.hand_miss += 1
-                if o.hand_miss >= self.hand_lost_n:
-                    o.held_by, o.hand_miss = None, 0
-                continue
-            o.hand_miss = 0
-            near = self._at_hand(kpts, side, left)
-            other = "R" if side == "L" else "L"
-            if not near and hand_seen(kpts, other) and not any(x.held_by == other for x in self.objs):
-                near = self._at_hand(kpts, other, left)   # 다른 빈손에 있음: 손을 바꿨거나 두 손이 겹칠 때 손을 잘못 골랐다
-                if near:
-                    o.held_by = side = other
-            # 손에 안 든 다른 물건 자리의 감지는 그 물건 것(손 옆 놓인 컵을 손에 든 병이 가져가지 않게, 원칙 3)
-            near = [d for d in near if self._near_same(t, d, person) is None]
-            if near:
-                hc = hand_center(kpts, side)
-                d = min(near, key=lambda d: (d["cls"] != o.cls, box_dist(d["box"], hc), -d["conf"]))
-                self._assign(o, d, t)
-                left.remove(d)
-        return left
+    # (가) 예상
+    def _guesses(self, o, t, kpts):
+        """이번 사진에서 이 물건이 있을 수 있는 상자들."""
+        if o.gone and t - o.gone_at > KEEP_S:
+            return []
+        v = self._follow_hand(o, t, kpts) if o.held_by else self._redraw(o)
+        return [list(o.box)] + ([bbox(v)] if v is not None else [])
 
-    @staticmethod
-    def _at_hand(kpts, side, dets):
-        hc = hand_center(kpts, side)
-        return [d for d in dets if tips_on(kpts, side, d["poly"], size_of(d["box"])) >= TIPS_MIN
-                or box_dist(d["box"], hc) <= HAND_NEAR * size_of(d["box"])]
+    def _follow_hand(self, o, t, kpts):
+        """잡은 물건: 마지막 윤곽을 잡은 손이 움직인 만큼 옮김(손이 카메라에서 멀어진 만큼 작게). 아니면 None."""
+        side, g = o.held_by, self.grip.get(o.name)
+        if not side or not hand_seen(kpts, side) or g is None or g[0] != side:
+            return None
+        hc, z = np.array(hand_center(kpts, side)), self._hand_z(t, kpts, side)
+        s = g[2] / z if g[2] and z else 1.0
+        return ((np.asarray(o.poly, float) - g[1]) * s + hc).tolist()
 
-    # 2) 남은 감지를 이름 있는 물건에
-    def _match(self, t, things, person):
+    def _redraw(self, o):
+        """손에 안 든 물건: 집 안 자리를 지금 카메라로 다시 그림(카메라가 다가간 만큼 크게). 사진 밖·모름이면 None."""
+        p, then = self.pos.get(o.name), self.world.at(o.last_seen)
+        if p is None or o.name in self.loose or self.cam is None or then is None:
+            return None
+        q = (*p.xy, p.height)
+        if not self.cam.sees(q) or then.project(q) is None:
+            return None
+        s = then.depth(q) / self.cam.depth(q)
+        return ((np.asarray(o.poly, float) - then.project(q)) * s + self.cam.project(q)).tolist()
+
+    def _under_fingertips(self, o, d, kpts):
+        """잡은 물건이고, 잡은 손 손가락 끝 TIPS_MIN개가 이 상자에 닿음."""
+        side = o.held_by
+        return bool(side) and hand_seen(kpts, side) and tips_on(kpts, side, d["poly"], size_of(d["box"])) >= TIPS_MIN
+
+    # (나) 짝짓기
+    def _match(self, t, dets, guesses, kpts):
+        """상자를 예상과 가장 많이 겹치는 물건에 하나씩. 남은 상자 중 물건 자리인 것은 표만, 나머지는 후보로."""
+        pairs = []
+        for i, d in enumerate(dets):
+            for o in self.objs:
+                s = max((iou(g, d["box"]) for g in guesses[o.name]), default=0.0)
+                if s < MATCH_IOU and self._under_fingertips(o, d, kpts):
+                    s = MATCH_IOU
+                if s >= MATCH_IOU:
+                    pairs.append((s, i, o))
+        pairs.sort(key=lambda x: -x[0])
+        taken = set()
+        for s, i, o in pairs:
+            if i not in taken and not o.seen_now:
+                self._assign(o, dets[i], t)
+                taken.add(i)
         left = []
-        for d in things:
-            recent = [(iou(o.box, d["box"]), o) for o in self.objs
-                      if not o.gone and t - o.last_seen <= FLIP_S + 1e-6]
-            recent = [x for x in recent if x[0] >= FLIP_IOU]
-            if recent:
-                o = max(recent, key=lambda x: x[0])[1]
-                if o.seen_now:
-                    o.votes[d["cls"]] = o.votes.get(d["cls"], 0.0) + d["conf"]   # 같은 자리 다른 종류 상자: 표만 더함
-                else:
-                    self._assign(o, d, t)
+        for i, d in enumerate(dets):
+            if i in taken:
                 continue
-            o = self._near_same(t, d, person)
-            if o:
-                self._assign(o, d, t)
+            near = [(s, o) for s, j, o in pairs if j == i]
+            if near:
+                o = max(near, key=lambda x: x[0])[1]
+                o.votes[d["cls"]] = o.votes.get(d["cls"], 0.0) + d["conf"]
             else:
                 left.append(d)
         return left
 
-    def _near_same(self, t, d, person):
-        """같은 종류가 마지막 화면 자리 근처인 물건(사라진 것 포함). 없으면 None."""
-        k = MATCH_SIZE if person else MATCH_SIZE_ALONE
-        c = center_of(d["box"])
-        same = [(float(np.hypot(c[0] - o.center[0], c[1] - o.center[1])), o) for o in self.objs
-                if o.cls == d["cls"] and not o.seen_now and not o.held_by
-                and (not o.gone or t - o.gone_at <= KEEP_S)]
-        same = [x for x in same if x[0] <= k * x[1].size]
-        return min(same, key=lambda x: x[0])[1] if same else None
-
-    # 3) 후보
-    def _candidates(self, t, things):
+    def _candidates(self, t, dets):
         hit = set()
-        for d in things:
-            best = None
-            for i, c in enumerate(self.cands):
-                ov = iou(c["box"], d["box"])
-                if ov >= (CAND_IOU if d["cls"] in c["votes"] else FLIP_IOU) and (best is None or ov > best[0]):
-                    best = (ov, i)
-            if best is None:
+        for d in dets:
+            best = max(((iou(c["box"], d["box"]), i) for i, c in enumerate(self.cands)), default=(0.0, None))
+            if best[0] < MATCH_IOU:
                 self.cands.append({"votes": {d["cls"]: d["conf"]}, "box": d["box"], "poly": d["poly"], "n": 1, "t0": t})
                 hit.add(len(self.cands) - 1)
                 continue
@@ -218,68 +228,131 @@ class Memory:
         o.gone, o.gone_at = False, None
         o.trail.append((t, *o.center))
 
-    # 4) 보인 물건: 손에 듦·만짐·내려놓음
-    def _contact(self, o, kpts, furniture, h):
-        o.surface = self._surface(o, furniture, h)
+    def _one_object_per_hand(self, kpts):
+        """한 손은 물건 하나만 잡는다: 잡은 물건이 안 보이는데 그 손 손가락 끝 TIPS_MIN개가 손에 안 든 다른 물건에 닿으면
+        그 물건이 잡고 있던 물건이다(YOLO가 놓친 사이 다른 이름으로 새로 생긴 것). 둘을 하나로 합친다."""
+        for o in list(self.objs):
+            if o.held_by or not o.seen_now:
+                continue
+            tips = {s: tips_on(kpts, s, o.poly, o.size) for s in SIDES if hand_seen(kpts, s)}
+            on = [s for s in tips if tips[s] >= TIPS_MIN]
+            side = max(on, key=tips.get) if on else None
+            y = next((y for y in self.objs if side and y.held_by == side and not y.seen_now), None)
+            if y is None:
+                continue
+            y.box, y.poly, y.last_seen, y.seen_now = o.box, o.poly, o.last_seen, True
+            for k, v in o.votes.items():
+                y.votes[k] = y.votes.get(k, 0.0) + v
+            y.gone, y.gone_at = False, None
+            y.trail.append((self.t, *y.center))
+            self.objs.remove(o)
+            for d in (self.pos, self.off, self.grip_h, self.grip):
+                d.pop(o.name, None)
+            self.loose.discard(o.name)
+
+    # (다) 보인 물건: 잡음·손 뗌
+    def _contact(self, o, kpts):
+        o.surface = self._surface(o)
         tips = {s: tips_on(kpts, s, o.poly, o.size) for s in SIDES if hand_seen(kpts, s)}
-        side = max(tips, key=tips.get) if tips else None
-        if side and tips[side] >= TIPS_MIN:
-            if o.held_by:
-                return
-            if o.surface is None:
-                o.held_by, o.touch_by, o.contact_from = side, None, None
-                return
-            if o.contact_from is None:
-                o.contact_from = o.center
-            moved = float(np.hypot(o.center[0] - o.contact_from[0], o.center[1] - o.contact_from[1]))
-            if moved > MOVE_HOLD * o.size:
-                o.held_by, o.touch_by, o.contact_from = side, None, None
-            else:
-                o.touch_by = side
+        on = [s for s in tips if tips[s] >= TIPS_MIN]
+        if not o.held_by:
+            if on:
+                side = max(on, key=tips.get)
+                self._grip_height(o, kpts, side)
+                o.held_by, self.off[o.name] = side, 0
             return
-        o.touch_by, o.contact_from = None, None
-        if o.held_by and o.held_by in tips and tips[o.held_by] == 0:
-            o.held_by, o.hand_miss = None, 0          # 손가락 끝이 하나도 안 닿음: 내려놓음
+        n = tips.get(o.held_by)
+        away = n is None or (n == 0 and box_dist(o.box, hand_center(kpts, o.held_by)) > HAND_NEAR * o.size)
+        if away and on:                                   # 잡은 손이 떨어졌는데 다른 손이 잡고 있음: 그 손이 잡은 손
+            o.held_by, away = max(on, key=tips.get), False
+        self.off[o.name] = self.off.get(o.name, 0) + 1 if away else 0
+        if self.off[o.name] >= END_N:
+            o.held_by = None
+            self.off.pop(o.name, None)
+            self.grip_h.pop(o.name, None)
 
-    def _surface(self, o, furniture, h):
-        """물건 바닥 가운데가 든 YOLO 가구 상자(가장 확신 높은 것)의 종류. 없으면 None."""
-        cx, bottom = o.center[0], o.box[3]
-        pad = SURFACE_PAD * h
-        under = [f for f in furniture if f["box"][0] - pad <= cx <= f["box"][2] + pad
-                 and f["box"][1] - pad <= bottom <= f["box"][3] + pad]
-        return max(under, key=lambda f: f["conf"])["cls"] if under else None
+    def _grip_height(self, o, kpts, side):
+        """잡는 순간 물건이 자리 고정으로 윗면 위에 있었으면 쥔 높이 = 손 높이 − 그 윗면 높이. 아니면 None."""
+        p, hp = self.pos.get(o.name), self._hand_point(self.t, kpts, side)
+        on = p is not None and p.surface and o.name not in self.loose
+        self.grip_h[o.name] = float(hp[2] - p.height) if on and hp is not None else None
 
-    # 5) 안 보인 물건
+    def _surface(self, o):
+        """손에 안 든 자리 고정 물건은 기억한 가구, 아니면 상자 바닥 광선이 닿은 트윈 가구. 모르면 None."""
+        if not o.held_by and o.name in self.pos and o.name not in self.loose:
+            return self.pos[o.name].surface
+        s = self.spot(o.box)
+        return s.surface if s is not None else None
+
+    # 안 보인 물건
     def _unseen(self, o, t, kpts, w, h):
         if o.held_by:
             if hand_seen(kpts, o.held_by):
                 o.trail.append((t, *hand_center(kpts, o.held_by)))
             return
-        o.touch_by, o.contact_from = None, None
-        cx, cy = o.center
-        if not o.gone and 0 <= cx <= w and 0 <= cy <= h and t - o.last_seen >= GONE_S - 1e-6:
+        if o.gone or t - o.last_seen < GONE_S - 1e-6:
+            return
+        p = self.pos.get(o.name)
+        if p is not None and self.cam is not None:
+            here = self.cam.sees((*p.xy, p.height))
+        else:
+            here = 0 <= o.center[0] <= w and 0 <= o.center[1] <= h
+        if here:
             o.gone, o.gone_at = True, t
 
-    # 6) 이번 사진의 윤곽
-    def _views(self, t, kpts):
-        for o in self.objs:
-            side = o.held_by if o.held_by and hand_seen(kpts, o.held_by) else None
-            if o.seen_now and side:
-                self.grip[o.name] = (side, np.array(hand_center(kpts, side)), self._hand_z(t, kpts, side))
-            elif o.seen_now or not o.held_by:
-                self.grip.pop(o.name, None)
-            o.view = None if o.gone else o.poly if o.seen_now else self._unseen_view(o, t, kpts, side)
-            o.placed = None if o.held_by else o.surface
+    # 이번 사진의 윤곽·손 자리·놓여 있음·집 안 자리
+    def _after(self, o, t, kpts):
+        side = o.held_by if o.held_by and hand_seen(kpts, o.held_by) else None
+        if o.seen_now and side:
+            self.grip[o.name] = (side, np.array(hand_center(kpts, side)), self._hand_z(t, kpts, side))
+        elif o.seen_now or not o.held_by:
+            self.grip.pop(o.name, None)
+        if o.gone:
+            o.view = None
+        elif o.seen_now:
+            o.view = o.poly
+        else:
+            o.view = self._follow_hand(o, t, kpts) if o.held_by else self._redraw(o)
+        # 손가락을 뗀 손(떨어짐을 세는 중)은 물건에 없으니 손 자리를 물건 자리로 안 씀
+        o.hand_at = self._hand_point(t, kpts, side) if side and not self.off.get(o.name) else None
+        in_hand = o.held_by and not self.off.get(o.name)           # 손이 떨어져 있는 동안은 손에 없는 물건처럼
+        s = self._placed_in_hand(o) if in_hand else None
+        o.placed = s["type"] if s else None if in_hand else o.surface
+        g = self.grip_h.get(o.name)
+        o.height = s["height"] if s else None if o.hand_at is None else float(o.hand_at[2]) - (g or 0.0)
+        if o.held_by:
+            self.loose.add(o.name)
+        elif o.seen_now and not o.gone and (o.name not in self.pos or o.name in self.loose):
+            s = self.spot(o.box)
+            if s is not None and s.surface:
+                self.pos[o.name] = s
+                self.loose.discard(o.name)
 
-    def _unseen_view(self, o, t, kpts, side):
-        """못 찾은 물건: 든 손이 보이면 마지막 윤곽을 손이 움직인 만큼 옮김(손이 카메라에서 멀어진 만큼 작게). 아니면 모름."""
-        g = self.grip.get(o.name)
-        if not side or g is None or g[0] != side:
+    # ---------- 집 안 계산 ----------
+    def spot(self, box):
+        if self.cam is None:
             return None
-        hc, z = np.array(hand_center(kpts, side)), self._hand_z(t, kpts, side)
-        s = g[2] / z if g[2] and z else 1.0
-        return ((np.asarray(o.poly, float) - g[1]) * s + hc).tolist()
+        return self.cam.place((box[0] + box[2]) / 2, box[3], self.world.margin)
+
+    def _placed_in_hand(self, o):
+        """잡은 물건: «손 높이 − 쥔 높이»가 손 아래 윗면 높이 ± PLACE_TOL이면 그 가구 윗면. 모르면 None."""
+        g = self.grip_h.get(o.name)
+        if g is None or o.hand_at is None:
+            return None
+        bottom = o.hand_at[2] - g
+        under = [s for s in self.world.surfaces if in_rect(s, o.hand_at[:2], self.world.margin)
+                 and abs(bottom - s["height"]) <= PLACE_TOL]
+        return min(under, key=lambda s: abs(bottom - s["height"])) if under else None
+
+    def _hand_point(self, t, kpts, side):
+        """손 21점의 집 안 자리(깊이 지도). 모르면 None."""
+        if self.depth is None or self.cam is None:
+            return None
+        b = HAND_BASE[side]
+        p = self.depth.patch(t, np.asarray(kpts, float)[b:b + 21, :2])
+        return None if p is None or p[2] < 0 else p          # 바닥(높이 0) 아래 손은 있을 수 없음: 깊이 틀림
 
     def _hand_z(self, t, kpts, side):
-        """손이 카메라 앞으로 몇 m. 화면 자리 기억은 모름."""
-        return None
+        """손이 카메라 앞으로 몇 m. 모르면 None."""
+        p = self._hand_point(t, kpts, side)
+        return None if p is None else self.cam.depth(p)
