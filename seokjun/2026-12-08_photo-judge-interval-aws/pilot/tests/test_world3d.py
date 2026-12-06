@@ -272,9 +272,13 @@ class Memory3DTest(unittest.TestCase):
             objs = m.step(make_row(t, [det("bottle", bottle)], left=hand_points(620, 450, grip)))
         np.testing.assert_allclose(objs[0].hand_at, [2.0, 0.0, 1.0])
         t = 0.5
-        m.world.cams[t], depth.z[t] = A, 2.0
+        m.world.cams[t], depth.at[t] = A, (2.0, 0.0, -0.2)                 # 바닥 아래: 있을 수 없는 깊이
         objs = m.step(make_row(t, [det("bottle", bottle)], left=hand_points(620, 450, grip)))
-        self.assertIsNotNone(objs[0].hand_at)
+        self.assertIsNone(objs[0].hand_at)
+        t = 0.6
+        m.world.cams[t], depth.z[t] = A, 2.0
+        objs = m.step(make_row(t, [det("bottle", bottle)], left=hand_points(900, 700)))   # 손가락이 떨어지고 손이 멀어짐
+        self.assertEqual((objs[0].held_by, objs[0].hand_at), ("L", None))   # 아직 잡은 채(원칙 10)지만 손 자리는 물건 자리 아님
         o = Memory3D(OBJECTS, FURNITURE, FakeWorld(), depth)
         grip_t = [(490, 410), (500, 420), (510, 430), (495, 440), (505, 450)]
         for i in range(8):
