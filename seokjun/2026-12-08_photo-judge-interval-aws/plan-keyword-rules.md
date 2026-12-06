@@ -34,7 +34,7 @@
 | `MATCH_SIZE` · `MATCH_SIZE_ALONE` | 1.0 · 0.3 | 같은 종류가 마지막 자리에서 긴 변 × 이 값 안에 나오면 같은 물건 (사람이 안 보이면 0.3) |
 | `FLIP_IOU` · `FLIP_S` | 0.5 · 0.5 | 다른 종류라도 0.5초 안에 본 물건 상자와 겹침(IoU) 0.5 이상이면 같은 물건 |
 | `MOVE_HOLD` | 0.3 | 가구 위 물건을 만지는 중 긴 변 × 이만큼 움직이면 손에 듦 |
-| `MOUTH_HAND` | 0.6 → 1.05(12-06) | 든 손 가운데가 입 가운데에서 얼굴 높이 × 이 값 안이면 입에 닿음 (12-06 kw-water2에서 잰 값으로 바꿈, final-design.md 숫자 표) |
+| `MOUTH_HAND` | 0.6 → 1.05 → 없앰(12-06 단순 규칙) | 든 손 가운데가 입 가운데에서 얼굴 높이 × 이 값 안이면 입에 닿음 (12-06 kw-water2에서 잰 값으로 바꿈, final-design.md 숫자 표) |
 | `SURFACE_PAD` | 0.02 | 물건 바닥 가운데가 가구 상자(사진 높이 × 이 값만큼 넓힘) 안이면 그 가구 위 |
 
 ## 파일
@@ -119,7 +119,7 @@
 **만드는 것:**
 - `photo_atoms(row, objs) -> set[str]` — 이번 사진의 키워드 (형식은 판단 글과 같은 `{주어}{관계}{대상}`)
   - `{person}{holding}{이름}` — `held_by` 또는 `touch_by` 있음 (손이 닿아 있으면 잡고 있음. 만짐 줄은 따로 안 냄, 12-06 결정)
-  - `{person}{mouth_on}{이름}` — 들린 물건의 든 손 가운데가 입에서 `MOUTH_HAND`×얼굴 높이 안, 또는 보인 윤곽이 입에서 `MOUTH_POLY`(12-06, 전에는 `NEAR_FACE_RATIO` 0.25)×얼굴 높이 안
+  - `{person}{mouth_on}{이름}` — 손이 닿은 물건의 지금 윤곽 안에 입 가운데(12-06 단순 규칙. 전에는 든 손 거리 `MOUTH_HAND` 또는 윤곽 여유 `MOUTH_POLY`)
   - `{이름}{placed_on}{가구}` — 안 들림·안 사라짐·`surface` 있음 (안 보이는 동안 마지막 값 유지). 가구 이름은 COCO 이름 빈칸을 `_` 로
   - `{person}{looking_at}{이름 또는 가구}` — 시선 화면 안 점수 ≥ `INOUT_THR` 이고 시선 점이 보인 윤곽 안
 - `class Debounce(start_n, end_n)`; `step(t, atoms) -> list[tuple[float, str, str]]` (시각, "start"/"end", 키워드). start 시각 = 이어진 첫 장, end 시각 = 안 나온 첫 장. `ongoing() -> list[tuple[float, str]]`
