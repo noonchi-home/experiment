@@ -70,10 +70,10 @@ class CarryTest(unittest.TestCase):
         self.c.step([held(None, held_by=None)], None)
         self.assertEqual(self.c.step([held((1.0, 1.5, 0.8))], None), set())   # 새로 잡은 자리에서 다시 잼
 
-    def test_touching_counts_as_holding(self):
-        self.c.step([held((1.0, 1.0, 0.8), held_by=None, touch_by="L")], None)
-        self.assertEqual(self.c.step([held((1.0, 1.5, 0.8), held_by=None, touch_by="L")], None),
-                         {"{person}{carrying}{cup_1}"})
+    def test_touching_object_on_table_is_not_carried(self):
+        """윗면 위에서 손만 닿은 물건은 안 움직였다(움직이면 손에 듦이 된다). 몸이 멀리 있어도 옮김 아님."""
+        self.c.step([held(None, held_by=None, touch_by="L")], np.array([1.0, 1.0, 1.0]))
+        self.assertEqual(self.c.step([held(None, held_by=None, touch_by="L")], np.array([3.0, 1.0, 1.0])), set())
 
 if __name__ == "__main__":
     unittest.main()
