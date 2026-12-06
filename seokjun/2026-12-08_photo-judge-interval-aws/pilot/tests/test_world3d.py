@@ -7,7 +7,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common import FURNITURE, OBJECTS  # noqa: E402
 from objects import Memory  # noqa: E402
-from tests.helpers import det, hand_points, make_row  # noqa: E402
+from hands import hand_center  # noqa: E402
+from tests.helpers import det, hand_points, make_row, square  # noqa: E402
 from keywords_rules import STILL_N  # noqa: E402
 from world3d import Cam, Memory3D  # noqa: E402
 
@@ -27,6 +28,7 @@ def cam(at, forward_x=True):
 A = cam((0, 0, 1.0))           # 식탁을 정면으로
 B = cam((0, 1.0, 1.0))         # 왼쪽으로 1m 옮김: 같은 컵이 화면 오른쪽에
 AWAY = cam((0, 0, 1.0), False)  # 등 돌림: 식탁이 안 보임
+NEAR = cam((1.0, 0, 1.0))      # 식탁 쪽으로 1m 다가감: 컵까지 앞 거리 2m → 1m
 CUP_A = (480, 400, 520, 462.5)  # 바닥 가운데 (500, 462.5) = 식탁 위 (2, 0)
 CUP_B = (730, 400, 770, 462.5)  # 바닥 가운데 (750, 462.5) = 같은 자리
 
@@ -61,6 +63,16 @@ class FakeWorld:
 
     def at(self, t):
         return self.cams.get(round(t, 3))
+
+
+class FakeDepth:
+    """손 점들의 집 안 자리: 카메라 A 앞 z m(시각마다 정함)."""
+
+    def __init__(self):
+        self.z = {}
+
+    def patch(self, t, pts):
+        return np.array([self.z[round(t, 3)], 0.0, 1.0])
 
 
 class Memory3DTest(unittest.TestCase):
@@ -152,6 +164,36 @@ class Memory3DTest(unittest.TestCase):
                 t = round(t + 0.1, 3)
         o = objs[0]
         self.assertEqual((o.name, o.held_by, o.touch_by, o.surface), ("cup_1", None, "L", "dining_table"))
+
+
+    def test_hidden_cup_drawn_where_camera_now_sees_its_spot(self):
+        """못 찾은 컵은 집 안 자리를 지금 카메라로 다시 그린다: 카메라가 왼쪽으로 1m 가면 사진 오른쪽에."""
+        objs = self.run_rows(self.m, [(A, CUP_A, 5), (B, None, 1)])
+        np.testing.assert_allclose(objs[0].view, square(*CUP_B), atol=1e-6)
+
+    def test_hidden_cup_drawn_bigger_when_camera_comes_closer(self):
+        objs = self.run_rows(self.m, [(A, CUP_A, 5), (NEAR, None, 1)])
+        np.testing.assert_allclose(objs[0].view, square(460, 400, 540, 525), atol=1e-6)   # 앞 거리 절반 → 두 배
+
+    def test_hidden_cup_out_of_view_has_no_view(self):
+        objs = self.run_rows(self.m, [(A, CUP_A, 5), (AWAY, None, 1)])
+        self.assertIsNone(objs[0].view)
+
+    def test_hidden_held_bottle_smaller_when_hand_goes_farther(self):
+        """든 병을 못 찾으면 손을 따라가고, 손이 카메라 앞 2m → 4m로 멀어지면 윤곽도 손을 가운데로 절반."""
+        bottle, grip = (600, 400, 640, 500), [(610, 420), (620, 440), (630, 460), (615, 480), (625, 490)]
+        hand, depth = hand_points(620, 450, grip), FakeDepth()
+        m, t = Memory3D(OBJECTS, FURNITURE, FakeWorld(), depth), 0.0
+        for n, box, z in ((5, bottle, 2.0), (1, None, 4.0)):
+            for _ in range(n):
+                m.world.cams[round(t, 3)] = A
+                depth.z[round(t, 3)] = z
+                objs = m.step(make_row(t, [det("bottle", box)] if box else [], left=hand))
+                t = round(t + 0.1, 3)
+        hc = np.array(hand_center(make_row(0, left=hand)["kpts"], "L"))
+        want = (np.array(square(*bottle), float) - hc) * 0.5 + hc
+        self.assertEqual(objs[0].held_by, "L")
+        np.testing.assert_allclose(objs[0].view, want, atol=1e-4)
 
 
 if __name__ == "__main__":

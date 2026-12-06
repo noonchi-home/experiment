@@ -78,6 +78,13 @@ class AtomsTest(unittest.TestCase):
         atoms = photo_atoms({"kpts": None, "gaze": None}, [o])
         self.assertEqual(atoms, {"{person}{holding}{cup_1}", "{cup_1}{placed_on}{dining_table}"})
 
+    def test_gaze_on_hidden_cup_drawn_from_memory_is_looking_at(self):
+        """바라봄도 이번 사진 윤곽(view)을 본다: YOLO가 못 찾은 컵도 기억으로 그린 자리에 시선이 닿으면 바라봄."""
+        o = Obj("cup_1", "cup", {"cup": 1.0}, [0, 0, 10, 10], [[900, 900], [910, 900], [910, 910]], 0.0, 0.0,
+                seen_now=False, view=[[0, 0], [10, 0], [10, 10], [0, 10]])
+        row = {"kpts": None, "yolo": [], "yolo_low": [], "gaze": {"x": 5.0, "y": 5.0, "inout": 0.9}}
+        self.assertIn("{person}{looking_at}{cup_1}", photo_atoms(row, [o]))
+
 
 def face_kpts(hand_at, hand_score=5.0):
     """얼굴 높이 100픽셀(얼굴 점 y 250~350), 입 가운데 (500, 300), 오른손 21점 모두 hand_at."""
@@ -92,6 +99,8 @@ def face_kpts(hand_at, hand_score=5.0):
 
 
 def cup(poly, **kw):
+    """view(이번 사진 윤곽)를 안 주면 YOLO가 지금 찾은 것으로 보고 poly와 같게."""
+    kw.setdefault("view", poly)
     return Obj("cup_1", "cup", {"cup": 1.0}, [0, 0, 10, 10], poly, 0.0, 0.0, **kw)
 
 
@@ -120,8 +129,13 @@ class MouthTest(unittest.TestCase):
     def test_hand_at_mouth_without_outline_on_mouth_is_not(self):
         self.assertNotIn("{person}{mouth_on}{cup_1}", self.atoms(cup(self.FAR, held_by="R"), hand_at=(500.0, 300.0)))
 
-    def test_cup_not_seen_now_is_not(self):
-        self.assertNotIn("{person}{mouth_on}{cup_1}", self.atoms(cup(self.IN, held_by="R", seen_now=False)))
+    def test_cup_with_no_view_is_not(self):
+        """이번 사진에서 어디 있는지 모르면(손도 안 보임) 입에 댐 아님."""
+        self.assertNotIn("{person}{mouth_on}{cup_1}", self.atoms(cup(self.IN, held_by="R", seen_now=False, view=None)))
+
+    def test_hidden_cup_drawn_on_mouth_is_mouth_on(self):
+        """YOLO가 못 찾았어도 기억으로 그린 윤곽(view)이 입을 덮으면 입에 댐(12-07)."""
+        self.assertIn("{person}{mouth_on}{cup_1}", self.atoms(cup(self.FAR, held_by="R", seen_now=False, view=self.IN)))
 
 
 if __name__ == "__main__":

@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common import FURNITURE, OBJECTS  # noqa: E402
 from objects import Memory  # noqa: E402
-from tests.helpers import det, hand_points, make_row  # noqa: E402
+from tests.helpers import det, hand_points, make_row, square  # noqa: E402
 
 BOTTLE = (600, 400, 640, 500)                       # 긴 변 100
 GRIP = [(610, 420), (620, 440), (630, 460), (615, 480), (625, 490)]  # 병 윤곽 안 끝 5개
@@ -115,6 +115,38 @@ class ObjectsTest(unittest.TestCase):
         for _ in range(10):
             objs = self.step([det("bottle", BOTTLE)], low=[{"cls": "cup", "conf": 0.17, "box": [598, 402, 641, 501]}])
         self.assertEqual(names(objs), ["bottle_1"])
+
+
+
+class ViewTest(unittest.TestCase):
+    """이번 사진의 물건 윤곽(view). 물건은 손으로만 움직이니, YOLO가 못 찾아도 든 손을 따라간다(12-07)."""
+
+    def setUp(self):
+        self.m, self.t = Memory(OBJECTS, FURNITURE), 0.0
+
+    def step(self, *a, **k):
+        r = self.m.step(make_row(self.t, *a, **k))
+        self.t = round(self.t + 0.1, 3)
+        return r
+
+    def hold(self):
+        for _ in range(5):
+            objs = self.step([det("bottle", BOTTLE)], left=hand_points(620, 450, GRIP))
+        return objs
+
+    def test_seen_object_view_is_its_outline(self):
+        self.assertEqual(self.hold()[0].view, square(*BOTTLE))
+
+    def test_hidden_held_object_follows_hand(self):
+        self.hold()
+        moved = [(x + 30, y - 20) for x, y in GRIP]
+        objs = self.step([], left=hand_points(650, 430, moved))          # 손이 오른쪽 30·위 20 움직임, 병은 못 찾음
+        self.assertEqual(objs[0].view, square(630, 380, 670, 480))
+
+    def test_hidden_held_object_without_hand_has_no_view(self):
+        self.hold()
+        objs = self.step([], left=None)
+        self.assertEqual((objs[0].held_by, objs[0].view), ("L", None))   # 잡고 있음은 그대로, 자리는 모름
 
 
 if __name__ == "__main__":
