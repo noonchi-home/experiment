@@ -82,8 +82,25 @@ class AtomsTest(unittest.TestCase):
         """바라봄도 이번 사진 윤곽(view)을 본다: YOLO가 못 찾은 컵도 기억으로 그린 자리에 시선이 닿으면 바라봄."""
         o = Obj("cup_1", "cup", {"cup": 1.0}, [0, 0, 10, 10], [[900, 900], [910, 900], [910, 910]], 0.0, 0.0,
                 seen_now=False, view=[[0, 0], [10, 0], [10, 10], [0, 10]])
-        row = {"kpts": None, "yolo": [], "yolo_low": [], "gaze": {"x": 5.0, "y": 5.0, "inout": 0.9}}
+        row = {"kpts": eyes(), "yolo": [], "yolo_low": [], "gaze": {"x": 5.0, "y": 5.0, "inout": 0.9}}
         self.assertIn("{person}{looking_at}{cup_1}", photo_atoms(row, [o]))
+
+    def gaze_row(self, eye_score):
+        cup_o = Obj("cup_1", "cup", {"cup": 1.0}, [0, 0, 10, 10], [[0, 0], [10, 0], [10, 10], [0, 10]], 0.0, 0.0)
+        cup_o.view = cup_o.poly
+        tv = {"cls": "tv", "conf": 0.9, "box": [0, 0, 20, 20]}
+        row = {"kpts": eyes(eye_score), "yolo": [PERSON, tv], "yolo_low": [], "gaze": {"x": 5.0, "y": 5.0, "inout": 0.9}}
+        return photo_atoms(row, [cup_o])
+
+    def test_gaze_with_eyes_seen_hits_objects_and_furniture(self):
+        a = self.gaze_row(5.0)
+        self.assertTrue({"{person}{looking_at}{cup_1}", "{person}{looking_at}{tv}"} <= a)
+
+    def test_gaze_with_back_turned_hits_furniture_only(self):
+        """두 눈이 안 보이면(뒤돌아 있음) 가구만(12-06, kw-tv TV를 뒷모습으로 봄)."""
+        a = self.gaze_row(1.0)
+        self.assertIn("{person}{looking_at}{tv}", a)
+        self.assertNotIn("{person}{looking_at}{cup_1}", a)
 
 
 PERSON = {"cls": "person", "conf": 0.9, "box": [0, 0, 10, 10]}
@@ -99,6 +116,13 @@ class NotVisibleTest(unittest.TestCase):
     def test_person_seen_is_not(self):
         row = {"kpts": None, "gaze": None, "yolo": [{"cls": "person", "conf": 0.9, "box": [0, 0, 10, 10]}], "yolo_low": []}
         self.assertNotIn("{person}{not_visible}", photo_atoms(row, []))
+
+
+def eyes(score=5.0):
+    """133점 중 두 눈(1·2번)만 둔다."""
+    k = [[0.0, 0.0, 0.0] for _ in range(133)]
+    k[1], k[2] = [490.0, 100.0, score], [510.0, 100.0, score]
+    return k
 
 
 def face_kpts(hand_at, hand_score=5.0):
