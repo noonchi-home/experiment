@@ -8,11 +8,8 @@ import argparse
 import json
 from pathlib import Path
 
-import numpy as np
-
 from common import FURNITURE, INOUT_THR, OBJECTS, OUT, mouth_center, poly_dist, read_raw
-from hands import hand_center, hand_seen
-from keywords_rules import END_N, MOUTH_HAND, MOUTH_POLY, START_N
+from keywords_rules import END_N, START_N
 from objects import Memory, merge_dets
 
 
@@ -35,13 +32,8 @@ def photo_atoms(row, objs):
             out.add(line("person", "holding", o.name))
         if not o.held_by and o.surface:
             out.add(line(o.name, "placed_on", word(o.surface)))
-        if mc:
-            mx, my, fh = mc
-            by_hand = o.held_by and hand_seen(kpts, o.held_by) and \
-                float(np.hypot(*np.subtract(hand_center(kpts, o.held_by), (mx, my)))) <= MOUTH_HAND * fh
-            by_poly = o.seen_now and poly_dist(o.poly, mx, my) >= -MOUTH_POLY * fh
-            if by_hand or by_poly:
-                out.add(line("person", "mouth_on", o.name))
+        if mc and (o.held_by or o.touch_by) and o.seen_now and poly_dist(o.poly, mc[0], mc[1]) >= 0:
+            out.add(line("person", "mouth_on", o.name))   # 잡은 물건 윤곽 안에 입 가운데(12-06)
     g = row.get("gaze")
     if g and g["inout"] >= INOUT_THR:
         named = [(o.poly, o.name) for o in objs if o.seen_now and not o.gone]
