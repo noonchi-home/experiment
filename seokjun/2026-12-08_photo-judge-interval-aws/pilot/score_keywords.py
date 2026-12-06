@@ -5,7 +5,8 @@
 - 이름 맞추기: 정답 물건마다 같은 종류 우리 이름 중 그 물건 정답 구간과 가장 많이 겹치는 이름을 짝으로. 그 물건 구간과 겹치는 다른 이름 수 = 이름 쪼개짐.
 - 잡음: 같은 주어·관계·대상의 우리 줄이 정답 구간 길이의 절반 이상 겹침. 바라봄은 정답 대상 중 하나만 맞아도 됨.
 - 시각 차이: 가장 많이 겹친 우리 줄과 시작·끝 차이(초). 0.2초 안은 0(정답을 0.2초 간격으로 봄).
-- 헛줄: 정답 구간과 하나도 안 겹치는 우리 줄(unknown 구간 안 시간은 뺌). 정답에 없는 배경 물건·쪼개진 이름의 줄은 세지 않음.
+- 헛줄: 정답 구간과 하나도 안 겹치는 우리 줄(unknown 구간 안 시간은 뺌. unknown에 물건(o)이 적혀 있으면 그 물건 줄만). 정답에 없는 배경 물건·쪼개진 이름의 줄은 세지 않음.
+- 가구 이름: 도면 이름(sofa·fridge·sink_counter, 끝 번호 _2 포함)과 YOLO 이름(couch·refrigerator·sink)을 같은 이름으로 맞춰 비교.
 """
 import argparse
 import json
@@ -14,7 +15,13 @@ import statistics
 from collections import defaultdict
 from pathlib import Path
 
-ALIAS = {"sink_counter": "sink", "dining_chair": "chair", "coffee_table": "dining_table"}  # 도면·정답 가구 이름 → YOLO 이름 (정답과 우리 줄 양쪽에 씀)
+from common import OBJECTS
+
+OBJ_WORDS = {w.replace(" ", "_") for w in OBJECTS}   # 물건 이름(cup_1 등)의 앞부분이 될 수 있는 말
+# 도면(twin placement.json의 type)·정답 가구 이름 → YOLO 이름. 정답과 우리 줄 양쪽에 씀. 같은 것만 묶음(tv_stand처럼 YOLO에 없는 것은 그대로)
+ALIAS = {"sink_counter": "sink", "dining_chair": "chair", "armchair": "chair", "coffee_table": "dining_table",
+         "sofa": "couch", "fridge": "refrigerator", "kimchi_fridge": "refrigerator", "freezer": "refrigerator",
+         "bed_queen": "bed", "bed_single": "bed"}
 SAME_S = 0.2
 PASS = {"caught": 0.8, "median_err": 0.5, "false_per_min": 1.0}
 
@@ -53,10 +60,26 @@ def union_overlap(spans, a0, a1):
     return tot + (0 if cur1 is None else cur1 - cur0)
 
 
+def is_object(name, cls_of):
+    """물건 이름(cup_1)인지. 도면 가구 이름도 끝에 번호가 붙을 수 있어(tv_stand_2) 앞부분이 물건 말인지 본다."""
+    if name in cls_of:
+        return True
+    m = re.fullmatch(r"(.+)_\d+", name or "")
+    return bool(m) and m.group(1) in OBJ_WORDS
+
+
+def furn(name):
+    """가구 이름을 한 가지로: 끝 번호를 떼고(tv_stand_2 → tv_stand) 도면 이름을 YOLO 이름으로."""
+    if name is None:
+        return None
+    base = re.sub(r"_\d+$", "", name)
+    return ALIAS.get(base, base)
+
+
 def targets(o):
     if o is None:
         return {None}
-    return {ALIAS.get(x, x) for x in (o if isinstance(o, list) else [o])}
+    return {furn(x) for x in (o if isinstance(o, list) else [o])}
 
 
 def err(x):
@@ -69,7 +92,7 @@ def score(answer, result, end=None):
     end = end if end is not None else max(s["t"][1] for s in scored)
     cls_of = {o["name"]: o["cls"].replace(" ", "_") for o in result.get("objects", [])}
     ours = our_spans(result, end)
-    mentioned = sorted({x for s, _, o, _, _ in ours for x in (s, o) if x and re.fullmatch(r".+_\d+", x)})
+    mentioned = sorted({x for s, _, o, _, _ in ours for x in (s, o) if x and is_object(x, cls_of)})
 
     # 이름 맞추기
     names, pair, used, split = {}, {}, set(), set()
@@ -86,16 +109,16 @@ def score(answer, result, end=None):
         names[obj] = {"paired": best, "split": len(others), "split_names": others}
     background = [n for n in mentioned if n not in pair and n not in split]
 
-    lines = [(pair.get(s, s), r, pair.get(o, ALIAS.get(o, o)), t0, t1) for s, r, o, t0, t1 in ours
+    lines = [(pair.get(s, s), r, pair.get(o, furn(o)), t0, t1) for s, r, o, t0, t1 in ours
              if not {s, o} & (set(background) | split)]
-    unknown = defaultdict(list)
+    unknown = defaultdict(list)   # 관계 → [(시작, 끝, 물건 또는 None)]
     for u in answer.get("unknown", []):
-        unknown[u["r"]].append(tuple(u["t"]))
+        unknown[u["r"]].append((u["t"][0], u["t"][1], u.get("o")))
 
     kw = defaultdict(lambda: {"answer": 0, "caught": 0, "start_err": [], "end_err": [], "false_n": 0,
                               "false_sec": 0.0, "unknown_sec": 0.0, "missed": [], "false": []})
     for r, us in unknown.items():
-        kw[r]["unknown_sec"] = round(sum(b - a for a, b in us), 1)
+        kw[r]["unknown_sec"] = round(sum(b - a for a, b, _ in us), 1)
     for sp in scored:
         k, (a, b) = kw[sp["r"]], sp["t"]
         k["answer"] += 1
@@ -110,7 +133,8 @@ def score(answer, result, end=None):
             k["missed"].append(sp)
     for s, r, o, t0, t1 in lines:
         mine = [tuple(sp["t"]) for sp in scored if sp["r"] == r and sp["s"] == s and o in targets(sp["o"])]
-        outside = (t1 - t0) - union_overlap(mine + unknown[r], t0, t1)
+        excuse = [(a, b) for a, b, uo in unknown[r] if uo is None or uo in (s, o)]
+        outside = (t1 - t0) - union_overlap(mine + excuse, t0, t1)
         if outside <= 1e-9:
             continue
         kw[r]["false_sec"] = round(kw[r]["false_sec"] + outside, 1)
