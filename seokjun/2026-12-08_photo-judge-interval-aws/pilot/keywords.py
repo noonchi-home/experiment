@@ -95,13 +95,22 @@ def memory_for(rows, world):
     return Memory3D(OBJECTS, FURNITURE, World(world, w, h), depth)
 
 
+def body_for(mem):
+    """자세(body.Body). 앉은 가구는 엉덩이 집 안 자리로 찾으니 카메라 길·깊이가 있을 때만."""
+    from body import Body
+    if getattr(mem, "depth", None) is None:
+        return Body([], 0.0, lambda t, pts: None)
+    return Body(mem.world.seats, mem.world.margin, mem.depth.patch)
+
+
 def run(raw_path, out_dir, world=None):
     rows = read_raw(raw_path)
     mem, deb, ev = memory_for(rows, world), Debounce(), []
+    body = body_for(mem)
     objs = []
     for row in rows:
         objs = mem.step(row)
-        ev += deb.step(row["t"], photo_atoms(row, objs))
+        ev += deb.step(row["t"], photo_atoms(row, objs) | body.step(row["t"], row["kpts"]))
     ev.sort(key=lambda e: (e[0], e[1] != "end", e[2]))
     res = {"video": Path(raw_path).stem, "photos": len(rows),
            "objects": [{"name": o.name, "cls": o.cls, "votes": {k: round(v, 2) for k, v in o.votes.items()},
