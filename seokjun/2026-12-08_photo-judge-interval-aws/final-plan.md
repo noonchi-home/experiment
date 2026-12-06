@@ -144,7 +144,8 @@
 
 **파일:** `pilot/vggt_cam.py` 고침(사진마다 깊이 지도와 깊이 확신을 `depth.npz`에 16비트로 저장)
 
-- [ ] 이 PC에서 고치고 문법 확인 → 커밋
+- [x] 이 PC에서 고치고 문법 확인 → 커밋 (12-06: 사진 고르기 통일·장 번호 저장, 깊이 저장 `depth3d.save_depth`. 시험 43개 통과)
+- [ ] 서버에 보낼 파일에 `common.py`·`depth3d.py`도 넣는다(`vggt_cam.py`가 불러 씀)
 - [ ] 서버를 켜기 전에
 - [ ] 영상 4개: `run_models.py --interval 0.1 --low`, `vggt_cam.py --every 0.1`(깊이도 모델 사진과 같은 0.1초마다 (12-06). kw-water2도 다시)
 - [ ] VGGT는 영상 사진을 한꺼번에 넣어 메모리가 사진 수에 따라 는다(98장 11.5GB, 197장 16.6GB에서 늘린 추정: kw-water2 490장 약 32GB, kw-sink 531장 약 34GB, kw-tv 466장 약 31GB, kw-reenter 929장 약 55GB). 서버 GPU는 48GB라 kw-reenter는 둘로 나눠 돌리고 각각 도면에 맞춘다
