@@ -10,9 +10,9 @@ from pathlib import Path
 
 import numpy as np
 
-from common import FURNITURE, INOUT_THR, NEAR_FACE_RATIO, OBJECTS, OUT, mouth_center, poly_dist, read_raw
+from common import FURNITURE, INOUT_THR, OBJECTS, OUT, mouth_center, poly_dist, read_raw
 from hands import hand_center, hand_seen
-from keywords_rules import END_N, MOUTH_HAND, START_N
+from keywords_rules import END_N, MOUTH_HAND, MOUTH_POLY, START_N
 from objects import Memory, merge_dets
 
 
@@ -39,7 +39,7 @@ def photo_atoms(row, objs):
             mx, my, fh = mc
             by_hand = o.held_by and hand_seen(kpts, o.held_by) and \
                 float(np.hypot(*np.subtract(hand_center(kpts, o.held_by), (mx, my)))) <= MOUTH_HAND * fh
-            by_poly = o.seen_now and poly_dist(o.poly, mx, my) >= -NEAR_FACE_RATIO * fh
+            by_poly = o.seen_now and poly_dist(o.poly, mx, my) >= -MOUTH_POLY * fh
             if by_hand or by_poly:
                 out.add(line("person", "mouth_on", o.name))
     g = row.get("gaze")
