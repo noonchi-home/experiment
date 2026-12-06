@@ -10,7 +10,8 @@ from pathlib import Path
 
 from common import FURNITURE, INOUT_THR, OBJECTS, OUT, mouth_center, poly_dist, read_raw
 from keywords_rules import END_N, START_N
-from motion import height_lines
+from body import trunk
+from motion import Carry, height_lines
 from objects import Memory, merge_dets
 
 
@@ -108,10 +109,15 @@ def run(raw_path, out_dir, world=None):
     rows = read_raw(raw_path)
     mem, deb, ev = memory_for(rows, world), Debounce(), []
     body = body_for(mem)
+    carry = Carry(mem.world.margin) if getattr(mem, "depth", None) is not None else None
     objs, heights = [], {}
     for row in rows:
         objs = mem.step(row)
-        ev += deb.step(row["t"], photo_atoms(row, objs) | body.step(row["t"], row["kpts"]))
+        atoms = photo_atoms(row, objs) | body.step(row["t"], row["kpts"])
+        if carry:
+            pts = trunk(row["kpts"]) if row["kpts"] is not None else []
+            atoms |= carry.step(objs, mem.depth.patch(row["t"], pts) if pts else None)
+        ev += deb.step(row["t"], atoms)
         for o in objs:
             if o.hand_at is not None:
                 heights.setdefault(o.name, []).append((row["t"], float(o.hand_at[2])))
