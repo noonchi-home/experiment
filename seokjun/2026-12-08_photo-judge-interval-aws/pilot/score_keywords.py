@@ -72,7 +72,7 @@ def score(answer, result, end=None):
     mentioned = sorted({x for s, _, o, _, _ in ours for x in (s, o) if x and re.fullmatch(r".+_\d+", x)})
 
     # 이름 맞추기
-    names, pair, used = {}, {}, set()
+    names, pair, used, split = {}, {}, set(), set()
     for obj, cls in answer["objects"].items():
         mine = [(a, b) for s in scored for a, b in [s["t"]] if obj == s["s"] or obj in targets(s["o"])]
         cand = {n: sum(overlap(t0, t1, a, b) for s, _, o, t0, t1 in ours if n in (s, o) for a, b in mine)
@@ -81,11 +81,13 @@ def score(answer, result, end=None):
         if best:
             used.add(best)
             pair[best] = obj
-        names[obj] = {"paired": best, "split": sum(1 for n, v in cand.items() if n != best and v > 0)}
-    background = [n for n in mentioned if n not in pair]
+        others = [n for n, v in cand.items() if n != best and v > 0]
+        split.update(others)
+        names[obj] = {"paired": best, "split": len(others), "split_names": others}
+    background = [n for n in mentioned if n not in pair and n not in split]
 
     lines = [(pair.get(s, s), r, pair.get(o, ALIAS.get(o, o)), t0, t1) for s, r, o, t0, t1 in ours
-             if s not in background and o not in background]
+             if not {s, o} & (set(background) | split)]
     unknown = defaultdict(list)
     for u in answer.get("unknown", []):
         unknown[u["r"]].append(tuple(u["t"]))
