@@ -170,7 +170,8 @@ class Memory3D(Memory):
         self.hand_lost_n = float("inf") if self.cam is not None else HAND_LOST_N   # 놓음은 손가락으로만(시간으로 놓지 않음)
         objs = super().step(row)
         for o in objs:
-            side = o.held_by or o.touch_by
+            # 손만 닿은(윗면 위) 물건은 안 움직였고, 손가락을 뗀 손은 물건에 없으니 손 자리를 물건 자리로 안 씀
+            side = o.held_by if not self.off.get(o.name) else None
             o.hand_at = self._hand_point(row["t"], row["kpts"], side) if side and hand_seen(row["kpts"], side) else None
             if o.held_by and self.cam is not None:
                 o.placed = self._placed_in_hand(o)
@@ -257,7 +258,8 @@ class Memory3D(Memory):
         if self.depth is None or self.cam is None:
             return None
         b = HAND_BASE[side]
-        return self.depth.patch(t, np.asarray(kpts, float)[b:b + 21, :2])
+        p = self.depth.patch(t, np.asarray(kpts, float)[b:b + 21, :2])
+        return None if p is None or p[2] < 0 else p          # 바닥(높이 0) 아래 손은 있을 수 없음: 깊이 틀림
 
     def _hand_z(self, t, kpts, side):
         p = self._hand_point(t, kpts, side)

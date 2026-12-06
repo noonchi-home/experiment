@@ -45,7 +45,7 @@ class Carry:
         """objs: 이번 사진 물건(hand_at = 잡은 손 집 안 자리). body_at: 몸 집 안 자리 또는 None."""
         out = set()
         for o in objs:
-            if o.gone or not (o.held_by or o.touch_by):
+            if o.gone or not o.held_by:               # 손만 닿은(윗면 위) 물건은 안 움직임
                 self.grab.pop(o.name, None)
                 continue
             p = o.hand_at if o.hand_at is not None else body_at
