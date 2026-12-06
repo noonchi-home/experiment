@@ -71,6 +71,7 @@ class Obj:
     gone_at: float | None = None
     trail: list = field(default_factory=list)
     view: list | None = None              # 이번 사진에서 이 물건의 윤곽. 모르면 None
+    hand_at: object = None                # 잡은 손의 집 안 (x, y, 높이). 집 안 자리 기억(world3d)만, 모르면 None
 
     @property
     def size(self):

@@ -167,6 +167,8 @@ class Memory3D(Memory):
         self.hand_lost_n = float("inf") if self.cam is not None else HAND_LOST_N   # 놓음은 손가락으로만(시간으로 놓지 않음)
         objs = super().step(row)
         for o in objs:
+            side = o.held_by or o.touch_by
+            o.hand_at = self._hand_point(row["t"], row["kpts"], side) if side and hand_seen(row["kpts"], side) else None
             if o.held_by or o.touch_by:
                 self.loose.add(o.name)
             if o.seen_now and not o.held_by and not o.gone:
@@ -238,11 +240,15 @@ class Memory3D(Memory):
         if not o.gone and self.cam.sees((*p.xy, p.height)) and t - o.last_seen >= GONE_S - 1e-6:
             o.gone, o.gone_at = True, t
 
-    def _hand_z(self, t, kpts, side):
+    def _hand_point(self, t, kpts, side):
+        """손 21점의 집 안 자리(깊이 지도). 모르면 None."""
         if self.depth is None or self.cam is None:
             return None
         b = HAND_BASE[side]
-        p = self.depth.patch(t, np.asarray(kpts, float)[b:b + 21, :2])
+        return self.depth.patch(t, np.asarray(kpts, float)[b:b + 21, :2])
+
+    def _hand_z(self, t, kpts, side):
+        p = self._hand_point(t, kpts, side)
         return None if p is None else self.cam.depth(p)
 
     def _unseen_view(self, o, t, kpts, side):

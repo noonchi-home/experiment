@@ -10,6 +10,7 @@ from pathlib import Path
 
 from common import FURNITURE, INOUT_THR, OBJECTS, OUT, mouth_center, poly_dist, read_raw
 from keywords_rules import END_N, START_N
+from motion import height_lines
 from objects import Memory, merge_dets
 
 
@@ -107,10 +108,15 @@ def run(raw_path, out_dir, world=None):
     rows = read_raw(raw_path)
     mem, deb, ev = memory_for(rows, world), Debounce(), []
     body = body_for(mem)
-    objs = []
+    objs, heights = [], {}
     for row in rows:
         objs = mem.step(row)
         ev += deb.step(row["t"], photo_atoms(row, objs) | body.step(row["t"], row["kpts"]))
+        for o in objs:
+            if o.hand_at is not None:
+                heights.setdefault(o.name, []).append((row["t"], float(o.hand_at[2])))
+    for t0, t1, a in height_lines(heights):          # 올라감·내려감: 0.5초 창이 5장 규칙을 대신함
+        ev += [(t0, "start", a), (t1, "end", a)]
     ev.sort(key=lambda e: (e[0], e[1] != "end", e[2]))
     res = {"video": Path(raw_path).stem, "photos": len(rows),
            "objects": [{"name": o.name, "cls": o.cls, "votes": {k: round(v, 2) for k, v in o.votes.items()},
