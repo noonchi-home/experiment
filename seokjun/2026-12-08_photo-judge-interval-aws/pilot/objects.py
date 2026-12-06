@@ -10,12 +10,15 @@
        YOLO가 붙인 이름(cup·bottle)은 짝짓기에 쓰지 않고 그 물건의 표로만 더한다.
        남은 상자가 이미 짝지은 물건 자리면 그 물건 표만 더하고, 어느 예상과도 안 겹치면 후보. 후보가 START_N장 이어지면 새 이름.
   (다) 잡음·손 뗌(원칙 7·10): 보인 물건에 손가락 끝 TIPS_MIN개가 닿은 손이 있는 사진이 START_N장 이어지면 그 손이 잡고 있음
-       (식탁 위든 공중이든, 시작 시각 = 이어진 첫 장 held_since. 물건이 안 보이는 장은 세지 않음).
+       (식탁 위든 공중이든, 시작 시각 = 이어진 첫 장 held_since). 손가락 끝이 닿은 뒤 물건이 안 보이면(손에 가려짐) 그 손이
+       보이는 동안의 안 보인 장도 센다(집 안 물건은 갑자기 사라지지 않는다, 12-07 2회차).
        잡은 물건이 보이는데 잡은 손이 안 보이거나, 손가락 끝 0개이고 손 가운데가 상자에서 긴 변 × HAND_NEAR보다 멀면 «떨어짐».
        떨어짐이 END_N장 이어지면 손 뗌. 물건이 안 보이는 동안은 세지 않고 잡은 채.
        손 뗌도 시각은 떨어진 첫 장이라, 떨어짐을 세는 동안은 손에 없는 물건으로 본다(놓임 = 그 자리 가구, 손 자리 안 씀).
        잡은 손이 떨어졌을 때 다른 손 손가락 끝 TIPS_MIN개가 닿아 있으면 그 손이 잡은 손.
        한 손은 물건 하나만 잡는다: 잡은 물건이 안 보이는데 그 손이 다른 물건을 잡으면 그것이 잡고 있던 물건(둘을 합침).
+       잡은 물건이 안 보이는 사이 같은 종류가 손 없는 곳에 새로 나타나면(새 이름이 될 때) 그 물건이다: 그 사이 내려놓음(12-07 2회차).
+- 이름: 물건 표(YOLO 종류 × 확신 합)가 가장 많은 종류가 바뀌면 그 종류 새 이름으로 바꾸고 renames에 (시각, 옛 이름, 새 이름)을 남긴다(12-07 2회차).
 - 잡은 물건 높이: 손 높이 − 쥔 높이(쥔 높이를 모르면 손 높이). 가구 위에 놓여 있어도 같은 식. 물건이 안 보이는 사진은 모름
   (손이 물건을 놓고 떠났는지 알 수 없음, 12-07).
 - 집 안 자리: 손에 안 든 물건 상자 바닥 가운데로 쏜 광선이 트윈 가구 윗면에 닿은 곳. 손이 옮기기 전까지 다시 계산하지 않는다
@@ -115,7 +118,8 @@ class Memory:
         self.pos: dict = {}                       # 물건 이름 → 집 안 자리(world3d.Spot, 손에 없을 때 본 것)
         self.loose: set[str] = set()              # 손이 닿아서 집 안 자리를 다시 정해야 하는 물건
         self.off: dict[str, int] = {}             # 잡은 물건 → 떨어짐이 이어진 장 수
-        self.grab: dict[str, tuple] = {}          # 안 잡은 물건 → (손가락 끝이 닿은 장 수, 첫 장 시각)
+        self.grab: dict[str, tuple] = {}          # 안 잡은 물건 → (손가락 끝이 닿은 장 수, 첫 장 시각, 닿은 손)
+        self.renames: list[tuple] = []            # (시각, 옛 이름, 새 이름)
         self.grip_h: dict[str, float | None] = {}  # 잡은 물건 → 쥔 높이(m). 모르면 None
 
     # ---------- 한 사진 ----------
@@ -135,7 +139,23 @@ class Memory:
                 self._unseen(o, t, kpts, row["w"], row["h"])
         for o in self.objs:
             self._after(o, t, kpts)
+        for o in self.objs:
+            top = max(o.votes, key=o.votes.get)
+            if top != o.cls and o.votes[top] > o.votes.get(o.cls, 0.0):
+                self._rename(o, top)
         return sorted(self.objs, key=lambda o: o.name)
+
+    def _rename(self, o, cls):
+        old = o.name
+        self.count[cls] = self.count.get(cls, 0) + 1
+        o.name, o.cls = f"{cls}_{self.count[cls]}", cls
+        for d in (self.pos, self.off, self.grab, self.grip, self.grip_h):
+            if old in d:
+                d[o.name] = d.pop(old)
+        if old in self.loose:
+            self.loose.discard(old)
+            self.loose.add(o.name)
+        self.renames.append((self.t, old, o.name))
 
     # (가) 예상
     def _guesses(self, o, t, kpts):
@@ -219,6 +239,10 @@ class Memory:
                 continue
             if c["n"] >= START_N:
                 cls = max(c["votes"], key=c["votes"].get)
+                held = [o for o in self.objs if o.cls == cls and o.held_by and not o.seen_now and not o.gone]
+                if held:                                   # 손에 든 채 안 보이던 같은 종류가 손 없는 곳에 나타남: 내려놓은 그 물건
+                    self._put_down_elsewhere(max(held, key=lambda o: o.last_seen), c, t)
+                    continue
                 self.count[cls] = self.count.get(cls, 0) + 1
                 o = Obj(f"{cls}_{self.count[cls]}", cls, dict(c["votes"]), c["box"], c["poly"], c["t0"], t)
                 o.trail.append((t, *o.center))
@@ -226,6 +250,17 @@ class Memory:
             else:
                 keep.append(c)
         self.cands = keep
+
+    def _put_down_elsewhere(self, o, c, t):
+        o.box, o.poly, o.last_seen, o.seen_now = c["box"], c["poly"], t, True
+        for k, v in c["votes"].items():
+            o.votes[k] = o.votes.get(k, 0.0) + v
+        o.gone, o.gone_at = False, None
+        o.trail.append((t, *o.center))
+        o.held_by, o.held_since = None, None
+        for d in (self.off, self.grip, self.grip_h, self.grab):
+            d.pop(o.name, None)
+        self.loose.add(o.name)
 
     def _assign(self, o, d, t):
         o.box, o.poly, o.last_seen, o.seen_now = d["box"], d["poly"], t, True
@@ -264,14 +299,8 @@ class Memory:
             if not on:
                 self.grab.pop(o.name, None)
                 return
-            n, t0 = self.grab.get(o.name, (0, self.t))
-            if n + 1 < START_N:
-                self.grab[o.name] = (n + 1, t0)
-                return
-            self.grab.pop(o.name, None)
-            side = max(on, key=tips.get)
-            self._grip_height(o, kpts, side)
-            o.held_by, o.held_since, self.off[o.name] = side, t0, 0
+            n, t0, _ = self.grab.get(o.name, (0, self.t, None))
+            self._grab_step(o, kpts, n, t0, max(on, key=tips.get))
             return
         n = tips.get(o.held_by)
         away = n is None or (n == 0 and box_dist(o.box, hand_center(kpts, o.held_by)) > HAND_NEAR * o.size)
@@ -282,6 +311,14 @@ class Memory:
             o.held_by, o.held_since = None, None
             self.off.pop(o.name, None)
             self.grip_h.pop(o.name, None)
+
+    def _grab_step(self, o, kpts, n, t0, side):
+        if n + 1 < START_N:
+            self.grab[o.name] = (n + 1, t0, side)
+            return
+        self.grab.pop(o.name, None)
+        self._grip_height(o, kpts, side)
+        o.held_by, o.held_since, self.off[o.name] = side, t0, 0
 
     def _grip_height(self, o, kpts, side):
         """잡는 순간 물건이 자리 고정으로 윗면 위에 있었으면 쥔 높이 = 손 높이 − 그 윗면 높이. 아니면 None."""
@@ -302,6 +339,14 @@ class Memory:
             if hand_seen(kpts, o.held_by):
                 o.trail.append((t, *hand_center(kpts, o.held_by)))
             return
+        g = self.grab.get(o.name)
+        if g is not None:                                 # 손가락 끝 아래에서 사라짐: 그 손이 보이면 잡음 장으로 센다
+            if hand_seen(kpts, g[2]):
+                self._grab_step(o, kpts, g[0], g[1], g[2])
+                if o.held_by:
+                    return
+            else:
+                self.grab.pop(o.name, None)
         if o.gone or t - o.last_seen < GONE_S - 1e-6:
             return
         p = self.pos.get(o.name)

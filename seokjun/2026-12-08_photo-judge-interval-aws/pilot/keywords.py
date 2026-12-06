@@ -122,7 +122,9 @@ def run(raw_path, out_dir, world):
     carry = Carry(mem.world.margin) if mem.depth is not None else None
     objs, heights = [], {}
     for row in rows:
+        n = len(mem.renames)
         objs = mem.step(row)
+        ev += [(t, "rename", line(a, "renamed_to", b)) for t, a, b in mem.renames[n:]]   # 판정 AI에 이름 바꿈을 알림(12-07 2회차)
         atoms = photo_atoms(row, objs) | body.step(row["t"], row["kpts"])
         if carry:
             pts = trunk(row["kpts"]) if row["kpts"] is not None else []

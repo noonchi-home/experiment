@@ -8,6 +8,7 @@
 - 잡음: 같은 주어·관계·대상의 우리 줄이 정답 구간 길이의 절반 이상 겹침. 바라봄은 정답 대상 중 하나만 맞아도 됨.
 - 시각 차이: 가장 많이 겹친 우리 줄과 시작·끝 차이(초). 0.2초 안은 0(정답을 0.2초 간격으로 봄).
 - 헛줄: 정답 구간과 하나도 안 겹치는 우리 줄(unknown 구간 안 시간은 뺌. unknown에 물건(o)이 적혀 있으면 그 물건 줄만). 정답에 없는 배경 물건·쪼개진 이름의 줄은 세지 않음.
+- 이름 바꿈: 이름 바꿈 줄({옛}{renamed_to}{새})을 판정 AI처럼 읽어 옛 이름 줄도 새 이름 줄로 친다(12-07 2회차).
 - 가구 이름: 도면 이름(sofa·fridge·sink_counter, 끝 번호 _2 포함)과 YOLO 이름(couch·refrigerator·sink)을 같은 이름으로 맞춰 비교.
 """
 import argparse
@@ -35,13 +36,27 @@ def parse(atom):
 
 def our_spans(result, end):
     """keywords.py 결과 → [(s, r, o, t0, t1)]. 영상 끝까지 이어진 줄은 end에서 끝."""
+    alias = {}
+    for e in result["events"]:
+        if e["kind"] == "rename":
+            old, _, new = parse(e["atom"])
+            alias[old] = new
+
+    def final(n):
+        while n in alias:
+            n = alias[n]
+        return n
+
+    def parse2(atom):
+        s, r, o = parse(atom)
+        return final(s), r, (final(o) if o else o)
     open_, out = {}, []
     for e in sorted(result["events"], key=lambda e: e["t"]):
         if e["kind"] == "start":
             open_[e["atom"]] = e["t"]
         elif e["atom"] in open_:
-            out.append((*parse(e["atom"]), open_.pop(e["atom"]), e["t"]))
-    out += [(*parse(a), t0, end) for a, t0 in open_.items()]
+            out.append((*parse2(e["atom"]), open_.pop(e["atom"]), e["t"]))
+    out += [(*parse2(a), t0, end) for a, t0 in open_.items()]
     return out
 
 
