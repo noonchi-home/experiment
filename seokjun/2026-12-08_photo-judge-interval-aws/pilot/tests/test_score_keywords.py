@@ -47,6 +47,7 @@ class ScoreTest(unittest.TestCase):
         lines = [("{person}{holding}{cup_1}", 2.0, 4.0), ("{person}{holding}{cup_2}", 4.0, 6.0), SAME[1]]
         r = score(ANS, result(lines, {"cup_1": "cup", "cup_2": "cup"}), end=10.0)
         self.assertEqual(r["names"]["컵"]["split"], 1)
+        self.assertEqual(r["background_names"], [])   # 쪼개진 이름은 «정답에 없는 이름»에 또 세지 않음
 
     def test_line_inside_unknown_is_not_false(self):
         r = score(ANS, result(SAME + [("{person}{looking_at}{tv}", 3.0, 5.0)], {"cup_1": "cup"}), end=10.0)
