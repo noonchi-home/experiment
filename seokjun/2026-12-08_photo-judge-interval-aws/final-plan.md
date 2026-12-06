@@ -158,7 +158,7 @@
 
 ### 작업 6: 최종안 구현 (개발 영상 kw-water2에서만)
 
-**파일:** `pilot/depth3d.py` 새로(`Depth(folder).point(t, u, v) -> 집 안 (x, y, 높이) 또는 None`), `pilot/body.py` 새로(자세·팔꿈치 각도·손 방향), `pilot/world3d.py`·`pilot/keywords.py`·`pilot/keywords_rules.py` 고침, 시험은 같은 이름 `tests/test_*.py`
+**파일:** `pilot/depth3d.py` 새로(`Depth(folder).point(t, u, v) -> 집 안 (x, y, 높이) 또는 None`), `pilot/body.py` 새로(자세: 앉음·서 있음·누움), `pilot/world3d.py`·`pilot/keywords.py`·`pilot/keywords_rules.py` 고침, 시험은 같은 이름 `tests/test_*.py`
 
 - [ ] 측정 먼저(공식 숫자 정하기, 개발 영상): 놓인 채 손을 댄 물건 높이 흔들림(컵 29~33초), 같은 때 물건 평면 자리 흔들림, → 숫자 표에 «측정값 × 2»로 적고 커밋
 - [ ] 키워드마다: 시험 먼저 → 실패 확인 → 구현 → 통과 → 커밋(키워드 하나에 커밋 하나)
