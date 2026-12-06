@@ -38,16 +38,17 @@ class MemoryTest(unittest.TestCase):
         self.t = round(self.t + 0.1, 3)
         return {o.name: o for o in objs}
 
-    def hold_bottle(self, n=5):
+    def hold_bottle(self, n=9):
+        """공중 병을 왼손으로 쥔 채 나타남: 새 물건 5장, 잡음 5장(첫 장이 겹침)."""
         for _ in range(n):
             objs = self.step([det("bottle", AIR)], left=grip_air())
         return objs
 
     def grab_cup(self):
-        """식탁 위 컵(5장 동안 손 안 닿음)을 왼손으로 잡음(3장)."""
+        """식탁 위 컵(5장 동안 손 안 닿음)을 왼손으로 잡음(5장)."""
         for _ in range(5):
             self.step([det("cup", CUP_A)])
-        for _ in range(3):
+        for _ in range(5):
             objs = self.step([det("cup", CUP_A)], left=grip_cup())
         return objs
 
@@ -60,7 +61,7 @@ class MemoryTest(unittest.TestCase):
     def test_box_where_the_hand_took_the_bottle_is_the_bottle_whatever_its_name(self):
         """kw-water2 14.4초: 손에 든 물병을 YOLO가 «컵»이라 불러도 손이 옮긴 물병 예상 자리와 겹치면 그 물병.
         이 상자 바닥 광선은 식탁 위 컵 자리에서 0.36m(집 안 자리로 고르면 컵이 됨)."""
-        for _ in range(5):
+        for _ in range(9):
             self.step([det("cup", CUP_A), det("bottle", AIR)], left=grip_air())
         moved = (560, 370, 600, 470)                                  # 손과 같이 왼쪽 40·아래 70
         for _ in range(6):
@@ -104,6 +105,24 @@ class MemoryTest(unittest.TestCase):
         self.assertEqual((objs["cup_1"].seen_now, objs["bottle_1"].seen_now), (True, False))
 
     # 잡음·(다) 손 뗌
+    def test_one_photo_brush_is_not_holding(self):
+        """kw-water2 11.8초: 물병 쪽으로 뻗던 손이 식탁 컵을 한 장 스침. 잡음도 5장 이어져야 시작(원칙 7)."""
+        for _ in range(5):
+            self.step([det("cup", CUP_A)])
+        self.step([det("cup", CUP_A)], left=grip_cup())
+        for _ in range(5):
+            objs = self.step([det("cup", CUP_A)], left=FAR)
+            self.assertEqual((objs["cup_1"].held_by, objs["cup_1"].placed), (None, "dining_table"))
+
+    def test_grab_needs_five_photos_and_starts_at_the_first(self):
+        for _ in range(5):
+            self.step([det("cup", CUP_A)])
+        for _ in range(4):
+            objs = self.step([det("cup", CUP_A)], left=grip_cup())
+        self.assertIsNone(objs["cup_1"].held_by)
+        objs = self.step([det("cup", CUP_A)], left=grip_cup())
+        self.assertEqual((objs["cup_1"].held_by, objs["cup_1"].held_since), ("L", 0.5))
+
     def test_fingers_on_cup_on_table_is_holding_and_cup_stays_put(self):
         """손가락 3개가 닿으면 식탁 위든 공중이든 잡고 있음. 손이 옮기기 전까지 집 안 자리는 그대로."""
         self.assertEqual(self.grab_cup()["cup_1"].held_by, "L")
@@ -154,7 +173,8 @@ class MemoryTest(unittest.TestCase):
         self.assertEqual(self.step([det("bottle", AIR)], left=FAR, right=grip_air())["bottle_1"].held_by, "R")
 
     def test_held_object_while_hand_is_away_is_placed_where_it_is(self):
-        """kw-water2 12.0초: 컵을 스친 손이 떠나는 동안(떨어짐을 세는 중) 컵은 손에 없으니 놓임은 그 자리 가구."""
+        """손 뗌은 5장 보고 정하지만 시각은 떨어진 첫 장(원칙 7): 떨어짐을 세는 동안 컵은 손에 없으니 놓임은 그 자리 가구
+        (kw-water2 7.2초·46.7초. 빼면 놓임이 0.4초 늦어 싱크대 컵 놓임을 놓침)."""
         self.grab_cup()
         for _ in range(3):
             objs = self.step([det("cup", CUP_A)], left=FAR)

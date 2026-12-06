@@ -30,6 +30,13 @@ class DebounceTest(unittest.TestCase):
     def test_end_at_first_missing(self):
         self.assertEqual(feed([1] * 5 + [0] * 5), [(0.0, "start", A), (0.5, "end", A)])
 
+    def test_start_time_from_state_that_already_waited(self):
+        """잡음은 물건 기억이 이미 5장을 기다려 정하므로 잡고 있음 줄의 시작은 손가락이 처음 닿은 장(원칙 7)."""
+        d, ev = Debounce(5, 5), []
+        for i in range(5):
+            ev += d.step(round(1.0 + i / 10, 3), {A}, since={A: 0.6})
+        self.assertEqual(ev, [(0.6, "start", A)])
+
 
 class AtomsTest(unittest.TestCase):
     def test_hand_on_cup_on_table_is_holding(self):

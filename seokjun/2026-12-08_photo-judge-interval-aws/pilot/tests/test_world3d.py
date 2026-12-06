@@ -104,7 +104,7 @@ class HouseSpotMemoryTest(unittest.TestCase):
         bottle, grip = (600, 400, 640, 500), [(610, 420), (620, 440), (630, 460), (615, 480), (625, 490)]
         away = [(700, 300)] * 5
         t = 0.0
-        for n, tips in ((5, grip), (5, away)):
+        for n, tips in ((9, grip), (5, away)):
             for _ in range(n):
                 self.m.world.cams[round(t, 3)] = A
                 objs = self.m.step(make_row(t, [det("bottle", bottle)], left=hand_points(620, 450, tips)))
@@ -116,7 +116,7 @@ class HouseSpotMemoryTest(unittest.TestCase):
         air, grip = (600, 400, 640, 500), [(610, 420), (620, 440), (630, 460), (615, 480), (625, 490)]
         grip_t = [(490, 410), (500, 420), (510, 430), (495, 440), (505, 450)]
         t = 0.0
-        for n, box, hand in ((5, air, hand_points(620, 450, grip)), (30, CUP_A, hand_points(500, 430, grip_t))):
+        for n, box, hand in ((9, air, hand_points(620, 450, grip)), (30, CUP_A, hand_points(500, 430, grip_t))):
             for _ in range(n):
                 self.m.world.cams[round(t, 3)] = A
                 objs = self.m.step(make_row(t, [det("cup", box)], left=hand))
@@ -130,7 +130,7 @@ class HouseSpotMemoryTest(unittest.TestCase):
         depth = FakeDepth()
         m, t = Memory(OBJECTS, FakeWorld(), depth), 0.0
         self.heights = []
-        plan = [(CUP_A, None, None)] * 5 + [(CUP_A, 0, 0.85)] * 3                        # 놓인 컵, 잡음
+        plan = [(CUP_A, None, None)] * 5 + [(CUP_A, 0, 0.85)] * 5                        # 놓인 컵, 잡음(5장째)
         plan += [((480, 400 - dy, 520, 462.5 - dy), dy, 1.15) for dy in range(20, 121, 20)]  # 0.1초마다 20픽셀씩 듦
         plan += [(CUP_A, 0, back_h)] * 2                                                 # 내림
         for box, dy, h in plan:
@@ -153,8 +153,8 @@ class HouseSpotMemoryTest(unittest.TestCase):
         """잡은 물건 높이 = 손 높이 − 쥔 높이(0.10). 가구 위에 놓여 있으면 그 가구 높이(손이 흔들려도 안 바뀜)."""
         self.lift_and_set_back(0.86)
         h = self.heights
-        self.assertEqual(h[5:8], [0.75] * 3)                               # 잡고 있지만 식탁 위
-        self.assertAlmostEqual(h[13], 1.05)                                # 들어 올림: 1.15 − 0.10
+        self.assertEqual(h[5:10], [None] * 4 + [0.75])                     # 5장째 잡음, 잡고 있지만 식탁 위
+        self.assertAlmostEqual(h[15], 1.05)                                # 들어 올림: 1.15 − 0.10
         self.assertEqual(h[-1], 0.75)                                      # 다시 식탁 위(손 0.86 − 0.10 = 0.76)
 
     def test_held_cup_above_table_is_not_placed(self):
@@ -179,7 +179,7 @@ class HouseSpotMemoryTest(unittest.TestCase):
         bottle, grip = (600, 400, 640, 500), [(610, 420), (620, 440), (630, 460), (615, 480), (625, 490)]
         hand, depth = hand_points(620, 450, grip), FakeDepth()
         m, t = Memory(OBJECTS, FakeWorld(), depth), 0.0
-        for n, box, z in ((5, bottle, 2.0), (1, None, 4.0)):
+        for n, box, z in ((9, bottle, 2.0), (1, None, 4.0)):
             for _ in range(n):
                 m.world.cams[round(t, 3)] = A
                 depth.z[round(t, 3)] = z
@@ -195,16 +195,16 @@ class HouseSpotMemoryTest(unittest.TestCase):
         bottle, grip = (600, 400, 640, 500), [(610, 420), (620, 440), (630, 460), (615, 480), (625, 490)]
         depth = FakeDepth()
         m = Memory(OBJECTS, FakeWorld(), depth)
-        for i in range(5):
+        for i in range(9):
             t = round(i * 0.1, 3)
             m.world.cams[t], depth.z[t] = A, 2.0
             objs = m.step(make_row(t, [det("bottle", bottle)], left=hand_points(620, 450, grip)))
         np.testing.assert_allclose(objs[0].hand_at, [2.0, 0.0, 1.0])
-        t = 0.5
+        t = 0.9
         m.world.cams[t], depth.at[t] = A, (2.0, 0.0, -0.2)                 # 바닥 아래: 있을 수 없는 깊이
         objs = m.step(make_row(t, [det("bottle", bottle)], left=hand_points(620, 450, grip)))
         self.assertIsNone(objs[0].hand_at)
-        t = 0.6
+        t = 1.0
         m.world.cams[t], depth.z[t] = A, 2.0
         objs = m.step(make_row(t, [det("bottle", bottle)], left=hand_points(900, 700)))   # 손가락이 떨어지고 손이 멀어짐
         self.assertEqual((objs[0].held_by, objs[0].hand_at), ("L", None))   # 아직 잡은 채(원칙 10)지만 손 자리는 물건 자리 아님
