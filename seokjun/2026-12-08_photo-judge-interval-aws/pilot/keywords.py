@@ -8,7 +8,7 @@ import argparse
 import json
 from pathlib import Path
 
-from common import FURNITURE, INOUT_THR, OBJECTS, OUT, mouth_center, poly_dist, read_raw
+from common import FURNITURE, INOUT_THR, KPT_THR, OBJECTS, OUT, mouth_center, poly_dist, read_raw
 from keywords_rules import END_N, START_N
 from body import trunk
 from motion import Carry, height_lines
@@ -21,6 +21,11 @@ def word(cls):
 
 def line(a, rel, b=None):
     return f"{{{a}}}{{{rel}}}" + (f"{{{b}}}" if b else "")
+
+
+def eyes_seen(kpts):
+    """두 눈(RTMW 1·2번)이 모두 KPT_THR 이상."""
+    return kpts is not None and all(kpts[i][2] >= KPT_THR for i in (1, 2))
 
 
 def photo_atoms(row, objs):
@@ -42,7 +47,8 @@ def photo_atoms(row, objs):
             out.add(line("person", "mouth_on", o.name))   # 잡은 물건 윤곽 안에 입 가운데(12-06)
     g = row.get("gaze")
     if g and g["inout"] >= INOUT_THR:
-        named = [(o.view, o.name) for o in objs if o.view and not o.gone]
+        # 두 눈이 안 보이면(뒤돌아 있음) 머리 방향으로 대충 본 것: 가구만(12-06)
+        named = [(o.view, o.name) for o in objs if o.view and not o.gone] if eyes_seen(kpts) else []
         named += [(d["poly"], word(d["cls"])) for d in dets if d["cls"] in FURNITURE]
         for poly, name in named:
             if poly_dist(poly, g["x"], g["y"]) >= 0:
