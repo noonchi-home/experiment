@@ -3,8 +3,8 @@
 카메라 길(twin_pose.npz, vggt_align.py가 만듦)이 있는 사진에서:
 - 사진 점 → 집 안 자리: 물건 상자 바닥 가운데로 쏜 광선이 트윈 가구 윗면(사각형·높이)에 먼저 닿으면 그 면,
   아니면 바닥. 바닥이 카메라에서 FAR_FLOOR_M 넘게 멀면 자리 모름(정오 src/world/place.ts와 같은 생각).
-- 같은 물건: RECENT_S초 안에 본 물건은 화면 자리 규칙 그대로(들어 올린 물건은 집 안 자리가 틀리므로).
-  그보다 오래 안 본 물건은 같은 종류가 마지막 집 안 자리에서 MATCH_M 안(사라진 것 포함).
+- 같은 물건: 감지가 가구 윗면 위면 같은 종류가 마지막 집 안 자리에서 MATCH_M 안인 물건(사라진 것 포함),
+  아니면 화면 자리 규칙.
 - 집 안 자리는 가구 윗면 위일 때만 기억한다(바닥 광선은 공중에 든 물건과 구분이 안 된다).
 - 잡고 있음: 손가락 끝 TIPS_MIN개가 닿으면 시작. 윗면 위 물건은 손만 닿음(touch_by, 물건 자리 그대로), 움직이면 손에 듦
   (held_by, 손을 따라감). 둘 다 «잡고 있음» 줄.
@@ -30,7 +30,7 @@ import numpy as np
 
 from hands import HAND_BASE, box_dist, hand_center, hand_seen, tips_on
 from keywords_rules import (END_N, FAR_FLOOR_M, GONE_S, HAND_LOST_N, HAND_NEAR, KEEP_S, MATCH_M, MOVE_HOLD, PLACE_TOL,
-                            RECENT_S, SURFACE_MARGIN_M, TIPS_MIN)
+                            SURFACE_MARGIN_M, TIPS_MIN)
 from objects import SIDES, Memory
 
 HOME = Path(__file__).resolve().parents[4] / "twin/data/homes/mokryeon_180b"
@@ -189,7 +189,7 @@ class Memory3D(Memory):
     def _near_same(self, t, d, person):
         o2 = super()._near_same(t, d, person)
         s = self.spot(d["box"])
-        if s is None or not s.surface or (o2 is not None and t - o2.last_seen <= RECENT_S + 1e-6):
+        if s is None or not s.surface:
             return o2
         same = [(float(np.hypot(*(s.xy - self.pos[o.name].xy))), o) for o in self.objs
                 if o.name in self.pos and o.cls == d["cls"] and not o.seen_now and not o.held_by
