@@ -62,6 +62,11 @@ class ScoreTest(unittest.TestCase):
         r = score(ans, result([("{person}{looking_at}{sink}", 1.0, 3.0)], {}), end=10.0)
         self.assertEqual(r["keywords"]["looking_at"]["caught"], 1)   # sink_counter와 sink는 같은 가구
 
+    def test_twin_furniture_name_from_model_matches_yolo_name_in_answer(self):
+        ans = dict(ANS, unknown=[], spans=[{"s": "컵", "r": "placed_on", "o": "sink", "t": [1.0, 3.0]}])
+        r = score(ans, result([("{cup_1}{placed_on}{sink_counter}", 1.0, 3.0)], {"cup_1": "cup"}), end=10.0)
+        self.assertEqual((r["keywords"]["placed_on"]["caught"], r["total"]["false_n"]), (1, 0))
+
     def test_background_object_line_is_not_counted(self):
         r = score(ANS, result(SAME + [("{person}{holding}{remote_1}", 1.0, 2.0)], {"cup_1": "cup", "remote_1": "remote"}), end=10.0)
         self.assertEqual(r["total"]["false_n"], 0)
