@@ -23,6 +23,13 @@ SAME = [("{person}{holding}{cup_1}", 2.0, 6.0), ("{cup_1}{placed_on}{dining_tabl
 
 
 class ScoreTest(unittest.TestCase):
+    def test_renamed_object_lines_count_under_new_name(self):
+        """이름 바꿈 줄({bottle_1}{renamed_to}{cup_1})을 판정 AI처럼 읽는다: 바꾸기 전 줄도 새 이름의 줄(12-07 2회차)."""
+        res = result([("{person}{holding}{bottle_1}", 2.0, 6.0), ("{cup_1}{placed_on}{dining_table}", 6.0, None)], {"cup_1": "cup"})
+        res["events"].append({"t": 5.0, "kind": "rename", "atom": "{bottle_1}{renamed_to}{cup_1}"})
+        r = score(ANS, res, end=10.0)
+        self.assertEqual((r["total"]["caught"], r["total"]["false_n"]), (2, 0))
+
     def test_same_lines_catch_all_with_no_error(self):
         r = score(ANS, result(SAME, {"cup_1": "cup"}), end=10.0)
         self.assertEqual((r["total"]["answer"], r["total"]["caught"]), (2, 2))

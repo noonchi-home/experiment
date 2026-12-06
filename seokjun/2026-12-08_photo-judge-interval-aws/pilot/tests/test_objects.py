@@ -123,6 +123,54 @@ class MemoryTest(unittest.TestCase):
         objs = self.step([det("cup", CUP_A)], left=grip_cup())
         self.assertEqual((objs["cup_1"].held_by, objs["cup_1"].held_since), ("L", 0.5))
 
+    def test_object_vanishing_under_grabbing_fingers_is_held(self):
+        """kw-tv 11.6초: 두 손 손가락 끝 5개가 리모컨에 닿은 2장 뒤 리모컨이 손에 가려져 안 보임. 그 손이 보이는 동안의
+        안 보인 장도 잡음 장으로 센다(집 안 물건은 갑자기 사라지지 않는다, 12-07 2회차)."""
+        for _ in range(5):
+            self.step([det("cup", CUP_A)])
+        for _ in range(2):
+            self.step([det("cup", CUP_A)], left=grip_cup())
+        for _ in range(3):
+            objs = self.step([], left=hand_points(500, 300))            # 손이 들어 올림, 컵은 손에 가려 안 보임
+        self.assertEqual((objs["cup_1"].held_by, objs["cup_1"].held_since), ("L", 0.5))
+
+    def test_object_vanishing_when_hand_also_gone_is_not_held(self):
+        for _ in range(5):
+            self.step([det("cup", CUP_A)])
+        for _ in range(2):
+            self.step([det("cup", CUP_A)], left=grip_cup())
+        for _ in range(3):
+            objs = self.step([])
+        self.assertIsNone(objs["cup_1"].held_by)
+
+    def test_held_object_reappearing_away_from_hand_is_same_object_put_down(self):
+        """kw-tv 19.1초: 손에 든 채 안 보이던 리모컨이 손이 없는 탁자 위에 나타남 → 새 이름(remote_4) 대신 그 리모컨, 그 사이 내려놓음."""
+        self.hold_bottle()
+        for _ in range(3):
+            self.step([], left=FAR)
+        put = (200, 400, 240, 500)
+        for _ in range(5):
+            objs = self.step([det("bottle", put)], left=FAR)
+        self.assertEqual(alive(objs), ["bottle_1"])
+        self.assertEqual((objs["bottle_1"].box, objs["bottle_1"].held_by), (list(put), None))
+
+    def test_new_object_while_unheld_same_kind_unseen_is_new(self):
+        """손에 안 든 물건은 자리를 안다: 같은 종류가 다른 데 나타나도 새 물건(싱크대 옆 다른 컵)."""
+        for _ in range(5):
+            self.step([det("cup", CUP_A)])
+        for _ in range(5):
+            objs = self.step([det("cup", (200, 400, 240, 460))])
+        self.assertEqual(alive(objs), ["cup_1", "cup_2"])
+
+    def test_name_follows_most_votes(self):
+        """kw-reenter 52.4초: 처음 «물병»으로 보여 bottle_2가 된 책. «책» 표가 더 많아지면 이름을 book으로 바꾸고 바꾼 것을 남긴다."""
+        for _ in range(5):
+            self.step([det("bottle", AIR, conf=0.5)])
+        for _ in range(4):
+            objs = self.step([det("book", AIR, conf=0.9)])
+        self.assertEqual(alive(objs), ["book_1"])
+        self.assertEqual(self.m.renames, [(0.7, "bottle_1", "book_1")])     # 책 3장째(2.7) > 물병(2.5)
+
     def test_fingers_on_cup_on_table_is_holding_and_cup_stays_put(self):
         """손가락 3개가 닿으면 식탁 위든 공중이든 잡고 있음. 손이 옮기기 전까지 집 안 자리는 그대로."""
         self.assertEqual(self.grab_cup()["cup_1"].held_by, "L")
