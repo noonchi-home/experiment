@@ -49,6 +49,16 @@ class ScoreTest(unittest.TestCase):
         self.assertEqual(r["names"]["컵"]["split"], 1)
         self.assertEqual(r["background_names"], [])   # 쪼개진 이름은 «정답에 없는 이름»에 또 세지 않음
 
+    def test_name_check_only_needs_each_answer_object_paired(self):
+        """같은 종류 다른 물건(싱크대 옆 다른 컵)이 정답 시간에 줄을 내도 정답 물건에 짝 이름이 있으면 통과(12-07).
+        진짜 쪼개짐은 새 이름 줄이 채점에서 빠져 맞힘이 떨어지는 것으로 드러난다."""
+        r = score(ANS, result(SAME + [("{cup_2}{placed_on}{sink}", 7.0, None)], {"cup_1": "cup", "cup_2": "cup"}), end=10.0)
+        self.assertTrue(r["total"]["one_name"])
+
+    def test_name_check_fails_when_answer_object_has_no_name(self):
+        r = score(ANS, result([("{person}{holding}{remote_1}", 2.0, 6.0)], {"remote_1": "remote"}), end=10.0)
+        self.assertFalse(r["total"]["one_name"])
+
     def test_line_inside_unknown_is_not_false(self):
         r = score(ANS, result(SAME + [("{person}{looking_at}{tv}", 3.0, 5.0)], {"cup_1": "cup"}), end=10.0)
         self.assertEqual(r["keywords"]["looking_at"]["false_n"], 0)
