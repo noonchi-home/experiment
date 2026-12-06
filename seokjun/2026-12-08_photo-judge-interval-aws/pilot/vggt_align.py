@@ -1,6 +1,7 @@
 """영상만으로 카메라 길 구하기 2단계(이 PC): VGGT 카메라 길(영상 자기 좌표)을 트윈 도면(미터)에 맞춘다.
 
     python vggt_align.py --res <cams.npz·dets.json 폴더> --slow 1.5
+    (원래 빠르기 영상은 --slow 1, 영상 가운데부터 자른 토막은 --offset <원래 영상에서 토막 시작 초>)
 
 1) 바닥 방향: 카메라 «아래» 방향 평균 → 점 구름의 수평 면(바닥·식탁 윗면)으로 다듬음.
 2) 가구 자리: YOLO 가구 윤곽 안 점들의 3D 가운데를 바닥에 내려 같은 종류끼리 모음(3번 넘게 본 것만).
@@ -144,6 +145,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--res", required=True)
     ap.add_argument("--slow", type=float, default=1.5, help="영상을 몇 배 느리게 만든 것인가(원래 영상 초로 바꿀 때)")
+    ap.add_argument("--offset", type=float, default=0.0, help="토막이 원래 영상 몇 초에서 시작하나(원래 영상 초로 바꿀 때 더함)")
     a = ap.parse_args()
     res = Path(a.res)
     cams = dict(np.load(res / "cams.npz"))
@@ -193,7 +195,7 @@ def main():
     yaw = np.degrees(np.arctan2(head[:, 1], head[:, 0]))
     resid = [(c["cls"], tw["label"], c["n"], float(np.linalg.norm(W(c["xy"]) - tw["xy"]))) for c, tw, _ in pairs]
     height = s * cam_h
-    tt = cams["t"] / a.slow
+    tt = cams["t"] / a.slow + a.offset
 
     rep = {"사진 수": int(len(C)), "원래 영상 초": [round(float(tt[0]), 2), round(float(tt[-1]), 2)],
            "좌우 뒤집음": flip == -1, "축척(영상 단위→m)": round(float(s), 3),
@@ -250,7 +252,7 @@ def main():
     lo_, hi_ = shown.min(0) - 1.5, shown.max(0) + 1.5
     ax.set_xlim(lo_[0], hi_[0])
     ax.set_ylim(hi_[1], lo_[1])
-    ax.set_title(f"kw-water2 카메라 길 (VGGT → 트윈 도면). 점=카메라, 화살표=보는 쪽, 빨간 X=YOLO 가구, 초록 네모=트윈 가구\n"
+    ax.set_title(f"{res.name} 카메라 길 (VGGT → 트윈 도면). 점=카메라, 화살표=보는 쪽, 빨간 X=YOLO 가구, 초록 네모=트윈 가구\n"
                  f"카메라 높이 중간값 {np.median(height):.2f}m · 맞은 가구 {len(pairs)}개")
     ax.legend(loc="lower right", markerscale=10)
     fig.tight_layout()
