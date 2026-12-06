@@ -209,5 +209,26 @@ class Memory3DTest(unittest.TestCase):
         np.testing.assert_allclose(objs[0].view, want, atol=1e-4)
 
 
+    def test_held_bottle_records_hand_house_spot(self):
+        """잡은 물건의 움직임은 잡은 손의 집 안 자리로 잰다(손 21점 깊이). 손을 안 대면 없음."""
+        bottle, grip = (600, 400, 640, 500), [(610, 420), (620, 440), (630, 460), (615, 480), (625, 490)]
+        depth = FakeDepth()
+        m = Memory3D(OBJECTS, FURNITURE, FakeWorld(), depth)
+        for i in range(5):
+            t = round(i * 0.1, 3)
+            m.world.cams[t], depth.z[t] = A, 2.0
+            objs = m.step(make_row(t, [det("bottle", bottle)], left=hand_points(620, 450, grip)))
+        np.testing.assert_allclose(objs[0].hand_at, [2.0, 0.0, 1.0])
+        t = 0.5
+        m.world.cams[t], depth.z[t] = A, 2.0
+        objs = m.step(make_row(t, [det("bottle", bottle)], left=hand_points(620, 450, grip)))
+        self.assertIsNotNone(objs[0].hand_at)
+        o = Memory3D(OBJECTS, FURNITURE, FakeWorld(), depth)
+        for i in range(5):
+            t = round(i * 0.1, 3)
+            o.world.cams[t] = A
+            objs = o.step(make_row(t, [det("cup", CUP_A)]))
+        self.assertIsNone(objs[0].hand_at)
+
 if __name__ == "__main__":
     unittest.main()
