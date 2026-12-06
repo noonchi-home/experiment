@@ -17,13 +17,16 @@ def word(cls):
     return cls.replace(" ", "_")
 
 
-def line(a, rel, b):
-    return f"{{{a}}}{{{rel}}}{{{b}}}"
+def line(a, rel, b=None):
+    return f"{{{a}}}{{{rel}}}" + (f"{{{b}}}" if b else "")
 
 
 def photo_atoms(row, objs):
     """이번 사진의 키워드 묶음."""
     kpts, out = row["kpts"], set()
+    dets = merge_dets(row)
+    if not any(d["cls"] == "person" for d in dets):
+        out.add(line("person", "not_visible"))       # 사람 감지 없음(5장 이어지면 줄)
     mc = mouth_center(kpts)
     for o in objs:
         if o.gone:
@@ -38,7 +41,7 @@ def photo_atoms(row, objs):
     g = row.get("gaze")
     if g and g["inout"] >= INOUT_THR:
         named = [(o.view, o.name) for o in objs if o.view and not o.gone]
-        named += [(d["poly"], word(d["cls"])) for d in merge_dets(row) if d["cls"] in FURNITURE]
+        named += [(d["poly"], word(d["cls"])) for d in dets if d["cls"] in FURNITURE]
         for poly, name in named:
             if poly_dist(poly, g["x"], g["y"]) >= 0:
                 out.add(line("person", "looking_at", name))
