@@ -52,12 +52,32 @@ def load_surfaces(home=HOME):
     return out
 
 
+def widening(folder):
+    """넓힘(m) = 그 영상 도면 맞춤(camera_path.json)에서 가구 짝 어긋남의 가운데 값(12-06)."""
+    r = json.load(open(Path(folder) / "camera_path.json", encoding="utf-8"))["report"]
+    return float(np.median([p["어긋남 m"] for p in r["맞은 짝"]]))
+
+
 def in_rect(s, p, margin=0.0):
     """정오 place.ts inBasin과 같은 셈. margin(m)만큼 넓혀 본다."""
     a = np.radians(s["facing"])
     dx, dy = p[0] - s["center"][0], p[1] - s["center"][1]
     depth, width = dx * np.cos(a) + dy * np.sin(a), -dx * np.sin(a) + dy * np.cos(a)
     return abs(depth) <= s["size"][1] / 2 + margin and abs(width) <= s["size"][0] / 2 + margin
+
+
+SEAT_TYPES = {"dining_chair", "sofa", "armchair", "bed_queen", "bed_single", "bed_single_2"}
+
+
+def load_seats(home=HOME):
+    """사람이 앉거나 눕는 트윈 가구: 가운데·크기[폭, 깊이]·facing."""
+    out = []
+    for i in json.load(open(home / "placement.json", encoding="utf-8"))["items"]:
+        if i["type"] in SEAT_TYPES:
+            c = json.load(open(home / "catalog" / f"{i['type']}.json", encoding="utf-8"))
+            out.append({"type": i["type"], "label": i["label"], "center": np.array(i["position"], float),
+                        "size": c["footprint"], "facing": i.get("facing_deg", 0.0)})
+    return out
 
 
 class Cam:
@@ -114,6 +134,7 @@ class World:
         self.K[:, 0, :] *= w / z["size"][0]
         self.K[:, 1, :] *= h / z["size"][1]
         self.surfaces, self.w, self.h = load_surfaces(home), w, h
+        self.seats, self.margin = load_seats(home), widening(folder)
 
     def at(self, t):
         if t < self.t[0] - 1e-6 or t > self.t[-1] + 1e-6:
@@ -136,10 +157,10 @@ class Memory3D(Memory):
         self.still: dict[str, list] = {}          # 든 물건이 가구 윗면 위에서 본 최근 집 안 자리들
         self.loose: set[str] = set()              # 손이 닿아서 자리를 다시 정해야 하는 물건
 
-    def spot(self, box, margin=SURFACE_MARGIN_M):
+    def spot(self, box, margin=None):
         if self.cam is None:
             return None
-        return self.cam.place((box[0] + box[2]) / 2, box[3], margin)
+        return self.cam.place((box[0] + box[2]) / 2, box[3], self.world.margin if margin is None else margin)
 
     def step(self, row):
         self.cam = self.world.at(row["t"])
@@ -174,7 +195,7 @@ class Memory3D(Memory):
         super()._contact(o, kpts, furniture, h)
         if self.cam is None:
             return
-        s = self.spot(o.box, 0.0 if was else SURFACE_MARGIN_M)   # 든 물건의 내려놓음은 넓히지 않은 윗면으로(들고 지나가는 옆 가구에 놓이지 않게)
+        s = self.spot(o.box, 0.0 if was else None)   # 든 물건의 내려놓음은 넓히지 않은 윗면으로(들고 지나가는 옆 가구에 놓이지 않게)
         if s is not None and s.surface:
             self._rest(o, s, kpts)
             return
