@@ -2,7 +2,9 @@
 
     python score_keywords.py --answers ../answers --results <keywords.py 결과 폴더> --out <결과 폴더>
 
-- 이름 맞추기: 정답 물건마다 같은 종류 우리 이름 중 그 물건 정답 구간과 가장 많이 겹치는 이름을 짝으로. 그 물건 구간과 겹치는 다른 이름 수 = 이름 쪼개짐.
+- 이름 맞추기: 정답 물건마다 같은 종류 우리 이름 중 그 물건 정답 구간과 가장 많이 겹치는 이름을 짝으로. 그 물건 구간과 겹치는 다른 이름 수 = 같은 시간 같은 종류 다른 이름(참고용).
+- 이름 합격: 정답 물건마다 짝 이름이 있음(주된 물건만 채점 (12-07)). 같은 시간 같은 종류 다른 이름은 싱크대 옆 다른 컵 같은
+  배경 물건도 들어가 판정에 안 쓴다. 진짜 쪼개짐은 새 이름 줄이 채점에서 빠져 놓침으로 드러난다.
 - 잡음: 같은 주어·관계·대상의 우리 줄이 정답 구간 길이의 절반 이상 겹침. 바라봄은 정답 대상 중 하나만 맞아도 됨.
 - 시각 차이: 가장 많이 겹친 우리 줄과 시작·끝 차이(초). 0.2초 안은 0(정답을 0.2초 간격으로 봄).
 - 헛줄: 정답 구간과 하나도 안 겹치는 우리 줄(unknown 구간 안 시간은 뺌. unknown에 물건(o)이 적혀 있으면 그 물건 줄만). 정답에 없는 배경 물건·쪼개진 이름의 줄은 세지 않음.
@@ -148,7 +150,7 @@ def score(answer, result, end=None):
     tot["caught_rate"] = tot["caught"] / tot["answer"] if tot["answer"] else None
     tot["median_err"] = statistics.median(errs) if errs else None
     tot["false_per_min"] = tot["false_n"] / (end / 60) if end else None
-    tot["one_name"] = all(v["paired"] and v["split"] == 0 for v in names.values())
+    tot["one_name"] = all(v["paired"] for v in names.values())
     tot["pass"] = bool(tot["caught_rate"] is not None and tot["caught_rate"] >= PASS["caught"]
                        and tot["median_err"] is not None and tot["median_err"] <= PASS["median_err"]
                        and tot["false_per_min"] <= PASS["false_per_min"] and tot["one_name"])
@@ -160,7 +162,7 @@ def table(rs):
     pc = lambda a, b: "—" if not b else f"{a / b * 100:.0f}%"
     md = lambda xs: "—" if not xs else f"{statistics.median(xs):.1f}"
     out = ["# 키워드 점수표", "", f"통과선: 잡음 {PASS['caught']*100:.0f}% 이상, 시각 차이 중간값 {PASS['median_err']}초 이하, "
-           f"헛줄 1분당 {PASS['false_per_min']}개 이하, 물건마다 이름 하나", "",
+           f"헛줄 1분당 {PASS['false_per_min']}개 이하, 정답 물건마다 짝 이름 있음", "",
            "| 영상 | 키워드 | 잡음 | 시작 차이 중간(초) | 끝 차이 중간(초) | 헛줄 | 헛줄 시간(초) | 뺀 시간(초) |", "|---|---|---|---|---|---|---|---|"]
     for r in rs:
         for name, k in sorted(r["keywords"].items()):
@@ -168,7 +170,7 @@ def table(rs):
                        f"{md(k['start_err'])} | {md(k['end_err'])} | {k['false_n']} | {k['false_sec']} | {k['unknown_sec']} |")
         t = r["total"]
         out.append(f"| {r['video']} | **합계** | {t['caught']}/{t['answer']} ({pc(t['caught'], t['answer'])}) | | | {t['false_n']} | | |")
-    out += ["", "| 영상 | 잡음 | 시각 차이 중간(초) | 헛줄 1분당 | 물건마다 이름 하나 | 판정 |", "|---|---|---|---|---|---|"]
+    out += ["", "| 영상 | 잡음 | 시각 차이 중간(초) | 헛줄 1분당 | 정답 물건마다 짝 이름 | 판정 |", "|---|---|---|---|---|---|"]
     for r in rs:
         t = r["total"]
         out.append(f"| {r['video']} | {pc(t['caught'], t['answer'])} | {'—' if t['median_err'] is None else t['median_err']} | "
@@ -178,7 +180,7 @@ def table(rs):
         for name, k in sorted(r["keywords"].items()):
             out += [f"| 놓침 | {m['t'][0]}~{m['t'][1]} | {m['s']} {name} {m['o']} |" for m in k["missed"]]
             out += [f"| 헛줄 | {f['t'][0]}~{f['t'][1]} | {f['s']} {name} {f['o']} |" for f in k["false"]]
-        out.append(f"\n이름: " + ", ".join(f"{o} → {v['paired']} (쪼개짐 {v['split']})" for o, v in r["names"].items())
+        out.append(f"\n이름: " + ", ".join(f"{o} → {v['paired']} (같은 시간 같은 종류 다른 이름 {v['split']}개, 판정에 안 씀)" for o, v in r["names"].items())
                    + f" / 정답에 없는 이름 {len(r['background_names'])}개: {', '.join(r['background_names']) or '없음'}"
                    + f" / 채점 안 한 정답 구간(시작 모름) {r['unscored']}개")
     return "\n".join(out) + "\n"
