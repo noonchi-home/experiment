@@ -57,13 +57,14 @@ def photo_atoms(row, objs):
 
 
 class Debounce:
-    """START_N장 이어지면 start(시각 = 이어진 첫 장), END_N장 안 나오면 end(시각 = 안 나온 첫 장)."""
+    """START_N장 이어지면 start(시각 = 이어진 첫 장), END_N장 안 나오면 end(시각 = 안 나온 첫 장).
+    since: 물건 기억이 이미 5장을 기다려 정한 상태(잡음)는 그 시작 시각을 준다."""
 
     def __init__(self, start_n=START_N, end_n=END_N):
         self.start_n, self.end_n = start_n, end_n
         self.on, self.run, self.miss = {}, {}, {}
 
-    def step(self, t, atoms):
+    def step(self, t, atoms, since=None):
         ev = []
         for a in sorted(atoms):
             self.miss.pop(a, None)
@@ -71,6 +72,7 @@ class Debounce:
                 continue
             n, t0 = self.run.get(a, (0, t))
             if n + 1 >= self.start_n:
+                t0 = (since or {}).get(a, t0)
                 self.on[a] = t0
                 self.run.pop(a, None)
                 ev.append((t0, "start", a))
@@ -121,7 +123,8 @@ def run(raw_path, out_dir, world):
         if carry:
             pts = trunk(row["kpts"]) if row["kpts"] is not None else []
             atoms |= carry.step(objs, mem.depth.patch(row["t"], pts) if pts else None)
-        ev += deb.step(row["t"], atoms)
+        since = {line("person", "holding", o.name): o.held_since for o in objs if o.held_by and o.held_since is not None}
+        ev += deb.step(row["t"], atoms, since)
         for o in objs:
             if o.height is not None:
                 heights.setdefault(o.name, []).append((row["t"], o.height))

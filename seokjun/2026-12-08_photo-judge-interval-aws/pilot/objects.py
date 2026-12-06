@@ -9,9 +9,11 @@
   (나) 짝짓기: YOLO 상자를 예상과 가장 많이 겹치는(MATCH_IOU 이상) 물건에 하나씩 붙인다(겹침 큰 짝부터).
        YOLO가 붙인 이름(cup·bottle)은 짝짓기에 쓰지 않고 그 물건의 표로만 더한다.
        남은 상자가 이미 짝지은 물건 자리면 그 물건 표만 더하고, 어느 예상과도 안 겹치면 후보. 후보가 START_N장 이어지면 새 이름.
-  (다) 잡음·손 뗌(원칙 10): 보인 물건에 손가락 끝 TIPS_MIN개가 닿은 손이 있으면 그 손이 잡고 있음(식탁 위든 공중이든).
+  (다) 잡음·손 뗌(원칙 7·10): 보인 물건에 손가락 끝 TIPS_MIN개가 닿은 손이 있는 사진이 START_N장 이어지면 그 손이 잡고 있음
+       (식탁 위든 공중이든, 시작 시각 = 이어진 첫 장 held_since. 물건이 안 보이는 장은 세지 않음).
        잡은 물건이 보이는데 잡은 손이 안 보이거나, 손가락 끝 0개이고 손 가운데가 상자에서 긴 변 × HAND_NEAR보다 멀면 «떨어짐».
        떨어짐이 END_N장 이어지면 손 뗌. 물건이 안 보이는 동안은 세지 않고 잡은 채.
+       손 뗌도 시각은 떨어진 첫 장이라, 떨어짐을 세는 동안은 손에 없는 물건으로 본다(놓임 = 그 자리 가구, 손 자리 안 씀).
        잡은 손이 떨어졌을 때 다른 손 손가락 끝 TIPS_MIN개가 닿아 있으면 그 손이 잡은 손.
        한 손은 물건 하나만 잡는다: 잡은 물건이 안 보이는데 그 손이 다른 물건을 잡으면 그것이 잡고 있던 물건(둘을 합침).
 - 잡은 물건 높이: 가구 위에 놓여 있으면 그 가구 높이, 아니면 손 높이 − 쥔 높이(쥔 높이를 모르면 손 높이).
@@ -89,6 +91,7 @@ class Obj:
     view: list | None = None              # 이번 사진에서 이 물건의 윤곽. 모르면 None
     hand_at: object = None                # 잡은 손의 집 안 (x, y, 높이). 손에 붙어 있을 때만, 모르면 None
     placed: str | None = None             # 놓여 있음 줄의 가구. 아니면 None
+    held_since: float | None = None       # 잡음 시작 시각(손가락 끝이 닿기 시작한 첫 장). 안 잡았으면 None
     height: float | None = None           # 잡은 물건 높이(m): 놓여 있으면 그 가구 높이, 아니면 손 높이 − 쥔 높이. 모르면 None
 
     @property
@@ -111,6 +114,7 @@ class Memory:
         self.pos: dict = {}                       # 물건 이름 → 집 안 자리(world3d.Spot, 손에 없을 때 본 것)
         self.loose: set[str] = set()              # 손이 닿아서 집 안 자리를 다시 정해야 하는 물건
         self.off: dict[str, int] = {}             # 잡은 물건 → 떨어짐이 이어진 장 수
+        self.grab: dict[str, tuple] = {}          # 안 잡은 물건 → (손가락 끝이 닿은 장 수, 첫 장 시각)
         self.grip_h: dict[str, float | None] = {}  # 잡은 물건 → 쥔 높이(m). 모르면 None
 
     # ---------- 한 사진 ----------
@@ -246,7 +250,7 @@ class Memory:
             y.gone, y.gone_at = False, None
             y.trail.append((self.t, *y.center))
             self.objs.remove(o)
-            for d in (self.pos, self.off, self.grip_h, self.grip):
+            for d in (self.pos, self.off, self.grip_h, self.grip, self.grab):
                 d.pop(o.name, None)
             self.loose.discard(o.name)
 
@@ -256,10 +260,17 @@ class Memory:
         tips = {s: tips_on(kpts, s, o.poly, o.size) for s in SIDES if hand_seen(kpts, s)}
         on = [s for s in tips if tips[s] >= TIPS_MIN]
         if not o.held_by:
-            if on:
-                side = max(on, key=tips.get)
-                self._grip_height(o, kpts, side)
-                o.held_by, self.off[o.name] = side, 0
+            if not on:
+                self.grab.pop(o.name, None)
+                return
+            n, t0 = self.grab.get(o.name, (0, self.t))
+            if n + 1 < START_N:
+                self.grab[o.name] = (n + 1, t0)
+                return
+            self.grab.pop(o.name, None)
+            side = max(on, key=tips.get)
+            self._grip_height(o, kpts, side)
+            o.held_by, o.held_since, self.off[o.name] = side, t0, 0
             return
         n = tips.get(o.held_by)
         away = n is None or (n == 0 and box_dist(o.box, hand_center(kpts, o.held_by)) > HAND_NEAR * o.size)
@@ -267,7 +278,7 @@ class Memory:
             o.held_by, away = max(on, key=tips.get), False
         self.off[o.name] = self.off.get(o.name, 0) + 1 if away else 0
         if self.off[o.name] >= END_N:
-            o.held_by = None
+            o.held_by, o.held_since = None, None
             self.off.pop(o.name, None)
             self.grip_h.pop(o.name, None)
 
@@ -315,7 +326,7 @@ class Memory:
             o.view = self._follow_hand(o, t, kpts) if o.held_by else self._redraw(o)
         # 손가락을 뗀 손(떨어짐을 세는 중)은 물건에 없으니 손 자리를 물건 자리로 안 씀
         o.hand_at = self._hand_point(t, kpts, side) if side and not self.off.get(o.name) else None
-        in_hand = o.held_by and not self.off.get(o.name)           # 손이 떨어져 있는 동안은 손에 없는 물건처럼
+        in_hand = o.held_by and not self.off.get(o.name)           # 손 뗌 시각은 떨어진 첫 장(원칙 7): 세는 동안은 손에 없음
         s = self._placed_in_hand(o) if in_hand else None
         o.placed = s["type"] if s else None if in_hand else o.surface
         g = self.grip_h.get(o.name)
