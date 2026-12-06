@@ -129,6 +129,7 @@ class HouseSpotMemoryTest(unittest.TestCase):
         grip = [(490, 410), (500, 420), (510, 430), (495, 440), (505, 450)]
         depth = FakeDepth()
         m, t = Memory(OBJECTS, FakeWorld(), depth), 0.0
+        self.heights = []
         plan = [(CUP_A, None, None)] * 5 + [(CUP_A, 0, 0.85)] * 3                        # 놓인 컵, 잡음
         plan += [((480, 400 - dy, 520, 462.5 - dy), dy, 1.15) for dy in range(20, 121, 20)]  # 0.1초마다 20픽셀씩 듦
         plan += [(CUP_A, 0, back_h)] * 2                                                 # 내림
@@ -137,6 +138,7 @@ class HouseSpotMemoryTest(unittest.TestCase):
             depth.at[round(t, 3)] = (2.0, 0.0, h if h is not None else 0.0)
             hand = None if dy is None else hand_points(500, 430 - dy, [(x, y - dy) for x, y in grip])
             objs = m.step(make_row(t, [det("cup", box)], left=hand))
+            self.heights.append(objs[0].height if objs else None)
             if dy == 120:
                 self.assertEqual((objs[0].held_by, objs[0].placed), ("L", None))   # 들려 있는 동안은 안 놓임
             t = round(t + 0.1, 3)
@@ -146,6 +148,14 @@ class HouseSpotMemoryTest(unittest.TestCase):
         """잡을 때 «손 높이 − 윗면 높이»(쥔 높이 0.10)를 재고, 손 높이 − 쥔 높이가 윗면 ± 0.063이면 놓임 + 잡고 있음."""
         o = self.lift_and_set_back(0.86)
         self.assertEqual((o.held_by, o.placed), ("L", "dining_table"))
+
+    def test_held_object_height_is_hand_minus_grip_or_surface_when_placed(self):
+        """잡은 물건 높이 = 손 높이 − 쥔 높이(0.10). 가구 위에 놓여 있으면 그 가구 높이(손이 흔들려도 안 바뀜)."""
+        self.lift_and_set_back(0.86)
+        h = self.heights
+        self.assertEqual(h[5:8], [0.75] * 3)                               # 잡고 있지만 식탁 위
+        self.assertAlmostEqual(h[13], 1.05)                                # 들어 올림: 1.15 − 0.10
+        self.assertEqual(h[-1], 0.75)                                      # 다시 식탁 위(손 0.86 − 0.10 = 0.76)
 
     def test_held_cup_above_table_is_not_placed(self):
         o = self.lift_and_set_back(0.95)                                   # 바닥 0.85: 윗면 0.75보다 0.1 위

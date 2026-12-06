@@ -69,6 +69,17 @@ class MemoryTest(unittest.TestCase):
         self.assertEqual((objs["bottle_1"].box, objs["cup_1"].box), (list(moved), list(CUP_A)))
         self.assertIn("cup", objs["bottle_1"].votes)
 
+    def test_box_under_holding_fingertips_is_the_held_object(self):
+        """kw-water2 3.3초: 들고 걷던 컵을 0.4초 못 찾는 사이 손과 컵의 화면 위치 관계가 바뀌어(손이 컵 왼쪽 끝 → 오른쪽 끝)
+        손을 따라 옮긴 예상과 안 겹쳐도, 잡은 손 손가락 끝 3개 이상이 닿은 상자면 그 물건."""
+        self.hold_bottle()
+        for _ in range(4):
+            self.step([], left=grip_air(-100, 0))
+        tips = [(430, 320), (440, 340), (450, 360), (435, 380), (445, 390)]
+        for _ in range(6):
+            objs = self.step([det("bottle", (420, 300, 460, 400))], left=hand_points(500, 350, tips))
+        self.assertEqual((alive(objs), objs["bottle_1"].seen_now), (["bottle_1"], True))
+
     def test_box_at_an_object_already_matched_only_adds_a_vote(self):
         for _ in range(10):
             objs = self.step([det("bottle", AIR)], low=[{"cls": "cup", "conf": 0.17, "box": [598, 302, 641, 401]}])
@@ -141,6 +152,37 @@ class MemoryTest(unittest.TestCase):
         for _ in range(3):
             self.step([det("bottle", AIR)], left=grip_air(), right=grip_air())
         self.assertEqual(self.step([det("bottle", AIR)], left=FAR, right=grip_air())["bottle_1"].held_by, "R")
+
+    def test_held_object_while_hand_is_away_is_placed_where_it_is(self):
+        """kw-water2 12.0초: 컵을 스친 손이 떠나는 동안(떨어짐을 세는 중) 컵은 손에 없으니 놓임은 그 자리 가구."""
+        self.grab_cup()
+        for _ in range(3):
+            objs = self.step([det("cup", CUP_A)], left=FAR)
+        self.assertEqual((objs["cup_1"].held_by, objs["cup_1"].placed), ("L", "dining_table"))
+
+    def test_hand_grabbing_new_object_while_its_held_object_is_unseen_holds_that_object(self):
+        """kw-water2 43.0~43.8초: 몸에 가려 안 보이던 컵이 손이 안 잡힌 사이 다시 보여 새 이름(그릇)이 생겼는데, 컵을 잡은
+        손 손가락 끝이 그것에 닿음. 한 손은 물건 하나만 잡으니 그것이 잡고 있던 컵."""
+        self.hold_bottle()
+        for _ in range(3):
+            self.step([])
+        bowl = (200, 300, 240, 400)
+        for _ in range(5):
+            self.step([det("bowl", bowl)])
+        tips = [(210, 320), (220, 340), (230, 360), (215, 380), (225, 390)]
+        hand = hand_points(300, 450, tips)                                # 손 가운데가 병을 쥐던 때와 달라 손을 따라 옮긴 예상은 빗나감(43.8초)
+        objs = self.step([det("bowl", bowl)], left=hand)
+        self.assertEqual(alive(objs), ["bottle_1"])
+        self.assertEqual((objs["bottle_1"].box, objs["bottle_1"].held_by), (list(bowl), "L"))
+
+    def test_holding_hand_kept_while_beside_even_if_other_hand_grips(self):
+        """kw-water2 19.7초: 두 손으로 뚜껑을 닫는 동안 잡은 손 손가락 끝이 3개 아래로 줄어도 손이 물건 옆이면
+        잡은 손은 그대로(다른 손으로 바꾸는 것은 잡은 손이 떨어졌을 때만)."""
+        self.hold_bottle()
+        beside = hand_points(620, 350, [(700, 250)] * 5)                  # 손가락 끝은 병 밖, 손 가운데는 병 상자 안
+        for _ in range(3):
+            objs = self.step([det("bottle", AIR)], left=beside, right=grip_air())
+        self.assertEqual(objs["bottle_1"].held_by, "L")
 
     # (가) 이번 사진 윤곽
     def test_seen_object_view_is_its_outline(self):
