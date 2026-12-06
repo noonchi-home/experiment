@@ -72,9 +72,9 @@ class RealReadVideoTest(unittest.TestCase):
 
 class AtomsTest(unittest.TestCase):
     def test_hand_on_cup_on_table_is_holding(self):
-        """손이 닿아 있으면 잡고 있음(만짐을 따로 두지 않음, 12-06 결정). 식탁 위면 놓여 있음도 같이."""
+        """손이 닿아 있으면 잡고 있음(만짐을 따로 두지 않음, 12-06 결정). 물건 기억이 놓였다고 하면(placed) 놓여 있음도 같이."""
         o = Obj("cup_1", "cup", {"cup": 1.0}, [0, 0, 10, 10], [[0, 0], [10, 0], [10, 10]], 0.0, 0.0,
-                touch_by="R", surface="dining table")
+                held_by="R", placed="dining table")
         atoms = photo_atoms({"kpts": None, "gaze": None, "yolo": [PERSON], "yolo_low": []}, [o])
         self.assertEqual(atoms, {"{person}{holding}{cup_1}", "{cup_1}{placed_on}{dining_table}"})
 

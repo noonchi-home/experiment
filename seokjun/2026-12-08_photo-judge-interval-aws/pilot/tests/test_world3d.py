@@ -9,7 +9,6 @@ from common import FURNITURE, OBJECTS  # noqa: E402
 from objects import Memory  # noqa: E402
 from hands import hand_center  # noqa: E402
 from tests.helpers import det, hand_points, make_row, square  # noqa: E402
-from keywords_rules import STILL_N  # noqa: E402
 from world3d import Cam, Memory3D, widening  # noqa: E402
 
 # 집 안 좌표: x·y 평면(m), 셋째 값은 높이. 식탁 가운데 (2, 0), 깊이 0.8은 x 방향(facing 0), 폭 1.4는 y 방향, 높이 0.75.
@@ -82,10 +81,12 @@ class FakeDepth:
     """손 점들의 집 안 자리: 카메라 A 앞 z m(시각마다 정함)."""
 
     def __init__(self):
-        self.z = {}
+        self.z, self.at = {}, {}
 
     def patch(self, t, pts):
-        return np.array([self.z[round(t, 3)], 0.0, 1.0])
+        """at에 시각마다 집 안 자리를 주면 그것, 아니면 카메라 A 앞 z m."""
+        t = round(t, 3)
+        return np.array(self.at[t], float) if t in self.at else np.array([self.z[t], 0.0, 1.0])
 
 
 class Memory3DTest(unittest.TestCase):
@@ -135,7 +136,7 @@ class Memory3DTest(unittest.TestCase):
         grip = [(490, 410), (500, 420), (510, 430), (495, 440), (505, 450)]
         moved = (480, 410, 520, 472.5)
         t = 0.0
-        for n, box, hand in ((5, CUP_A, None), (5, moved, hand_points(500, 430, grip)), (5, moved, None)):
+        for n, box, hand in ((5, CUP_A, None), (5, moved, hand_points(500, 430, grip)), (5, moved, hand_points(900, 700))):
             for _ in range(n):
                 self.m.world.cams[round(t, 3)] = A
                 self.m.step(make_row(t, [det("cup", box)], left=hand))
@@ -165,18 +166,69 @@ class Memory3DTest(unittest.TestCase):
                 t = round(t + 0.1, 3)
         self.assertEqual([(o.name, o.held_by) for o in objs], [("bottle_1", "L")])
 
-    def test_held_cup_set_on_table_with_hand_on_it_is_touching(self):
-        """들고 있던 컵을 식탁에 놓고 손을 감싼 채 가만히 두면 놓음 + 만짐."""
+    def test_carried_in_cup_set_on_table_with_hand_on_it_is_held_not_placed(self):
+        """처음부터 들고 나온 컵은 쥔 높이를 몰라, 식탁에 대고 손을 안 떼면 잡고 있음만(놓임은 손을 뗀 뒤, 원칙 10)."""
         air, grip = (600, 400, 640, 500), [(610, 420), (620, 440), (630, 460), (615, 480), (625, 490)]
         grip_t = [(490, 410), (500, 420), (510, 430), (495, 440), (505, 450)]
         t = 0.0
-        for n, box, hand in ((5, air, hand_points(620, 450, grip)), (STILL_N + 1, CUP_A, hand_points(500, 430, grip_t))):
+        for n, box, hand in ((5, air, hand_points(620, 450, grip)), (30, CUP_A, hand_points(500, 430, grip_t))):
             for _ in range(n):
                 self.m.world.cams[round(t, 3)] = A
                 objs = self.m.step(make_row(t, [det("cup", box)], left=hand))
                 t = round(t + 0.1, 3)
         o = objs[0]
-        self.assertEqual((o.name, o.held_by, o.touch_by, o.surface), ("cup_1", None, "L", "dining_table"))
+        self.assertEqual((o.name, o.held_by, o.placed), ("cup_1", "L", None))
+
+    def lift_and_set_back(self, back_h):
+        """식탁 위 컵(자리 높이 0.75)을 손 높이 0.85에서 잡고 1.15로 들었다가 back_h로 내림. 마지막 사진 물건."""
+        grip = [(490, 410), (500, 420), (510, 430), (495, 440), (505, 450)]
+        up = (480, 300, 520, 362.5)
+        depth = FakeDepth()
+        m, t = Memory3D(OBJECTS, FURNITURE, FakeWorld(), depth), 0.0
+        for n, box, hand, h in ((5, CUP_A, None, None), (3, CUP_A, hand_points(500, 430, grip), 0.85),
+                                (3, up, hand_points(500, 330, [(x, y - 100) for x, y in grip]), 1.15),
+                                (2, CUP_A, hand_points(500, 430, grip), back_h)):
+            for _ in range(n):
+                m.world.cams[round(t, 3)] = A
+                depth.at[round(t, 3)] = (2.0, 0.0, h if h is not None else 0.0)
+                objs = m.step(make_row(t, [det("cup", box)], left=hand))
+                if n == 3 and h == 1.15:
+                    self.assertIsNone(objs[0].placed)                     # 들려 있는 동안은 안 놓임
+                t = round(t + 0.1, 3)
+        return objs[0]
+
+    def test_held_cup_back_at_grip_height_is_placed_and_held(self):
+        """잡을 때 «손 높이 − 윗면 높이»(쥔 높이 0.10)를 재고, 손 높이 − 쥔 높이가 윗면 ± 0.063이면 놓임 + 잡고 있음."""
+        o = self.lift_and_set_back(0.86)
+        self.assertEqual((o.held_by, o.placed), ("L", "dining_table"))
+
+    def test_held_cup_above_table_is_not_placed(self):
+        o = self.lift_and_set_back(0.95)                                   # 바닥 0.85: 윗면 0.75보다 0.1 위
+        self.assertEqual((o.held_by, o.placed), ("L", None))
+
+    def run_hand(self, hand, n):
+        """식탁 위 컵을 잡은 뒤(3장) hand를 n장. 마지막 사진 물건."""
+        grip = [(490, 410), (500, 420), (510, 430), (495, 440), (505, 450)]
+        t = 0.0
+        for k, h in ((5, None), (3, hand_points(500, 430, grip)), (n, hand)):
+            for _ in range(k):
+                self.m.world.cams[round(t, 3)] = A
+                objs = self.m.step(make_row(t, [det("cup", CUP_A)], left=h))
+                t = round(t + 0.1, 3)
+        return objs[0]
+
+    def test_let_go_after_five_photos_fingers_off_and_hand_away(self):
+        """원칙 10: 손가락 끝 0개가 5장 이어지고 손 가운데가 물건 상자에서 긴 변 × 0.3보다 멀면 손을 뗌 → 그 자리에 놓임."""
+        self.assertEqual(self.run_hand(hand_points(900, 700), 4).held_by, "L")
+        o = self.run_hand(hand_points(900, 700), 5)
+        self.assertEqual((o.held_by, o.touch_by, o.placed), (None, None, "dining_table"))
+
+    def test_fingers_off_but_hand_beside_keeps_holding(self):
+        o = self.run_hand(hand_points(500, 430, [(560, 300)] * 5), 10)    # 손가락 끝은 떨어졌지만 손이 컵 바로 옆
+        self.assertEqual(o.held_by, "L")
+
+    def test_hand_hidden_keeps_holding_on_table(self):
+        self.assertEqual(self.run_hand(None, 30).held_by, "L")
 
 
     def test_hidden_cup_drawn_where_camera_now_sees_its_spot(self):
