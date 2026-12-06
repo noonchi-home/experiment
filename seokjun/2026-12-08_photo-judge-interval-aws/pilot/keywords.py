@@ -32,11 +32,12 @@ def photo_atoms(row, objs):
             out.add(line("person", "holding", o.name))
         if not o.held_by and o.surface:
             out.add(line(o.name, "placed_on", word(o.surface)))
-        if mc and (o.held_by or o.touch_by) and o.seen_now and poly_dist(o.poly, mc[0], mc[1]) >= 0:
+        # 물건 윤곽은 이번 사진 윤곽(view)만 본다: YOLO가 못 찾아도 기억으로 그린 자리(12-07)
+        if mc and (o.held_by or o.touch_by) and o.view and poly_dist(o.view, mc[0], mc[1]) >= 0:
             out.add(line("person", "mouth_on", o.name))   # 잡은 물건 윤곽 안에 입 가운데(12-06)
     g = row.get("gaze")
     if g and g["inout"] >= INOUT_THR:
-        named = [(o.poly, o.name) for o in objs if o.seen_now and not o.gone]
+        named = [(o.view, o.name) for o in objs if o.view and not o.gone]
         named += [(d["poly"], word(d["cls"])) for d in merge_dets(row) if d["cls"] in FURNITURE]
         for poly, name in named:
             if poly_dist(poly, g["x"], g["y"]) >= 0:
@@ -81,11 +82,14 @@ class Debounce:
 
 
 def memory_for(rows, world):
-    """world: 카메라 길 폴더(twin_pose.npz). 있으면 집 안 자리로 잇기(world3d.Memory3D), 없으면 화면 자리."""
+    """world: 카메라 길 폴더(twin_pose.npz, depth.npz). 있으면 집 안 자리로 잇기(world3d.Memory3D), 없으면 화면 자리."""
     if not world:
         return Memory(OBJECTS, FURNITURE)
+    from depth3d import Depth
     from world3d import Memory3D, World
-    return Memory3D(OBJECTS, FURNITURE, World(world, rows[0]["w"], rows[0]["h"]))
+    w, h = rows[0]["w"], rows[0]["h"]
+    depth = Depth(world, w, h) if (Path(world) / "depth.npz").exists() else None
+    return Memory3D(OBJECTS, FURNITURE, World(world, w, h), depth)
 
 
 def run(raw_path, out_dir, world=None):

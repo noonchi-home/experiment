@@ -6,6 +6,8 @@
   3) 후보가 START_N장 이어지면 이름을 붙인다.
   4) 보인 물건: 손가락 끝 닿음 + 가구 위인지로 손에 듦·만짐·내려놓음을 정한다.
   5) 안 보인 물건: 들렸으면 손을 따라가고, 아니면 GONE_S초 지나면 사라짐.
+  6) 이번 사진의 윤곽(view): 찾았으면 YOLO 윤곽, 못 찾았어도 든 손이 보이면 마지막 윤곽을 손이 움직인 만큼 옮김.
+     키워드는 이 윤곽만 본다(YOLO가 깜빡여도 물건은 그대로 있다 (12-07)).
 """
 from dataclasses import dataclass, field
 
@@ -68,6 +70,7 @@ class Obj:
     gone: bool = False
     gone_at: float | None = None
     trail: list = field(default_factory=list)
+    view: list | None = None              # 이번 사진에서 이 물건의 윤곽. 모르면 None
 
     @property
     def size(self):
@@ -86,6 +89,7 @@ class Memory:
         self.cands: list[dict] = []
         self.count: dict[str, int] = {}
         self.hand_lost_n = HAND_LOST_N   # 든 손이 이만큼 이어 안 보이면 놓음
+        self.grip: dict[str, tuple] = {}  # 물건 이름 → 물건과 든 손을 같이 본 마지막 때의 (손, 손 가운데, 손 앞 거리)
 
     # ---------- 한 사진 ----------
     def step(self, row):
@@ -104,6 +108,7 @@ class Memory:
                 self._contact(o, kpts, furniture, row["h"])
             else:
                 self._unseen(o, t, kpts, row["w"], row["h"])
+        self._views(t, kpts)
         return sorted(self.objs, key=lambda o: o.name)
 
     # 1) 손에 든 물건
@@ -249,3 +254,26 @@ class Memory:
         cx, cy = o.center
         if not o.gone and 0 <= cx <= w and 0 <= cy <= h and t - o.last_seen >= GONE_S - 1e-6:
             o.gone, o.gone_at = True, t
+
+    # 6) 이번 사진의 윤곽
+    def _views(self, t, kpts):
+        for o in self.objs:
+            side = o.held_by if o.held_by and hand_seen(kpts, o.held_by) else None
+            if o.seen_now and side:
+                self.grip[o.name] = (side, np.array(hand_center(kpts, side)), self._hand_z(t, kpts, side))
+            elif o.seen_now or not o.held_by:
+                self.grip.pop(o.name, None)
+            o.view = None if o.gone else o.poly if o.seen_now else self._unseen_view(o, t, kpts, side)
+
+    def _unseen_view(self, o, t, kpts, side):
+        """못 찾은 물건: 든 손이 보이면 마지막 윤곽을 손이 움직인 만큼 옮김(손이 카메라에서 멀어진 만큼 작게). 아니면 모름."""
+        g = self.grip.get(o.name)
+        if not side or g is None or g[0] != side:
+            return None
+        hc, z = np.array(hand_center(kpts, side)), self._hand_z(t, kpts, side)
+        s = g[2] / z if g[2] and z else 1.0
+        return ((np.asarray(o.poly, float) - g[1]) * s + hc).tolist()
+
+    def _hand_z(self, t, kpts, side):
+        """손이 카메라 앞으로 몇 m. 화면 자리 기억은 모름."""
+        return None

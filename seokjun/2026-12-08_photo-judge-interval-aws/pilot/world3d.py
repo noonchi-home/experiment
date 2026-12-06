@@ -15,6 +15,8 @@
   카메라가 흔들려 계산 자리가 움직여도 물건은 안 움직인다(물건은 손으로만 움직인다).
 - 사라짐: 마지막 집 안 자리가 지금 사진 안에 보이는데 GONE_S초 안 보일 때만. 카메라가 딴 데를 보면 기억만 한다.
 - 놓인 면: 그 자리의 트윈 가구 종류(dining_table 등).
+- 못 찾은 물건의 이번 사진 윤곽: 손에 안 든 물건은 집 안 자리를 지금 카메라로 다시 그림(사진 밖이면 없음, 카메라가
+  다가간 만큼 크게). 든 물건은 손을 따라가고 손 앞 거리(깊이 지도)가 바뀐 만큼 크기를 바꿈.
 카메라 자리를 모르는 사진, 자리 모름인 감지는 화면 자리 규칙(objects.Memory) 그대로.
 """
 import json
@@ -24,7 +26,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from hands import hand_seen, tips_on
+from hands import HAND_BASE, hand_seen, tips_on
 from keywords_rules import (FAR_FLOOR_M, GONE_S, HAND_LOST_N, KEEP_S, MATCH_M, RECENT_S, STILL_M, STILL_N,
                             SURFACE_MARGIN_M, TIPS_MIN)
 from objects import Memory
@@ -93,6 +95,10 @@ class Cam:
         u = self.K @ c
         return u[0] / u[2], u[1] / u[2]
 
+    def depth(self, q):
+        """집 안 점이 카메라 앞으로 몇 m(앞 방향 거리)."""
+        return float((self.Ai @ (np.asarray(q, float) - self.c))[2])
+
     def sees(self, q):
         p = self.project(q)
         return p is not None and 0 <= p[0] <= self.w and 0 <= p[1] <= self.h
@@ -123,9 +129,9 @@ class World:
 
 
 class Memory3D(Memory):
-    def __init__(self, object_classes, furniture_classes, world):
+    def __init__(self, object_classes, furniture_classes, world, depth=None):
         super().__init__(object_classes, furniture_classes)
-        self.world, self.cam = world, None
+        self.world, self.cam, self.depth = world, None, depth
         self.pos: dict[str, Spot] = {}            # 물건 이름 → 마지막 집 안 자리(손에 없을 때 본 것)
         self.still: dict[str, list] = {}          # 든 물건이 가구 윗면 위에서 본 최근 집 안 자리들
         self.loose: set[str] = set()              # 손이 닿아서 자리를 다시 정해야 하는 물건
@@ -210,3 +216,22 @@ class Memory3D(Memory):
         o.touch_by, o.contact_from = None, None
         if not o.gone and self.cam.sees((*p.xy, p.height)) and t - o.last_seen >= GONE_S - 1e-6:
             o.gone, o.gone_at = True, t
+
+    def _hand_z(self, t, kpts, side):
+        if self.depth is None or self.cam is None:
+            return None
+        b = HAND_BASE[side]
+        p = self.depth.patch(t, np.asarray(kpts, float)[b:b + 21, :2])
+        return None if p is None else self.cam.depth(p)
+
+    def _unseen_view(self, o, t, kpts, side):
+        if o.held_by:
+            return super()._unseen_view(o, t, kpts, side)
+        p, then = self.pos.get(o.name), self.world.at(o.last_seen)
+        if p is None or self.cam is None or then is None:
+            return None
+        q = (*p.xy, p.height)
+        if not self.cam.sees(q) or then.project(q) is None:
+            return None
+        s = then.depth(q) / self.cam.depth(q)
+        return ((np.asarray(o.poly, float) - then.project(q)) * s + self.cam.project(q)).tolist()
