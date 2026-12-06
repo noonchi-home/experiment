@@ -21,6 +21,8 @@ from vggt.utils.geometry import unproject_depth_map_to_point_map
 from vggt.utils.load_fn import load_and_preprocess_images
 from vggt.utils.pose_enc import pose_encoding_to_extri_intri
 
+from common import sample_frames_n
+
 KEEP = {"dining table", "chair", "couch", "refrigerator", "sink", "tv", "oven", "microwave", "bed", "toilet",
         "bottle", "cup", "potted plant"}
 YOLO_CONF = 0.3
@@ -37,21 +39,13 @@ def main():
     out = Path(a.out)
     (out / "frames").mkdir(parents=True, exist_ok=True)
 
-    cap = cv2.VideoCapture(a.video)
-    fps = cap.get(cv2.CAP_PROP_FPS)
-    n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-    ts, paths = [], []
-    t = 0.0
-    while t * fps < n:
-        cap.set(cv2.CAP_PROP_POS_FRAMES, round(t * fps))
-        ok, img = cap.read()
-        if not ok:
-            break
+    ts, nums, paths = [], [], []
+    for t, num, img in sample_frames_n(a.video, a.every):   # 모델과 같은 함수로 같은 장을 고른다(12-06)
         p = out / "frames" / f"{len(ts):04d}.jpg"
         cv2.imwrite(str(p), img)
-        ts.append(round(t, 3))
+        ts.append(t)
+        nums.append(num)
         paths.append(str(p))
-        t += a.every
     H0, W0 = img.shape[:2]
     print(f"사진 {len(ts)}장 ({W0}x{H0})")
 
@@ -82,7 +76,7 @@ def main():
     idx = np.random.default_rng(0).choice(idx, min(CLOUD_N, idx.size), replace=False)
     cloud = pts.reshape(-1, 3)[idx].astype(np.float32)
     cloud_rgb = rgb.reshape(-1, 3)[idx]
-    np.savez_compressed(out / "cams.npz", t=np.array(ts), extrinsic=extr, intrinsic=intr, size=np.array([W, H]),
+    np.savez_compressed(out / "cams.npz", t=np.array(ts), frame=np.array(nums), extrinsic=extr, intrinsic=intr, size=np.array([W, H]),
                         cloud=cloud, cloud_rgb=cloud_rgb, conf_median=thr)
 
     # YOLO 가구 → 윤곽 안 점의 3D 가운데

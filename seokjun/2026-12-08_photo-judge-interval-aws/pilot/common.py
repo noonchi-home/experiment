@@ -39,8 +39,9 @@ HAND_LINKS = [(0, 1), (1, 2), (2, 3), (3, 4), (0, 5), (5, 6), (6, 7), (7, 8), (0
               (11, 12), (0, 13), (13, 14), (14, 15), (15, 16), (0, 17), (17, 18), (18, 19), (19, 20)]
 
 
-def sample_frames(path, interval):
-    """영상에서 interval초마다 사진 한 장씩 (t초, 사진)을 낸다."""
+def sample_frames_n(path, interval):
+    """영상에서 interval초마다 사진 한 장씩 (t초, 영상 속 장 번호, 사진)을 낸다.
+    모델(run_models.py)과 VGGT(vggt_cam.py)가 이 함수 하나로 사진을 골라 같은 장을 쓴다(12-06)."""
     cap = cv2.VideoCapture(str(path))
     fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
     nxt, i = 0.0, 0
@@ -50,10 +51,16 @@ def sample_frames(path, interval):
             break
         t = i / fps
         if t + 1e-6 >= nxt:
-            yield round(nxt, 3), frame
+            yield round(nxt, 3), i, frame
             nxt += interval
         i += 1
     cap.release()
+
+
+def sample_frames(path, interval):
+    """영상에서 interval초마다 사진 한 장씩 (t초, 사진)을 낸다."""
+    for t, _, frame in sample_frames_n(path, interval):
+        yield t, frame
 
 
 def load_answers():

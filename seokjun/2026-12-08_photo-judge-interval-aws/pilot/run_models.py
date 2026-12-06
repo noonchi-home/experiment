@@ -17,7 +17,7 @@ import numpy as np
 import torch
 from PIL import Image
 
-from common import OUT, VIDEOS, CLASSES, FACE, HEAD, INOUT_THR, KPT_THR, heat_encode, sample_frames
+from common import OUT, VIDEOS, CLASSES, FACE, HEAD, INOUT_THR, KPT_THR, heat_encode, sample_frames_n
 
 HEAT_SHOW = 0.3  # 시선 열 지도에서 이 값 이상인 곳만 색칠
 YOLO_CONF = 0.1  # YOLO 확신 기준 (기본 0.25, 2026-12-05 결정)
@@ -134,7 +134,7 @@ def main():
         warm = vi == 0
         rows, ms = [], {"yolo": [], "rtmw": [], "gaze": []}
         vw = None
-        for t, frame in sample_frames(vp, a.interval):
+        for t, num, frame in sample_frames_n(vp, a.interval):
             h, w = frame.shape[:2]
             sync(); t0 = time.perf_counter()
             r = yolo.track(frame, persist=True, tracker=a.tracker, classes=ids, conf=YOLO_CONF, verbose=False,
@@ -196,7 +196,7 @@ def main():
                 lp = p.masks.xy if p.masks is not None else [None] * len(p.boxes)
                 low = [{"cls": yolo.names[int(c)], "conf": round(float(f), 3), "box": [round(float(v), 1) for v in b],
                         "poly": outline(m)} for c, f, b, m in zip(p.boxes.cls, p.boxes.conf, p.boxes.xyxy, lp)]
-            rows.append({"t": t, "yolo_low": low, "w": w, "h": h, "yolo": dets, "kpts": kpts, "head_box": hb, "head_src": src,
+            rows.append({"t": t, "frame": num, "yolo_low": low, "w": w, "h": h, "yolo": dets, "kpts": kpts, "head_box": hb, "head_src": src,
                          "gaze": g})
         if vw is not None:
             vw.release()
