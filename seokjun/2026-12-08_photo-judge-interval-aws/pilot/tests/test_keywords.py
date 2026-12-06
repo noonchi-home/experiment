@@ -75,7 +75,7 @@ class AtomsTest(unittest.TestCase):
         """손이 닿아 있으면 잡고 있음(만짐을 따로 두지 않음, 12-06 결정). 식탁 위면 놓여 있음도 같이."""
         o = Obj("cup_1", "cup", {"cup": 1.0}, [0, 0, 10, 10], [[0, 0], [10, 0], [10, 10]], 0.0, 0.0,
                 touch_by="R", surface="dining table")
-        atoms = photo_atoms({"kpts": None, "gaze": None}, [o])
+        atoms = photo_atoms({"kpts": None, "gaze": None, "yolo": [PERSON], "yolo_low": []}, [o])
         self.assertEqual(atoms, {"{person}{holding}{cup_1}", "{cup_1}{placed_on}{dining_table}"})
 
     def test_gaze_on_hidden_cup_drawn_from_memory_is_looking_at(self):
@@ -84,6 +84,21 @@ class AtomsTest(unittest.TestCase):
                 seen_now=False, view=[[0, 0], [10, 0], [10, 10], [0, 10]])
         row = {"kpts": None, "yolo": [], "yolo_low": [], "gaze": {"x": 5.0, "y": 5.0, "inout": 0.9}}
         self.assertIn("{person}{looking_at}{cup_1}", photo_atoms(row, [o]))
+
+
+PERSON = {"cls": "person", "conf": 0.9, "box": [0, 0, 10, 10]}
+
+
+class NotVisibleTest(unittest.TestCase):
+    """사람 감지가 없는 사진은 사람 안 보임(5장 이어지면 줄, 원칙 7)."""
+
+    def test_no_person_is_not_visible(self):
+        row = {"kpts": None, "gaze": None, "yolo": [], "yolo_low": []}
+        self.assertEqual(photo_atoms(row, []), {"{person}{not_visible}"})
+
+    def test_person_seen_is_not(self):
+        row = {"kpts": None, "gaze": None, "yolo": [{"cls": "person", "conf": 0.9, "box": [0, 0, 10, 10]}], "yolo_low": []}
+        self.assertNotIn("{person}{not_visible}", photo_atoms(row, []))
 
 
 def face_kpts(hand_at, hand_score=5.0):
@@ -111,7 +126,7 @@ class MouthTest(unittest.TestCase):
     FAR = [[900, 900], [910, 900], [910, 910]]                # 입에서 먼 윤곽
 
     def atoms(self, obj, hand_at=(900.0, 900.0)):
-        return photo_atoms({"kpts": face_kpts(hand_at), "gaze": None}, [obj])
+        return photo_atoms({"kpts": face_kpts(hand_at), "gaze": None, "yolo": [PERSON], "yolo_low": []}, [obj])
 
     def test_mouth_inside_held_cup_outline_is_mouth_on(self):
         self.assertIn("{person}{mouth_on}{cup_1}", self.atoms(cup(self.IN, held_by="R")))
