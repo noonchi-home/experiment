@@ -22,6 +22,7 @@ from vggt.utils.load_fn import load_and_preprocess_images
 from vggt.utils.pose_enc import pose_encoding_to_extri_intri
 
 from common import sample_frames_n
+from depth3d import save_depth
 
 KEEP = {"dining table", "chair", "couch", "refrigerator", "sink", "tv", "oven", "microwave", "bed", "toilet",
         "bottle", "cup", "potted plant"}
@@ -65,6 +66,7 @@ def main():
     extr, intr = extr[0].float().cpu().numpy(), intr[0].float().cpu().numpy()
     depth, dconf = depth[0].float().cpu().numpy(), dconf[0].float().cpu().numpy()
     print(f"VGGT {time.time() - t0:.1f}초, GPU 최고 {torch.cuda.max_memory_allocated() / 2**20:.0f}MB, 그림 {W}x{H}")
+    save_depth(out / "depth.npz", ts, nums, depth, dconf)   # 사진마다 깊이·확신(0.1초마다, 12-06)
     pts = unproject_depth_map_to_point_map(depth, extr, intr)  # (S,H,W,3) 세계 좌표
     conf = dconf.reshape(S, H, W)
     thr = float(np.median(conf))
