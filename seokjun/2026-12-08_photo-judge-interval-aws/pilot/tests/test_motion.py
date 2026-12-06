@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from motion import Carry, height_lines  # noqa: E402
+from motion import Carry, height_lines, object_height  # noqa: E402
 from objects import Obj  # noqa: E402
 
 
@@ -70,10 +70,24 @@ class CarryTest(unittest.TestCase):
         self.c.step([held(None, held_by=None)], None)
         self.assertEqual(self.c.step([held((1.0, 1.5, 0.8))], None), set())   # 새로 잡은 자리에서 다시 잼
 
-    def test_touching_object_on_table_is_not_carried(self):
-        """윗면 위에서 손만 닿은 물건은 안 움직였다(움직이면 손에 듦이 된다). 몸이 멀리 있어도 옮김 아님."""
-        self.c.step([held(None, held_by=None, touch_by="L")], np.array([1.0, 1.0, 1.0]))
-        self.assertEqual(self.c.step([held(None, held_by=None, touch_by="L")], np.array([3.0, 1.0, 1.0])), set())
+    def test_object_placed_on_furniture_is_not_carried(self):
+        """가구 위에 놓인 물건은 옮기는 중이 아니다(손이 닿아 있어도). 몸이 멀어져도 옮김 아님."""
+        self.c.step([held(None, placed="dining_table")], np.array([1.0, 1.0, 1.0]))
+        self.assertEqual(self.c.step([held(None, placed="dining_table")], np.array([3.0, 1.0, 1.0])), set())
+
+
+class ObjectHeightTest(unittest.TestCase):
+    """잡은 물건 높이 = 잡은 손 높이. 가구 위에 놓여 있으면 높이가 안 바뀌니 재지 않는다."""
+
+    def test_held_object_height_is_hand_height(self):
+        self.assertEqual(object_height(held((1.0, 1.0, 0.8))), 0.8)
+
+    def test_placed_object_has_no_height(self):
+        self.assertIsNone(object_height(held((1.0, 1.0, 0.8), placed="dining_table")))
+
+    def test_unknown_hand_has_no_height(self):
+        self.assertIsNone(object_height(held(None)))
+
 
 if __name__ == "__main__":
     unittest.main()

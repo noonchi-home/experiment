@@ -1,5 +1,7 @@
-"""시험용 가짜 사진 줄 만들기."""
+"""시험용 가짜 사진 줄·카메라·깊이 만들기."""
 import numpy as np
+
+from world3d import Cam
 
 W, H = 1000, 800
 
@@ -36,3 +38,47 @@ def make_row(t, dets=(), left=None, right=None, person=True, low=(), gaze=None, 
     ds = list(dets) + ([det("person", (300, 100, 700, 800))] if person else [])
     return {"t": round(t, 3), "w": W, "h": H, "yolo": ds, "yolo_low": list(low), "kpts": k.tolist(),
             "head_box": None, "head_src": "face", "gaze": gaze}
+
+
+# 집 안 좌표: x·y 평면(m), 셋째 값은 높이. 식탁 가운데 (2, 0), 깊이 0.8은 x 방향(facing 0), 폭 1.4는 y 방향, 높이 0.75.
+TABLE = {"type": "dining_table", "label": "식탁", "center": np.array([2.0, 0.0]), "size": (1.4, 0.8), "facing": 0.0, "height": 0.75}
+K = [[500, 0, 500], [0, 500, 400], [0, 0, 1]]                     # 사진 1000×800
+
+
+def cam(at, forward_x=True):
+    """at(x, y, 높이)에서 수평으로 +x(아니면 -x)를 보는 카메라. 축 = 카메라 오른쪽·아래·앞을 집 좌표로."""
+    f = np.array([1.0, 0, 0]) if forward_x else np.array([-1.0, 0, 0])
+    down = np.array([0, 0, -1.0])
+    right = np.cross(down, f)
+    return Cam(np.array(at, float), np.stack([right, down, f], 1), K, [TABLE], 1000, 800)
+
+
+A = cam((0, 0, 1.0))           # 식탁을 정면으로
+B = cam((0, 1.0, 1.0))         # 왼쪽으로 1m 옮김: 같은 컵이 화면 오른쪽에
+AWAY = cam((0, 0, 1.0), False)  # 등 돌림: 식탁이 안 보임
+NEAR = cam((1.0, 0, 1.0))      # 식탁 쪽으로 1m 다가감: 컵까지 앞 거리 2m → 1m
+CUP_A = (480, 400, 520, 462.5)  # 바닥 가운데 (500, 462.5) = 식탁 위 (2, 0)
+CUP_B = (730, 400, 770, 462.5)  # 바닥 가운데 (750, 462.5) = 같은 자리
+
+
+class FakeWorld:
+    """시각마다 카메라(cams). 정하지 않은 시각은 default."""
+    margin, surfaces = 0.2, [TABLE]
+
+    def __init__(self, default=None):
+        self.cams, self.default = {}, default
+
+    def at(self, t):
+        return self.cams.get(round(t, 3), self.default)
+
+
+class FakeDepth:
+    """손 점들의 집 안 자리: 카메라 A 앞 z m(시각마다 정함)."""
+
+    def __init__(self):
+        self.z, self.at = {}, {}
+
+    def patch(self, t, pts):
+        """at에 시각마다 집 안 자리를 주면 그것, 아니면 카메라 A 앞 z m."""
+        t = round(t, 3)
+        return np.array(self.at[t], float) if t in self.at else np.array([self.z[t], 0.0, 1.0])
