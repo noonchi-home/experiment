@@ -149,13 +149,29 @@ class HouseSpotMemoryTest(unittest.TestCase):
         o = self.lift_and_set_back(0.86)
         self.assertEqual((o.held_by, o.placed), ("L", "dining_table"))
 
-    def test_held_object_height_is_hand_minus_grip_or_surface_when_placed(self):
-        """잡은 물건 높이 = 손 높이 − 쥔 높이(0.10). 가구 위에 놓여 있으면 그 가구 높이(손이 흔들려도 안 바뀜)."""
+    def test_held_object_height_is_hand_minus_grip_even_on_furniture(self):
+        """잡은 물건 높이 = 손 높이 − 쥔 높이(0.10). 가구 위에 놓여 있어도 같은 식(가구 높이로 바꾸면 놓임이 한 장씩
+        깜빡일 때 높이가 튐: kw-water2 15.5초 물병 0.75 ↔ 0.84 → 헛 올라감, 12-07)."""
         self.lift_and_set_back(0.86)
         h = self.heights
-        self.assertEqual(h[5:10], [None] * 4 + [0.75])                     # 5장째 잡음, 잡고 있지만 식탁 위
+        self.assertEqual(h[5:9], [None] * 4)                               # 아직 안 잡음
+        self.assertAlmostEqual(h[9], 0.75)                                 # 5장째 잡음: 0.85 − 0.10
         self.assertAlmostEqual(h[15], 1.05)                                # 들어 올림: 1.15 − 0.10
-        self.assertEqual(h[-1], 0.75)                                      # 다시 식탁 위(손 0.86 − 0.10 = 0.76)
+        self.assertAlmostEqual(h[-1], 0.76)                                # 다시 식탁 위: 0.86 − 0.10
+
+    def test_held_object_height_unknown_while_object_unseen(self):
+        """잡은 물건이 안 보이는 사진은 높이 모름: 손이 물건을 놓고 떠났는지 알 수 없다
+        (kw-water2 46.2초 싱크대에 둔 컵이 안 보이는 사이 손만 올라가 헛 올라감, 12-07)."""
+        bottle, grip = (600, 400, 640, 500), [(610, 420), (620, 440), (630, 460), (615, 480), (625, 490)]
+        depth = FakeDepth()
+        m = Memory(OBJECTS, FakeWorld(), depth)
+        for i in range(10):
+            t = round(i * 0.1, 3)
+            m.world.cams[t], depth.z[t] = A, 2.0
+            objs = m.step(make_row(t, [det("bottle", bottle)] if i < 9 else [], left=hand_points(620, 450, grip)))
+            if i == 8:
+                self.assertIsNotNone(objs[0].height)
+        self.assertEqual((objs[0].held_by, objs[0].height), ("L", None))
 
     def test_held_cup_above_table_is_not_placed(self):
         o = self.lift_and_set_back(0.95)                                   # 바닥 0.85: 윗면 0.75보다 0.1 위
