@@ -25,7 +25,7 @@ from ultralytics.utils.plotting import Annotator, colors
 
 from common import FURNITURE, INOUT_THR, KPT_THR, OUT, VIDEOS, heat_decode, read_raw, sample_frames
 from hands import hand_center
-from keywords import Debounce, memory_for, photo_atoms
+from keywords import memory_for, run
 from keywords_rules import TRAIL_S
 from objects import merge_dets
 from run_models import HEAT_SHOW, MASK_ALPHA, eyes
@@ -139,12 +139,18 @@ def draw(frame, row, objs, ongoing, mem=None):
         if len(pts) > 1:
             cv2.polylines(img, [np.array(pts, np.int32)], False, color, 3, cv2.LINE_AA)
         side = o.held_by or o.touch_by
-        if side:
+        if side and kpts:                           # 사람이 안 보여도 잡은 채일 수 있음(원칙 10): 손 선은 사람이 보일 때만
             hx, hy = map(int, hand_center(kpts, side))
             anchor = (int(o.center[0]), int(o.center[1])) if o.seen_now else (hx, hy)
             cv2.line(img, (hx, hy), anchor, color, 3, cv2.LINE_AA)
             cv2.circle(img, (hx, hy), 10, color, -1)
-    for o, color in hidden:
+    for o in objs:                                  # 못 찾았지만 기억으로 그린 윤곽(원칙 11): 점선
+        if o.view and not o.seen_now and not o.gone:
+            p = np.array(o.view, np.int32)
+            for i in range(len(p)):
+                if i % 2 == 0:
+                    cv2.line(img, tuple(p[i]), tuple(p[(i + 1) % len(p)]), WHITE, 2, cv2.LINE_AA)
+    for o, color in hidden if kpts else []:
         hx, hy = map(int, hand_center(kpts, o.held_by))
         for a in range(0, 360, 30):
             cv2.ellipse(img, (hx, hy), (60, 60), 0, a, a + 15, color, 4)
@@ -173,17 +179,24 @@ def main():
     rows = {r["t"]: r for r in read_raw(out / "raw" / f"{a.video}.jsonl")}
     ts = sorted(rows)
     interval = round(ts[1] - ts[0], 3)
-    mem, deb = memory_for([rows[t] for t in ts], a.world), Debounce()
+    mem = memory_for([rows[t] for t in ts], a.world)
     dst = out / ("keywords-3d" if a.world else "keywords") / f"{a.video}-all.mp4"
     dst.parent.mkdir(parents=True, exist_ok=True)
+    res = run(out / "raw" / f"{a.video}.jsonl", dst.parent, a.world)    # 키워드 줄은 keywords.py 결과 그대로
+    spans, opened = [], {}
+    for e in res["events"]:
+        if e["kind"] == "start":
+            opened[e["atom"]] = e["t"]
+        elif e["atom"] in opened:
+            spans.append((opened.pop(e["atom"]), e["t"], e["atom"]))
+    spans += [(t0, float("inf"), at) for at, t0 in opened.items()]
     writer, n = None, 0
     for t, frame in sample_frames(Path(a.videos) / f"{a.video}.mp4", interval):
         row = rows.get(t)
         if row is None:
             continue
         objs = mem.step(row)
-        deb.step(t, photo_atoms(row, objs))
-        img = draw(frame, row, objs, deb.ongoing(), mem)
+        img = draw(frame, row, objs, sorted((t0, at) for t0, t1, at in spans if t0 <= t + 1e-6 < t1), mem)
         s = a.width / max(img.shape[:2])
         img = cv2.resize(img, (int(img.shape[1] * s) // 2 * 2, int(img.shape[0] * s) // 2 * 2))
         if writer is None:
