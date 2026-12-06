@@ -10,7 +10,7 @@ from objects import Memory  # noqa: E402
 from hands import hand_center  # noqa: E402
 from tests.helpers import det, hand_points, make_row, square  # noqa: E402
 from keywords_rules import STILL_N  # noqa: E402
-from world3d import Cam, Memory3D  # noqa: E402
+from world3d import Cam, Memory3D, widening  # noqa: E402
 
 # 집 안 좌표: x·y 평면(m), 셋째 값은 높이. 식탁 가운데 (2, 0), 깊이 0.8은 x 방향(facing 0), 폭 1.4는 y 방향, 높이 0.75.
 TABLE = {"type": "dining_table", "label": "식탁", "center": np.array([2.0, 0.0]), "size": (1.4, 0.8), "facing": 0.0, "height": 0.75}
@@ -57,7 +57,20 @@ class CamTest(unittest.TestCase):
         self.assertFalse(A.sees((2, 5, 0)))                         # 화면 밖 옆
 
 
+class WideningTest(unittest.TestCase):
+    def test_median_of_matched_pair_errors(self):
+        """넓힘 = 그 영상 도면 맞춤에서 가구 짝 어긋남의 가운데 값(12-06)."""
+        import json
+        import tempfile
+        d = Path(tempfile.mkdtemp())
+        pairs = [{"어긋남 m": e} for e in (0.16, 0.29, 0.38, 0.11, 0.2, 0.05, 0.26)]   # kw-water2 맞춤 보고
+        (d / "camera_path.json").write_text(json.dumps({"report": {"맞은 짝": pairs}}), encoding="utf-8")
+        self.assertAlmostEqual(widening(d), 0.2)
+
+
 class FakeWorld:
+    margin = 0.2
+
     def __init__(self):
         self.cams = {}
 
