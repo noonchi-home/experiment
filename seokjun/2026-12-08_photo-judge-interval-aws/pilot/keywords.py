@@ -35,8 +35,8 @@ def photo_atoms(row, objs):
             continue
         if o.held_by or o.touch_by:          # 손이 닿아 있으면 잡고 있음(만짐을 따로 두지 않음, 12-06 결정)
             out.add(line("person", "holding", o.name))
-        if not o.held_by and o.surface:
-            out.add(line(o.name, "placed_on", word(o.surface)))
+        if o.placed:
+            out.add(line(o.name, "placed_on", word(o.placed)))
         # 물건 윤곽은 이번 사진 윤곽(view)만 본다: YOLO가 못 찾아도 기억으로 그린 자리(12-07)
         if mc and (o.held_by or o.touch_by) and o.view and poly_dist(o.view, mc[0], mc[1]) >= 0:
             out.add(line("person", "mouth_on", o.name))   # 잡은 물건 윤곽 안에 입 가운데(12-06)

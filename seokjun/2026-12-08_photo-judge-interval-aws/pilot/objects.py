@@ -1,7 +1,8 @@
 """물건 기억: 사진마다 YOLO 감지를 물건 이름(bottle_1)에 잇는다. 추적기 번호는 쓰지 않는다(plan-keyword-rules.md 작업 3).
 
 2D 화면 자리로만 잇는다(트윈 없는 시험 영상용). 순서:
-  1) 손에 든 물건: 그 손에 닿거나 손 옆인 감지 → 그 물건. 그 손엔 없고 다른 빈손에 있으면 손을 바꿈. 안 보이면 손이 보이는 동안 듦 유지.
+  1) 손에 든 물건: 그 손에 닿거나 손 옆인 감지 → 그 물건(손에 안 든 다른 물건 자리의 감지는 빼고). 그 손엔 없고
+     다른 빈손에 있으면 손을 바꿈. 안 보이면 손이 보이는 동안 듦 유지.
   2) 남은 감지: 최근 본 물건 상자와 많이 겹침 → 그 물건(종류가 달라도), 같은 종류가 마지막 자리 근처 → 그 물건, 아니면 후보.
   3) 후보가 START_N장 이어지면 이름을 붙인다.
   4) 보인 물건: 손가락 끝 닿음 + 가구 위인지로 손에 듦·만짐·내려놓음을 정한다.
@@ -72,6 +73,7 @@ class Obj:
     trail: list = field(default_factory=list)
     view: list | None = None              # 이번 사진에서 이 물건의 윤곽. 모르면 None
     hand_at: object = None                # 잡은 손의 집 안 (x, y, 높이). 집 안 자리 기억(world3d)만, 모르면 None
+    placed: str | None = None             # 놓여 있음 줄의 가구. 아니면 None
 
     @property
     def size(self):
@@ -101,7 +103,7 @@ class Memory:
         person = any(d["cls"] == "person" for d in dets)
         for o in self.objs:
             o.seen_now = False
-        left = self._held(t, kpts, things)
+        left = self._held(t, kpts, things, person)
         left = self._match(t, left, person)
         self._candidates(t, left)
         for o in self.objs:
@@ -113,7 +115,7 @@ class Memory:
         return sorted(self.objs, key=lambda o: o.name)
 
     # 1) 손에 든 물건
-    def _held(self, t, kpts, things):
+    def _held(self, t, kpts, things, person):
         left = list(things)
         for o in self.objs:
             if not o.held_by:
@@ -131,6 +133,8 @@ class Memory:
                 near = self._at_hand(kpts, other, left)   # 다른 빈손에 있음: 손을 바꿨거나 두 손이 겹칠 때 손을 잘못 골랐다
                 if near:
                     o.held_by = side = other
+            # 손에 안 든 다른 물건 자리의 감지는 그 물건 것(손 옆 놓인 컵을 손에 든 병이 가져가지 않게, 원칙 3)
+            near = [d for d in near if self._near_same(t, d, person) is None]
             if near:
                 hc = hand_center(kpts, side)
                 d = min(near, key=lambda d: (d["cls"] != o.cls, box_dist(d["box"], hc), -d["conf"]))
@@ -265,6 +269,7 @@ class Memory:
             elif o.seen_now or not o.held_by:
                 self.grip.pop(o.name, None)
             o.view = None if o.gone else o.poly if o.seen_now else self._unseen_view(o, t, kpts, side)
+            o.placed = None if o.held_by else o.surface
 
     def _unseen_view(self, o, t, kpts, side):
         """못 찾은 물건: 든 손이 보이면 마지막 윤곽을 손이 움직인 만큼 옮김(손이 카메라에서 멀어진 만큼 작게). 아니면 모름."""
