@@ -96,26 +96,33 @@ def cup(poly, **kw):
 
 
 class MouthTest(unittest.TestCase):
-    """입에 댐 숫자: kw-water2 마시는 45장에서 잰 가장 먼 값(12-06 결정)."""
-    FAR = [[900, 900], [910, 900], [910, 910]]   # 입에서 먼 윤곽
+    """입에 댐 = 잡고 있는(손이 닿은) 물건의 윤곽 안에 입 가운데가 있음. 숫자 없음(12-06)."""
+    IN = [[480, 280], [560, 280], [560, 320], [480, 320]]     # 입 가운데 (500, 300)을 덮는 윤곽
+    NEAR = [[505, 280], [560, 280], [560, 320], [505, 320]]   # 입 가운데에서 5픽셀(얼굴 높이의 0.05) 밖
+    FAR = [[900, 900], [910, 900], [910, 910]]                # 입에서 먼 윤곽
 
-    def test_hand_one_face_height_from_mouth_is_mouth_on(self):
-        a = photo_atoms({"kpts": face_kpts((600.0, 300.0)), "gaze": None}, [cup(self.FAR, held_by="R")])
-        self.assertIn("{person}{mouth_on}{cup_1}", a)      # 손↔입 1.00 × 얼굴 높이 ≤ 1.05
+    def atoms(self, obj, hand_at=(900.0, 900.0)):
+        return photo_atoms({"kpts": face_kpts(hand_at), "gaze": None}, [obj])
 
-    def test_hand_1_1_face_heights_from_mouth_is_not(self):
-        a = photo_atoms({"kpts": face_kpts((610.0, 300.0)), "gaze": None}, [cup(self.FAR, held_by="R")])
-        self.assertNotIn("{person}{mouth_on}{cup_1}", a)   # 1.10 > 1.05
+    def test_mouth_inside_held_cup_outline_is_mouth_on(self):
+        self.assertIn("{person}{mouth_on}{cup_1}", self.atoms(cup(self.IN, held_by="R")))
 
-    def test_outline_0_2_face_heights_from_mouth_is_not(self):
-        poly = [[520, 280], [560, 280], [560, 320], [520, 320]]   # 입 가운데에서 20픽셀(0.2 × 얼굴 높이) 밖
-        a = photo_atoms({"kpts": face_kpts((900.0, 900.0), hand_score=0.0), "gaze": None}, [cup(poly, held_by="R")])
-        self.assertNotIn("{person}{mouth_on}{cup_1}", a)   # 0.2 > 0.13
+    def test_mouth_inside_touched_cup_outline_is_mouth_on(self):
+        self.assertIn("{person}{mouth_on}{cup_1}", self.atoms(cup(self.IN, touch_by="R")))
 
-    def test_outline_0_1_face_heights_from_mouth_is_mouth_on(self):
-        poly = [[510, 280], [560, 280], [560, 320], [510, 320]]   # 10픽셀(0.1 × 얼굴 높이) 밖
-        a = photo_atoms({"kpts": face_kpts((900.0, 900.0), hand_score=0.0), "gaze": None}, [cup(poly, held_by="R")])
-        self.assertIn("{person}{mouth_on}{cup_1}", a)
+    def test_mouth_just_outside_outline_is_not(self):
+        self.assertNotIn("{person}{mouth_on}{cup_1}", self.atoms(cup(self.NEAR, held_by="R")))
+
+    def test_cup_no_hand_touches_is_not_even_with_mouth_inside(self):
+        # kw-water2 10.3~10.9초: 식탁 위 컵 옆으로 얼굴을 숙여 사진에서 입이 컵 윤곽에 겹침
+        self.assertNotIn("{person}{mouth_on}{cup_1}", self.atoms(cup(self.IN)))
+
+    def test_hand_at_mouth_without_outline_on_mouth_is_not(self):
+        self.assertNotIn("{person}{mouth_on}{cup_1}", self.atoms(cup(self.FAR, held_by="R"), hand_at=(500.0, 300.0)))
+
+    def test_cup_not_seen_now_is_not(self):
+        self.assertNotIn("{person}{mouth_on}{cup_1}", self.atoms(cup(self.IN, held_by="R", seen_now=False)))
+
 
 if __name__ == "__main__":
     unittest.main()
