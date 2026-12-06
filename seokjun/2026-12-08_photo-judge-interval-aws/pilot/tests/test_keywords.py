@@ -79,5 +79,43 @@ class AtomsTest(unittest.TestCase):
         self.assertEqual(atoms, {"{person}{holding}{cup_1}", "{cup_1}{placed_on}{dining_table}"})
 
 
+def face_kpts(hand_at, hand_score=5.0):
+    """얼굴 높이 100픽셀(얼굴 점 y 250~350), 입 가운데 (500, 300), 오른손 21점 모두 hand_at."""
+    k = [[0.0, 0.0, 0.0] for _ in range(133)]
+    for n, i in enumerate(range(23, 71)):
+        k[i] = [500.0, 250.0 + 100.0 * n / 47, 5.0]
+    for i in range(71, 91):
+        k[i] = [500.0, 300.0, 5.0]
+    for i in range(112, 133):
+        k[i] = [hand_at[0], hand_at[1], hand_score]
+    return k
+
+
+def cup(poly, **kw):
+    return Obj("cup_1", "cup", {"cup": 1.0}, [0, 0, 10, 10], poly, 0.0, 0.0, **kw)
+
+
+class MouthTest(unittest.TestCase):
+    """입에 댐 숫자: kw-water2 마시는 45장에서 잰 가장 먼 값(12-06 결정)."""
+    FAR = [[900, 900], [910, 900], [910, 910]]   # 입에서 먼 윤곽
+
+    def test_hand_one_face_height_from_mouth_is_mouth_on(self):
+        a = photo_atoms({"kpts": face_kpts((600.0, 300.0)), "gaze": None}, [cup(self.FAR, held_by="R")])
+        self.assertIn("{person}{mouth_on}{cup_1}", a)      # 손↔입 1.00 × 얼굴 높이 ≤ 1.05
+
+    def test_hand_1_1_face_heights_from_mouth_is_not(self):
+        a = photo_atoms({"kpts": face_kpts((610.0, 300.0)), "gaze": None}, [cup(self.FAR, held_by="R")])
+        self.assertNotIn("{person}{mouth_on}{cup_1}", a)   # 1.10 > 1.05
+
+    def test_outline_0_2_face_heights_from_mouth_is_not(self):
+        poly = [[520, 280], [560, 280], [560, 320], [520, 320]]   # 입 가운데에서 20픽셀(0.2 × 얼굴 높이) 밖
+        a = photo_atoms({"kpts": face_kpts((900.0, 900.0), hand_score=0.0), "gaze": None}, [cup(poly, held_by="R")])
+        self.assertNotIn("{person}{mouth_on}{cup_1}", a)   # 0.2 > 0.13
+
+    def test_outline_0_1_face_heights_from_mouth_is_mouth_on(self):
+        poly = [[510, 280], [560, 280], [560, 320], [510, 320]]   # 10픽셀(0.1 × 얼굴 높이) 밖
+        a = photo_atoms({"kpts": face_kpts((900.0, 900.0), hand_score=0.0), "gaze": None}, [cup(poly, held_by="R")])
+        self.assertIn("{person}{mouth_on}{cup_1}", a)
+
 if __name__ == "__main__":
     unittest.main()
