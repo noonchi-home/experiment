@@ -68,7 +68,7 @@ class WideningTest(unittest.TestCase):
 
 
 class FakeWorld:
-    margin = 0.2
+    margin, surfaces = 0.2, [TABLE]
 
     def __init__(self):
         self.cams = {}
