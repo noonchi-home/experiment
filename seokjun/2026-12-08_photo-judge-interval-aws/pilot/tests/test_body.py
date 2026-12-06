@@ -51,28 +51,42 @@ class PostureTest(unittest.TestCase):
         self.assertIsNone(posture(k.tolist()))
 
 
+EYE = np.array([0.0, 0.0, 1.5])                    # 카메라 자리
+
+
 class BodyTest(unittest.TestCase):
+    """앉은 가구: 카메라에서 엉덩이 쪽으로 그은 직선이 앉은 엉덩이 높이(SEAT_HIP_Z)에서 지나는 앉는 가구(12-07 2회차).
+    hip_at: 직선이 지나는 한 점(엉덩이 높이 0.5m)."""
+
     def setUp(self):
         self.hip_at = {}
-        self.b = Body([CHAIR, SOFA], 0.2, lambda t, pts: self.hip_at.get(round(t, 3)))
+        def ray(t, pts):
+            p = self.hip_at.get(round(t, 3))
+            return None if p is None else (EYE, np.asarray(p, float) - EYE)
+        self.b = Body([CHAIR, SOFA], 0.2, ray)
 
     def test_standing_line(self):
         self.assertEqual(self.b.step(0.0, STAND), {"{person}{standing_at}"})
 
     def test_sitting_on_chair_under_hip(self):
-        self.hip_at[0.0] = np.array([2.1, 0.1, 0.75])
+        self.hip_at[0.0] = np.array([2.1, 0.1, 0.5])
         self.assertEqual(self.b.step(0.0, SIT), {"{person}{sitting_on}{dining_chair}"})
 
     def test_sitting_without_seat_has_no_line(self):
-        self.hip_at[0.0] = np.array([3.5, 0.0, 0.5])
+        self.hip_at[0.0] = np.array([3.2, 0.0, 0.5])
         self.assertEqual(self.b.step(0.0, SIT), set())
+
+    def test_table_in_front_does_not_matter(self):
+        """kw-reenter: 앞 식탁에 깊이가 걸려 엉덩이 자리가 식탁 위로 잡혔다. 직선은 식탁 위를 지나 의자에 닿는다."""
+        self.hip_at[0.0] = np.array([1.5, 0.08, 0.75])          # 식탁 윗면 높이에서 지나는 점(의자 앞)
+        self.assertEqual(self.b.step(0.0, SIT), {"{person}{sitting_on}{dining_chair}"})
 
     def test_lying_on_sofa(self):
         self.hip_at[0.0] = np.array([5.3, 0.2, 0.5])
         self.assertEqual(self.b.step(0.0, LIE), {"{person}{lying_on}{sofa}"})
 
     def test_knee_hidden_keeps_last_posture_and_seat(self):
-        self.hip_at[0.0] = np.array([2.1, 0.1, 0.75])
+        self.hip_at[0.0] = np.array([2.1, 0.1, 0.5])
         self.b.step(0.0, SIT)
         self.assertEqual(self.b.step(0.1, NO_KNEE), {"{person}{sitting_on}{dining_chair}"})   # 엉덩이 자리 모름이어도 그 의자
 
@@ -85,7 +99,7 @@ class BodyTest(unittest.TestCase):
         self.assertEqual(self.b.step(0.2, NO_KNEE), set())
 
     def test_standing_up_forgets_seat(self):
-        self.hip_at[0.0] = np.array([2.1, 0.1, 0.75])
+        self.hip_at[0.0] = np.array([2.1, 0.1, 0.5])
         self.b.step(0.0, SIT)
         self.b.step(0.1, STAND)
         self.assertEqual(self.b.step(0.2, SIT), set())                   # 다시 앉았는데 엉덩이 자리 모름
