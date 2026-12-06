@@ -16,7 +16,8 @@
        손 뗌도 시각은 떨어진 첫 장이라, 떨어짐을 세는 동안은 손에 없는 물건으로 본다(놓임 = 그 자리 가구, 손 자리 안 씀).
        잡은 손이 떨어졌을 때 다른 손 손가락 끝 TIPS_MIN개가 닿아 있으면 그 손이 잡은 손.
        한 손은 물건 하나만 잡는다: 잡은 물건이 안 보이는데 그 손이 다른 물건을 잡으면 그것이 잡고 있던 물건(둘을 합침).
-- 잡은 물건 높이: 가구 위에 놓여 있으면 그 가구 높이, 아니면 손 높이 − 쥔 높이(쥔 높이를 모르면 손 높이).
+- 잡은 물건 높이: 손 높이 − 쥔 높이(쥔 높이를 모르면 손 높이). 가구 위에 놓여 있어도 같은 식. 물건이 안 보이는 사진은 모름
+  (손이 물건을 놓고 떠났는지 알 수 없음, 12-07).
 - 집 안 자리: 손에 안 든 물건 상자 바닥 가운데로 쏜 광선이 트윈 가구 윗면에 닿은 곳. 손이 옮기기 전까지 다시 계산하지 않는다
   (카메라가 흔들려 계산 자리가 움직여도 물건은 안 움직인다).
 - 놓여 있음: 손에 안 든 물건(잡았어도 손이 떨어져 있는 동안 포함)은 그 자리의 트윈 가구. 잡은 물건은 잡을 때 쥔 높이(손 높이 − 윗면 높이)를 재고, 그 뒤
@@ -92,7 +93,7 @@ class Obj:
     hand_at: object = None                # 잡은 손의 집 안 (x, y, 높이). 손에 붙어 있을 때만, 모르면 None
     placed: str | None = None             # 놓여 있음 줄의 가구. 아니면 None
     held_since: float | None = None       # 잡음 시작 시각(손가락 끝이 닿기 시작한 첫 장). 안 잡았으면 None
-    height: float | None = None           # 잡은 물건 높이(m): 놓여 있으면 그 가구 높이, 아니면 손 높이 − 쥔 높이. 모르면 None
+    height: float | None = None           # 잡은 물건 높이(m): 손 높이 − 쥔 높이. 물건이 안 보이거나 손 자리를 모르면 None
 
     @property
     def size(self):
@@ -330,7 +331,7 @@ class Memory:
         s = self._placed_in_hand(o) if in_hand else None
         o.placed = s["type"] if s else None if in_hand else o.surface
         g = self.grip_h.get(o.name)
-        o.height = s["height"] if s else None if o.hand_at is None else float(o.hand_at[2]) - (g or 0.0)
+        o.height = None if o.hand_at is None or not o.seen_now else float(o.hand_at[2]) - (g or 0.0)
         if o.held_by:
             self.loose.add(o.name)
         elif o.seen_now and not o.gone and (o.name not in self.pos or o.name in self.loose):
