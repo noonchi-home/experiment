@@ -68,6 +68,28 @@ class ScoreTest(unittest.TestCase):
         r = score(ans, result([("{cup_1}{placed_on}{sink_counter}", 1.0, 3.0)], {"cup_1": "cup"}), end=10.0)
         self.assertEqual((r["keywords"]["placed_on"]["caught"], r["total"]["false_n"]), (1, 0))
 
+    def test_twin_sofa_matches_couch_in_answer(self):
+        ans = dict(ANS, unknown=[], spans=[{"s": "person", "r": "sitting_on", "o": "couch", "t": [1.0, 5.0]}])
+        r = score(ans, result([("{person}{sitting_on}{sofa}", 1.0, 5.0)], {}), end=10.0)
+        self.assertEqual((r["keywords"]["sitting_on"]["caught"], r["total"]["false_n"]), (1, 0))
+
+    def test_twin_numbered_furniture_is_not_an_object_name(self):
+        ans = dict(ANS, unknown=[], spans=[{"s": "person", "r": "sitting_on", "o": "bed", "t": [1.0, 5.0]}])
+        r = score(ans, result([("{person}{sitting_on}{bed_single_2}", 1.0, 5.0)], {}), end=10.0)
+        self.assertEqual(r["keywords"]["sitting_on"]["caught"], 1)
+        self.assertEqual(r["background_names"], [])
+
+    def test_unknown_with_object_only_excuses_that_object(self):
+        ans = {"video": "v", "objects": {"컵": "cup", "물병": "bottle"},
+               "spans": [{"s": "person", "r": "holding", "o": "컵", "t": [2.0, 6.0]},
+                         {"s": "person", "r": "holding", "o": "물병", "t": [6.0, 8.0]}],
+               "unknown": [{"r": "placed_on", "o": "컵", "t": [0.0, 10.0], "why": "컵이 처음 놓인 곳이 이름 목록에 없음"}]}
+        lines = [("{person}{holding}{cup_1}", 2.0, 6.0), ("{person}{holding}{bottle_1}", 6.0, 8.0),
+                 ("{cup_1}{placed_on}{sink}", 1.0, 2.0), ("{bottle_1}{placed_on}{sink}", 1.0, 2.0)]
+        r = score(ans, result(lines, {"cup_1": "cup", "bottle_1": "bottle"}), end=10.0)
+        self.assertEqual(r["keywords"]["placed_on"]["false_n"], 1)          # 물병 줄만 헛줄
+        self.assertEqual(r["keywords"]["placed_on"]["false"][0]["s"], "물병")
+
     def test_background_object_line_is_not_counted(self):
         r = score(ANS, result(SAME + [("{person}{holding}{remote_1}", 1.0, 2.0)], {"cup_1": "cup", "remote_1": "remote"}), end=10.0)
         self.assertEqual(r["total"]["false_n"], 0)
