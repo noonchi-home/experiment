@@ -14,7 +14,7 @@ import statistics
 from collections import defaultdict
 from pathlib import Path
 
-ALIAS = {"sink_counter": "sink", "dining_chair": "chair", "coffee_table": "dining_table"}  # 정답 가구 이름 → YOLO 이름
+ALIAS = {"sink_counter": "sink", "dining_chair": "chair", "coffee_table": "dining_table"}  # 도면·정답 가구 이름 → YOLO 이름 (정답과 우리 줄 양쪽에 씀)
 SAME_S = 0.2
 PASS = {"caught": 0.8, "median_err": 0.5, "false_per_min": 1.0}
 
@@ -84,7 +84,7 @@ def score(answer, result, end=None):
         names[obj] = {"paired": best, "split": sum(1 for n, v in cand.items() if n != best and v > 0)}
     background = [n for n in mentioned if n not in pair]
 
-    lines = [(pair.get(s, s), r, pair.get(o, o), t0, t1) for s, r, o, t0, t1 in ours
+    lines = [(pair.get(s, s), r, pair.get(o, ALIAS.get(o, o)), t0, t1) for s, r, o, t0, t1 in ours
              if s not in background and o not in background]
     unknown = defaultdict(list)
     for u in answer.get("unknown", []):
