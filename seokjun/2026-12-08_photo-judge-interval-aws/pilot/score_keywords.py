@@ -143,9 +143,12 @@ def table(rs):
             out.append(f"| {r['video']} | {name} | {k['caught']}/{k['answer']} ({pc(k['caught'], k['answer'])}) | "
                        f"{md(k['start_err'])} | {md(k['end_err'])} | {k['false_n']} | {k['false_sec']} | {k['unknown_sec']} |")
         t = r["total"]
-        out.append(f"| {r['video']} | **합계** | {t['caught']}/{t['answer']} ({pc(t['caught'], t['answer'])}) | 시각 차이 중간 "
-                   f"{'—' if t['median_err'] is None else t['median_err']} | | 1분당 {t['false_per_min']:.1f} | "
-                   f"{'통과' if t['pass'] else '미달'} | 이름 하나 {'예' if t['one_name'] else '아니오'} |")
+        out.append(f"| {r['video']} | **합계** | {t['caught']}/{t['answer']} ({pc(t['caught'], t['answer'])}) | | | {t['false_n']} | | |")
+    out += ["", "| 영상 | 잡음 | 시각 차이 중간(초) | 헛줄 1분당 | 물건마다 이름 하나 | 판정 |", "|---|---|---|---|---|---|"]
+    for r in rs:
+        t = r["total"]
+        out.append(f"| {r['video']} | {pc(t['caught'], t['answer'])} | {'—' if t['median_err'] is None else t['median_err']} | "
+                   f"{t['false_per_min']:.1f} | {'예' if t['one_name'] else '아니오'} | {'통과' if t['pass'] else '미달'} |")
     for r in rs:
         out += ["", f"## {r['video']} 틀린 줄", "", "| 종류 | 시각(초) | 줄 |", "|---|---|---|"]
         for name, k in sorted(r["keywords"].items()):
