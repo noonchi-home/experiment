@@ -92,6 +92,10 @@ class Cam:
         p = o[:2] + (-o[2] / d[2]) * d[:2]
         return Spot(p, 0.0, None) if np.hypot(*(p - o[:2])) <= FAR_FLOOR_M else None
 
+    def ray(self, u, v):
+        """픽셀 (u, v)로 그은 직선: (카메라 자리, 집 안 방향)."""
+        return self.c, self.A @ (self.Ki @ np.array([u, v, 1.0]))
+
     def project(self, q):
         c = self.Ai @ (np.asarray(q, float) - self.c)
         if c[2] <= 1e-6:

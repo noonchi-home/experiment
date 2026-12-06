@@ -8,6 +8,8 @@ import argparse
 import json
 from pathlib import Path
 
+import numpy as np
+
 from common import FURNITURE, INOUT_THR, KPT_THR, OBJECTS, OUT, mouth_center, poly_dist, read_raw
 from keywords_rules import END_N, START_N
 from body import trunk
@@ -104,11 +106,13 @@ def memory_for(rows, world):
 
 
 def body_for(mem):
-    """자세(body.Body). 앉은 가구는 엉덩이 집 안 자리로 찾으니 카메라 길·깊이가 있을 때만."""
+    """자세(body.Body). 앉은 가구는 카메라에서 엉덩이 쪽으로 그은 직선으로 찾는다."""
     from body import Body
-    if mem.depth is None:
-        return Body([], 0.0, lambda t, pts: None)
-    return Body(mem.world.seats, mem.world.margin, mem.depth.patch)
+
+    def ray(t, pts):
+        cam = mem.world.at(t)
+        return None if cam is None else cam.ray(*np.mean(np.asarray(pts, float), 0))
+    return Body(mem.world.seats, mem.world.margin, ray)
 
 
 def run(raw_path, out_dir, world):

@@ -2,13 +2,14 @@
 
 자세는 정오 src/world/pose.ts 그대로(몸통 LYING_DEG 넘게 기울면 누움, 허벅지 SITTING_DEG 넘으면 앉음, 아니면 서 있음,
 허벅지가 몸통 × THIGH_MIN보다 짧으면 모름). RTMW 133점의 앞 17점이 COCO 몸 점이다.
-무릎이 안 보이는 등 모를 때는 마지막 자세를 그대로 둔다(12-06). 앉은·누운 가구는 엉덩이 집 안 자리가
-트윈 의자·소파·침대 바닥 사각형(넓힘만큼 넓힘) 안인 것. 사람이 안 보이면 줄 없음, 자세도 잊는다.
+무릎이 안 보이는 등 모를 때는 마지막 자세를 그대로 둔다(12-06). 앉은·누운 가구는 카메라에서 엉덩이 쪽으로 그은
+직선이 엉덩이 높이(SEAT_HIP_Z) 안에서 처음 지나는 트윈 의자·소파·침대 바닥 사각형(넓힘만큼 넓힘). 깊이는 안 쓴다: 앞 식탁에
+깊이가 걸려 엉덩이 자리가 식탁 위로 잡혔다(12-07 2회차, kw-reenter 의자 0/185 → 직선 185/185). 사람이 안 보이면 줄 없음, 자세도 잊는다.
 """
 import numpy as np
 
 from common import KPT_THR
-from keywords_rules import LYING_DEG, SITTING_DEG, THIGH_MIN
+from keywords_rules import LYING_DEG, SEAT_HIP_Z, SITTING_DEG, THIGH_MIN
 
 SH, HIP, KNEE = (5, 6), (11, 12), (13, 14)
 
@@ -50,10 +51,10 @@ def hips(kpts):
 
 
 class Body:
-    """seats: 트윈 앉는 가구(world3d.load_seats). margin: 넓힘(m). point(t, pts): 사진 점들 → 집 안 자리 또는 None."""
+    """seats: 트윈 앉는 가구(world3d.load_seats). margin: 넓힘(m). ray(t, pts): 사진 점들 가운데로 그은 직선 (카메라 자리, 방향) 또는 None."""
 
-    def __init__(self, seats, margin, point):
-        self.seats, self.margin, self.point = seats, margin, point
+    def __init__(self, seats, margin, ray):
+        self.seats, self.margin, self.ray = seats, margin, ray
         self.last, self.seat = None, None
 
     def step(self, t, kpts):
@@ -76,8 +77,15 @@ class Body:
     def _seat(self, t, kpts):
         from world3d import in_rect
         h = hips(kpts)
-        q = self.point(t, h) if h else None
-        if q is None:
+        r = self.ray(t, h) if h else None
+        if r is None:
             return None
-        inside = [s for s in self.seats if in_rect(s, q[:2], self.margin)]
-        return min(inside, key=lambda s: np.hypot(*(q[:2] - s["center"])))["type"] if inside else None
+        o, d = np.asarray(r[0], float), np.asarray(r[1], float)
+        if d[2] >= 0:
+            return None
+        for z in np.arange(SEAT_HIP_Z[1], SEAT_HIP_Z[0] - 1e-9, -0.05):     # 카메라 쪽(높은 쪽)부터
+            p = o[:2] + (z - o[2]) / d[2] * d[:2]
+            inside = [s for s in self.seats if in_rect(s, p, self.margin)]
+            if inside:
+                return min(inside, key=lambda s: np.hypot(*(p - s["center"])))["type"]
+        return None
