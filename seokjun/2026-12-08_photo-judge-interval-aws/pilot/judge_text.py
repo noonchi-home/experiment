@@ -68,6 +68,16 @@ def answer_spans(ans):
     return out
 
 
+VESSELS = ("cup", "bottle")   # 앱 마실 그릇(vessel) 중 우리 낱말에 있는 것
+
+
+def to_app(a):
+    """앱 트리거 낱말로(12-07 결정): 식탁 의자 → chair(자리 떠남·앉음), 컵·병을 싱크대 조리대에 놓음 → 싱크대에 넣음."""
+    a = a.replace("{sitting_on}{dining_chair}", "{sitting_on}{chair}")
+    m = re.match(r"^\{((?:%s)_\d+)\}\{placed_on\}\{(?:sink_counter|sink)\}$" % "|".join(VESSELS), a)
+    return atom(m.group(1), "inside", "sink") if m else a
+
+
 def runs(samples, end):
     """[(시각, 값 또는 None)] → 같은 값이 이어진 (값, 시작, 끝). 한 표본은 다음 표본 시각까지."""
     out, cur = [], None
@@ -179,6 +189,7 @@ def sheet(video, keywords):
     world = World(str(WORLD[video]), rows[0]["w"], rows[0]["h"])
     spans += place_spans(spans, person_rooms(rows, world, rooms), furniture_rooms(rooms), end)
     spans += tv_spans([e["t"] for e in ans.get("events", []) if e["what"].startswith("TV")], end)
+    spans = [(to_app(a), s, e) for a, s, e in spans]
     day = next(d for d in json.load(open(GT, encoding="utf-8"))["days"] if d["clip"] == video)
     out = []
     for T in np.arange(EVERY, end, EVERY):
