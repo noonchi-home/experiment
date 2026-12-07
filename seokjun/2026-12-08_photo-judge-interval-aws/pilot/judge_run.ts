@@ -1,0 +1,57 @@
+// 판정 AI 시험 실행기 (judge-plan.md). 앱 main의 판정 코드(TriggerPicker, 영어 지시문 그대로)와 LLM 연결(FsmLlm)을 그대로 쓰고,
+// 연결할 곳만 OpenRouter의 Qwen3.5-35B-A3B(DeepInfra FP8, 다른 회사로 안 넘어감, 생각하기 끔)로 바꾼다.
+//
+//   OPENROUTER_API_KEY=… npx tsx judge_run.ts <앱 main 코드 폴더> <시험지.jsonl> <답.jsonl> [--only kw-water2] [--limit 24]
+//
+// 앱 main 코드 폴더 = `git archive origin/main src package.json tsconfig.json`을 푼 곳(node_modules 연결).
+// 열쇠는 환경변수에서만 읽고 Authorization 머리글로만 보낸다(앱 FsmLlm). 영상마다 새 TriggerPicker(새 날)를 쓴다.
+// [Current state]는 시험지 값(정답 상태), [User FSM]은 judge-model-size-2026-12-03/answer-fsm.json의 그날 FSM.
+import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+
+const { positionals, values } = parseArgs({ allowPositionals: true, options: { only: { type: "string" }, limit: { type: "string" } } });
+const [main, sheetPath, outPath] = positionals;
+const here = dirname(fileURLToPath(import.meta.url));
+const { TriggerPicker } = await import(`file:///${main}/src/brain/userfsm/pick.ts`);
+const { PICK_LISTS } = await import(`file:///${main}/src/brain/userfsm/node.ts`);
+const { FsmLlm } = await import(`file:///${main}/src/brain/llm/llm.ts`);
+
+const MODEL = "qwen/qwen3.5-35b-a3b";
+const PROVIDER = { only: ["deepinfra"], quantizations: ["fp8"], allow_fallbacks: false };
+const key = process.env.OPENROUTER_API_KEY;
+if (!key) throw new Error("OPENROUTER_API_KEY가 없다");
+
+let last: { provider?: string; usage?: unknown } = {};
+const fetchImpl: typeof fetch = async (url, init) => {
+  const res = await fetch(url, init);
+  const body = await res.clone().json().catch(() => null) as { provider?: string; usage?: unknown } | null;
+  last = { provider: body?.provider, usage: body?.usage };
+  return res;
+};
+const llm = new FsmLlm({
+  baseUrl: "https://openrouter.ai/api/v1", apiKey: key, model: MODEL, thinking: "chat_template",
+  extraBody: { reasoning: { enabled: false }, provider: PROVIDER, usage: { include: true } },
+  timeoutMs: 120_000, maxTokens: { predictor: 2048, reflector: 16384 }, maxModelLen: 32_768,
+}, { fetchImpl });
+
+const fsms = JSON.parse(readFileSync(join(here, "../../judge-model-size-2026-12-03/answer-fsm.json"), "utf-8"));
+interface Q { video: string; t: number; fsm: string; current: string; text: string }
+let sheet: Q[] = readFileSync(sheetPath, "utf-8").trim().split("\n").map((l) => JSON.parse(l));
+if (values.only) sheet = sheet.filter((q) => q.video === values.only);
+if (values.limit) sheet = sheet.slice(0, Number(values.limit));
+
+writeFileSync(outPath, "");
+let picker: InstanceType<typeof TriggerPicker> | null = null;
+let video = "";
+for (const q of sheet) {
+  if (q.video !== video) { video = q.video; picker = new TriggerPicker(llm, PICK_LISTS, { lang: "en", timeoutMs: 120_000 }); }
+  last = {};
+  const t0 = Date.now();
+  const p = await picker!.pick(q.text, q.t * 1000, q.current, fsms[q.fsm]);
+  const r = p.result as { trigger: string; state?: string; states?: string[] };
+  appendFileSync(outPath, JSON.stringify({ video: q.video, t: q.t, current: q.current, state: r.state, states: r.states, trigger: r.trigger,
+    rejected: p.rejected, raw: p.raw, provider: last.provider, usage: last.usage, ms: Date.now() - t0 }) + "\n");
+  console.log(q.video, q.t, r.states ?? r.state ?? "-", r.trigger, p.rejected.length ? `거절 ${p.rejected.join(" | ")}` : "");
+}
