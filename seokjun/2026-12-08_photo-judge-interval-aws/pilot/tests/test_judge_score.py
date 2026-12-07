@@ -1,7 +1,7 @@
 """판정 AI 채점(judge_score.py) 시험."""
 import unittest
 
-from judge_score import accepted, balanced, predicted, state_at
+from judge_score import accepted, balanced, look_score, match_signals, predicted, self_picked, signal_diff_ci, state_at
 
 DAY = {"activity": "drinking", "primary": [[0, 22, "unknown"], [23, 44, "drinking ongoing"], [45, 46, "drinking done"], [47, 48, "unknown"]],
        "also": [[15, 17, "drinking ongoing"]]}
@@ -28,6 +28,54 @@ class Score(unittest.TestCase):
     def test_balanced_is_mean_of_per_answer_state_rates(self):
         rows = [("unknown", True), ("unknown", True), ("unknown", True), ("unknown", False), ("drinking ongoing", False)]
         self.assertAlmostEqual(balanced(rows), (0.75 + 0.0) / 2)
+
+
+class Signals(unittest.TestCase):
+    """10.2절: 같은 이름이 정답 시각 ±2초 안이면 맞음, 정답 하나에 하나만, 짝 없는 것은 가짜."""
+    GOLD = [(11, "sat down(chair)"), (23, "drinking started"), (31, "left seat(chair)")]
+
+    def test_name_and_two_seconds(self):
+        hits, fake = match_signals([(12, "sat down(chair)"), (26, "drinking started"), (31, "left seat(chair)")], self.GOLD)
+        self.assertEqual(hits, [True, False, True])
+        self.assertEqual(fake, [(26, "drinking started")])   # 3초 늦음 = 놓침 + 가짜
+
+    def test_one_prediction_per_answer(self):
+        hits, fake = match_signals([(11, "sat down(chair)"), (12, "sat down(chair)")], self.GOLD)
+        self.assertEqual(hits, [True, False, False])
+        self.assertEqual(fake, [(12, "sat down(chair)")])
+
+    def test_self_picked_only_when_llm_named_it_and_trigger_not_rejected(self):
+        raw = '{"state": [], "trigger": "sat down(chair)", "evidence": {}}'
+        self.assertTrue(self_picked({"trigger": "sat down(chair)", "raw": raw, "rejected": []}))
+        self.assertTrue(self_picked({"trigger": "sat down(chair)", "raw": raw, "rejected": ["목록에 없는 상태: x"]}))
+        # LLM이 none이라 했는데 코드 안전망이 낸 신호
+        self.assertFalse(self_picked({"trigger": "sat down(chair)", "raw": '{"trigger": "none"}', "rejected": []}))
+        # LLM 신호가 거절되고 코드가 같은 이름의 다른 변화를 냄
+        self.assertFalse(self_picked({"trigger": "sat down(chair)", "raw": raw, "rejected": ["새 줄에 없는 변화로 고른 «sat down(chair)»"]}))
+        self.assertFalse(self_picked({"trigger": "none", "raw": '{"trigger": "none"}', "rejected": []}))
+
+    def test_diff_ci_is_zero_for_same_runs(self):
+        gold = {"v": [(t, "x") for t in range(0, 60, 5)]}
+        a = {"v": [True, False] * 6}
+        d, ci = signal_diff_ci([a], [a], gold, n=200)
+        self.assertEqual(d, 0.0)
+        self.assertEqual(ci, [0.0, 0.0])
+
+
+class Look(unittest.TestCase):
+    """10.3절: 볼 곳마다 그 시각부터 4초 안 판단에서 «look»을 한 번이라도 적었나, 그 밖은 헛물음."""
+
+    def test_spots_hit_and_false_asks(self):
+        rows = [{"video": "v", "t": 12, "raw": '{"look": "did he stand up?"}'},
+                {"video": "v", "t": 20, "raw": '{"look": null}'},
+                {"video": "v", "t": 30, "raw": '{"look": "cup?"}'},
+                {"video": "v", "t": 50, "raw": "not json"}]
+        spots = [{"video": "v", "from": 13, "to": 15}, {"video": "v", "from": 26, "to": 26}, {"video": "v", "from": 40, "to": 41}]
+        r = look_score(rows, spots)
+        self.assertEqual(r["spots_hit"], 1)          # 26초 곳(26~30초 판단)만. 12초 물음은 13초 곳 앞
+        self.assertEqual(r["spots"], 3)
+        self.assertEqual(r["false_asks"], 1)         # 12초
+        self.assertEqual(r["asks"], 2)
 
 
 if __name__ == "__main__":
