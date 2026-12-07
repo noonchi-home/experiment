@@ -1,0 +1,128 @@
+diff -ru main-orig-src/brain/keyword/lists.ts main-src/src/brain/keyword/lists.ts
+--- main-orig-src/brain/keyword/lists.ts	2026-12-07 16:48:36.975697900 +0900
++++ main-src/src/brain/keyword/lists.ts	2026-12-07 16:51:04.872884900 +0900
+@@ -10,7 +10,8 @@
+ 
+ /** 하는 일 10개: 트리거 「<활동> started」·「<활동> stopped」와 상태 「<활동> ongoing」·「<활동> done」의 앞부분. 사진 한 장 낱말로 알아챌 길이 없는 활동은 뺐다(12-02). */
+ export const ACTIVITIES = [
+-  "drinking", "eating", "cooking", "washing_dishes", "watching_tv", "using_phone", "using_laptop", "reading", "grooming", "resting",
++  // 판정 AI 시험: 사진 AI 낱말로 알아볼 수 없는 요리·설거지·휴대폰 쓰기·몸단장 뺌(2026-12-07)
++  "drinking", "eating", "watching_tv", "using_laptop", "reading", "resting",
+ ] as const;
+ 
+ /** 상태 이름 끝: fsm 쪽이 「<활동><DOING>」「<활동><DONE>」 모양을 본다(fsm.ts DOING·DONE). */
+@@ -25,7 +26,6 @@
+ export const SPEECH_TRIGGERS: Readonly<Record<string, string>> = {
+   "said it is hot": "words like 덥다 or 더워",
+   "asked for water": "asks for water or says they are thirsty",
+-  "asked for beer": "asks for beer",
+   "called the robot": "calls the robot (클로이드)",
+   "other request": "any other request",
+ };
+@@ -44,8 +44,8 @@
+ /** 로봇 행동 11개(영어 이름) → 실제 로봇 일 이름(src/act/tasks.ts, 한국어). tasks.ts에서 「알려 주기」 둘을 빼고 TV 켜기·끄기를 더한 것에서
+  *  「컵에 물 채워 주기」를 뺐다(2026-12-01 사용자 「컵에 물채우기 행동 그냥 빼」). Start_Timer·Stop_Timer는 fsm 규칙이 따로 더한다. */
+ export const ACTION_TASKS = {
+-  "clear cup": "컵 치우기", "pour cola into cup": "컵에 콜라 따라 주기", "bring a glass of water": "물 한 잔 가져다주기", "bring beer": "맥주 가져다주기",
+-  "clear beer can": "맥주 캔 치우기", "turn on aircon": "에어컨 켜기", "turn on tv": "TV 켜기", "turn off tv": "TV 끄기",
++  "clear cup": "컵 치우기", "pour cola into cup": "컵에 콜라 따라 주기", "bring a glass of water": "물 한 잔 가져다주기",
++  "turn on aircon": "에어컨 켜기", "turn on tv": "TV 켜기", "turn off tv": "TV 끄기",
+   "move laundry to dryer": "세탁물 건조기로 옮기기", "ask the user": "사용자에게 물어보기", "answer the call": "부름에 응하기",
+ } as const;
+ export const ACTIONS = Object.keys(ACTION_TASKS) as (keyof typeof ACTION_TASKS)[];
+diff -ru main-orig-src/brain/keyword/triggers.ts main-src/src/brain/keyword/triggers.ts
+--- main-orig-src/brain/keyword/triggers.ts	2026-12-07 16:48:37.003524100 +0900
++++ main-src/src/brain/keyword/triggers.ts	2026-12-07 16:50:45.126483300 +0900
+@@ -4,7 +4,7 @@
+ // 자리 Trigger(앉음·자리 떠남)는 대상 가구·가전 클래스마다 값이 하나다: 「sat down(chair)」, 「left seat(sofa)」(2026-12-03 사용자 결정). FSM 화살표도 이 값으로 건다.
+ // 안전망(plans/2026-12-03-demo-expectations.md 2절): 판단 글의 새 start·end 줄이 정의와 딱 맞으면 코드가 그 Trigger를 낸다(cameraChanges, pick.ts).
+ // 말 Trigger·가전 Trigger는 온톨로지 변화가 아니라 따로 둔다(src/brain/keyword/lists.ts). 가전 Trigger의 근거는 신호 상태의 바뀜이다.
+-import { ATTRIBUTE_VALUES, CLASSES, DRINKWARE, FOOD, RELATIONS, STATES, type AttributeKey, type RelationKey, type StateKey } from "../../world/vocab.js";
++import { ATTRIBUTE_VALUES, CLASSES, DRINKWARE, FOOD, RELATIONS, ROOMS, STATES, type AttributeKey, type RelationKey, type StateKey } from "../../world/vocab.js";
+ 
+ export type TriggerDef =
+   | { name: string; label: string; kind: "relation"; subject: string; relation: RelationKey; object: string; change: "start" | "end" }
+@@ -32,7 +32,7 @@
+ 
+ /** 정의 칸에 쓰는 무리 낱말: 그 무리의 낱말 어느 것이나 맞는다. 마실 그릇(vessel)은 컵·병·캔, 먹을 것(food)은 음식과 그릇이다. */
+ const ENTITY_GROUPS: Readonly<Record<string, readonly string[]>> = {
+-  vessel: [...DRINKWARE, "beer_can"],
++  vessel: [...DRINKWARE],   // 판정 AI 시험: 맥주 뺌(2026-12-07)
+   food: [...FOOD, "bowl"],
+ };
+ /** 속성 값 무리: room은 안 보임·모름이 아닌 장소 값(방)이다. */
+@@ -67,6 +67,13 @@
+   { name: "put down cup", label: "컵을 내려놓음", kind: "relation", subject: PERSON, relation: "holding", object: "vessel", change: "end" },
+   { name: "cup became empty", label: "컵이 빔", kind: "attribute", cls: "vessel", attribute: "contents", to: "empty" },
+   { name: "stood at fridge", label: "냉장고 앞에 섬", kind: "relation", subject: PERSON, relation: "standing_at", object: "fridge", change: "start" },
++  // 판정 AI 시험: 바라봄(looking_at)이 생겨 적을 수 있게 된 활동 시작·멈춤(2026-12-07)
++  { name: "watching_tv started", label: "TV 보기 시작", kind: "relation", subject: PERSON, relation: "looking_at", object: "tv", change: "start" },
++  { name: "watching_tv stopped", label: "TV 보기 멈춤", kind: "relation", subject: PERSON, relation: "looking_at", object: "tv", change: "end" },
++  { name: "reading started", label: "읽기 시작", kind: "relation", subject: PERSON, relation: "looking_at", object: "book", change: "start" },
++  { name: "reading stopped", label: "읽기 멈춤", kind: "relation", subject: PERSON, relation: "looking_at", object: "book", change: "end" },
++  { name: "using_laptop started", label: "노트북 쓰기 시작", kind: "relation", subject: PERSON, relation: "looking_at", object: "laptop", change: "start" },
++  { name: "using_laptop stopped", label: "노트북 쓰기 멈춤", kind: "relation", subject: PERSON, relation: "looking_at", object: "laptop", change: "end" },
+ ];
+ 
+ /** 온톨로지 변화로 적을 수 없어 목록에서 뺀 Trigger와, 적으려면 필요한 새 낱말(결정 4-7). */
+@@ -75,10 +82,7 @@
+   ...Object.fromEntries(([
+     ["cooking", "관계 cooking_at(조리 기구 앞 조리)"],
+     ["washing_dishes", "관계 rinsing(물에 헹굼)"],
+-    ["watching_tv", "관계 looking_at(바라봄)"],
+     ["using_phone", "관계 pressing·looking_at(화면을 누름·봄)"],
+-    ["using_laptop", "관계 pressing·looking_at(화면을 누름·봄)"],
+-    ["reading", "관계 looking_at(바라봄)"],
+     ["grooming", "관계 wiping·brushing(몸 단장)"],
+     ["resting", "속성 움직임(가만히 있음)"],
+   ] as const).flatMap(([a, need]) => [[`${a} started`, need], [`${a} stopped`, need]])),
+@@ -137,9 +141,10 @@
+ };
+ const isRelation = (e: EventLine) => e.cols.length === 3 && Object.hasOwn(RELATIONS, e.cols[1]!);
+ /** 속성 줄 값의 속성: 내용물·비전 상태 값이 아니면 장소(방 또는 not_visible)다. */
+-const attributeOf = (value: string): AttributeKey => {
++const attributeOf = (value: string): AttributeKey | null => {
+   const a = (ATTRIBUTE_VALUES as Record<string, { attribute: AttributeKey } | undefined>)[value]?.attribute;
+-  return a ?? "place";
++  // 판정 AI 시험: 장소는 방 이름·안 보임·모름뿐. 모르는 낱말({person}{standing_at}, {cup_2}{moving_up})은 속성이 아니다(2026-12-07)
++  return a ?? (Object.hasOwn(ROOMS, value) || value === NOT_VISIBLE || value === UNKNOWN ? "place" : null);
+ };
+ 
+ /** 코드가 찾은 변화 하나: 맞는 정의, 근거, 그 변화를 적은 줄들. */
+diff -ru main-orig-src/brain/userfsm/pick.ts main-src/src/brain/userfsm/pick.ts
+--- main-orig-src/brain/userfsm/pick.ts	2026-12-07 16:48:37.466802800 +0900
++++ main-src/src/brain/userfsm/pick.ts	2026-12-07 16:50:51.842481200 +0900
+@@ -60,8 +60,9 @@
+     "  · Object line {object}{value}{room}: an object's or appliance's contents or on/off state and the room it is in, e.g. {cup_2}{has_contents}{kitchen}, {tv_living}{turned_on}{living}. {object}{room} when there is no such value.",
+     "    Values: has_contents, empty, contents_unknown (the inside cannot be seen, so the contents are unknown; it does NOT mean empty), turned_on, turned_off.",
+     "  · Relation line {subject}{relation}{target}. No line means no relation.",
+-    "    The person with an object: holding (the person holds it), mouth_on (its rim touches the person's lips).",
+-    "    The person with furniture: sitting_on, lying_on (the person sits or lies on it), standing_at (the person stands at it).",
++    "    The person with an object: holding (the person holds it), carrying (the person holds it while walking), mouth_on (its rim touches the person's lips), looking_at (the person's gaze is on it; also furniture or the tv).",
++    "    The person with furniture: sitting_on, lying_on (the person sits or lies on it), standing_at (the person stands at it). {person}{standing_at} with no furniture means the person is standing.",
++    "    An object alone: {cup_2}{moving_up} (it is being lifted), {cup_2}{moving_down} (it is being lowered).",
+     "    An object with furniture: placed_on (it rests on top, e.g. {cup_2}{placed_on}{table}), inside (it is inside, e.g. {cup_2}{inside}{sink}).",
+     "  · \"HH:MM:SS start <line>\": that line appeared at that time. \"HH:MM:SS end <line>\": that line was gone after that time. Times are photo times and may be earlier than your previous judgment.",
+     "  · \"[ongoing] <line> since HH:MM:SS (Ns)\": a line that still holds.",
+@@ -84,7 +85,7 @@
+     "",
+     "# Task 2: pick the trigger",
+     `- One trigger from this list, or "${NOTHING}". The text in brackets is how to recognise it in the observation.`,
+-    "- A camera trigger is one change in the scene graph: a relation line starting or ending, or an attribute value changing (the person's room, an object's contents). In the brackets, cup_N is a cup, bottle or can id such as cup_2, food_N a food or bowl id, <furniture> a furniture word and <room> a room name.",
++    "- A camera trigger is one change in the scene graph: a relation line starting or ending, or an attribute value changing (the person's room, an object's contents). In the brackets, cup_N is a cup or bottle id such as cup_2, food_N a food or bowl id, <furniture> a furniture word and <room> a room name.",
+     ...rules,
+     "- Otherwise pick a trigger only from a change in a line marked \"(new)\". Do not pick from lines already judged (without \"(new)\"), so the same change is not counted twice.",
+     `- If several "(new)" lines match triggers, pick one. Prefer changes that move the state: the person leaving or coming back, putting an object somewhere, an activity starting or stopping. When the person lets go of an object and the same moment shows where it went (holding ends and inside or placed_on starts), pick where it went. If nothing matches, "${NOTHING}".`,
+diff -ru main-orig-src/world/vocab.ts main-src/src/world/vocab.ts
+--- main-orig-src/world/vocab.ts	2026-12-07 16:48:36.155287600 +0900
++++ main-src/src/world/vocab.ts	2026-12-07 16:50:45.123439900 +0900
+@@ -251,6 +251,9 @@
+   sitting_on: { label: "앉아 있다", from: "person", to: "furniture", hint: "the person sits on that furniture" },
+   lying_on: { label: "누워 있다", from: "person", to: "furniture", hint: "the person lies on that furniture" },
+   standing_at: { label: "서 있다", from: "person", to: "furniture", hint: "the person stands at or beside that furniture" },
++  // 판정 AI 시험(사진 AI 키워드, 2026-12-07): 사진 AI가 내는 관계 둘
++  carrying: { label: "들고 걷다", from: "person", to: "object", hint: "the person holds the object while walking" },
++  looking_at: { label: "바라보다", from: "person", to: "object", hint: "the person's gaze is on the object, furniture or tv" },
+ } as const satisfies Record<string, RelationEntry>;
+ export type RelationKey = keyof typeof RELATIONS;
+ 
