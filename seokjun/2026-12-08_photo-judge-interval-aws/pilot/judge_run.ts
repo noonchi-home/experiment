@@ -2,7 +2,8 @@
 // 연결할 곳만 OpenRouter의 Qwen3.5-35B-A3B(DeepInfra FP8, 다른 회사로 안 넘어감, 생각하기 끔)로 바꾼다.
 //
 //   OPENROUTER_API_KEY=… npx tsx judge_run.ts <앱 main 코드 폴더> <시험지.jsonl> <답.jsonl> [--only kw-water2] [--limit 24]
-//     [--answer full|bare|basis] [--max-tokens 300]
+//     [--answer full|bare|basis|look] [--max-tokens 300]
+// 시험지 시각은 영상 처음 = 00:00:00이고 offsetMinutes 0으로 주므로, 신호 시각(at)은 앱처럼 그 변화가 적힌 줄의 초다(10.2절).
 //
 // 앱 main 코드 폴더 = `git archive origin/main src package.json tsconfig.json`을 푼 곳(node_modules 연결)에 pilot/judge-app.patch를 댄 것.
 // --answer(12-07): full = 앱 그대로(장면 한 문장·이유 한 문장 먼저), bare = 답만, basis = 활동마다 근거 줄만 낱말 그대로.
@@ -41,6 +42,18 @@ const ANSWER: Record<string, string | null> = {
     "- basis: for each activity you answer, the observation lines you picked its state from, copied word for word (only the {…} part, at most 3 lines per activity).",
     "- Answer with one JSON object only (no explanation, no markdown):",
     '{"basis": {"<activity>": ["<line>", "..."]}, "state": ["<one state per activity>", "..."], "trigger": "<trigger or none>", "evidence": <evidence or null>}'].join("\n"),
+  // 12-07 judge-plan.md 10.1절: basis + «볼 것»(사진은 안 본다, 적는지만 본다)
+  look: ["# Looking at the photo",
+    "- The photo AI that writes the observation sometimes makes mistakes, and some things cannot be written in its words.",
+    "  If a line looks wrong (a relation that ends and starts again within a few seconds, an object that vanishes and comes back,",
+    "  an object whose kind changes, lines that contradict each other), or you need something the lines cannot show to pick",
+    '  the trigger, write "look": one short question about the latest photo. Otherwise "look": null.',
+    "- Looking at the photo is slow. Ask only when the answer could change the trigger you pick.",
+    "",
+    "# Answer",
+    "- basis: for each activity you answer, the observation lines you picked its state from, copied word for word (only the {…} part, at most 3 lines per activity).",
+    "- Answer with one JSON object only (no explanation, no markdown):",
+    '{"basis": {"<activity>": ["<line>", "..."]}, "state": ["<one state per activity>", "..."], "trigger": "<trigger or none>", "evidence": <evidence or null>, "look": "<question or null>"}'].join("\n"),
 };
 if (!(values.answer! in ANSWER)) throw new Error(`--answer는 ${Object.keys(ANSWER).join("|")}`);
 const answerPart = ANSWER[values.answer!];
@@ -73,12 +86,12 @@ writeFileSync(outPath, "");
 let picker: Picker | null = null;
 let video = "";
 for (const q of sheet) {
-  if (q.video !== video) { video = q.video; picker = new Picker(llm, PICK_LISTS, { lang: "en", timeoutMs: 120_000 }); }
+  if (q.video !== video) { video = q.video; picker = new Picker(llm, PICK_LISTS, { lang: "en", timeoutMs: 120_000, offsetMinutes: 0 }); }
   last = {};
   const t0 = Date.now();
   const p = await picker!.pick(q.text, q.t * 1000, q.current, fsms[q.fsm]);
-  const r = p.result as { trigger: string; state?: string; states?: string[] };
-  appendFileSync(outPath, JSON.stringify({ video: q.video, t: q.t, answer: values.answer, maxTokens, current: q.current, state: r.state, states: r.states, trigger: r.trigger,
+  const r = p.result as { t: number; trigger: string; state?: string; states?: string[] };
+  appendFileSync(outPath, JSON.stringify({ video: q.video, t: q.t, at: r.t / 1000, answer: values.answer, maxTokens, current: q.current, state: r.state, states: r.states, trigger: r.trigger,
     rejected: p.rejected, raw: p.raw, provider: last.provider, usage: last.usage, ms: Date.now() - t0 }) + "\n");
   console.log(q.video, q.t, r.states ?? r.state ?? "-", r.trigger, p.rejected.length ? `거절 ${p.rejected.join(" | ")}` : "");
 }
