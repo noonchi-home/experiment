@@ -21,8 +21,9 @@ from common import RUNTIME
 HERE = Path(__file__).resolve().parent
 ANSWERS = HERE.parent / "answers"
 FINAL = RUNTIME / "pilot-out" / "final-r3"
-VIDEOS = ["kw-water2", "kw-tv", "kw-reenter"]
-FSM = {"kw-reenter": "fsm1", "kw-tv": "fsm2", "kw-water2": "fsm3"}   # answer-days.md 날 차례(2·3·4일)
+KW_DIR = {"kw-s3": RUNTIME / "pilot-out" / "s3-r3"}   # 처음 보는 긴 영상(12-07), 얼린 3회차 코드로 만든 키워드
+VIDEOS = ["kw-water2", "kw-tv", "kw-reenter", "kw-s3"]
+FSM = {"kw-reenter": "fsm1", "kw-tv": "fsm2", "kw-water2": "fsm3", "kw-s3": "fsm3"}   # answer-days.md 날 차례(2·3·4일), kw-s3는 마시기·TV가 다 있는 fsm3
 WINDOW = 10.0   # 앱 KeywordGraph windowMs 기본값
 EVERY = 2.0     # 판단 간격(앱과 같음)
 STEP = 0.1      # 키워드 사진 간격
@@ -178,8 +179,16 @@ def current_state(primary, T):
     return last
 
 
+def current_of(day, T):
+    """영상 정답 상태 → [Current state]. 활동이 둘 이상이면(kw-s3) 활동마다 아는 마지막 상태의 목록, 하나도 모르면 idle."""
+    if "activities" not in day:
+        return current_state(day["primary"], T)
+    known = [s for d in day["activities"].values() if (s := current_state(d["primary"], T)) != "idle"]
+    return known or "idle"
+
+
 def sheet(video, keywords):
-    kw = json.load(open(FINAL / "keywords-3d" / f"{video}.json", encoding="utf-8"))
+    kw = json.load(open(KW_DIR.get(video, FINAL) / "keywords-3d" / f"{video}.json", encoding="utf-8"))
     end = round(kw["photos"] * STEP, 1)
     ans = json.load(open(ANSWERS / f"{video}.json", encoding="utf-8"))
     spans = our_spans(kw, end) if keywords == "ours" else answer_spans(ans)
@@ -188,7 +197,7 @@ def sheet(video, keywords):
     spans = [(to_app(a), s, e) for a, s, e in hand_put(spans)] + places
     spans += tv_spans([e["t"] for e in ans.get("events", []) if e["what"].startswith("TV")], end)
     states = json.load(open(ANSWERS / "states.json", encoding="utf-8"))[video]
-    return [{"video": video, "t": T, "fsm": FSM[video], "current": current_state(states["primary"], T), "text": render(spans, T, end)}
+    return [{"video": video, "t": T, "fsm": FSM[video], "current": current_of(states, T), "text": render(spans, T, end)}
             for T in np.round(np.arange(EVERY, end, EVERY), 1).tolist()]
 
 

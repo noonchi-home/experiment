@@ -48,7 +48,7 @@ def accepted(day, T):
     ok = {state_at(day, T)}
     if T - LAG >= 0:
         ok.add(state_at(day, T - LAG))
-    ok |= {s for a, b, s in day["also"] if a <= T <= b}
+    ok |= {s for a, b, s in day.get("also", []) if a <= T <= b}
     return ok
 
 
@@ -60,13 +60,20 @@ def balanced(rows):
     return float(np.mean([np.mean(v) for v in by.values()]))
 
 
+def activities(day):
+    """영상 정답 → {활동: 그 활동 정답}. 활동이 하나인 모양({"activity", "primary", "also"})과 둘 이상인 모양({"activities": …}, kw-s3)."""
+    return day["activities"] if "activities" in day else {day["activity"]: day}
+
+
 def judge(rows, states):
-    """답 줄마다 (영상, 시각, 정답 상태, 답 상태, 맞음)."""
+    """답 줄마다 활동마다 (영상, 시각, 정답 상태, 답 상태, 맞음). 활동이 둘 이상인 영상은 «영상 활동»으로 적는다(12-07)."""
     out = []
     for r in rows:
-        day = states[r["video"]]
-        p = predicted(r, day["activity"])
-        out.append((r["video"], r["t"], state_at(day, r["t"]), p, p in accepted(day, r["t"])))
+        acts = activities(states[r["video"]])
+        for act, day in acts.items():
+            label = r["video"] if len(acts) == 1 else f"{r['video']} {act}"
+            p = predicted(r, act)
+            out.append((label, r["t"], state_at(day, r["t"]), p, p in accepted(day, r["t"])))
     return out
 
 
@@ -78,8 +85,8 @@ def summary(path, states):
     rows = load(path)
     j = judge(rows, states)
     fails = sum(any(x.startswith(("LLM 실패", "답이 JSON")) for x in r["rejected"]) for r in rows)
-    other = sum(any(s.split(" ")[0] != states[r["video"]]["activity"] for s in answered(r)) for r in rows)
-    per = {v: round(balanced([(g, ok) for vv, t, g, p, ok in j if vv == v]), 3) for v in states if any(x[0] == v for x in j)}
+    other = sum(any(s.split(" ")[0] not in activities(states[r["video"]]) for s in answered(r)) for r in rows)
+    per = {v: round(balanced([(g, ok) for vv, t, g, p, ok in j if vv == v]), 3) for v in dict.fromkeys(x[0] for x in j)}
     cls = defaultdict(list)
     for v, t, g, p, ok in j:
         cls[g].append(ok)
