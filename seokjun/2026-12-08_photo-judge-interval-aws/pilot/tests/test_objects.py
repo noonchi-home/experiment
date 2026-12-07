@@ -9,7 +9,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common import OBJECTS  # noqa: E402
 from objects import Memory  # noqa: E402
-from tests.helpers import A, CUP_A, FakeWorld, det, hand_points, make_row, square  # noqa: E402
+from tests.helpers import A, CUP_A, FakeDepth, FakeWorld, det, hand_points, make_row, square  # noqa: E402
 
 AIR = (600, 300, 640, 400)                                            # 공중의 병(상자 바닥 광선이 수평: 놓인 면 없음), 긴 변 100
 GRIP_AIR = [(610, 320), (620, 340), (630, 360), (615, 380), (625, 390)]  # 병 윤곽 안 손가락 끝 5개
@@ -179,6 +179,43 @@ class MemoryTest(unittest.TestCase):
         for i in range(12):
             objs = self.step([det("cup", AIR, conf=0.5) if i % 2 == 0 else det("bottle", AIR, conf=0.55)])
         self.assertEqual(alive(objs), ["cup_1"])
+        self.assertEqual(self.m.renames, [])
+
+    def test_hand_passing_in_front_of_cup_is_not_holding(self):
+        """kw-tv 12.5초: 사진에서는 손가락 끝이 탁자 위 물건 상자에 겹쳤지만 집 안에서 손은 물건과 1.5m 떨어짐(카메라 앞을 지남).
+        손과 물건 자리(평면)가 옮김 문턱(넓힘 + CARRY_EXTRA)보다 멀면 잡음으로 안 센다(12-07 3회차)."""
+        self.m = Memory(OBJECTS, FakeWorld(A), FakeDepth())
+        for _ in range(5):
+            self.step([det("cup", CUP_A)])
+        for _ in range(6):
+            self.m.depth.at[round(self.t, 3)] = (0.5, 0.0, 1.0)
+            objs = self.step([det("cup", CUP_A)], left=grip_cup())
+        self.assertIsNone(objs["cup_1"].held_by)
+
+    def test_hand_at_the_cup_in_the_house_is_holding(self):
+        self.m = Memory(OBJECTS, FakeWorld(A), FakeDepth())
+        for _ in range(5):
+            self.step([det("cup", CUP_A)])
+        for _ in range(5):
+            self.m.depth.at[round(self.t, 3)] = (2.1, 0.0, 0.85)
+            objs = self.step([det("cup", CUP_A)], left=grip_cup())
+        self.assertEqual(objs["cup_1"].held_by, "L")
+
+    def test_equal_fingertips_pick_the_hand_with_higher_score(self):
+        """kw-tv 11.3~11.9초: 관절 모델이 몸에 가려진 왼손(점수 3.3~4.5)을 오른손(6.9~8.3) 자리에 겹쳐 찍음.
+        손가락 끝 수가 같으면 점수가 높은 손(진짜 손)이 잡은 손(12-07 3회차)."""
+        tips = [(x, y) for x, y in GRIP_AIR]
+        for _ in range(9):
+            objs = self.step([det("bottle", AIR)], left=hand_points(620, 350, tips, score=3.5),
+                             right=hand_points(620, 350, tips, score=7.5))
+        self.assertEqual(objs["bottle_1"].held_by, "R")
+
+    def test_name_does_not_change_while_held(self):
+        """kw-tv: 손에 든 리모컨이 손에 가려 «휴대폰»으로 보이는 동안 이름이 바뀌어 잡음이 끊김. 든 동안은 이름을 안 바꾼다(12-07 3회차)."""
+        self.hold_bottle()
+        for _ in range(20):                                           # 책 표 18 ≥ 물병 8.1 × 2
+            objs = self.step([det("book", AIR)], left=grip_air())
+        self.assertEqual(alive(objs), ["bottle_1"])
         self.assertEqual(self.m.renames, [])
 
     def test_fingers_on_cup_on_table_is_holding_and_cup_stays_put(self):
