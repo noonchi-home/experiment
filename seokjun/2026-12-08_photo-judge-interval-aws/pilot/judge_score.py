@@ -149,14 +149,20 @@ def match_signals(pred, gold, tol=SIGNAL_TOL):
     return used, fake
 
 
-def signals_of(rows, video, only_self=False):
-    return [(r["at"], r["trigger"]) for r in rows if r["video"] == video and r["trigger"] != "none" and (not only_self or self_picked(r))]
+def inside_any(t, windows):
+    return any(a <= t <= b for a, b in windows)
 
 
-def signal_summary(rows, gold, only_self=False):
+def signals_of(rows, video, only_self=False, skip=()):
+    """신호 목록. skip 구간(signals.json «skip», 12-07 kw-s3 로봇 역할 손) 안 신호는 뺀다."""
+    return [(r["at"], r["trigger"]) for r in rows if r["video"] == video and r["trigger"] != "none" and (not only_self or self_picked(r))
+            and not inside_any(r["at"], skip)]
+
+
+def signal_summary(rows, gold, only_self=False, skip=None):
     hits, out = {}, {}
     for v in gold:
-        h, f = match_signals(signals_of(rows, v, only_self), [tuple(x) for x in gold[v]])
+        h, f = match_signals(signals_of(rows, v, only_self, (skip or {}).get(v, ())), [tuple(x) for x in gold[v]])
         hits[v] = h
         out[v] = {"맞음": f"{sum(h)}/{len(h)}", "가짜": len(f), "가짜 신호": f}
     n = sum(len(h) for h in hits.values())
@@ -182,9 +188,9 @@ def signal_diff_ci(hits_a, hits_b, gold, n=10_000, seed=0):
     return round(score(keys), 3), [round(float(np.percentile(boot, 2.5)), 3), round(float(np.percentile(boot, 97.5)), 3)]
 
 
-def look_score(rows, spots, window=LOOK_WINDOW):
-    """볼 곳마다 그 시각부터 window초 안 판단에서 «look»을 적었나, 볼 곳 밖의 «look» 수."""
-    asked = [r for r in rows if (llm_answer(r) or {}).get("look")]
+def look_score(rows, spots, window=LOOK_WINDOW, skip=None):
+    """볼 곳마다 그 시각부터 window초 안 판단에서 «look»을 적었나, 볼 곳 밖의 «look» 수. skip 구간 안 판단은 세지 않는다."""
+    asked = [r for r in rows if (llm_answer(r) or {}).get("look") and not inside_any(r["t"], (skip or {}).get(r["video"], ()))]
     def inside(r, s):
         return r["video"] == s["video"] and s["from"] <= r["t"] <= s["from"] + window
     hit = sum(any(inside(r, s) for r in asked) for s in spots)
@@ -198,14 +204,16 @@ def main():
     ap.add_argument("--vs", nargs="*", default=[])
     a = ap.parse_args()
     states = {k: v for k, v in json.load(open(STATES, encoding="utf-8")).items() if k != "note"}
-    gold_all = {k: v for k, v in json.load(open(SIGNALS, encoding="utf-8")).items() if k != "note"}
+    sig = json.load(open(SIGNALS, encoding="utf-8"))
+    skip = sig.get("skip", {})
+    gold_all = {k: v for k, v in sig.items() if k not in ("note", "skip")}
     spots_all = json.load(open(SPOTS, encoding="utf-8"))["spots"]
 
     def signal_hits(f, only_self=False):
         rows = load(f)
         vids = {r["video"] for r in rows}
         gold = {v: g for v, g in gold_all.items() if v in vids}
-        return rows, gold, signal_summary(rows, gold, only_self)
+        return rows, gold, signal_summary(rows, gold, only_self, skip)
 
     js, ha = [], []
     for f in a.files:
@@ -214,8 +222,8 @@ def main():
         print(json.dumps(s, ensure_ascii=False))
         rows, gold, (app, h) = signal_hits(f)
         ha.append(h)
-        print(json.dumps({"신호(앱이 낸 것)": app, "신호(판정 AI가 고른 것만)": signal_summary(rows, gold, True)[0],
-                          "볼 것": look_score(rows, [x for x in spots_all if x["video"] in gold])}, ensure_ascii=False))
+        print(json.dumps({"신호(앱이 낸 것)": app, "신호(판정 AI가 고른 것만)": signal_summary(rows, gold, True, skip)[0],
+                          "볼 것": look_score(rows, [x for x in spots_all if x["video"] in gold], skip=skip)}, ensure_ascii=False))
     if a.vs:
         jb = [summary(f, states)[1] for f in a.vs]
         d, ci = diff_ci(js, jb)
