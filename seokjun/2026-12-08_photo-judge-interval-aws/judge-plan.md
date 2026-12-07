@@ -34,7 +34,7 @@
 |---|---|---|
 | 사람 줄 `{person}{방}`(예: `{person}{kitchen}`) | 방이 없다 | **방을 자동으로 넣는다**(12-07 결정: 장소는 자동으로 넣음): 사람 발목 점에서 바닥으로 그은 직선이 닿는 자리 → 도면 방 이름(kitchen·living 등). 발이 안 보이면 마지막 방. 지시문은 그대로 |
 | 물건 줄 `{물건}{방}` | 방이 없다 | **물건 방도 자동으로**: 집 안 자리(`objects.Memory`의 자리)가 든 도면 방. 지시문은 그대로 |
-| 물건 줄 값 screen_on·screen_off(TV 화면) | 없다 | **TV 신호를 자동으로 넣는다**(12-07 결정: TV 신호는 자동으로 넣음): kw-tv는 정답 시각 15.2초 켜짐·34.2초 꺼짐으로 `{tv_living}{screen_on}{living}`/`screen_off`, 다른 두 영상은 내내 `screen_off`. 두 키워드에 똑같이. 지시문은 그대로 |
+| 물건 줄 값 turned_on·turned_off(TV 화면) | 없다 | **TV 신호를 자동으로 넣는다**(12-07 결정: TV 신호는 자동으로 넣음): kw-tv는 정답 시각 15.2초 켜짐·34.2초 꺼짐으로 `{tv_living}{turned_on}{living}`/`turned_off`, 다른 두 영상은 내내 `turned_off`. 두 키워드에 똑같이. 지시문은 그대로 |
 | 물건 줄 값 has_contents·empty(컵 내용물) | 없다 | 줄이 안 나올 뿐이라 지시문은 그대로 |
 | 사람과 물건: holding, mouth_on | 같음 + `carrying`(들고 걸어감), `looking_at`(바라봄) | 두 낱말 설명을 더함 |
 | 사람과 가구: sitting_on, lying_on, standing_at `{가구}` | sitting_on(dining_chair·sofa), `{person}{standing_at}`(가구 없이 «서 있음») | standing_at 뒤 가구가 없을 수 있다고 적음 |
