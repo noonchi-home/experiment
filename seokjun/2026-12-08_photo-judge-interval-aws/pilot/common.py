@@ -13,7 +13,7 @@ VIDEOS = RUNTIME / "pilot-videos"
 OUT = RUNTIME / "pilot-out"
 
 # 우리 목록 25종류 + 사람 (decisions.md 2026-12-04, COCO 이름)
-OBJECTS = ["cup", "bottle", "bowl", "spoon", "fork", "knife", "remote", "cell phone", "laptop", "book",
+OBJECTS = ["cup", "bottle", "bowl", "ramen", "spoon", "fork", "knife", "remote", "cell phone", "laptop", "book",
            "umbrella", "handbag", "mouse", "keyboard"]
 FURNITURE = ["chair", "couch", "bed", "dining table", "sink", "toilet", "tv", "refrigerator", "microwave",
              "oven", "potted plant"]

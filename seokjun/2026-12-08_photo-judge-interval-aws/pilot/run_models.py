@@ -25,7 +25,8 @@ MASK_ALPHA = 0.2  # YOLO 윤곽 칠하기 투명도 (YOLO 기본 0.5는 사람�
 
 YOLO_W = "yoloe-26l-seg.pt"  # 12-07 결정: YOLOE로 다시 시작
 YOLO_WORDS = ["person", "cup", "bowl", "remote", "laptop", "book", "bottle",   # 12-07 결정(가방 뺌)
-              "chair", "couch", "dining table", "sink", "tv", "refrigerator"]
+              "chair", "couch", "dining table", "sink", "tv", "refrigerator",
+              "ramen"]   # 12-07 결정(먹기용 음식 낱말 하나)
 RTMW_URL = ("https://download.openmmlab.com/mmpose/v1/projects/rtmw/onnx_sdk/"
             "rtmw-dw-x-l_simcc-cocktail14_270e-384x288_20231122.zip")
 RTMW_SIZE = (288, 384)  # (너비, 높이)
