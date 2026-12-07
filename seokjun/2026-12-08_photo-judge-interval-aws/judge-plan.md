@@ -101,3 +101,54 @@
 - (정함 12-07) TV 신호·방은 자동으로 넣는다(3절).
 2. **지시문 언어:** 영어판(실제 서버와 같음) — 권함. 나쁜 점: 한국어판 결과는 모른다.
 3. **서버 회사:** DeepInfra FP8($0.14/$1.00) — 권함(실제 서버와 같은 FP8, 그중 싼 곳). 나쁜 점: Darkbloom은 더 싸지만($0.065/$0.75) 압축이 FP4라 실제 서버와 더 다르다.
+
+## 10. 바뀐 시험: 신호 채점 + «볼 것» (12-07, 검사 전)
+
+정오 설계(main README «FSM-Gated»): 판정 AI = 키워드 글에서 신호 하나와 근거 줄을 고른다, 상태·로봇 행동은 규칙표(FSM).
+더함: YOLO가 못 보거나 이상하게 적었다 싶으면 판정 AI가 «볼 것»을 적고, 그때만 사진 AI(VLM)가 직접 본다.
+이번에는 1단계만 한다: 판정 AI가 «볼 것»을 맞는 곳에 적는지. 실제로 사진을 보는 2단계(팀 GPU 서버 VLM)는 1단계 결과를 보고 정한다.
+
+### 10.1 판정 AI에 더하는 것
+
+지시문 «# Answer» 절을 아래로 바꾼다(실행기 `--answer look`). 나머지 지시문(할 일 1 상태·2 신호·3 근거)은 시험용 앱 사본 그대로.
+
+```
+# Looking at the photo
+- The photo AI that writes the observation sometimes makes mistakes, and some things cannot be written in its words.
+  If a line looks wrong (a relation that ends and starts again within a few seconds, an object that vanishes and comes back,
+  an object whose kind changes, lines that contradict each other), or you need something the lines cannot show to pick
+  the trigger, write "look": one short question about the latest photo. Otherwise "look": null.
+- Looking at the photo is slow. Ask only when the answer could change the trigger you pick.
+
+# Answer
+- basis: for each activity you answer, the observation lines you picked its state from, copied word for word (only the {…} part, at most 3 lines per activity).
+- Answer with one JSON object only (no explanation, no markdown):
+{"basis": {...}, "state": [...], "trigger": "<trigger or none>", "evidence": <evidence or null>, "look": "<question or null>"}
+```
+(한국어: 사진 AI는 가끔 틀리고, 그 낱말로 못 적는 것도 있다. 줄이 이상하면 — 몇 초 안에 끝났다 다시 시작한 관계, 사라졌다 다시 나온 물건,
+종류가 바뀐 물건, 서로 어긋나는 줄 — 또는 신호를 고르는 데 줄로 알 수 없는 것이 필요하면 «look»에 가장 새 사진에 대한 짧은 질문 하나를 적고,
+아니면 null. 사진 보기는 느리니 답이 신호를 바꿀 수 있을 때만 묻는다.)
+
+### 10.2 신호 채점 (주 채점)
+
+- 신호 정답 = `answers/signals.json`: 정답 키워드에 시험용 앱의 신호 코드를 돌린 것. kw-water2 13개, kw-tv 9개, kw-reenter 28개 = 50개.
+- 실행기는 앱처럼 신호 시각 = 그 변화가 적힌 줄의 시각으로 받는다(TriggerPicker offsetMinutes 0).
+- 맞음 = 같은 이름의 신호가 정답 시각 ±2초 안(정답 신호 하나에 하나만). 정답에 짝이 없는 신호 = 가짜 신호.
+- 점수: 잡음 = 맞은 정답 신호 ÷ 50, 가짜 신호 수. 두 가지로 따로 낸다:
+  ① 앱이 실제로 낸 신호(판정 AI가 고른 것 + 고르지 않았을 때 코드 안전망), ② 판정 AI가 스스로 고른 신호만.
+- 판정 기준: 우리 키워드의 ① 잡음이 정답 키워드보다 10점 넘게 낮지 않으면 «충분»(차이의 95% 범위, 같은 영상 10초 구간 다시 뽑기 10,000번).
+- 상태 채점(5절)은 참고로 같이 낸다.
+
+### 10.3 «볼 것» 채점
+
+- 볼 곳 = 우리 키워드로 신호 코드만 돌렸을 때 정답과 다른 곳(12-07, 돈 0):
+  kw-water2 44~46초(싱크대에 넣음 놓침, 사람 사라짐이 먼저), kw-tv 8~9초(TV 바라봄 깜빡임), kw-tv 37~40초(소파 일어남 3초 늦음, 바라봄 깜빡임),
+  kw-reenter 13~15초(가짜 일어남·앉음), 52~53초(읽기 깜빡임), 78초(가짜 컵 듦·내려놓음). 6곳.
+- 잡음 = 볼 곳마다 그 시각부터 4초 안 판단에서 «look»을 한 번이라도 적었나(6곳 중 몇 곳).
+- 헛물음 = 볼 곳 밖에서 적은 «look» 수, 그리고 정답 키워드로 돌렸을 때 적은 «look» 수(정답 키워드는 틀린 줄이 없으니 모두 헛물음).
+
+### 10.4 실행
+
+- 키워드 2가지 × 3영상(93판단) × 3번 = 558번 호출, 답 길이 한도 300토큰. 예비(24번)로 본 값으로 약 $0.2. 상한 $3.
+- 실행마다 결과 폴더 따로(`runtime/pilot-out/judge/look-<키워드>-run<번호>/`).
+- 바뀌는 코드: 실행기에 `--answer look`, 신호 시각(offsetMinutes 0), 채점기에 신호·«볼 것» 채점(시험 먼저).
