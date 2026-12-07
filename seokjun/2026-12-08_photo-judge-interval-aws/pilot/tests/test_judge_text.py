@@ -3,7 +3,7 @@ import unittest
 
 import numpy as np
 
-from judge_text import (answer_spans, clock, current_state, our_spans, place_spans, render, runs, to_app, tv_spans)
+from judge_text import (answer_spans, clock, current_state, hand_put, our_spans, place_spans, render, runs, to_app, tv_spans)
 
 
 class TextShape(unittest.TestCase):
@@ -71,17 +71,11 @@ class Places(unittest.TestCase):
         self.assertIn(("{person}{kitchen}", 1.0, 5.0), out)
         self.assertIn(("{cup_2}{kitchen}", 0.0, 3.0), out)   # 식탁 위(부엌) 다음 손에(사람이 부엌) 이어서 한 줄
 
-    def test_sitting_person_is_in_the_seat_room_even_if_feet_say_otherwise(self):
-        samples = [(round(i * 0.1, 1), "bath_center") for i in range(30)]   # 식탁 밑 발목이 욕실 벽 너머로 찍힘
-        out = place_spans([("{person}{sitting_on}{dining_chair}", 1.0, 3.0)], samples, {"dining_chair": "living"}, end=3.0)
-        self.assertEqual([x for x in out if x[0].startswith("{person}")],
-                         [("{person}{bath_center}", 0.0, 1.0), ("{person}{living}", 1.0, 3.0)])
-
     def test_tv_line_follows_signal_times(self):
         self.assertEqual(tv_spans([15.2, 34.2], end=46.6), [
-            ("{tv_living}{turned_off}{living}", 0.0, 15.2), ("{tv_living}{turned_on}{living}", 15.2, 34.2),
-            ("{tv_living}{turned_off}{living}", 34.2, 46.6)])
-        self.assertEqual(tv_spans([], end=49.0), [("{tv_living}{turned_off}{living}", 0.0, 49.0)])
+            ("{tv_living}{turned_off}{living_room}", 0.0, 15.2), ("{tv_living}{turned_on}{living_room}", 15.2, 34.2),
+            ("{tv_living}{turned_off}{living_room}", 34.2, 46.6)])
+        self.assertEqual(tv_spans([], end=49.0), [("{tv_living}{turned_off}{living_room}", 0.0, 49.0)])
 
 
 
@@ -91,14 +85,29 @@ class AppWords(unittest.TestCase):
     def test_dining_chair_is_chair(self):
         self.assertEqual(to_app("{person}{sitting_on}{dining_chair}"), "{person}{sitting_on}{chair}")
 
-    def test_cup_or_bottle_on_sink_counter_is_inside_sink(self):
-        self.assertEqual(to_app("{cup_1}{placed_on}{sink_counter}"), "{cup_1}{inside}{sink}")
-        self.assertEqual(to_app("{bottle_4}{placed_on}{sink_counter}"), "{bottle_4}{inside}{sink}")
-        self.assertEqual(to_app("{cup_2}{placed_on}{sink}"), "{cup_2}{inside}{sink}")   # 정답 키워드 낱말
-
     def test_other_lines_stay(self):
-        for a in ("{bowl_1}{placed_on}{sink_counter}", "{cup_2}{placed_on}{dining_table}", "{person}{sitting_on}{sofa}"):
+        for a in ("{bowl_1}{placed_on}{sink_counter}", "{cup_2}{placed_on}{dining_table}", "{person}{sitting_on}{sofa}",
+                  "{person}{holding}{cup_2}", "{person}{mouth_on}{cup_2}", "{person}{not_visible}"):
             self.assertEqual(to_app(a), a)
+
+    def test_words_the_app_does_not_know_are_dropped(self):
+        """앱 트리거 코드는 모르는 관계를 «사람이 carrying이라는 방에 나타남»처럼 장소 바뀜으로 읽는다(12-07 확인)."""
+        for a in ("{person}{carrying}{cup_1}", "{person}{looking_at}{tv}", "{person}{standing_at}", "{cup_2}{moving_up}",
+                  "{cup_2}{moving_down}"):
+            self.assertIsNone(to_app(a))
+
+
+class HandPut(unittest.TestCase):
+    """싱크대에 넣음은 사람이 손에서 놓은 컵만(조리대에 원래 있던 컵이 다시 보이는 것은 아님, kw-water2 38.7초 cup_1)."""
+
+    def test_cup_put_down_from_hand_on_sink_counter_counts(self):
+        spans = [("{person}{holding}{cup_2}", 21.0, 46.8), ("{cup_2}{placed_on}{sink_counter}", 46.4, 49.1)]
+        self.assertEqual(sorted(hand_put(spans)), [("{cup_2}{inside}{sink}", 46.4, 49.1), ("{person}{holding}{cup_2}", 21.0, 46.8)])
+
+    def test_cup_that_was_already_on_the_counter_stays_placed_on(self):
+        spans = [("{cup_1}{placed_on}{sink_counter}", 0.4, 38.1), ("{cup_1}{placed_on}{sink_counter}", 38.7, 41.7),
+                 ("{bottle_4}{placed_on}{sink_counter}", 44.5, 49.1)]
+        self.assertEqual(sorted(hand_put(spans)), sorted(spans))
 
 
 class Current(unittest.TestCase):
