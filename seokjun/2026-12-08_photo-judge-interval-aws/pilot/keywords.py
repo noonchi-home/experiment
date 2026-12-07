@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-from common import FURNITURE, INOUT_THR, KPT_THR, OBJECTS, OUT, mouth_center, poly_dist, read_raw
+from common import FURNITURE, INOUT_THR, KPT_THR, OBJECTS, OUT, lips, mouth_center, poly_dist, read_raw
 from keywords_rules import END_N, START_N
 from body import trunk
 from motion import Carry, height_lines
@@ -45,8 +45,8 @@ def photo_atoms(row, objs):
         if o.placed:
             out.add(line(o.name, "placed_on", word(o.placed)))
         # 물건 윤곽은 이번 사진 윤곽(view)만 본다: YOLO가 못 찾아도 기억으로 그린 자리(12-07)
-        if mc and o.held_by and o.view and poly_dist(o.view, mc[0], mc[1]) >= 0:
-            out.add(line("person", "mouth_on", o.name))   # 잡은 물건 윤곽 안에 입 가운데(12-06)
+        if mc and o.held_by and o.view and any(poly_dist(o.view, x, y) >= 0 for x, y in lips(kpts)):
+            out.add(line("person", "mouth_on", o.name))   # 잡은 물건 윤곽 안에 입술 점(닿음, 12-07 3회차; 전 12-06 입 가운데)
     g = row.get("gaze")
     if g and g["inout"] >= INOUT_THR:
         # 두 눈이 안 보이면(뒤돌아 있음) 머리 방향으로 대충 본 것: 가구만(12-06)

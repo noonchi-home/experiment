@@ -30,6 +30,7 @@ PASS = {"yolo": 0.80, "rtmw": 0.70, "gaze": 0.70, "track": 2}  # 합격선 (2026
 HEAD = range(0, 5)        # 코·눈·귀
 FACE = range(23, 91)      # 얼굴 68
 MOUTH = range(71, 91)     # 얼굴 48~67번 = 입 둘레
+LIPS = range(71, 83)      # 얼굴 48~59번 = 입술 바깥 둘레 12점
 LHAND = range(91, 112)
 RHAND = range(112, 133)
 BODY_LINKS = [(5, 7), (7, 9), (6, 8), (8, 10), (5, 6), (5, 11), (6, 12), (11, 12), (11, 13), (13, 15),
@@ -105,6 +106,14 @@ def mouth_center(kpts):
     if len(m) < 5 or len(f) < 10:
         return None
     return float(m[:, 0].mean()), float(m[:, 1].mean()), float(f[:, 1].max() - f[:, 1].min())
+
+
+def lips(kpts):
+    """입술 바깥 점 중 보이는 것 [(x, y), ...]."""
+    if kpts is None:
+        return []
+    k = np.array(kpts, np.float32)[list(LIPS)]
+    return [(float(x), float(y)) for x, y, c in k if c >= KPT_THR]
 
 
 def poly_dist(poly, x, y):
