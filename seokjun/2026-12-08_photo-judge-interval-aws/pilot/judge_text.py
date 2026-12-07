@@ -4,7 +4,7 @@
 
 글 모양은 앱 main `src/brain/keyword/text.ts` KeywordGraph와 같다: 최근 10초의 «HH:MM:SS start|end <줄>»(시각 차례),
 그다음 지금 이어지는 줄 «[ongoing] <줄> since HH:MM:SS (Ns)»(시작 차례). 시각은 영상 처음 = 00:00:00.
-낱말은 앱 낱말로 바꾸고 앱이 모르는 낱말은 뺀다(to_app, 12-07 결정).
+낱말은 앱 낱말로 바꾼다(to_app). 우리 낱말은 살리고 시험용 앱 사본(judge-app.patch)이 읽는다(12-07 결정).
 방·TV는 두 키워드에 똑같이 정답을 넣는다(12-07 결정: 장소는 정답을 넣음): 사람 방 = answers/rooms.json
 (사람이 보일 때만), 물건 방 = 놓인 가구의 도면 방 또는 손에 있으면 사람 방, TV = kw-tv 정답 시각의 켜짐·꺼짐.
 `(new)` 표시는 판정 AI 실행기(앱 TriggerPicker)가 붙인다.
@@ -31,7 +31,6 @@ TV = "tv_living"
 APP_ROOM = {"living": "living_room", "kitchen": "kitchen", "bath_west": "bathroom", "bath_center": "bathroom", "bath_east": "bathroom",
             "bed_sw": "bedroom", "bed_se": "bedroom", "bed_ne": "bedroom", "entrance": "entrance", "vestibule": "entrance"}
 VESSELS = ("cup", "bottle")   # 앱 마실 그릇(vessel) 중 우리 낱말에 있는 것
-APP_RELATIONS = ("holding", "mouth_on", "placed_on", "inside", "sitting_on", "lying_on", "standing_at")   # main vocab.ts RELATIONS
 REL = re.compile(r"^\{([^}]+)\}\{([^}]+)\}(?:\{([^}]+)\})?$")
 
 
@@ -45,17 +44,9 @@ def atom(s, r, o=None):
 
 
 def to_app(a):
-    """앱 낱말로(12-07 결정). 식탁 의자 → chair(싱크대에 넣음은 hand_put).
-    앱이 모르는 관계(carrying·looking_at·moving_up·moving_down, 가구 없는 standing_at)는 None(뺌): 앱 트리거 코드는 칸 3개이고
-    가운데가 앱 관계 낱말인 줄만 관계로 읽고 나머지를 «장소 바뀜»으로 읽는다(main triggers.ts changeOf)."""
-    s, r, o = REL.match(a).groups()
-    if a == "{person}{not_visible}":
-        return a
-    if o is None or r not in APP_RELATIONS:
-        return None
-    if r == "sitting_on" and o == "dining_chair":
-        return atom(s, r, "chair")
-    return a
+    """앱 낱말로(12-07 결정): 식탁 의자 → chair. 우리 낱말(carrying·looking_at·가구 없는 standing_at·moving_up·moving_down)은
+    그대로 둔다 — 시험용 앱 사본(pilot/judge-app.patch)이 읽는다. 싱크대에 넣음은 hand_put."""
+    return a.replace("{sitting_on}{dining_chair}", "{sitting_on}{chair}")
 
 
 def hand_put(spans):
@@ -194,7 +185,7 @@ def sheet(video, keywords):
     spans = our_spans(kw, end) if keywords == "ours" else answer_spans(ans)
     rooms = json.load(open(ANSWERS / "rooms.json", encoding="utf-8"))[video]
     places = place_spans(spans, room_samples(rooms, end), furniture_rooms(), end)
-    spans = [(b, s, e) for a, s, e in hand_put(spans) if (b := to_app(a)) is not None] + places
+    spans = [(to_app(a), s, e) for a, s, e in hand_put(spans)] + places
     spans += tv_spans([e["t"] for e in ans.get("events", []) if e["what"].startswith("TV")], end)
     states = json.load(open(ANSWERS / "states.json", encoding="utf-8"))[video]
     return [{"video": video, "t": T, "fsm": FSM[video], "current": current_state(states["primary"], T), "text": render(spans, T, end)}
