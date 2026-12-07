@@ -1,5 +1,7 @@
 import sys
 import unittest
+
+import numpy as np
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -112,7 +114,7 @@ def cup(poly, **kw):
 
 
 class MouthTest(unittest.TestCase):
-    """입에 댐 = 잡고 있는(손이 닿은) 물건의 윤곽 안에 입 가운데가 있음. 숫자 없음(12-06)."""
+    """입에 댐 = 잡고 있는(손이 닿은) 물건의 윤곽 안에 입술 점이 하나라도 있음(닿음). 숫자 없음(12-06, 12-07 입술로)."""
     IN = [[480, 280], [560, 280], [560, 320], [480, 320]]     # 입 가운데 (500, 300)을 덮는 윤곽
     NEAR = [[505, 280], [560, 280], [560, 320], [505, 320]]   # 입 가운데에서 5픽셀(얼굴 높이의 0.05) 밖
     FAR = [[900, 900], [910, 900], [910, 910]]                # 입에서 먼 윤곽
@@ -125,6 +127,23 @@ class MouthTest(unittest.TestCase):
 
     def test_mouth_just_outside_outline_is_not(self):
         self.assertNotIn("{person}{mouth_on}{cup_1}", self.atoms(cup(self.NEAR, held_by="R")))
+
+    def lips_atoms(self, obj):
+        """입술 바깥 점 12개(71~82번)를 입 가운데 (500, 300) 둘레 좌우 ±20, 위아래 ±8픽셀 타원에 둠."""
+        k = face_kpts((900.0, 900.0))
+        for n, i in enumerate(range(71, 83)):
+            a = 2 * np.pi * n / 12
+            k[i] = [500.0 + 20.0 * np.cos(a), 300.0 + 8.0 * np.sin(a), 5.0]
+        return photo_atoms({"kpts": k, "gaze": None, "yolo": [PERSON], "yolo_low": []}, [obj])
+
+    def test_cup_touching_lip_corner_is_mouth_on(self):
+        """kw-water2 23.4~27.9초(옆에서 찍음): 컵이 입을 가리지 않고 입술 끝에 닿아 입 가운데는 윤곽 가장자리(−1~+1px).
+        입술 점 하나라도 잡은 컵 윤곽 안이면 입에 댐(12-07 3회차)."""
+        self.assertIn("{person}{mouth_on}{cup_1}", self.lips_atoms(cup(self.NEAR, held_by="R")))
+
+    def test_cup_beside_lips_not_touching_is_not(self):
+        beside = [[525, 280], [580, 280], [580, 320], [525, 320]]   # 입술 오른쪽 끝(520)에서 5픽셀 밖
+        self.assertNotIn("{person}{mouth_on}{cup_1}", self.lips_atoms(cup(beside, held_by="R")))
 
     def test_cup_no_hand_touches_is_not_even_with_mouth_inside(self):
         # kw-water2 10.3~10.9초: 식탁 위 컵 옆으로 얼굴을 숙여 사진에서 입이 컵 윤곽에 겹침
