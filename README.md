@@ -10,7 +10,7 @@ This repository collects every experiment the four team members ran, whether or 
 | Folder | Person | Main work |
 |---|---|---|
 | [seokjun/](seokjun/) | Seokjun Park | PAM paper reproduction → learning habits (memory, nightly self-reflection, adoption test) |
-| junhyeong/ | Junhyeong Kim | (to be filled in by the owner) |
+| [junhyeong/](junhyeong/) | Junhyeong Kim | COACHI mode (proactive help for users with developmental disabilities) test → removed as it was judged not meaningful as the project progressed |
 | [jihoon/](jihoon/) | Jihun Shin | Real LG TV control: Arduino infrared on/off, NetCast Wi-Fi power readback, how to merge into noonchi's IR path |
 | [jeong-o/](jeong-o/) | Jeong-O Heo | (to be filled in by the owner) |
 
