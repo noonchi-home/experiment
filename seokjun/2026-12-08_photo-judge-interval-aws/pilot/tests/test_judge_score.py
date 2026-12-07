@@ -1,7 +1,7 @@
 """판정 AI 채점(judge_score.py) 시험."""
 import unittest
 
-from judge_score import accepted, activities, balanced, judge, look_score, match_signals, predicted, self_picked, signal_diff_ci, state_at
+from judge_score import accepted, activities, balanced, judge, look_score, match_signals, predicted, self_picked, signal_diff_ci, signals_of, state_at
 
 DAY = {"activity": "drinking", "primary": [[0, 22, "unknown"], [23, 44, "drinking ongoing"], [45, 46, "drinking done"], [47, 48, "unknown"]],
        "also": [[15, 17, "drinking ongoing"]]}
@@ -47,6 +47,22 @@ class TwoActivities(unittest.TestCase):
             ("v drinking", 4.0, "drinking ongoing", "drinking ongoing", True),
             ("v watching_tv", 4.0, "unknown", "watching_tv ongoing", False),
             ("w", 30.0, "drinking ongoing", "drinking ongoing", True)])
+
+
+class Skip(unittest.TestCase):
+    """12-07: kw-s3 58.2~75.6초(로봇 역할 촬영자 손)의 신호·«look»은 세지 않는다."""
+    SKIP = [(58.2, 75.6)]
+
+    def test_signals_in_skip_window_are_not_counted(self):
+        rows = [{"video": "v", "t": 72.0, "at": 71.0, "trigger": "person disappeared"},
+                {"video": "v", "t": 88.0, "at": 87.0, "trigger": "person appeared"}]
+        self.assertEqual(signals_of(rows, "v", skip=self.SKIP), [(87.0, "person appeared")])
+
+    def test_look_asks_in_skip_window_are_not_false_asks(self):
+        rows = [{"video": "v", "t": 72.0, "raw": '{"look": "is that a hand?"}'},
+                {"video": "v", "t": 20.0, "raw": '{"look": "x"}'}]
+        s = look_score(rows, [], skip={"v": self.SKIP})
+        self.assertEqual((s["asks"], s["false_asks"]), (1, 1))
 
 
 class Signals(unittest.TestCase):
