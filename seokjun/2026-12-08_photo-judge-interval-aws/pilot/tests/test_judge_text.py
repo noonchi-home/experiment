@@ -3,7 +3,7 @@ import unittest
 
 import numpy as np
 
-from judge_text import (answer_spans, clock, current_state, our_spans, place_spans, render, runs, tv_spans)
+from judge_text import (answer_spans, clock, current_state, our_spans, place_spans, render, runs, to_app, tv_spans)
 
 
 class TextShape(unittest.TestCase):
@@ -83,6 +83,22 @@ class Places(unittest.TestCase):
             ("{tv_living}{turned_off}{living}", 34.2, 46.6)])
         self.assertEqual(tv_spans([], end=49.0), [("{tv_living}{turned_off}{living}", 0.0, 49.0)])
 
+
+
+class AppWords(unittest.TestCase):
+    """12-07 결정: 식탁 의자는 chair, 컵·병을 싱크대 조리대에 놓으면 「싱크대에 넣음」(앱 트리거 낱말)."""
+
+    def test_dining_chair_is_chair(self):
+        self.assertEqual(to_app("{person}{sitting_on}{dining_chair}"), "{person}{sitting_on}{chair}")
+
+    def test_cup_or_bottle_on_sink_counter_is_inside_sink(self):
+        self.assertEqual(to_app("{cup_1}{placed_on}{sink_counter}"), "{cup_1}{inside}{sink}")
+        self.assertEqual(to_app("{bottle_4}{placed_on}{sink_counter}"), "{bottle_4}{inside}{sink}")
+        self.assertEqual(to_app("{cup_2}{placed_on}{sink}"), "{cup_2}{inside}{sink}")   # 정답 키워드 낱말
+
+    def test_other_lines_stay(self):
+        for a in ("{bowl_1}{placed_on}{sink_counter}", "{cup_2}{placed_on}{dining_table}", "{person}{sitting_on}{sofa}"):
+            self.assertEqual(to_app(a), a)
 
 
 class Current(unittest.TestCase):
