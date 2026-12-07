@@ -32,18 +32,19 @@
 
 | 지금 지시문 | 우리 키워드 | 고치는 법 |
 |---|---|---|
-| 사람 줄 `{person}{방}`(예: `{person}{kitchen}`) | 방이 없다. 안 보일 때 `{person}{not_visible}`만 있다 | «방은 주지 않는다. 안 보이면 `{person}{not_visible}`» 로 고침 |
-| 물건 줄 `{물건}{값}{방}`(내용물 has_contents·empty, 화면 screen_on·off) | 없다(내용물·TV 화면 켜짐을 못 봄) | 그 설명을 지움 |
+| 사람 줄 `{person}{방}`(예: `{person}{kitchen}`) | 방이 없다 | **방을 자동으로 넣는다**(12-07 결정: 장소는 자동으로 넣음): 사람 발목 점에서 바닥으로 그은 직선이 닿는 자리 → 도면 방 이름(kitchen·living 등). 발이 안 보이면 마지막 방. 지시문은 그대로 |
+| 물건 줄 `{물건}{방}` | 방이 없다 | **물건 방도 자동으로**: 집 안 자리(`objects.Memory`의 자리)가 든 도면 방. 지시문은 그대로 |
+| 물건 줄 값 screen_on·screen_off(TV 화면) | 없다 | **TV 신호를 자동으로 넣는다**(12-07 결정: TV 신호는 자동으로 넣음): kw-tv는 정답 시각 15.2초 켜짐·34.2초 꺼짐으로 `{tv_living}{screen_on}{living}`/`screen_off`, 다른 두 영상은 내내 `screen_off`. 두 키워드에 똑같이. 지시문은 그대로 |
+| 물건 줄 값 has_contents·empty(컵 내용물) | 없다 | 줄이 안 나올 뿐이라 지시문은 그대로 |
 | 사람과 물건: holding, mouth_on | 같음 + `carrying`(들고 걸어감), `looking_at`(바라봄) | 두 낱말 설명을 더함 |
 | 사람과 가구: sitting_on, lying_on, standing_at `{가구}` | sitting_on(dining_chair·sofa), `{person}{standing_at}`(가구 없이 «서 있음») | standing_at 뒤 가구가 없을 수 있다고 적음 |
 | 물건과 가구: placed_on, inside | placed_on만(inside 없음) | 그대로(inside 설명은 둠: 정답 키워드에도 없으니 둘에게 같다) |
 | 없음 | `{물건}{moving_up}`·`{물건}{moving_down}`(들어 올리는 중·내리는 중) | 설명을 더함 |
 | 없음 | `{cup_2}{renamed_to}{cup_3}`(물건 이름 바꿈, 내부 기록) | **판정 AI에 안 준다**(글에서 뺌) |
 
-더하는 영어 줄(실제로 넣을 문장):
+바꾸는 영어 줄(«The person with an object» 줄부터 «An object with furniture» 줄까지를 아래로 바꿈. 사람 줄·물건 줄 설명은 그대로):
 
 ```
-  · Person line: the room is not given. When the person is not visible: {person}{not_visible}.
     The person with an object: holding (the person holds it), carrying (the person holds it while walking), mouth_on (its rim touches the person's lips), looking_at (the person's gaze is on it; also furniture or the tv).
     The person with furniture: sitting_on, lying_on (the person sits or lies on it). {person}{standing_at} with no furniture means the person is standing.
     An object alone: {cup_2}{moving_up} (it is being lifted), {cup_2}{moving_down} (it is being lowered).
@@ -95,14 +96,14 @@
 ## 8. 한계 (결과에 같이 적을 것)
 
 - 영상 3개, 한 사람, 한 집. 모두 키워드 규칙을 고칠 때 이미 본 영상이다(3회차).
-- 우리 키워드는 TV 화면 켜짐을 못 본다. «TV 보는 중»은 소파에 앉음·TV를 봄으로만 짐작해야 한다.
+- TV 신호는 정답 시각(사람이 적은 것)으로 넣었다. 실제 가전 신호의 늦음은 없다.
+- 방은 우리 도면 맞춤(카메라 길)과 발목 점으로 계산한 것이라 틀릴 수 있다. 사람 방은 따로 맞힌 비율을 센다(정답: 영상을 보고 적은 방).
 - OpenRouter의 35B-A3B FP8은 실제 로봇 서버(vLLM)와 같은 압축이라도 계산 결과가 조금 다를 수 있다. 응답 시간은 로봇 속도와 상관없어 재지 않는다.
 - [Current state]를 정답으로 넣으므로 «앞 판단이 틀리면 뒤도 틀리는» 실제 흐름은 재지 않는다. 트리거로 FSM이 움직이는 실제 흐름도 이번엔 안 돌린다.
 - 정답 키워드도 사람이 0.1~0.5초 단위로 적은 것이라 완벽하지 않다.
 
 ## 9. 정할 것
 
-1. **TV 화면 켜짐·꺼짐 줄을 넣을까?** 실제 로봇은 가전 신호로 TV 켜짐을 알 수 있다. 넣으면 정답 시각(15.2초 켜짐, 34.2초 꺼짐)으로 `{tv}{screen_on}` 줄을 두 키워드 모두에 똑같이 넣는다.
-   - 권함: **안 넣음**. 우리 사진 키워드만으로 되는지 보는 시험이라서. 나쁜 점: kw-tv 점수가 키워드 문제가 아니라 TV 신호가 없어서 낮게 나올 수 있다.
+- (정함 12-07) TV 신호·방은 자동으로 넣는다(3절).
 2. **지시문 언어:** 영어판(실제 서버와 같음) — 권함. 나쁜 점: 한국어판 결과는 모른다.
 3. **서버 회사:** DeepInfra FP8($0.14/$1.00) — 권함(실제 서버와 같은 FP8, 그중 싼 곳). 나쁜 점: Darkbloom은 더 싸지만($0.065/$0.75) 압축이 FP4라 실제 서버와 더 다르다.
