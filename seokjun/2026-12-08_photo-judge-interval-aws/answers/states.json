@@ -1,0 +1,6 @@
+{
+ "note": "판정 AI 시험 정답 상태(원래 영상 초, 정수 초 [시작, 끝] 둘 다 포함). 앱 main 지시문의 뜻을 따름(12-07): «done» = 그 활동이 남긴 것을 치움(컵을 싱크대에 놓음, TV 끔), 한 모금 사이 내려놓음·자리 뜸은 done 아님, 사람이 안 보이면 그 활동을 빼고 답함(= unknown). 옛 정답(judge-model-size-2026-12-03/gt-spans.json, «자리를 뜨면 done»)에서 done 시각만 옮김. also = 둘 다 맞음으로 세는 구간(따르는 중·TV 켜지는 중은 옛 정답 그대로, kw-reenter 돌아온 뒤 다시 마시기 전은 컵이 식탁에 남아 ongoing이지만 마시는 모습이 안 보여 unknown도 맞음). 컵 치움 시각: kw-water2 컵 조리대에 놓음 44.8초, kw-reenter 머그컵 싱크대에 놓음 87.0초(answers/<영상>.json).",
+ "kw-water2": {"activity": "drinking", "primary": [[0, 22, "unknown"], [23, 44, "drinking ongoing"], [45, 46, "drinking done"], [47, 48, "unknown"]], "also": [[15, 17, "drinking ongoing"]]},
+ "kw-tv": {"activity": "watching_tv", "primary": [[0, 18, "unknown"], [19, 33, "watching_tv ongoing"], [34, 44, "watching_tv done"], [45, 46, "unknown"]], "also": [[15, 18, "watching_tv ongoing"]]},
+ "kw-reenter": {"activity": "drinking", "primary": [[0, 21, "unknown"], [22, 34, "drinking ongoing"], [35, 50, "unknown"], [51, 86, "drinking ongoing"], [87, 88, "drinking done"], [89, 92, "unknown"]], "also": [[13, 16, "drinking ongoing"], [51, 68, "unknown"]]}
+}
