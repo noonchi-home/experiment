@@ -17,6 +17,11 @@ def hand_seen(kpts, side):
     return kpts is not None and float(_hand(kpts, side)[:, 2].mean()) >= HAND_SEEN
 
 
+def hand_score(kpts, side):
+    """손 21점 확신 평균(hand_seen과 같은 값)."""
+    return float(_hand(kpts, side)[:, 2].mean())
+
+
 def hand_center(kpts, side):
     x, y = _hand(kpts, side)[:, :2].mean(0)
     return float(x), float(y)
