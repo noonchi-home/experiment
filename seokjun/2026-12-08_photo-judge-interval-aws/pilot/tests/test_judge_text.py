@@ -90,11 +90,11 @@ class AppWords(unittest.TestCase):
                   "{person}{holding}{cup_2}", "{person}{mouth_on}{cup_2}", "{person}{not_visible}"):
             self.assertEqual(to_app(a), a)
 
-    def test_words_the_app_does_not_know_are_dropped(self):
-        """앱 트리거 코드는 모르는 관계를 «사람이 carrying이라는 방에 나타남»처럼 장소 바뀜으로 읽는다(12-07 확인)."""
+    def test_our_words_are_kept(self):
+        """12-07: 우리 낱말은 살리고 시험용 앱 사본이 읽게 고친다(pilot/judge-app.patch)."""
         for a in ("{person}{carrying}{cup_1}", "{person}{looking_at}{tv}", "{person}{standing_at}", "{cup_2}{moving_up}",
                   "{cup_2}{moving_down}"):
-            self.assertIsNone(to_app(a))
+            self.assertEqual(to_app(a), a)
 
 
 class HandPut(unittest.TestCase):
