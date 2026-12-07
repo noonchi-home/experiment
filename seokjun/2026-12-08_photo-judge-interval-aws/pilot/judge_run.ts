@@ -2,8 +2,11 @@
 // 연결할 곳만 OpenRouter의 Qwen3.5-35B-A3B(DeepInfra FP8, 다른 회사로 안 넘어감, 생각하기 끔)로 바꾼다.
 //
 //   OPENROUTER_API_KEY=… npx tsx judge_run.ts <앱 main 코드 폴더> <시험지.jsonl> <답.jsonl> [--only kw-water2] [--limit 24]
+//     [--answer full|bare|basis] [--max-tokens 300]
 //
-// 앱 main 코드 폴더 = `git archive origin/main src package.json tsconfig.json`을 푼 곳(node_modules 연결).
+// 앱 main 코드 폴더 = `git archive origin/main src package.json tsconfig.json`을 푼 곳(node_modules 연결)에 pilot/judge-app.patch를 댄 것.
+// --answer(12-07): full = 앱 그대로(장면 한 문장·이유 한 문장 먼저), bare = 답만, basis = 활동마다 근거 줄만 낱말 그대로.
+// 지시문의 «# Answer» 절만 바꾼다.
 // 열쇠는 환경변수에서만 읽고 Authorization 머리글로만 보낸다(앱 FsmLlm). 영상마다 새 TriggerPicker(새 날)를 쓴다.
 // [Current state]는 시험지 값(정답 상태), [User FSM]은 judge-model-size-2026-12-03/answer-fsm.json의 그날 FSM.
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
@@ -11,7 +14,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
-const { positionals, values } = parseArgs({ allowPositionals: true, options: { only: { type: "string" }, limit: { type: "string" } } });
+const { positionals, values } = parseArgs({ allowPositionals: true, options: { only: { type: "string" }, limit: { type: "string" }, answer: { type: "string", default: "full" }, "max-tokens": { type: "string", default: "2048" } } });
 const [main, sheetPath, outPath] = positionals;
 const here = dirname(fileURLToPath(import.meta.url));
 const { TriggerPicker } = await import(`file:///${main}/src/brain/userfsm/pick.ts`);
@@ -30,10 +33,34 @@ const fetchImpl: typeof fetch = async (url, init) => {
   last = { provider: body?.provider, usage: body?.usage };
   return res;
 };
+const ANSWER: Record<string, string | null> = {
+  full: null,
+  bare: ["# Answer", "- Answer with one JSON object only (no explanation, no markdown):",
+    '{"state": ["<one state per activity>", "..."], "trigger": "<trigger or none>", "evidence": <evidence or null>}'].join("\n"),
+  basis: ["# Answer",
+    "- basis: for each activity you answer, the observation lines you picked its state from, copied word for word (only the {…} part, at most 3 lines per activity).",
+    "- Answer with one JSON object only (no explanation, no markdown):",
+    '{"basis": {"<activity>": ["<line>", "..."]}, "state": ["<one state per activity>", "..."], "trigger": "<trigger or none>", "evidence": <evidence or null>}'].join("\n"),
+};
+if (!(values.answer! in ANSWER)) throw new Error(`--answer는 ${Object.keys(ANSWER).join("|")}`);
+const answerPart = ANSWER[values.answer!];
+const maxTokens = Number(values["max-tokens"]);
+
+class Picker extends TriggerPicker {
+  messages(...a: Parameters<InstanceType<typeof TriggerPicker>["messages"]>) {
+    const m = super.messages(...a);
+    if (answerPart === null) return m;
+    const sys = m[0].content as string;
+    const at = sys.indexOf("# Answer");
+    if (at < 0) throw new Error("지시문에 # Answer 절이 없다");
+    return [{ ...m[0], content: sys.slice(0, at) + answerPart }, ...m.slice(1)];
+  }
+}
+
 const llm = new FsmLlm({
   baseUrl: "https://openrouter.ai/api/v1", apiKey: key, model: MODEL, thinking: "chat_template",
   extraBody: { reasoning: { enabled: false }, provider: PROVIDER, usage: { include: true } },
-  timeoutMs: 120_000, maxTokens: { predictor: 2048, reflector: 16384 }, maxModelLen: 32_768,
+  timeoutMs: 120_000, maxTokens: { predictor: maxTokens, reflector: 16384 }, maxModelLen: 32_768,
 }, { fetchImpl });
 
 const fsms = JSON.parse(readFileSync(join(here, "../../judge-model-size-2026-12-03/answer-fsm.json"), "utf-8"));
@@ -43,15 +70,15 @@ if (values.only) sheet = sheet.filter((q) => q.video === values.only);
 if (values.limit) sheet = sheet.slice(0, Number(values.limit));
 
 writeFileSync(outPath, "");
-let picker: InstanceType<typeof TriggerPicker> | null = null;
+let picker: Picker | null = null;
 let video = "";
 for (const q of sheet) {
-  if (q.video !== video) { video = q.video; picker = new TriggerPicker(llm, PICK_LISTS, { lang: "en", timeoutMs: 120_000 }); }
+  if (q.video !== video) { video = q.video; picker = new Picker(llm, PICK_LISTS, { lang: "en", timeoutMs: 120_000 }); }
   last = {};
   const t0 = Date.now();
   const p = await picker!.pick(q.text, q.t * 1000, q.current, fsms[q.fsm]);
   const r = p.result as { trigger: string; state?: string; states?: string[] };
-  appendFileSync(outPath, JSON.stringify({ video: q.video, t: q.t, current: q.current, state: r.state, states: r.states, trigger: r.trigger,
+  appendFileSync(outPath, JSON.stringify({ video: q.video, t: q.t, answer: values.answer, maxTokens, current: q.current, state: r.state, states: r.states, trigger: r.trigger,
     rejected: p.rejected, raw: p.raw, provider: last.provider, usage: last.usage, ms: Date.now() - t0 }) + "\n");
   console.log(q.video, q.t, r.states ?? r.state ?? "-", r.trigger, p.rejected.length ? `거절 ${p.rejected.join(" | ")}` : "");
 }
