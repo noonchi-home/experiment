@@ -1,0 +1,98 @@
+"""판정 AI 시험지 만들기(judge_text.py) 시험. 앱 판단 글(main src/brain/keyword/text.ts KeywordGraph) 모양과 같게 나오는지 본다."""
+import unittest
+
+import numpy as np
+
+from judge_text import (answer_spans, clock, current_state, our_spans, place_spans, render, runs, tv_spans)
+
+
+class TextShape(unittest.TestCase):
+    def test_clock_is_hh_mm_ss_from_video_start_cut_down(self):
+        self.assertEqual(clock(0.0), "00:00:00")
+        self.assertEqual(clock(11.9), "00:00:11")
+        self.assertEqual(clock(72.4), "00:01:12")
+
+    def test_render_window_and_ongoing_like_the_app(self):
+        spans = [("{person}{holding}{cup_2}", 2.2, 7.6), ("{cup_2}{placed_on}{dining_table}", 7.2, 49.0),
+                 ("{person}{sitting_on}{dining_chair}", 11.5, 49.0), ("{person}{not_visible}", 0.0, 0.8)]
+        text = render(spans, 12.0, end=49.0)
+        self.assertEqual(text.split("\n"), [
+            "00:00:02 start {person}{holding}{cup_2}",          # 10초 창 안(2.2 ≥ 2.0)
+            "00:00:07 start {cup_2}{placed_on}{dining_table}",
+            "00:00:07 end {person}{holding}{cup_2}",
+            "00:00:11 start {person}{sitting_on}{dining_chair}",
+            "[ongoing] {cup_2}{placed_on}{dining_table} since 00:00:07 (5s)",
+            "[ongoing] {person}{sitting_on}{dining_chair} since 00:00:11 (1s)",
+        ])
+
+    def test_lines_older_than_ten_seconds_drop_and_open_end_has_no_end_line(self):
+        spans = [("{person}{not_visible}", 0.0, 0.8), ("{cup_2}{placed_on}{dining_table}", 7.2, 49.0)]
+        self.assertEqual(render(spans, 48.0, end=49.0), "[ongoing] {cup_2}{placed_on}{dining_table} since 00:00:07 (41s)")
+
+    def test_ongoing_seconds_round_half_up_like_math_round(self):
+        self.assertIn("(3s)", render([("{person}{standing_at}", 1.5, 9.0)], 4.0, end=9.0))
+
+
+class FromKeywords(unittest.TestCase):
+    def test_our_events_become_spans_and_renamed_is_dropped(self):
+        kw = {"events": [{"t": 2.2, "kind": "start", "atom": "{person}{holding}{cup_2}"},
+                         {"t": 3.0, "kind": "start", "atom": "{cup_2}{renamed_to}{cup_3}"},
+                         {"t": 7.6, "kind": "end", "atom": "{person}{holding}{cup_2}"},
+                         {"t": 7.2, "kind": "start", "atom": "{cup_2}{placed_on}{dining_table}"}],
+              "ongoing": [{"since": 7.2, "atom": "{cup_2}{placed_on}{dining_table}"}]}
+        self.assertEqual(sorted(our_spans(kw, end=49.0)),
+                         [("{cup_2}{placed_on}{dining_table}", 7.2, 49.0), ("{person}{holding}{cup_2}", 2.2, 7.6)])
+
+    def test_answer_names_become_class_ids_and_couch_is_sofa(self):
+        ans = {"objects": {"컵": "cup", "물병": "bottle", "머그컵": "cup"},
+               "spans": [{"s": "person", "r": "holding", "o": "물병", "t": [12.3, 15.0]},
+                         {"s": "머그컵", "r": "placed_on", "o": "dining_table", "t": [1.0, 5.0]},
+                         {"s": "person", "r": "looking_at", "o": ["컵", "물병"], "t": [2.0, 3.0]},
+                         {"s": "person", "r": "sitting_on", "o": "couch", "t": [10.0, 40.0]},
+                         {"s": "물병", "r": "moving_up", "o": None, "t": [13.4, 13.7]},
+                         {"s": "person", "r": "standing_at", "o": None, "t": [1.2, 11.5]}]}
+        self.assertEqual(answer_spans(ans), [
+            ("{person}{holding}{bottle_1}", 12.3, 15.0), ("{cup_2}{placed_on}{dining_table}", 1.0, 5.0),
+            ("{person}{looking_at}{cup_1}", 2.0, 3.0), ("{person}{sitting_on}{sofa}", 10.0, 40.0),
+            ("{bottle_1}{moving_up}", 13.4, 13.7), ("{person}{standing_at}", 1.2, 11.5)])
+
+
+class Places(unittest.TestCase):
+    def test_runs_join_same_values_and_skip_none(self):
+        self.assertEqual(runs([(0.0, None), (0.1, "kitchen"), (0.2, "kitchen"), (0.3, "living"), (0.4, None)], end=0.5),
+                         [("kitchen", 0.1, 0.3), ("living", 0.3, 0.4)])
+
+    def test_person_room_only_while_visible_and_object_room_from_furniture_or_hand(self):
+        samples = [(round(i * 0.1, 1), "kitchen") for i in range(50)]
+        spans = [("{person}{not_visible}", 0.0, 1.0), ("{cup_2}{placed_on}{dining_table}", 0.0, 2.0),
+                 ("{person}{holding}{cup_2}", 2.0, 3.0)]
+        rooms = {"dining_table": "kitchen"}
+        out = place_spans(spans, samples, rooms, end=5.0)
+        self.assertIn(("{person}{kitchen}", 1.0, 5.0), out)
+        self.assertIn(("{cup_2}{kitchen}", 0.0, 3.0), out)   # 식탁 위(부엌) 다음 손에(사람이 부엌) 이어서 한 줄
+
+    def test_sitting_person_is_in_the_seat_room_even_if_feet_say_otherwise(self):
+        samples = [(round(i * 0.1, 1), "bath_center") for i in range(30)]   # 식탁 밑 발목이 욕실 벽 너머로 찍힘
+        out = place_spans([("{person}{sitting_on}{dining_chair}", 1.0, 3.0)], samples, {"dining_chair": "living"}, end=3.0)
+        self.assertEqual([x for x in out if x[0].startswith("{person}")],
+                         [("{person}{bath_center}", 0.0, 1.0), ("{person}{living}", 1.0, 3.0)])
+
+    def test_tv_line_follows_signal_times(self):
+        self.assertEqual(tv_spans([15.2, 34.2], end=46.6), [
+            ("{tv_living}{turned_off}{living}", 0.0, 15.2), ("{tv_living}{turned_on}{living}", 15.2, 34.2),
+            ("{tv_living}{turned_off}{living}", 34.2, 46.6)])
+        self.assertEqual(tv_spans([], end=49.0), [("{tv_living}{turned_off}{living}", 0.0, 49.0)])
+
+
+
+class Current(unittest.TestCase):
+    PRIMARY = [[0, 22, "unknown"], [23, 29, "drinking ongoing"], [30, 46, "drinking done"], [47, 48, "unknown"]]
+
+    def test_current_is_last_known_answer_state_up_to_the_previous_judgment(self):
+        self.assertEqual(current_state(self.PRIMARY, 24.0), "idle")               # 22초까지는 모름뿐
+        self.assertEqual(current_state(self.PRIMARY, 26.0), "drinking ongoing")   # 24초 판단 때 이미 마시는 중
+        self.assertEqual(current_state(self.PRIMARY, 48.0), "drinking done")      # 끝의 모름은 건너뜀
+
+
+if __name__ == "__main__":
+    unittest.main()
