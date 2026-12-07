@@ -1,7 +1,7 @@
 """판정 AI 채점(judge_score.py) 시험."""
 import unittest
 
-from judge_score import accepted, balanced, look_score, match_signals, predicted, self_picked, signal_diff_ci, state_at
+from judge_score import accepted, activities, balanced, judge, look_score, match_signals, predicted, self_picked, signal_diff_ci, state_at
 
 DAY = {"activity": "drinking", "primary": [[0, 22, "unknown"], [23, 44, "drinking ongoing"], [45, 46, "drinking done"], [47, 48, "unknown"]],
        "also": [[15, 17, "drinking ongoing"]]}
@@ -28,6 +28,25 @@ class Score(unittest.TestCase):
     def test_balanced_is_mean_of_per_answer_state_rates(self):
         rows = [("unknown", True), ("unknown", True), ("unknown", True), ("unknown", False), ("drinking ongoing", False)]
         self.assertAlmostEqual(balanced(rows), (0.75 + 0.0) / 2)
+
+
+class TwoActivities(unittest.TestCase):
+    """12-07: 한 영상에 활동이 둘이면(kw-s3 마시기·TV 보기) 활동마다 따로 맞음을 센다."""
+    STATES = {"v": {"activities": {"drinking": {"primary": [[0, 10, "drinking ongoing"]], "also": []},
+                                   "watching_tv": {"primary": [[0, 10, "unknown"]], "also": []}}},
+              "w": DAY}
+
+    def test_single_activity_day_is_one_activity(self):
+        self.assertEqual(list(activities(DAY)), ["drinking"])
+        self.assertEqual(sorted(activities(self.STATES["v"])), ["drinking", "watching_tv"])
+
+    def test_each_activity_is_a_row_named_video_and_activity(self):
+        rows = [{"video": "v", "t": 4.0, "states": ["drinking ongoing", "watching_tv ongoing"]},
+                {"video": "w", "t": 30.0, "states": ["drinking ongoing"]}]
+        self.assertEqual(judge(rows, self.STATES), [
+            ("v drinking", 4.0, "drinking ongoing", "drinking ongoing", True),
+            ("v watching_tv", 4.0, "unknown", "watching_tv ongoing", False),
+            ("w", 30.0, "drinking ongoing", "drinking ongoing", True)])
 
 
 class Signals(unittest.TestCase):

@@ -3,7 +3,7 @@ import unittest
 
 import numpy as np
 
-from judge_text import (answer_spans, clock, current_state, hand_put, our_spans, place_spans, render, runs, to_app, tv_spans)
+from judge_text import (answer_spans, clock, current_of, current_state, hand_put, our_spans, place_spans, render, runs, to_app, tv_spans)
 
 
 class TextShape(unittest.TestCase):
@@ -117,6 +117,15 @@ class Current(unittest.TestCase):
         self.assertEqual(current_state(self.PRIMARY, 24.0), "idle")               # 22초까지는 모름뿐
         self.assertEqual(current_state(self.PRIMARY, 26.0), "drinking ongoing")   # 24초 판단 때 이미 마시는 중
         self.assertEqual(current_state(self.PRIMARY, 48.0), "drinking done")      # 끝의 모름은 건너뜀
+
+    def test_two_activities_give_each_last_known_state(self):
+        """kw-s3(12-07): 활동이 둘이면 [Current state]는 활동마다 아는 마지막 상태의 목록, 하나도 모르면 idle."""
+        day = {"activities": {"drinking": {"primary": [[0, 19, "unknown"], [20, 49, "drinking ongoing"], [50, 86, "unknown"]]},
+                              "watching_tv": {"primary": [[0, 37, "unknown"], [38, 49, "watching_tv ongoing"]]}}}
+        self.assertEqual(current_of(day, 10.0), "idle")
+        self.assertEqual(current_of(day, 24.0), ["drinking ongoing"])
+        self.assertEqual(current_of(day, 42.0), ["drinking ongoing", "watching_tv ongoing"])
+        self.assertEqual(current_of({"primary": self.PRIMARY}, 26.0), "drinking ongoing")
 
 
 if __name__ == "__main__":
