@@ -25,48 +25,37 @@
   - 지시문(3절), 상태·트리거 목록(실제 앱 `src/brain/keyword/lists.ts` 최신판 그대로), 정답 FSM, 판단 간격 2초, 관찰 창 10초.
 - 열쇠는 환경변수 `OPENROUTER_API_KEY`에서만 읽고 `Authorization` 헤더로만 보낸다. 밖으로 나가는 것은 키워드 글과 지시문뿐이다(사진·얼굴 없음).
 
-## 3. 지시문: 실제 앱 최신판에서 «관찰 줄 모양» 부분만 바꾼다
+## 3. 지시문: 앱 main 영어판을 한 글자도 안 바꾼다 (12-07 고침)
 
-기준 지시문 = 팀 저장소 main의 `pick.ts` 영어판(12-07 기준, 여러 활동을 목록으로 답하는 판). 실제 서버와 같은 영어판을 쓴다.
-지금 지시문은 사진 AI(VLM)가 만들던 키워드를 설명한다. 우리 키워드와 다른 곳은 아래뿐이고, **그 줄만 고친다**. 나머지(역할, 할 일 1·2·3, 기억은 참고, 답 모양)는 한 글자도 안 바꾼다.
+기준 지시문 = 팀 저장소 main의 `pick.ts` 영어판(main 666cefb9). 처음에는 우리 낱말 설명을 지시문에 더하려 했으나,
+앱 트리거 코드가 모르는 관계를 «장소 바뀜»으로 잘못 읽는 것을 확인해(decisions.md 12-07) **지시문 대신 키워드 글을 앱 낱말에 맞춘다.**
 
-| 지금 지시문 | 우리 키워드 | 고치는 법 |
+| 키워드 줄 | 판정 AI에 주는 글 | 근거 |
 |---|---|---|
-| 사람 줄 `{person}{방}`(예: `{person}{kitchen}`) | 방이 없다 | **방을 자동으로 넣는다**(12-07 결정: 장소는 자동으로 넣음): 사람 발목 점에서 바닥으로 그은 직선이 닿는 자리 → 도면 방 이름(kitchen·living 등). 발이 안 보이면 마지막 방. 지시문은 그대로 |
-| 물건 줄 `{물건}{방}` | 방이 없다 | **물건 방도 자동으로**: 집 안 자리(`objects.Memory`의 자리)가 든 도면 방. 지시문은 그대로 |
-| 물건 줄 값 turned_on·turned_off(TV 화면) | 없다 | **TV 신호를 자동으로 넣는다**(12-07 결정: TV 신호는 자동으로 넣음): kw-tv는 정답 시각 15.2초 켜짐·34.2초 꺼짐으로 `{tv_living}{turned_on}{living}`/`turned_off`, 다른 두 영상은 내내 `turned_off`. 두 키워드에 똑같이. 지시문은 그대로 |
-| 물건 줄 값 has_contents·empty(컵 내용물) | 없다 | 줄이 안 나올 뿐이라 지시문은 그대로 |
-| 사람과 물건: holding, mouth_on | 같음 + `carrying`(들고 걸어감), `looking_at`(바라봄) | 두 낱말 설명을 더함 |
-| 사람과 가구: sitting_on, lying_on, standing_at `{가구}` | sitting_on(dining_chair·sofa), `{person}{standing_at}`(가구 없이 «서 있음») | standing_at 뒤 가구가 없을 수 있다고 적음 |
-| 물건과 가구: placed_on, inside | placed_on만(inside 없음) | 그대로(inside 설명은 둠: 정답 키워드에도 없으니 둘에게 같다) |
-| 없음 | `{물건}{moving_up}`·`{물건}{moving_down}`(들어 올리는 중·내리는 중) | 설명을 더함 |
-| 없음 | `{cup_2}{renamed_to}{cup_3}`(물건 이름 바꿈, 내부 기록) | **판정 AI에 안 준다**(글에서 뺌) |
+| `{person}{sitting_on}{dining_chair}` | `{person}{sitting_on}{chair}` | 앱 낱말은 chair(12-07 결정) |
+| 손에서 컵·병을 싱크대 조리대에 놓음 | `{cup_N}{inside}{sink}` | 조리대에 원래 있던 컵이 다시 보이는 것은 그대로 placed_on |
+| `carrying`·`looking_at`·`{person}{standing_at}`(가구 없음)·`moving_up`·`moving_down` | **뺌** | 앱이 모르는 낱말. 넣으면 «사람이 나타남» 가짜 트리거 |
+| `{cup_2}{renamed_to}{cup_3}` | 뺌 | 내부 기록 |
+| 사람 방 | `{person}{living_room}` 등(앱 방 낱말) | **정답 방**(answers/rooms.json, 영상 사진으로 경계 확인). 장소는 정답을 넣음(12-07 결정) |
+| 물건 방 | 놓인 가구의 도면 방, 손에 있으면 사람 방 | 두 키워드에 같은 규칙 |
+| TV | `{tv_living}{turned_on}{living_room}`·`turned_off` | kw-tv 정답 시각 15.2초 켜짐·34.2초 꺼짐, 다른 영상은 내내 꺼짐 |
 
-바꾸는 영어 줄(«The person with an object» 줄부터 «An object with furniture» 줄까지를 아래로 바꿈. 사람 줄·물건 줄 설명은 그대로):
-
-```
-    The person with an object: holding (the person holds it), carrying (the person holds it while walking), mouth_on (its rim touches the person's lips), looking_at (the person's gaze is on it; also furniture or the tv).
-    The person with furniture: sitting_on, lying_on (the person sits or lies on it). {person}{standing_at} with no furniture means the person is standing.
-    An object alone: {cup_2}{moving_up} (it is being lifted), {cup_2}{moving_down} (it is being lowered).
-    An object with furniture: placed_on (it rests on top, e.g. {cup_2}{placed_on}{table}), inside (it is inside, e.g. {cup_2}{inside}{sink}).
-```
-
-시각 모양은 지시문을 안 고치고 키워드 쪽을 앱 모양으로 바꾼다: `2.2초 start …` → `00:00:02 start …`, `[ongoing] … since 00:00:00 (12s)`.
-판단마다 직전 10초 안의 start·end 줄과 그때 이어지는 줄만 넣고, 직전 판단 뒤에 처음 보인 줄에 `(new)`를 붙인다(앱 `text.ts`·`pick.ts` 규칙).
-정답 키워드도 같은 변환기로 같은 모양의 글을 만든다(같은 낱말, 같은 시각 모양).
+시각 모양은 앱과 같게(`00:00:02 start …`, `[ongoing] … since 00:00:00 (12s)`), 판단마다 직전 10초의 start·end 줄과 이어지는 줄, `(new)`는 앱 TriggerPicker가 붙인다.
+정답 키워드도 같은 변환기로 만든다.
 
 ## 4. 시험지
 
-| 영상 | 길이 | 판단 수(2초마다) | 그날 FSM | 정답 상태(원래 영상 초, `gt-spans.json`) |
+| 영상 | 길이 | 판단 수(2초마다) | 그날 FSM | 정답 상태(원래 영상 초, `answers/states.json`) |
 |---|---|---|---|---|
-| kw-water2 | 49초 | 24 | FSM 3 | 모름 0–22, 마시는 중 23–29, 마시기 끝 30–46, 모름 47–48 |
+| kw-water2 | 49초 | 24 | FSM 3 | 모름 0–22, 마시는 중 23–44, 마시기 끝 45–46, 모름 47–48 |
 | kw-tv | 46.6초 | 23 | FSM 2 | 모름 0–18, TV 보는 중 19–33, TV 보기 끝 34–44, 모름 45–46 |
-| kw-reenter | 93초 | 46 | FSM 1 | 모름 0–21, 마시는 중 22–26, 끝 27–34, 모름 35–67, 마시는 중 68–75, 끝 76–87, 모름 88–92 |
+| kw-reenter | 93초 | 46 | FSM 1 | 모름 0–21, 마시는 중 22–34, 모름 35–50, 마시는 중 51–86, 끝 87–88, 모름 89–92 |
 
-- 정답 상태 시각은 판단 AI 크기 실험의 `gt-spans.json`(원래 영상 초)을 그대로 쓴다. 그 실험은 1.5배 느린 영상이었지만 이번엔 원래 속도라 1.5배를 하지 않는다.
-- «둘 다 맞음» 구간(따르는 중·TV 켜지는 중 등)도 같은 파일 그대로.
-- [Current state]: 그 판단 바로 앞까지의 정답 상태 중 «모름»이 아닌 마지막 것(없으면 idle). 판정 AI의 앞 답에 끌려가지 않게 한다(그 실험과 같은 규칙).
-- FSM은 `answer-fsm.json`의 FSM 1·2·3 그대로(타이머 45초. 원래 속도라 30초가 맞지만 FSM은 판단 AI에게 참고용이라 그대로 둔다).
+- **«끝» 뜻을 앱 main 지시문에 맞춤(12-07):** 끝 = 그 활동이 남긴 것을 치움(컵을 싱크대에 놓음, TV 끔). 자리 뜸·한 모금 사이는 끝이 아니다.
+  그래서 옛 정답(`gt-spans.json`, «자리 뜨면 끝»)에서 끝 시각만 컵 치운 때로 옮겼다. 사람이 안 보이면 모름.
+- «둘 다 맞음»: 따르는 중·TV 켜지는 중(옛 정답 그대로), kw-reenter 51–68초(돌아와 컵이 식탁에 있지만 아직 안 마심: 마시는 중·모름 둘 다).
+- [Current state]: 그 판단 2초 전까지의 정답 상태 중 «모름»이 아닌 마지막 것(없으면 idle).
+- FSM은 `answer-fsm.json`의 FSM 1·2·3 그대로.
 
 ## 5. 채점
 
@@ -81,8 +70,8 @@
 
 ## 6. 실행 순서
 
-1. 변환기·채점기 만들기(이 PC). 시험 먼저: 시각 변환, 10초 창, `(new)` 붙이기, 목록 답 → 상태, 늦음 허용, 균형 정답률.
-2. 지시문 파일 만들기: main `pick.ts` 영어판을 그대로 뽑아 3절의 줄만 바꾼 것. **바뀐 줄만 보인 비교를 함께 남긴다.**
+1. 변환기(`pilot/judge_text.py`)·채점기(`pilot/judge_score.py`)·실행기(`pilot/judge_run.ts`, 앱 main TriggerPicker·FsmLlm 그대로) 만들기. 시험 먼저.
+2. (없앰) 지시문은 안 바꾼다(3절).
 3. 예비: kw-water2를 정답 키워드로 한 번(24번 호출). 답 모양·생각하기 끔·서버 회사 고정이 되는지, 한 번 토큰 수를 보고 멈춰서 보고한다.
 4. 본 실험: 키워드 2가지 × 3영상(93판단) × 3번 = 558번. 실행마다 결과 폴더를 따로 쓴다(`runtime/pilot-out/judge/<키워드>-run<번호>/`).
 5. 채점, 결과표, decisions.md에 적고 커밋.
@@ -91,13 +80,16 @@
 
 - 한 번 호출: 입력 약 3,000토큰(지시문 약 2,500 + 관찰 글) × $0.14/100만 + 출력 약 200토큰 × $1.00/100만 ≈ $0.0006.
 - 본 실험 558번 ≈ **$0.35**, 예비 포함 약 $0.4. 예비에서 실제 토큰 수로 다시 계산한다.
+- **예비 실제(12-07):** 24번에 $0.0102(입력 65,135·출력 5,278토큰, 생각 토큰 0, 회사 DeepInfra만). 558번이면 약 $0.24.
 - OpenRouter 잔액 $29.17(12-07 조회). 상한 $3: 넘을 것 같으면 멈추고 말한다.
 
 ## 8. 한계 (결과에 같이 적을 것)
 
 - 영상 3개, 한 사람, 한 집. 모두 키워드 규칙을 고칠 때 이미 본 영상이다(3회차).
 - TV 신호는 정답 시각(사람이 적은 것)으로 넣었다. 실제 가전 신호의 늦음은 없다.
-- 방은 우리 도면 맞춤(카메라 길)과 발목 점으로 계산한 것이라 틀릴 수 있다. 정답 키워드에는 방 정답이 없어서, **두 키워드 모두 같은 계산한 방 줄을 받는다**(방은 비교하는 것이 아님). 방이 맞는지는 영상마다 그림 한 장으로 눈으로 확인한다.
+- 방은 정답 방이다(두 키워드 같음, 방은 비교하는 것이 아님). 실제 로봇이 방을 틀리면 결과가 더 나쁠 수 있다.
+- «끝»은 컵을 싱크대에 놓은 순간 1~2초뿐이라 판단 1~2번으로만 잰다. 끝 점수는 우연에 크게 흔들린다.
+- 우리 키워드에서 뺀 낱말(들고 걸어감·바라봄 등)은 판정 AI가 못 본다. 앱 낱말에 없는 것을 넣는 것은 앱을 바꾸는 일이라 이번엔 안 한다.
 - OpenRouter의 35B-A3B FP8은 실제 로봇 서버(vLLM)와 같은 압축이라도 계산 결과가 조금 다를 수 있다. 응답 시간은 로봇 속도와 상관없어 재지 않는다.
 - [Current state]를 정답으로 넣으므로 «앞 판단이 틀리면 뒤도 틀리는» 실제 흐름은 재지 않는다. 트리거로 FSM이 움직이는 실제 흐름도 이번엔 안 돌린다.
 - 정답 키워드도 사람이 0.1~0.5초 단위로 적은 것이라 완벽하지 않다.
