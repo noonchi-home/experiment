@@ -163,13 +163,23 @@ class MemoryTest(unittest.TestCase):
         self.assertEqual(alive(objs), ["cup_1", "cup_2"])
 
     def test_name_follows_most_votes(self):
-        """kw-reenter 52.4초: 처음 «물병»으로 보여 bottle_2가 된 책. «책» 표가 더 많아지면 이름을 book으로 바꾸고 바꾼 것을 남긴다."""
+        """kw-reenter 52.4초: 처음 «물병»으로 보여 bottle_2가 된 책. «책» 표가 지금 이름 표의 RENAME_LEAD배가 되면
+        이름을 book으로 바꾸고 바꾼 것을 남긴다(12-07 3회차)."""
         for _ in range(5):
             self.step([det("bottle", AIR, conf=0.5)])
-        for _ in range(4):
+        for _ in range(5):
             objs = self.step([det("book", AIR, conf=0.9)])
+        self.assertEqual(alive(objs), ["bottle_1"])                          # 책 5장(4.5) < 물병(2.5) × 2
+        objs = self.step([det("book", AIR, conf=0.9)])
         self.assertEqual(alive(objs), ["book_1"])
-        self.assertEqual(self.m.renames, [(0.7, "bottle_1", "book_1")])     # 책 3장째(2.7) > 물병(2.5)
+        self.assertEqual(self.m.renames, [(1.0, "bottle_1", "book_1")])     # 책 6장째(5.4) ≥ 5.0
+
+    def test_name_does_not_flip_when_votes_are_close(self):
+        """kw-reenter 43.2~43.8초(YOLOE): 컵·물병 표가 비슷하면 사진마다 이름이 뒤집혔다. 비슷하면 그대로 둔다."""
+        for i in range(12):
+            objs = self.step([det("cup", AIR, conf=0.5) if i % 2 == 0 else det("bottle", AIR, conf=0.55)])
+        self.assertEqual(alive(objs), ["cup_1"])
+        self.assertEqual(self.m.renames, [])
 
     def test_fingers_on_cup_on_table_is_holding_and_cup_stays_put(self):
         """손가락 3개가 닿으면 식탁 위든 공중이든 잡고 있음. 손이 옮기기 전까지 집 안 자리는 그대로."""
