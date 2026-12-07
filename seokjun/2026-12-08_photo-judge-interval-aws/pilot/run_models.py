@@ -1,4 +1,4 @@
-"""GPU 서버에서 돌린다: 영상마다 interval초 간격 사진에 YOLO26-l-seg+TrackTrack, RTMW, Gaze-LLE를 돌려
+"""GPU 서버에서 돌린다: 영상마다 interval초 간격 사진에 YOLOE-26-l-seg(낱말 목록 YOLO_WORDS)+TrackTrack, RTMW, Gaze-LLE를 돌려
 사진마다 한 줄씩 raw/<영상>.jsonl에 저장하고, 시간·GPU 메모리를 run.json에 남긴다.
 겹쳐 그린 영상 overlay/<영상>.mp4: YOLO·RTMW는 자기 그리기 함수(결과.plot(), rtmlib draw_skeleton)로 그린다.
 시선은 Gaze-LLE 열 지도에서 진한 곳(HEAT_SHOW 이상)만 색칠하고 눈→시선 점 화살표를 더한다
@@ -20,10 +20,12 @@ from PIL import Image
 from common import OUT, VIDEOS, CLASSES, FACE, HEAD, INOUT_THR, KPT_THR, heat_encode, sample_frames_n
 
 HEAT_SHOW = 0.3  # 시선 열 지도에서 이 값 이상인 곳만 색칠
-YOLO_CONF = 0.1  # YOLO 확신 기준 (기본 0.25, 2026-12-05 결정)
+YOLO_CONF = 0.25  # YOLO 확신 기준 = 라이브러리 기본값 (12-05 0.1 → 12-07 3회차 YOLOE로 바꾸며 0.25)
 MASK_ALPHA = 0.2  # YOLO 윤곽 칠하기 투명도 (YOLO 기본 0.5는 사람이 진한 파랑으로 덮임, 2026-12-05 결정 A)
 
-YOLO_W = "yolo26l-seg.pt"
+YOLO_W = "yoloe-26l-seg.pt"  # 12-07 결정: YOLOE로 다시 시작
+YOLO_WORDS = ["person", "cup", "bowl", "remote", "laptop", "book", "bottle",   # 12-07 결정(가방 뺌)
+              "chair", "couch", "dining table", "sink", "tv", "refrigerator"]
 RTMW_URL = ("https://download.openmmlab.com/mmpose/v1/projects/rtmw/onnx_sdk/"
             "rtmw-dw-x-l_simcc-cocktail14_270e-384x288_20231122.zip")
 RTMW_SIZE = (288, 384)  # (너비, 높이)
@@ -101,7 +103,7 @@ def main():
     if hasattr(ort, "preload_dlls"):  # torch가 깐 CUDA 라이브러리를 onnxruntime도 쓰게
         ort.preload_dlls()
     from rtmlib import RTMPose, draw_skeleton
-    from ultralytics import YOLO
+    from ultralytics import YOLOE
     import ultralytics
     import inspect
     from ultralytics.utils import plotting
@@ -129,7 +131,8 @@ def main():
     if a.only:
         videos = [v for v in videos if v.stem == a.only]
     for vi, vp in enumerate(videos):
-        yolo = YOLO(YOLO_W)  # 영상마다 새로 만들어 추적 번호를 처음부터 센다
+        yolo = YOLOE(YOLO_W)  # 영상마다 새로 만들어 추적 번호를 처음부터 센다
+        yolo.set_classes(YOLO_WORDS)
         ids = [k for k, v in yolo.names.items() if v in CLASSES]
         warm = vi == 0
         rows, ms = [], {"yolo": [], "rtmw": [], "gaze": []}

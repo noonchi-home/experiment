@@ -21,11 +21,10 @@ import numpy as np
 import torch
 
 from common import VIDEOS, sample_frames_n
-from run_models import YOLO_CONF, outline
+from run_models import YOLO_CONF, YOLO_WORDS, outline
 
 WEIGHTS = {"yoloe": "yoloe-26l-seg.pt", "world": "yolov8x-worldv2.pt"}
-SHORT = ["person", "cup", "bowl", "remote", "laptop", "book", "bottle",
-         "chair", "couch", "dining table", "sink", "tv", "refrigerator"]
+SHORT = YOLO_WORDS
 LONG = {"person": ["person"], "cup": ["cup", "mug", "drinking glass"], "bowl": ["bowl"], "remote": ["tv remote control"],
         "laptop": ["laptop computer"], "book": ["book"], "bottle": ["bottle", "water bottle"], "chair": ["chair"],
         "couch": ["sofa"], "dining table": ["dining table"], "sink": ["kitchen sink"], "tv": ["television"],
