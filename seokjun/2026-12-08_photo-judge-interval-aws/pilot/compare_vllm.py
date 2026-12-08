@@ -47,14 +47,14 @@ def ask(key, system, user, max_tokens=600):
     body = {"model": MODEL, "provider": PROVIDER, "reasoning": {"enabled": False}, "temperature": 0, "max_tokens": max_tokens,
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": [{"type": "text", "text": user}]}]}
     req = urllib.request.Request(URL, data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"})
-    for i in range(6):
+    for i in range(10):   # 429(요청 한도)는 최대 약 6분 기다리며 다시(12-09 시범에서 6번·62초로는 모자랐음)
         try:
             with urllib.request.urlopen(req, timeout=120) as r:
                 return json.loads(r.read())["choices"][0]["message"]["content"]
         except urllib.error.HTTPError as e:
-            if e.code != 429 or i == 5:
+            if e.code != 429 or i == 9:
                 raise RuntimeError(f"OpenRouter 상태 {e.code}") from None
-            time.sleep(2 * 2 ** i)
+            time.sleep(min(60, 2 * 2 ** i))
 
 
 def main():
