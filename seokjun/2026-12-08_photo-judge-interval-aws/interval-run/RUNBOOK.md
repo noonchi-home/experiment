@@ -8,13 +8,13 @@
 | 차례 | 할 일 | 명령 | 확인할 것 |
 |---|---|---|---|
 | 0 | 판단 글 만들기(이 PC) | `JUDGE_APP=<앱 사본> bash make_prompts.sh` | speed-prompts-10-p0.1·p0.2·p0.5·p1.0.json 4개 |
-| 1 | 올려 두기 | `bash stage.sh` | 올림 15개(코드 3·서버 글 4·판단 글 4·영상 4) + md5 목록 |
+| 1 | 올려 두기 | `bash stage.sh` | 올림 16개(코드 4·서버 글 4·판단 글 4·영상 4) + md5 목록 |
 | 2 | 서버 켜기 | `$A ec2 start-instances --instance-ids i-04d9b669b52a354f3` → `$A ec2 wait instance-running …` | SSM 연결(`$A ssm describe-instance-information`의 PingStatus Online) |
-| 3 | 준비 | `python -I ssm.py server/setup.sh 1200 <안전 꺼짐 분>` (시범 40, 본 실행 240) | 마지막 줄 `SETUP-OK`, 열쇠 확인 401·200·0번 |
+| 3 | 준비 | `python -I ssm.py server/setup.sh 1200 <안전 꺼짐 분>` (시범 40, 본 실행 300 — 멈춘 조건 다시 돌리기 몫 포함) | 마지막 줄 `SETUP-OK`, 열쇠 확인 401·200·0번 |
 | 4 | 띄우기 | `python -I ssm.py server/start.sh 120 dry` (본 실행은 `full`) | 첫 조건 «시작» 줄 |
-| 5 | 지켜보기 | `python -I ssm.py server/status.sh 60 dry` 몇 분마다 | rc 0, 판단 실패 0, GPU·디스크 |
+| 5 | 지켜보기 | `python -I ssm.py server/status.sh 60 dry` 몇 분마다 | rc 0, 판단 실패 0, GPU·디스크, «멈춤 → 한 번 더» 줄 |
 | 6 | 꺼짐 확인 | `$A ec2 describe-instances --instance-ids i-04d9b669b52a354f3 --query "Reservations[0].Instances[0].State.Name"` 두 번 | `stopped` |
-| 7 | 받기 | `$A s3 cp s3://judge-size-tmp-20261203212755/pilot/interval/out-dry ../../../../runtime/pilot-out/interval-dry --recursive` | 조건 폴더 수 |
+| 7 | 받기 | `$A s3 cp s3://judge-size-tmp-20261203212755/pilot/interval/out-dry ../../../../runtime/pilot-out/interval-dry --recursive`, 판정 AI 기록 `…/pilot/interval/vllm-dry.log` | 조건 폴더 수(redo- 포함) |
 | 8 | GPU 답 비교 | `../../../../runtime/pilot-venv/Scripts/python.exe ../pilot/compare_vllm.py <조건 폴더> ../../../../runtime/pilot-out/judge/speed-prompts-10-p<그 조건 사진 간격>.json` (사진 안 본 조건은 p0.1) | 고른 신호 같음 비율 |
 | 9 | 맞히는 정도 | `JUDGE_APP=<앱 사본> bash acc_run.sh <조건 폴더들>` | 답 모자람 0, judge.json |
 | 10 | 표 | `python ../pilot/speed_report.py <결과 폴더> <표.md>` | 조건마다 한 줄 |
