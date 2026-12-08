@@ -1,7 +1,8 @@
 """판정 AI 채점(judge_score.py) 시험."""
 import unittest
 
-from judge_score import accepted, activities, balanced, gold_of, judge, look_score, match_signals, predicted, self_picked, signal_diff_ci, signals_of, state_at, state_scored
+from judge_score import (accepted, activities, balanced, format_failures, gold_of, judge, look_score, match_signals, predicted, self_picked, signal_diff_ci,
+                         signals_of, state_at, state_scored)
 
 DAY = {"activity": "drinking", "primary": [[0, 22, "unknown"], [23, 44, "drinking ongoing"], [45, 46, "drinking done"], [47, 48, "unknown"]],
        "also": [[15, 17, "drinking ongoing"]]}
@@ -102,6 +103,22 @@ class Signals(unittest.TestCase):
         # LLM 신호가 거절되고 코드가 같은 이름의 다른 변화를 냄
         self.assertFalse(self_picked({"trigger": "sat down(chair)", "raw": raw, "rejected": ["새 줄에 없는 변화로 고른 «sat down(chair)»"]}))
         self.assertFalse(self_picked({"trigger": "none", "raw": '{"trigger": "none"}', "rejected": []}))
+
+    def test_signal_list_rows_give_every_signal_and_who_picked_it(self):
+        """한 판단에 신호가 여럿(12-08 «signals»): 신호마다 시각·이름, 판정 AI가 고른 것만은 by == llm."""
+        rows = [{"video": "v", "t": 100.0, "at": 98.0, "trigger": "watching_tv stopped", "rejected": [], "raw": "",
+                 "signals": [{"at": 98.0, "trigger": "left seat(sofa)", "by": "llm"}, {"at": 98.0, "trigger": "watching_tv stopped", "by": "code"}]},
+                {"video": "v", "t": 102.0, "at": 102.0, "trigger": "none", "rejected": [], "raw": "", "signals": []}]
+        self.assertEqual(signals_of(rows, "v"), [(98.0, "left seat(sofa)"), (98.0, "watching_tv stopped")])
+        self.assertEqual(signals_of(rows, "v", only_self=True), [(98.0, "left seat(sofa)")])
+
+    def test_format_failures_are_unreadable_answers_and_evidence_of_the_wrong_shape(self):
+        """답 형식 실패(목표 0번): 답을 못 읽음·LLM 실패, 근거 칸 비움·꼴 틀림. 정의와 다른 근거·새 줄에 없는 변화는 내용 잘못이라 안 셈."""
+        rows = [{"rejected": ["답이 JSON이 아니다"]}, {"rejected": ["LLM 실패: timeout"]},
+                {"rejected": ["«person disappeared»의 근거가 속성 꼴이 아니다: null", "«put down cup»의 근거가 관계 꼴이 아니다: null"]},
+                {"rejected": ["«sat down(chair)»의 근거가 정의({person}{sitting_on}{chair} starts)와 다르다: {}", "새 줄에 없는 변화로 고른 «put down cup»"]},
+                {"rejected": []}]
+        self.assertEqual(format_failures(rows), 4)
 
     def test_diff_ci_is_zero_for_same_runs(self):
         gold = {"v": [(t, "x") for t in range(0, 60, 5)]}

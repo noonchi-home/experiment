@@ -16,10 +16,14 @@ const SYSTEM = [
   "- \"<activity> done\": what the activity left behind has been cleared away.",
   "",
   "# Task 2: pick the trigger",
-  "- One trigger from this list, or \"none\".",
+  "- One trigger from this list, or \"none\". The text in brackets is how to recognise it in the observation.",
+  "  · left seat(sofa) ({person}{sitting_on}{sofa} ends)",
+  "- Otherwise pick a trigger only from a change in a line marked \"(new)\".",
+  "- If several \"(new)\" lines match triggers, pick one. Prefer changes that move the state. If nothing matches, \"none\".",
   "",
   "# Task 3: write the evidence",
-  "- For a camera trigger, write the change you picked it from.",
+  "- For a camera trigger, write the change you picked it from, with the words exactly as in that line:",
+  "- For none or a trigger from spoken words, the evidence is null.",
   "",
   "# Answer",
   '{"observation": "<one sentence>", "state": ["..."], "trigger": "<trigger or none>", "evidence": null}',
@@ -55,7 +59,29 @@ test("판정 AI에 보내는 글에 지금 상태 줄이 없다", () => {
   assert.equal(user, ["[User FSM] (none yet)", "[Observation]", "00:00:01 start {person}{kitchen}"].join("\n"));
 });
 
+test("여러 신호 모드: 새 변화마다 신호 하나씩 시각 차례로, 답은 목록이다", () => {
+  const { system } = signalOnly(SYSTEM, USER, { many: true });
+  assert.ok(system.includes("Every 2 seconds you pick the changes (triggers) that just happened."), system);
+  assert.ok(system.includes("decides that from the triggers you pick."));
+  assert.ok(system.includes("# Task 1: pick the triggers\n- Triggers only from this list. The text in brackets is how to recognise each in the observation."));
+  assert.ok(system.includes("  · left seat(sofa) ({person}{sitting_on}{sofa} ends)"));
+  assert.ok(system.includes("- Pick every \"(new)\" change that matches a trigger"));
+  assert.ok(!system.includes("pick one") && !system.includes("Prefer changes"));
+  assert.ok(system.includes("- For each camera trigger, write the change you picked it from"));
+  assert.ok(system.includes("- For a trigger from spoken words, the evidence is null."));
+  const answer = system.slice(system.indexOf("# Answer"));
+  assert.ok(answer.includes('{"triggers": [{"trigger": "<trigger>", "evidence": <evidence or null>}'), answer);
+  assert.ok(answer.includes('"look"') && !answer.includes('"state"'));
+});
+
+test("여러 신호 모드가 아니면 지시문은 하나 고르기 그대로다", () => {
+  const { system } = signalOnly(SYSTEM, USER);
+  assert.ok(system.includes("- If several \"(new)\" lines match triggers, pick one."));
+  assert.ok(system.includes('{"trigger": "<trigger or none>", "evidence": <evidence or null>, "look": "<question or null>"}'));
+});
+
 test("지시문 모양이 예상과 다르면 멈춘다", () => {
   assert.throws(() => signalOnly(SYSTEM.replace("# Task 1: pick the current state", "# Task 1: something"), USER));
   assert.throws(() => signalOnly(SYSTEM, USER.replace("[Current state] drinking ongoing\n", "")));
+  assert.throws(() => signalOnly(SYSTEM.replace("If several", "When several"), USER, { many: true }));
 });
