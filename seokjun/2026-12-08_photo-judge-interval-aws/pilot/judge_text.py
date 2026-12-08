@@ -228,8 +228,8 @@ def question(video, states, T, text):
     return {"video": video, "t": T, "fsm": FSM[video], "current": current_of(states, T), "text": text}
 
 
-def sheet(video, keywords, every=EVERY):
-    kw = json.load(open(KW / "keywords-3d" / f"{video}.json", encoding="utf-8"))
+def sheet(video, keywords, every=EVERY, kw_dir=KW):
+    kw = json.load(open(Path(kw_dir) / "keywords-3d" / f"{video}.json", encoding="utf-8"))
     end = video_end(kw)
     spans, renames = all_spans(video, keywords, kw, end)
     states = json.load(open(ANSWERS / "states.json", encoding="utf-8"))[video]
@@ -261,16 +261,26 @@ def live_sheet(video, keywords, times, kw, done=None):
     return out
 
 
+def known_sheet(video, kw_dir, every):
+    """간격 실험 GPU 판단 글(12-09): every초마다, 그때까지 로봇이 알게 된(known) 우리 키워드 줄만 — 줄 시각에 미리 보이지 않게."""
+    kw = json.load(open(Path(kw_dir) / "keywords-3d" / f"{video}.json", encoding="utf-8"))
+    return live_sheet(video, "ours", np.round(np.arange(every, video_end(kw), every), 1).tolist(), kw)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--keywords", choices=["ours", "answer"], required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--every", type=float, default=EVERY, help="판단 간격(초). 속도 시험은 0.1(12-08)")
+    ap.add_argument("--kw", default=str(KW), help="우리 키워드 폴더(keywords-3d가 든 곳). 간격 실험은 사진 간격마다 다름(12-09)")
+    ap.add_argument("--known", action="store_true", help="줄을 로봇이 알게 된 시각부터 보이게(우리 키워드만, 간격 실험 GPU 판단 글)")
     a = ap.parse_args()
+    if a.known and a.keywords != "ours":
+        raise SystemExit("--known은 우리 키워드만")
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     with open(a.out, "w", encoding="utf-8") as f:
         for v in VIDEOS:
-            for q in sheet(v, a.keywords, a.every):
+            for q in (known_sheet(v, a.kw, a.every) if a.known else sheet(v, a.keywords, a.every, a.kw)):
                 f.write(json.dumps(q, ensure_ascii=False) + "\n")
 
 
