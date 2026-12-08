@@ -3,10 +3,10 @@
     python accuracy.py sheets <조건 폴더>
         처리한 사진 결과(raw/<영상>.jsonl)로 키워드를 다시 만들어 채점하고(acc/keywords.json), 판정 AI를 부른 시각마다
         그때 알던 키워드로 판단 글을 만든다(acc/sheet-ours.jsonl, 같은 시각 정답 키워드 글 acc/sheet-answer.jsonl).
-    OPENROUTER_API_KEY=… npx tsx judge_run.ts <앱 사본> <조건 폴더>/acc/sheet-ours.jsonl <조건 폴더>/acc/answers-ours.jsonl --answer lines --max-tokens 600
-        (answer도 같게) — 판정 AI 답은 같은 지시문으로 다시 받는다. 속도 시험의 판단 글은 시간을 재려고 미리 만든 글이라서.
+    OPENROUTER_API_KEY=… npx tsx judge_run.ts <앱 사본> <조건 폴더>/acc/sheet-ours.jsonl <조건 폴더>/acc/answers-ours-1.jsonl --answer lines --max-tokens 600
+        (answer도 같게, 번호 1~3으로 3번) — 판정 AI 답은 같은 지시문으로 다시 받는다. 속도 시험의 판단 글은 시간을 재려고 미리 만든 글이라서.
     python accuracy.py score <조건 폴더>
-        acc/answers-*.jsonl의 신호를 채점하고 정답 신호마다 로봇이 알게 된 늦음(그 신호를 처음 낸 판단이 끝난 시각 − 정답 시각)을 acc/judge.json에.
+        acc/answers-*.jsonl 하나하나(예: ours-1)의 신호를 채점하고 정답 신호마다 로봇이 알게 된 늦음(그 신호를 처음 낸 판단이 끝난 시각 − 정답 시각)을 acc/judge.json에.
 
 그때 알던 키워드 = 키워드 줄을 알게 된 사진(keywords.py known)의 처리가 끝난 시각(photos.jsonl end) ≤ 판정 AI를 부른 시각(judges.jsonl start).
 """
@@ -88,8 +88,9 @@ def score(cond):
     sig = json.loads(js.SIGNALS.read_text(encoding="utf-8"))
     skip = sig.get("skip", {})
     res = {}
-    for name in ("answer", "ours"):
-        rows = jsonl(acc / f"answers-{name}.jsonl")
+    for f in sorted(acc.glob("answers-*.jsonl")):   # answers-ours-1.jsonl → «ours-1»(다시 묻기 3번, 12-08)
+        name = f.stem[len("answers-"):]
+        rows = jsonl(f)
         if not rows:
             continue
         gold = {v: g for v, g in sig.items() if v not in ("note", "skip") and any(r["video"] == v for r in rows)}
