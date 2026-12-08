@@ -198,6 +198,11 @@ def look_score(rows, spots, window=LOOK_WINDOW, skip=None):
     return {"spots_hit": hit, "spots": len(spots), "asks": len(asked), "false_asks": len(false), "헛물음": false}
 
 
+def state_scored(rows):
+    """상태를 채점하나: 신호만 답한 실행(answer signal, 12-08 정오 설계)은 상태 답이 없어 채점하지 않는다."""
+    return not all(r.get("answer") == "signal" for r in rows)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("files", nargs="+")
@@ -217,17 +222,19 @@ def main():
 
     js, ha = [], []
     for f in a.files:
-        s, j = summary(f, states)
-        js.append(j)
-        print(json.dumps(s, ensure_ascii=False))
+        if state_scored(load(f)):
+            s, j = summary(f, states)
+            js.append(j)
+            print(json.dumps(s, ensure_ascii=False))
         rows, gold, (app, h) = signal_hits(f)
         ha.append(h)
         print(json.dumps({"신호(앱이 낸 것)": app, "신호(판정 AI가 고른 것만)": signal_summary(rows, gold, True, skip)[0],
                           "볼 것": look_score(rows, [x for x in spots_all if x["video"] in gold], skip=skip)}, ensure_ascii=False))
     if a.vs:
-        jb = [summary(f, states)[1] for f in a.vs]
-        d, ci = diff_ci(js, jb)
-        print(json.dumps({"상태 차이(앞 − 뒤)": d, "95% 범위": ci}, ensure_ascii=False))
+        if js and all(state_scored(load(f)) for f in a.vs):
+            jb = [summary(f, states)[1] for f in a.vs]
+            d, ci = diff_ci(js, jb)
+            print(json.dumps({"상태 차이(앞 − 뒤)": d, "95% 범위": ci}, ensure_ascii=False))
         hb = [signal_hits(f)[2][1] for f in a.vs]
         d, ci = signal_diff_ci(ha, hb, signal_hits(a.files[0])[1])
         print(json.dumps({"신호 맞음 비율 차이(앞 − 뒤)": d, "95% 범위": ci}, ensure_ascii=False))
