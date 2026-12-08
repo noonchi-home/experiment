@@ -21,7 +21,7 @@ from common import RUNTIME
 HERE = Path(__file__).resolve().parent
 ANSWERS = HERE.parent / "answers"
 FINAL = RUNTIME / "pilot-out" / "final-r3"
-KW_DIR = {"kw-s3": RUNTIME / "pilot-out" / "s3-r3"}   # 처음 보는 긴 영상(12-07), 얼린 3회차 코드로 만든 키워드
+KW_DIR = {"kw-s3": RUNTIME / "pilot-out" / "s3-r4"}   # 긴 영상(12-07). 12-08 시선 모름 고친 키워드(전 s3-r3 = 얼린 3회차)
 VIDEOS = ["kw-water2", "kw-tv", "kw-reenter", "kw-s3"]
 FSM = {"kw-reenter": "fsm1", "kw-tv": "fsm2", "kw-water2": "fsm3", "kw-s3": "fsm3"}   # answer-days.md 날 차례(2·3·4일), kw-s3는 마시기·TV가 다 있는 fsm3
 WINDOW = 10.0   # 앱 KeywordGraph windowMs 기본값
@@ -76,6 +76,11 @@ def our_spans(kw, end):
         elif e["atom"] in open_:
             out.append((e["atom"], open_.pop(e["atom"]), e["t"]))
     return out + [(a, t, end) for a, t in open_.items()]
+
+
+def our_renames(kw):
+    """우리 키워드의 이름 바꿈 [(시각, {옛}{renamed_to}{새})] — 판정 AI에 알린다(12-07 결정 (12-08))."""
+    return [(e["t"], e["atom"]) for e in kw["events"] if e["kind"] == "rename"]
 
 
 def answer_spans(ans):
@@ -141,9 +146,11 @@ def tv_spans(switches, end):
     return out + [(atom(TV, "turned_on" if on else "turned_off", "living_room"), t0, end)]
 
 
-def render(spans, T, end, window=WINDOW):
-    """T초 판단 글. 바뀐 줄(창 안, 시각 차례; 같은 시각이면 생김 먼저) 다음 지금 이어지는 줄(시작 차례)."""
-    ev = [(s, 0, f"start {a}") for a, s, e in spans if T - window <= s <= T] + \
+def render(spans, T, end, window=WINDOW, renames=()):
+    """T초 판단 글. 바뀐 줄(창 안, 시각 차례; 같은 시각이면 이름 바꿈 → 생김 → 끝남) 다음 지금 이어지는 줄(시작 차례).
+    이름 바꿈 줄 «HH:MM:SS rename …»은 앱 신호 코드(EVENT_LINE은 start·end만)가 읽지 않고 판정 AI만 본다."""
+    ev = [(t, -1, f"rename {a}") for t, a in renames if T - window <= t <= T] + \
+         [(s, 0, f"start {a}") for a, s, e in spans if T - window <= s <= T] + \
          [(e, 1, f"end {a}") for a, s, e in spans if e < end and T - window <= e <= T]
     lines = [f"{clock(t)} {x}" for t, _, x in sorted(ev, key=lambda x: (x[0], x[1]))]
     now = sorted([(s, a) for a, s, e in spans if s <= T < e])
@@ -192,12 +199,13 @@ def sheet(video, keywords):
     end = round(kw["photos"] * STEP, 1)
     ans = json.load(open(ANSWERS / f"{video}.json", encoding="utf-8"))
     spans = our_spans(kw, end) if keywords == "ours" else answer_spans(ans)
+    renames = our_renames(kw) if keywords == "ours" else []
     rooms = json.load(open(ANSWERS / "rooms.json", encoding="utf-8"))[video]
     places = place_spans(spans, room_samples(rooms, end), furniture_rooms(), end)
     spans = [(to_app(a), s, e) for a, s, e in hand_put(spans)] + places
     spans += tv_spans([e["t"] for e in ans.get("events", []) if e["what"].startswith("TV")], end)
     states = json.load(open(ANSWERS / "states.json", encoding="utf-8"))[video]
-    return [{"video": video, "t": T, "fsm": FSM[video], "current": current_of(states, T), "text": render(spans, T, end)}
+    return [{"video": video, "t": T, "fsm": FSM[video], "current": current_of(states, T), "text": render(spans, T, end, renames=renames)}
             for T in np.round(np.arange(EVERY, end, EVERY), 1).tolist()]
 
 
