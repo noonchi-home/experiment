@@ -61,3 +61,12 @@ class DepthPointTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DepthAtPixelTest(unittest.TestCase):
+    def test_pixel_depth_in_photo_coords(self):
+        dp = Depth(fake_folder(2.0), 200, 100)
+        self.assertAlmostEqual(dp.at_pixel(0.0, 100, 20), 2.0, places=2)
+        self.assertAlmostEqual(dp.at_pixel(0.1, 150, 80), 5.0, places=2)   # 오른쪽 아래 먼 벽
+        self.assertIsNone(dp.at_pixel(0.0, 5, 20))                          # 깊이 없음
+        self.assertIsNone(dp.at_pixel(0.5, 100, 20))                        # 그 시각 장 없음
