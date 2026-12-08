@@ -8,6 +8,8 @@ from pathlib import Path
 
 import numpy as np
 
+from stalls import stalls
+
 
 def q(xs, p):
     xs = [x for x in xs if x is not None]
@@ -32,6 +34,7 @@ def summary(photos, judges, gpu, dur):
         ok = [r for r in judges if not r["error"]]
         s["판단 수"] = len(judges)
         s["판단 실패"] = len(judges) - len(ok)
+        s["판정 AI 멈춤"] = len(stalls(judges))   # 답 길이로 볼 때보다 5초 넘게 더 걸린 판단(12-09, 다시 돌리는 기준)
         s["판단 중간(초)"] = q([r["ms"] / 1000 for r in ok], 50)
         s["판단 95%(초)"] = q([r["ms"] / 1000 for r in ok], 95)
         s["판단 최대(초)"] = q([r["ms"] / 1000 for r in ok], 100)

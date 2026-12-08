@@ -9,6 +9,7 @@
 4. 여유: 사진 AI·판정 AI 바쁜 시간(영상 시간 중 일한 비율) 합이 가장 적은 조건.
 5. 그래도 여럿이면 늦음 가운데 값이 짧은 조건.
 흔들림 = 반복 확인 두 쌍(같은 조건을 두 번 돌림)에서 생긴 맞힘·가짜 차이 중 큰 값.
+판정 AI가 멈춰 한 번 더 돌린 조건(redo-<조건>)은 다시 돈 것을 쓴다(12-09 결정, stalls.py). 처음 것도 표에 남긴다.
 """
 import json
 import sys
@@ -17,6 +18,7 @@ from pathlib import Path
 import numpy as np
 
 from speed_report import load
+from stalls import stalls
 
 PAIRS = [("p0.1-continuous", "again-p0.1-continuous"), ("p0.2-fixed2", "again-p0.2-fixed2")]
 
@@ -36,8 +38,17 @@ def acc_numbers(d):
 def row(d):
     s = load(d)
     hit, fake, late = acc_numbers(d)
-    return {"조건": Path(d).name, "판단 실패": s.get("판단 실패", 0), "맞힘": hit, "가짜": fake,
+    j = Path(d) / "judges.jsonl"
+    stall = len(stalls([json.loads(l) for l in j.read_text(encoding="utf-8").splitlines() if l])) if j.exists() else 0
+    return {"조건": Path(d).name, "판단 실패": s.get("판단 실패", 0), "멈춤": stall, "맞힘": hit, "가짜": fake,
             "바쁜 시간 합(%)": round(s.get("사진 AI 바쁜 시간(%)", 0) + s.get("판정 AI 바쁜 시간(%)", 0), 1), "늦음": late}
+
+
+def effective(rows):
+    """다시 돌린 조건은 다시 돈 것으로 바꾼다(이름은 원래 조건, «다시 돌림» 표시). redo- 줄 자체는 뺀다."""
+    redo = {r["조건"][len("redo-"):]: r for r in rows if r["조건"].startswith("redo-")}
+    return [{**redo[r["조건"]], "조건": r["조건"], "다시 돌림": True} if r["조건"] in redo else r
+            for r in rows if not r["조건"].startswith("redo-")]
 
 
 def noise(rows):
@@ -73,13 +84,14 @@ def main():
     root = Path(sys.argv[1])
     dirs = [d for d in sorted(root.iterdir()) if (d / "acc" / "judge.json").exists()]
     rows = [row(d) for d in dirs]
-    m_hit, m_fake = noise(rows)
-    main_rows = [r for r in rows if r["조건"].startswith("p")]
+    eff = effective(rows)
+    m_hit, m_fake = noise(eff)
+    main_rows = [r for r in eff if r["조건"].startswith("p")]
     steps, chosen = pick(main_rows, m_hit, m_fake)
-    print("| 조건 | 판단 실패 | 맞힘 | 가짜 | 바쁜 시간 합(%) | 늦음 가운데(초) |")
-    print("|---|---|---|---|---|---|")
+    print("| 조건 | 판단 실패 | 판정 AI 멈춤 | 맞힘 | 가짜 | 바쁜 시간 합(%) | 늦음 가운데(초) |")
+    print("|---|---|---|---|---|---|---|")
     for r in rows:
-        print(f"| {r['조건']} | {r['판단 실패']} | {r['맞힘']:g} | {r['가짜']:g} | {r['바쁜 시간 합(%)']} | {r['늦음']} |")
+        print(f"| {r['조건']} | {r['판단 실패']} | {r['멈춤']} | {r['맞힘']:g} | {r['가짜']:g} | {r['바쁜 시간 합(%)']} | {r['늦음']} |")
     print(f"\n흔들림: 맞힘 {m_hit:g}, 가짜 {m_fake:g}")
     for name, left in steps:
         print(f"- {name}: {', '.join(left)}")
