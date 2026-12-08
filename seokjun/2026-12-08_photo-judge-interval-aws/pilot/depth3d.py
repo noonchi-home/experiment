@@ -54,6 +54,14 @@ class Depth:
             return None
         return self.C[i] + self.A[i] @ (self.Ki[i] @ np.array([x, y, 1.0]) * depth)
 
+    def at_pixel(self, t, u, v):
+        """사진 점 (u, v)의 깊이(m). 그 시각 장이 없거나 깊이가 없으면 None."""
+        i = self.index(t)
+        ix, iy = int(round(u * self.sx)), int(round(v * self.sy))
+        if i is None or not (0 <= ix < self.depth.shape[2] and 0 <= iy < self.depth.shape[1]) or not self.depth[i, iy, ix] > 0:
+            return None
+        return float(self.depth[i, iy, ix])
+
     def patch(self, t, pts):
         """여러 사진 점(예: 손 21점)의 가운데 자리. 깊이는 점마다 깊이의 가운데 값(점 몇 개가 뒤 벽에 걸려도 버팀)."""
         i = self.index(t)
