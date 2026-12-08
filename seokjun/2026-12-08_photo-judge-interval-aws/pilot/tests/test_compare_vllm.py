@@ -15,6 +15,11 @@ class Replay(unittest.TestCase):
         self.assertEqual(users[3], "h\n(none)")
 
 
+    def test_judgment_before_any_photo_gets_empty_text(self):
+        users = [u for _, u in replay(P, [{"obs_t": None, "error": None}, {"obs_t": 0.1, "error": None}])]
+        self.assertEqual(users, ["h" + chr(10) + "(none)", "h" + chr(10) + "(new) 00:00:00 start {a}"])
+
+
 class Picks(unittest.TestCase):
     def test_reads_triggers_and_lines(self):
         raw = '{"triggers": [{"trigger": "b", "line": "y"}, {"trigger": "a", "line": "x"}], "look": null}'

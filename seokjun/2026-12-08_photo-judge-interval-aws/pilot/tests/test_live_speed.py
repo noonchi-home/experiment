@@ -1,7 +1,7 @@
 import time
 import unittest
 
-from live_speed import judge_loop, marked, obs_at, photo_loop
+from live_speed import judge_loop, marked, obs_at, photo_loop, text_at
 
 
 def clock_from_now():
@@ -52,3 +52,20 @@ class JudgeLoop(unittest.TestCase):
         self.assertEqual(obs_at(self.P["obs"], 0.05)[0], 0.1)
         self.assertEqual(obs_at(self.P["obs"], 1.25)[0], 1.2)
         self.assertEqual(marked("00:00:01 start a\n[ongoing] b", {"00:00:00 start z"}), "(new) 00:00:01 start a\n[ongoing] b")
+
+    def test_judge_sees_only_photos_already_processed(self):   # 12-09: 사진 처리가 끝난 시각까지만 안다
+        clock = clock_from_now()
+        know = lambda: None if clock() < 0.5 else 1.0          # 0.5초까지 처리한 사진 없음, 그 뒤 영상 1.0초 사진까지
+        out = []
+        judge_loop("v", self.P, "change", lambda s, u: ("{}", {}), clock, 1.5, out, know)
+        self.assertEqual(len(out), 1)                          # 아는 줄이 생긴 한 번만
+        self.assertEqual(out[0]["obs_t"], 1.0)
+        self.assertGreaterEqual(out[0]["start"], 0.49)
+        sent, out = [], []
+        judge_loop("v", self.P, "fixed2", lambda s, u: (sent.append(u), ("{}", {}))[1], clock_from_now(), 2.5, out, lambda: None)
+        self.assertEqual((sent, out[0]["obs_t"]), (["h" + chr(10) + "(none)"], None))   # 처리한 사진이 없으면 빈 글
+
+    def test_text_at_is_empty_before_first_text(self):
+        self.assertEqual(text_at(self.P["obs"], None), (None, ""))
+        self.assertEqual(text_at(self.P["obs"], 0.05), (None, ""))
+        self.assertEqual(text_at(self.P["obs"], 1.25)[0], 1.2)
