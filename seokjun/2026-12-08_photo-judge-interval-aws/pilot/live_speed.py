@@ -27,8 +27,9 @@ WATCHED = re.compile(r"^\d{2}:\d{2}:\d{2} ")
 
 
 def frames_of(path):
+    """STEP초마다 (t초, 영상 속 장 번호, 사진) — run_models.py와 같은 사진 고르기(common.sample_frames_n)."""
     from common import sample_frames_n
-    return [f for _, _, f in sample_frames_n(path, STEP)]
+    return list(sample_frames_n(path, STEP))
 
 
 def obs_at(obs, T):
@@ -69,36 +70,16 @@ class Photo:
     def sync(self):
         self.torch.cuda.synchronize()
 
-    def __call__(self, frame):
-        import cv2
-        from PIL import Image
-        from common import KPT_THR
-        from run_models import YOLO_CONF, head_box
-        h, w = frame.shape[:2]
-        self.sync(); t0 = time.perf_counter()
-        r = self.yolo.track(frame, persist=True, tracker="tracktrack.yaml", classes=self.ids, conf=YOLO_CONF, verbose=False, device=self.device)[0]
-        self.sync(); t1 = time.perf_counter()
-        person = None
-        if r.boxes is not None and len(r.boxes):
-            for i in range(len(r.boxes)):
-                if self.yolo.names[int(r.boxes.cls[i])] == "person" and (person is None or float(r.boxes.conf[i]) > person[1]):
-                    person = (r.boxes.xyxy[i].tolist(), float(r.boxes.conf[i]))
-        ms = {"yolo": (t1 - t0) * 1000, "rtmw": None, "gaze": None}
-        if person:
-            kp, sc = self.rtmw(frame, bboxes=[person[0]])
-            self.sync(); t2 = time.perf_counter()
-            kpts = [[float(x), float(y), float(s)] for (x, y), s in zip(kp[0], sc[0])]
-            hb, _ = head_box(kpts, w, h)
-            if hb:
-                img = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
-                with self.torch.no_grad():
-                    self.gaze({"images": self.gaze_tf(img).unsqueeze(0).to(self.device), "bboxes": [[hb]]})
-            self.sync(); t3 = time.perf_counter()
-            ms["rtmw"], ms["gaze"] = (t2 - t1) * 1000, (t3 - t2) * 1000
-        return ms
+    def __call__(self, frame, t, num):
+        """사진 한 장: run_models.photo_row(추적·RTMW·Gaze-LLE·약한 결과, 12-08부터 약한 결과 포함) → (걸린 ms, raw 한 줄)."""
+        from run_models import photo_row
+        row, ms, _ = photo_row(frame, t, num, self.yolo, self.ids, self.rtmw, self.gaze, self.gaze_tf, self.device, "tracktrack.yaml", True,
+                               sync=self.sync, no_grad=self.torch.no_grad)
+        return ms, row
 
 
-def photo_loop(video, frames, every, model, clock, dur, out):
+def photo_loop(video, frames, every, model, clock, dur, out, raws=None):
+    """raws: 처리한 사진의 raw 줄(run_models와 같은 모양, t = 그 사진의 영상 시각)을 모은다 — 간격별 키워드를 다시 만든다(12-08)."""
     k = 0
     while True:
         due = k * every
@@ -108,7 +89,10 @@ def photo_loop(video, frames, every, model, clock, dur, out):
         if now < due:
             time.sleep(due - now)
         start = clock()
-        ms = model(frames[min(int(round(due / STEP)), len(frames) - 1)])
+        t, num, frame = frames[min(int(round(due / STEP)), len(frames) - 1)]
+        ms, row = model(frame, t, num)
+        if raws is not None:
+            raws.append(row)
         end = clock()
         nk = max(k + 1, int(math.floor(end / every + 1e-9)))   # 끝났을 때 이미 온 가장 새 사진
         out.append({"video": video, "due": round(due, 3), "start": round(start, 4), "end": round(end, 4), "lag": round(start - due, 4),
@@ -203,14 +187,15 @@ def main():
             dur = len(frames) * STEP
             if model:
                 model.new_video()
-                for f in frames[:20 if i == 0 else 3]:   # 예열(시간 안 셈), 추적은 영상마다 새로
-                    model(f)
+                for t, num, f in frames[:20 if i == 0 else 3]:   # 예열(시간 안 셈), 추적은 영상마다 새로
+                    model(f, t, num)
                 model.new_video()
+            raws = []
             t0 = time.perf_counter()
             clock = lambda: time.perf_counter() - t0
             th = []
             if model:
-                th.append(threading.Thread(target=photo_loop, args=(v, frames, a.photo_every, model, clock, dur, photos)))
+                th.append(threading.Thread(target=photo_loop, args=(v, frames, a.photo_every, model, clock, dur, photos, raws)))
             if a.judge != "off":
                 th.append(threading.Thread(target=judge_loop, args=(v, prompts[v], a.judge, ask_fn, clock, dur, judges)))
             wall0 = time.time()
@@ -219,6 +204,11 @@ def main():
             for x in th:
                 x.join()
             info["videos"][v] = {"dur": round(dur, 1), "wall_start": wall0, "wall": round(time.time() - wall0, 2)}
+            if raws:   # 처리한 사진 결과(run_models raw와 같은 모양) — 간격별 키워드·정확도(accuracy.py)
+                (out / "raw").mkdir(exist_ok=True)
+                with open(out / "raw" / f"{v}.jsonl", "w", encoding="utf-8") as f:
+                    for r in raws:
+                        f.write(json.dumps(r, ensure_ascii=False) + "\n")
             print(v, info["videos"][v], "사진", sum(r["video"] == v for r in photos), "판단", sum(r["video"] == v for r in judges), flush=True)
             del frames
     finally:
