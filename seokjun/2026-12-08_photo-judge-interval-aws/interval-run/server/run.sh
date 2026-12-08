@@ -8,7 +8,7 @@ W=/srv/pilot/interval
 OUT=$W/out-$MODE
 log(){ echo "[$(date +%T)] $*"; }
 cd /srv/pilot/models && . /srv/pilot/venv/bin/activate && export HOME=/root PYTHONPATH=$W/code
-mkdir -p $OUT
+rm -rf $OUT && mkdir -p $OUT   # 같은 서버에서 전에 돌린 결과가 섞이지 않게
 
 run(){   # run <이름> <사진 간격(0 = 사진 안 봄)> <판정 방식> [--only 영상]
   name=$1 every=$2 judge=$3; shift 3
