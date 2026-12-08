@@ -32,6 +32,14 @@ class DebounceTest(unittest.TestCase):
     def test_end_at_first_missing(self):
         self.assertEqual(feed([1] * 5 + [0] * 5), [(0.0, "start", A), (0.5, "end", A)])
 
+    def test_lines_other_than_looking_wait_longer_to_end(self):
+        # 12-08: 바라봄 말고 다른 줄은 1.0초(10장) 안 나와야 끝 — 컵을 나르는 중 YOLO가 0.5~1초 놓친 끊김(kw-reenter 78초)
+        look = "{person}{looking_at}{tv}"
+        d, ev = Debounce(5, 5, 10), []
+        for i, on in enumerate([1] * 5 + [0] * 6 + [1] * 5):
+            ev += d.step(round(i / 10, 3), {A, look} if on else set())
+        self.assertEqual(ev, [(0.0, "start", A), (0.0, "start", look), (0.5, "end", look), (1.1, "start", look)])
+
     def test_start_time_from_state_that_already_waited(self):
         """잡음은 물건 기억이 이미 5장을 기다려 정하므로 잡고 있음 줄의 시작은 손가락이 처음 닿은 장(원칙 7)."""
         d, ev = Debounce(5, 5), []
