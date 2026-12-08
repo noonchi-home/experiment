@@ -80,6 +80,22 @@ test("여러 신호 모드가 아니면 지시문은 하나 고르기 그대로�
   assert.ok(system.includes('{"trigger": "<trigger or none>", "evidence": <evidence or null>, "look": "<question or null>"}'));
 });
 
+test("근거 줄 모드: 근거 절이 «(new)» 줄 베끼기로 바뀌고 답 칸은 line이다", () => {
+  const { system } = signalOnly(SYSTEM, USER, { many: true, line: true });
+  assert.ok(system.includes("# Task 2: write the evidence\n- For each trigger, copy the \"(new)\" line you picked it from into \"line\", exactly as it is written."), system);
+  assert.ok(system.includes("- For a trigger from spoken words, copy the \"(new)\" line with the words the person said. With no such line, do not pick a trigger from spoken words."));
+  assert.ok(!system.includes("with the words exactly as in that line") && !system.includes("the evidence is null"));
+  assert.ok(system.includes("- Pick every \"(new)\" change that matches a trigger"));
+  assert.ok(system.includes("\n\n# Looking at the photo"), "근거 절 뒤 절은 그대로 이어진다");
+  const answer = system.slice(system.indexOf("# Answer"));
+  assert.ok(answer.includes('{"triggers": [{"trigger": "<trigger>", "line": "<the (new) line, copied>"}], "look": "<question or null>"}'), answer);
+  assert.ok(!answer.includes('"evidence"'));
+});
+
+test("근거 줄 모드는 여러 신호 모드와 함께만 쓴다", () => {
+  assert.throws(() => signalOnly(SYSTEM, USER, { line: true }));
+});
+
 test("지시문 모양이 예상과 다르면 멈춘다", () => {
   assert.throws(() => signalOnly(SYSTEM.replace("# Task 1: pick the current state", "# Task 1: something"), USER));
   assert.throws(() => signalOnly(SYSTEM, USER.replace("[Current state] drinking ongoing\n", "")));
