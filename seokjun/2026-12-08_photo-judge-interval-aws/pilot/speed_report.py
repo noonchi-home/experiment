@@ -1,0 +1,74 @@
+"""속도·간격 시험(live_speed.py) 결과 → 조건마다 한 줄 표(12-08).
+
+    python speed_report.py <결과 폴더(조건 폴더들이 든 곳)> <표.md>
+"""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+
+def q(xs, p):
+    xs = [x for x in xs if x is not None]
+    return round(float(np.percentile(xs, p)), 1) if xs else None
+
+
+def summary(photos, judges, gpu, dur):
+    """조건 하나의 요약. dur = 영상 길이 합(초)."""
+    s = {}
+    if photos:
+        s["사진 수"] = len(photos)
+        s["사진 1장 중간(ms)"] = q([r["total_ms"] for r in photos], 50)
+        s["사진 1장 95%(ms)"] = q([r["total_ms"] for r in photos], 95)
+        for m in ("yolo", "rtmw", "gaze"):
+            s[f"{m} 중간(ms)"] = q([r[f"{m}_ms"] for r in photos], 50)
+        due = len(photos) + sum(r["dropped_after"] for r in photos)
+        s["버린 사진(%)"] = round(100 * sum(r["dropped_after"] for r in photos) / due, 1)
+        s["사진 늦음 중간(ms)"] = q([r["lag"] * 1000 for r in photos], 50)
+        s["초당 사진"] = round(len(photos) / dur, 2)
+    if judges:
+        ok = [r for r in judges if not r["error"]]
+        s["판단 수"] = len(judges)
+        s["판단 실패"] = len(judges) - len(ok)
+        s["판단 중간(초)"] = q([r["ms"] / 1000 for r in ok], 50)
+        s["판단 95%(초)"] = q([r["ms"] / 1000 for r in ok], 95)
+        s["판단 최대(초)"] = q([r["ms"] / 1000 for r in ok], 100)
+        s["차례 기다림 중간(초)"] = q([r["wait"] for r in judges], 50)
+        s["분당 판단"] = round(len(judges) / dur * 60, 1)
+        s["보낸 글 토큰 중간"] = q([r["prompt_tokens"] for r in ok], 50)
+    if gpu:
+        s["GPU 메모리 최대(MiB)"] = max(m for m, _ in gpu)
+        s["GPU 사용률 평균(%)"] = round(float(np.mean([u for _, u in gpu])), 1)
+    return s
+
+
+def read_gpu(path):
+    out = []
+    for line in Path(path).read_text().splitlines():
+        p = [x.strip() for x in line.split(",")]
+        if len(p) == 3 and p[1].isdigit():
+            out.append((int(p[1]), int(p[2])))
+    return out
+
+
+def load(folder):
+    f = Path(folder)
+    rd = lambda n: [json.loads(l) for l in open(f / n, encoding="utf-8")] if (f / n).exists() else []
+    info = json.load(open(f / "info.json", encoding="utf-8"))
+    dur = sum(v["dur"] for v in info["videos"].values())
+    return summary(rd("photos.jsonl"), rd("judges.jsonl"), read_gpu(f / "gpu.csv") if (f / "gpu.csv").exists() else [], dur)
+
+
+def main():
+    root, out = Path(sys.argv[1]), Path(sys.argv[2])
+    rows = [(d.name, load(d)) for d in sorted(root.iterdir()) if (d / "info.json").exists()]
+    cols = list(dict.fromkeys(k for _, s in rows for k in s))
+    lines = ["| 조건 | " + " | ".join(cols) + " |", "|" + "---|" * (len(cols) + 1)]
+    lines += ["| " + n + " | " + " | ".join("" if s.get(c) is None else str(s[c]) for c in cols) + " |" for n, s in rows]
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("\n".join(lines))
+
+
+if __name__ == "__main__":
+    main()
