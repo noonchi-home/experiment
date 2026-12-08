@@ -110,9 +110,11 @@ class Gone:
         return self.kind
 
 
-WALK_MPS = 0.7  # 서 있는 사람의 몸통이 이보다 빠르면(m/s) 걷는 중: 바라봄을 안 친다(12-08). 네 영상 정답 구간의 0.5초 빠르기
-                 # 중간값이 앉아서·서서 볼 때 0.02~0.48, 걸어 다닐 때 0.43~0.98, kw-s3 걸어 나가며 TV 쪽을 향한 101~105초 0.97
-WALK_WIN = 0.5   # 빠르기를 재는 시간(초): 지금 자리와 이만큼 앞(그보다 앞인 가장 가까운 장)의 자리를 비교
+WALK_MPS = 0.6  # 서 있는 사람의 몸통이 이보다 빠르면(m/s) 걷는 중: 바라봄을 안 친다(12-08). 처음에는 0.5초 전 한 장과 비교해 0.7이었으나
+                 # 깊이가 사진마다 흔들려 서서 책 읽는 kw-reenter 53~55초가 0.45~0.71, 천천히 걷는 51.5~52.4초가 0.24~0.66으로 겹침 → 직선 기울기로 바꾸고
+                 # 문턱 0.5·0.6·0.7을 해 봄: 0.5는 서서 읽기 시작을 1.1초 늦춤, 0.7은 kw-reenter 헛줄 하나 더 — 0.6(정답 바라봄 사진 596장의 95%가 0.46 아래)
+WALK_WIN = 1.0   # 빠르기를 재는 시간(초): 지난 이만큼의 몸통 자리에 직선을 맞춘 기울기
+WALK_SPAN = 0.7  # 지난 자리가 WALK_WIN × 이만큼 넘게 펼쳐져야 잼(0.1초 간격 8장, 0.5초 간격 3장, 1초 간격 2장)
 
 
 class Walk:
@@ -125,12 +127,11 @@ class Walk:
         """q: 몸통 집 안 자리 (x, y, 높이) 또는 None(사람이 없거나 깊이 모름). 걷는 중이면 True, 모르면 False."""
         if q is None:
             return False
-        self.hist = [(s, p) for s, p in self.hist if t - s <= 3 * WALK_WIN] + [(t, np.asarray(q[:2], float))]
-        back = [(s, p) for s, p in self.hist if t - s >= WALK_WIN - 1e-6]
-        if not back:
+        self.hist = [(s, p) for s, p in self.hist if t - s <= WALK_WIN + 1e-6] + [(t, np.asarray(q[:2], float))]
+        if len(self.hist) < 2 or t - self.hist[0][0] < WALK_SPAN * WALK_WIN - 1e-6:
             return False
-        s, p = back[-1]
-        return float(np.hypot(*(self.hist[-1][1] - p))) / (t - s) > WALK_MPS
+        ts, xy = np.array([s for s, _ in self.hist]), np.array([p for _, p in self.hist])
+        return float(np.hypot(np.polyfit(ts, xy[:, 0], 1)[0], np.polyfit(ts, xy[:, 1], 1)[0])) > WALK_MPS
 
 
 def person_keep(on, atoms, seen):
