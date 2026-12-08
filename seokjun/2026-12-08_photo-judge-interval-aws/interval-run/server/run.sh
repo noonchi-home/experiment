@@ -23,12 +23,28 @@ run(){   # run <이름> <사진 간격(0 = 사진 안 봄)> <판정 방식> [--o
   aws s3 cp $OUT/$name.log $B/out-$MODE/$name.log --only-show-errors
 }
 
+redo_all(){   # 판정 AI가 멈춘 조건을 한 번 더(12-09 결정, stalls.py). 이름 redo-<조건>, 또 멈춰도 그대로 쓰고 표에 적는다. 많아야 8개
+  local n=0 d name s every judge
+  for d in $OUT/*/; do
+    name=$(basename $d); case $name in redo-*|base-photo*) continue;; esac
+    s=$(python $W/code/stalls.py $d/judges.jsonl) || s=0
+    [ "$s" -gt 0 ] 2>/dev/null || continue
+    [ $n -ge 8 ] && { log "다시 돌릴 조건 8개 넘음 — 안 돌림: $name 멈춤 $s번"; continue; }
+    n=$((n+1)); c=${name#again-}
+    case $c in base-judge-*) every=0 judge=${c#base-judge-};; *) every=${c#p}; every=${every%%-*}; judge=${c#*-};; esac
+    log "$name 판정 AI 멈춤 $s번 → 한 번 더"
+    run redo-$name $every $judge "$@"
+  done
+  log "다시 돌린 조건 $n개"
+}
+
 if [ "$MODE" = dry ]; then
   for c in "0.1 continuous" "0.2 fixed2" "0.2 change" "0.5 fixed2.5" "1.0 change"; do
     set -- $c; run p$1-$2 $1 $2 --only kw-tv
   done
   run base-photo0.1 0.1 off --only kw-tv
   run base-judge-fixed2 0 fixed2 --only kw-tv
+  redo_all --only kw-tv
 elif [ "$MODE" = full ]; then
   run base-photo0.1 0.1 off
   run base-judge-continuous 0 continuous
@@ -36,6 +52,7 @@ elif [ "$MODE" = full ]; then
   for p in 0.1 0.2 0.5 1.0; do for j in continuous fixed2 fixed2.5 change; do run p$p-$j $p $j; done; done
   run again-p0.1-continuous 0.1 continuous
   run again-p0.2-fixed2 0.2 fixed2
+  redo_all
 else
   log "모름: $MODE"
 fi
