@@ -166,10 +166,24 @@ def gold_of(gold, skip):
     return [tuple(x) for x in gold if not skipped(x[0], x[1], skip)]
 
 
+def row_signals(row):
+    """판단 한 번이 낸 신호 [(시각, 이름, 판정 AI가 골랐나)]. 한 번에 여럿(12-08 «signals», 고른 쪽 by)이면 그 목록, 옛 줄은 신호 하나."""
+    if "signals" in row:
+        return [(x["at"], x["trigger"], x["by"] == "llm") for x in row["signals"]]
+    return [] if row["trigger"] == "none" else [(row["at"], row["trigger"], self_picked(row))]
+
+
 def signals_of(rows, video, only_self=False, skip=()):
     """신호 목록. skip(signals.json «skip»: 12-07 kw-s3 로봇 역할 손, 12-08 카메라가 돈 동안의 사람 신호)과 영상 첫 초 사라짐은 뺀다."""
-    return [(r["at"], r["trigger"]) for r in rows if r["video"] == video and r["trigger"] != "none" and (not only_self or self_picked(r))
-            and not skipped(r["at"], r["trigger"], skip)]
+    return [(t, n) for r in rows if r["video"] == video for t, n, own in row_signals(r) if (not only_self or own) and not skipped(t, n, skip)]
+
+
+FORMAT_REJECTS = ("LLM 실패", "답이 JSON")
+
+
+def format_failures(rows):
+    """답 형식 실패(목표 0번, target-scores.md): 답을 못 읽음·LLM 실패, 근거 칸 비움·꼴 틀림(«…꼴이 아니다»). 거절 하나마다 하나."""
+    return sum(x.startswith(FORMAT_REJECTS) or "꼴이 아니다" in x for r in rows for x in r["rejected"])
 
 
 def signal_summary(rows, gold, only_self=False, skip=None):
@@ -243,7 +257,8 @@ def main():
         rows, gold, (app, h) = signal_hits(f)
         ha.append(h)
         print(json.dumps({"신호(앱이 낸 것)": app, "신호(판정 AI가 고른 것만)": signal_summary(rows, gold, True, skip)[0],
-                          "볼 것": look_score(rows, [x for x in spots_all if x["video"] in gold], skip=skip)}, ensure_ascii=False))
+                          "형식 실패": format_failures(rows), "볼 것": look_score(rows, [x for x in spots_all if x["video"] in gold], skip=skip)},
+                         ensure_ascii=False))
     if a.vs:
         if js and all(state_scored(load(f)) for f in a.vs):
             jb = [summary(f, states)[1] for f in a.vs]

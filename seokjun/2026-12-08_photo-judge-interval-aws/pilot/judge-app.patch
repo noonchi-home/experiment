@@ -1,6 +1,6 @@
 diff -ru main-orig-src/brain/keyword/lists.ts main-src/src/brain/keyword/lists.ts
 --- main-orig-src/brain/keyword/lists.ts	2026-12-07 16:48:36.975697900 +0900
-+++ main-src/src/brain/keyword/lists.ts	2026-12-07 16:51:04.872884900 +0900
++++ main-src/src/brain/keyword/lists.ts	2026-12-08 19:42:02.439021400 +0900
 @@ -10,7 +10,8 @@
  
  /** 하는 일 10개: 트리거 「<활동> started」·「<활동> stopped」와 상태 「<활동> ongoing」·「<활동> done」의 앞부분. 사진 한 장 낱말로 알아챌 길이 없는 활동은 뺐다(12-02). */
@@ -32,7 +32,7 @@ diff -ru main-orig-src/brain/keyword/lists.ts main-src/src/brain/keyword/lists.t
  export const ACTIONS = Object.keys(ACTION_TASKS) as (keyof typeof ACTION_TASKS)[];
 diff -ru main-orig-src/brain/keyword/triggers.ts main-src/src/brain/keyword/triggers.ts
 --- main-orig-src/brain/keyword/triggers.ts	2026-12-07 16:48:37.003524100 +0900
-+++ main-src/src/brain/keyword/triggers.ts	2026-12-07 16:50:45.126483300 +0900
++++ main-src/src/brain/keyword/triggers.ts	2026-12-08 19:42:02.480500800 +0900
 @@ -4,7 +4,7 @@
  // 자리 Trigger(앉음·자리 떠남)는 대상 가구·가전 클래스마다 값이 하나다: 「sat down(chair)」, 「left seat(sofa)」(2026-12-03 사용자 결정). FSM 화살표도 이 값으로 건다.
  // 안전망(plans/2026-12-03-demo-expectations.md 2절): 판단 글의 새 start·end 줄이 정의와 딱 맞으면 코드가 그 Trigger를 낸다(cameraChanges, pick.ts).
@@ -91,8 +91,28 @@ diff -ru main-orig-src/brain/keyword/triggers.ts main-src/src/brain/keyword/trig
  /** 코드가 찾은 변화 하나: 맞는 정의, 근거, 그 변화를 적은 줄들. */
 diff -ru main-orig-src/brain/userfsm/pick.ts main-src/src/brain/userfsm/pick.ts
 --- main-orig-src/brain/userfsm/pick.ts	2026-12-07 16:48:37.466802800 +0900
-+++ main-src/src/brain/userfsm/pick.ts	2026-12-08 12:27:08.584453900 +0900
-@@ -60,11 +60,13 @@
++++ main-src/src/brain/userfsm/pick.ts	2026-12-08 19:45:45.242742900 +0900
+@@ -12,7 +12,7 @@
+ import type { FsmLlm } from "../llm/index.js";
+ import type { Generation, LlmMessage } from "../llm/index.js";
+ import { activityOf, type Lang, type UserFsm } from "./fsm.js";
+-import { IDLE, NOTHING, type CameraResult } from "./run.js";
++import { IDLE, NOTHING, type CameraResult, type Trigger } from "./run.js";
+ import { cameraChanges, evidenceProblem, sameChange, TRIGGER_DEFS, type CameraChange } from "../keyword/triggers.js";
+ 
+ /** FSM을 지시문에 넣을 글로: 상태마다 한 줄, 화살표는 「트리거 또는 … / 행동 → 갈 상태」. */
+@@ -24,7 +24,9 @@
+ /** 카메라 트리거 하나: 이름과 판단 글로 알아내는 기준. */
+ export interface CameraTrigger { name: string; rule: string }
+ export interface PickLists { states: readonly string[]; triggers: readonly CameraTrigger[] }
+-export interface Picked { result: CameraResult; raw: string | null; rejected: string[] }
++/** 판정 AI 시험(12-08): results = 이번 판단에 낸 Trigger 전부(시각 차례)와 고른 쪽(llm = 판정 AI, code = 안전망). result는 마지막 것에 상태를 더한 것이다.
++ *  앱 node.ts·replay.ts는 result 하나만 FSM에 넣는다 — 한 번에 여러 변화를 쓰려면 results를 차례로 넣어야 한다. */
++export interface Picked { result: CameraResult; results?: { result: Trigger; by: "llm" | "code" }[]; raw: string | null; rejected: string[] }
+ 
+ export const UNKNOWN_STATE = "unknown";
+ /** 카메라 Trigger 정의(온톨로지 변화). 고른 Trigger에 정의가 있으면 근거가 정의와 맞고 판단 글의 「(새로)」 줄에 그 변화가 있어야 받는다(형식 검사, 결정 4-8).
+@@ -60,11 +62,13 @@
      "  · Object line {object}{value}{room}: an object's or appliance's contents or on/off state and the room it is in, e.g. {cup_2}{has_contents}{kitchen}, {tv_living}{turned_on}{living}. {object}{room} when there is no such value.",
      "    Values: has_contents, empty, contents_unknown (the inside cannot be seen, so the contents are unknown; it does NOT mean empty), turned_on, turned_off.",
      "  · Relation line {subject}{relation}{target}. No line means no relation.",
@@ -108,7 +128,7 @@ diff -ru main-orig-src/brain/userfsm/pick.ts main-src/src/brain/userfsm/pick.ts
      "  · \"(new)\" in front of a line: a start/end line that arrived after your previous judgment. The robot's code adds it.",
      "  · \"HH:MM:SS 사람이 말함: 「…」\": words the person said (Korean).",
      "",
-@@ -84,7 +86,7 @@
+@@ -84,7 +88,7 @@
      "",
      "# Task 2: pick the trigger",
      `- One trigger from this list, or "${NOTHING}". The text in brackets is how to recognise it in the observation.`,
@@ -117,9 +137,14 @@ diff -ru main-orig-src/brain/userfsm/pick.ts main-src/src/brain/userfsm/pick.ts
      ...rules,
      "- Otherwise pick a trigger only from a change in a line marked \"(new)\". Do not pick from lines already judged (without \"(new)\"), so the same change is not counted twice.",
      `- If several "(new)" lines match triggers, pick one. Prefer changes that move the state: the person leaving or coming back, putting an object somewhere, an activity starting or stopping. When the person lets go of an object and the same moment shows where it went (holding ends and inside or placed_on starts), pick where it went. If nothing matches, "${NOTHING}".`,
-@@ -225,7 +227,9 @@
-     // LLM이 고른 것: 코드가 찾은 변화 하나, 또는 정의가 없는 말·가전 Trigger
-     let said: CameraChange | string | null = null;
+@@ -222,10 +226,12 @@
+     } catch (e) {
+       rejected.push(`LLM 실패: ${(e as Error).message}`);
+     }
+-    // LLM이 고른 것: 코드가 찾은 변화 하나, 또는 정의가 없는 말·가전 Trigger
+-    let said: CameraChange | string | null = null;
++    // LLM이 고른 것: 코드가 찾은 변화, 또는 정의가 없는 말·가전 Trigger
++    const said: (CameraChange | string)[] = [];
      if (answer) {
 -      if (Array.isArray(answer.state)) {
 +      // 판정 AI 시험: 신호만 답하는 모드(12-08 정오 설계)는 상태 칸이 없다 — 거절로 세지 않는다
@@ -128,9 +153,64 @@ diff -ru main-orig-src/brain/userfsm/pick.ts main-src/src/brain/userfsm/pick.ts
          // 활동마다 하나(명세 6·7): unknown은 말없이 빼고, 목록 밖·같은 활동의 둘째는 버린다
          for (const x of answer.state as unknown[]) {
            if (x === UNKNOWN_STATE) continue;
+@@ -236,25 +242,39 @@
+       } else if (answer.state === UNKNOWN_STATE || (typeof answer.state === "string" && this.lists.states.includes(answer.state))) state = answer.state;
+       else rejected.push(`목록에 없는 상태: ${String(answer.state)}`);
+       const names = [NOTHING, ...this.lists.triggers.map((x) => x.name)];
+-      const def = typeof answer.trigger === "string" ? DEFS.get(answer.trigger) : undefined;
+-      const problem = def ? evidenceProblem(def, answer.evidence, text) : null;
+-      if (typeof answer.trigger !== "string" || !names.includes(answer.trigger)) rejected.push(`목록에 없는 트리거: ${String(answer.trigger)}`);
+-      else if (problem) rejected.push(problem);
+-      else if (def) said = found.find((c) => c.def === def && sameChange(c.evidence, answer!.evidence)) ?? (rejected.push(`새 줄에 없는 변화로 고른 «${def.name}»`), null);
+-      else if (answer.trigger !== NOTHING) said = answer.trigger;
++      // 판정 AI 시험: 한 번에 여러 변화(12-08) — 답이 «triggers» 목록이면 하나씩 검사해 맞는 것을 모두 낸다. 옛 꼴(«trigger» 하나)도 받는다
++      const list = (answer as { triggers?: unknown }).triggers;
++      const items = (Array.isArray(list) ? list : [{ trigger: answer.trigger, evidence: answer.evidence }])
++        .map((x) => (x && typeof x === "object" ? x : { trigger: x }) as { trigger?: unknown; evidence?: unknown });
++      for (const item of items) {
++        const def = typeof item.trigger === "string" ? DEFS.get(item.trigger) : undefined;
++        const problem = def ? evidenceProblem(def, item.evidence, text) : null;
++        if (typeof item.trigger !== "string" || !names.includes(item.trigger)) rejected.push(`목록에 없는 트리거: ${String(item.trigger)}`);
++        else if (problem) rejected.push(problem);
++        else if (def) {
++          const c = found.find((c) => c.def === def && sameChange(c.evidence, item.evidence));
++          if (!c) rejected.push(`새 줄에 없는 변화로 고른 «${def.name}»`);
++          else if (!said.includes(c)) said.push(c);
++        } else if (item.trigger !== NOTHING && !said.includes(item.trigger)) said.push(item.trigger);
++      }
+     }
+-    const chosen = said ?? found[0] ?? null;
++    // 고른 변화는 코드가 찾은 차례(이른 시각부터), 말 Trigger는 그 뒤. LLM이 하나도 못 고르면 코드가 가장 이른 변화 하나를 낸다(안전망)
++    const rank = (x: CameraChange | string) => (typeof x === "string" ? found.length : found.indexOf(x));
++    const chosen = said.length ? [...said].sort((a, b) => rank(a) - rank(b)) : found.slice(0, 1);
+     // 고르지 않은 변화의 줄은 다음 판단에서도 「(새로)」다. LLM이 답하지 못한 판단의 들은 말 줄도 그렇다.
+-    const left = new Set(found.filter((c) => c !== chosen).flatMap((c) => c.lines));
+-    if (answer || chosen) this.seen = new Set(watched.filter((l) => !left.has(l) && (answer || /^\d{2}:\d{2}:\d{2} (start|end) /.test(l) || this.seen.has(l))));
+-    const trigger = chosen === null ? NOTHING : typeof chosen === "string" ? chosen : chosen.def.name;
+-    const change = chosen !== null && typeof chosen !== "string" ? chosen : null;
+-    const evidence = change?.evidence;
++    const left = new Set(found.filter((c) => !chosen.includes(c)).flatMap((c) => c.lines));
++    if (answer || chosen.length) this.seen = new Set(watched.filter((l) => !left.has(l) && (answer || /^\d{2}:\d{2}:\d{2} (start|end) /.test(l) || this.seen.has(l))));
+     // 카메라 Trigger의 시각은 그 변화가 난 시각(판단 글 줄 시각)이다: 판단은 한 번에 하나라 변화가 적힌 사진보다 늦은 사진에서 고를 수 있고,
+     // FSM 시각(타이머 시작 · Timeout · Stop_Timer 차례)은 변화가 난 시각으로 센다. 판단 글 시간대를 모르면 사진 시각이다
+     // 남아 있던 옛 변화를 뒤 판단에서 골랐으면(실제 04-4 34.7초에 고른 29.6초 줄) 앞서 고른 변화 시각이다
+-    const at = change && this.o.offsetMinutes !== undefined ? Math.min(t, Math.max(this.lastAt, lineMs(change.sec, t, this.o.offsetMinutes))) : t;
+-    if (trigger !== NOTHING) this.lastAt = Math.max(this.lastAt, at);
+-    return { result: { t: at, trigger, ...(evidence ? { evidence } : {}), ...(states.length === 1 ? { state: states[0] } : states.length > 1 ? { states } : state === UNKNOWN_STATE ? {} : { state }) }, raw, rejected };
++    const results = chosen.map((c) => {
++      const change = typeof c === "string" ? null : c;
++      const at = change && this.o.offsetMinutes !== undefined ? Math.min(t, Math.max(this.lastAt, lineMs(change.sec, t, this.o.offsetMinutes))) : t;
++      this.lastAt = Math.max(this.lastAt, at);
++      const result: Trigger = { t: at, trigger: change ? change.def.name : (c as string), ...(change ? { evidence: change.evidence } : {}) };
++      return { result, by: said.includes(c) ? ("llm" as const) : ("code" as const) };
++    });
++    const last = results.at(-1)?.result ?? { t, trigger: NOTHING };
++    return { result: { ...last, ...(states.length === 1 ? { state: states[0] } : states.length > 1 ? { states } : state === UNKNOWN_STATE ? {} : { state }) }, results, raw, rejected };
+   }
+ }
 diff -ru main-orig-src/world/vocab.ts main-src/src/world/vocab.ts
 --- main-orig-src/world/vocab.ts	2026-12-07 16:48:36.155287600 +0900
-+++ main-src/src/world/vocab.ts	2026-12-07 16:50:45.123439900 +0900
++++ main-src/src/world/vocab.ts	2026-12-08 19:42:02.567096600 +0900
 @@ -251,6 +251,9 @@
    sitting_on: { label: "앉아 있다", from: "person", to: "furniture", hint: "the person sits on that furniture" },
    lying_on: { label: "누워 있다", from: "person", to: "furniture", hint: "the person lies on that furniture" },

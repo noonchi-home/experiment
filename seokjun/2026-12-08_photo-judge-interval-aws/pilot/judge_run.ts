@@ -2,12 +2,13 @@
 // 연결할 곳만 OpenRouter의 Qwen3.5-35B-A3B(DeepInfra FP8, 다른 회사로 안 넘어감, 생각하기 끔)로 바꾼다.
 //
 //   OPENROUTER_API_KEY=… npx tsx judge_run.ts <앱 main 코드 폴더> <시험지.jsonl> <답.jsonl> [--only kw-water2] [--limit 24]
-//     [--answer full|bare|basis|look|signal] [--max-tokens 300]
+//     [--answer full|bare|basis|look|signal|signals] [--max-tokens 300]
 // 시험지 시각은 영상 처음 = 00:00:00이고 offsetMinutes 0으로 주므로, 신호 시각(at)은 앱처럼 그 변화가 적힌 줄의 초다(10.2절).
 //
 // 앱 main 코드 폴더 = `git archive origin/main src package.json tsconfig.json`을 푼 곳(node_modules 연결)에 pilot/judge-app.patch를 댄 것.
 // --answer(12-07): full = 앱 그대로(장면 한 문장·이유 한 문장 먼저), bare = 답만, basis = 활동마다 근거 줄만 낱말 그대로.
 // 지시문의 «# Answer» 절만 바꾼다. signal(12-08 정오 설계) = 상태 고르기·[Current state] 입력을 빼고 트리거·증거·볼 것만(judge_prompt.ts).
+// signals(12-08 준비 작업 8번) = signal + 새 변화마다 신호 하나씩 목록으로. 답 줄의 signals = 그 판단이 낸 신호 전부와 고른 쪽(llm·code, 앱 사본 pick.ts results).
 // 열쇠는 환경변수에서만 읽고 Authorization 머리글로만 보낸다(앱 FsmLlm). 영상마다 새 TriggerPicker(새 날)를 쓴다.
 // [Current state]는 시험지 값(정답 상태), [User FSM]은 judge-model-size-2026-12-03/answer-fsm.json의 그날 FSM, 더해 ../answers/fsm.json(fsm3-gaze, 12-08).
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
@@ -44,6 +45,7 @@ const fetchImpl: typeof fetch = async (url, init) => {
 const ANSWER: Record<string, string | null> = {
   full: null,
   signal: null,   // signalOnly가 지시문·보내는 글을 통째로 고친다
+  signals: null,  // 같음 + 여러 신호 목록(signalOnly many)
   bare: ["# Answer", "- Answer with one JSON object only (no explanation, no markdown):",
     '{"state": ["<one state per activity>", "..."], "trigger": "<trigger or none>", "evidence": <evidence or null>}'].join("\n"),
   basis: ["# Answer",
@@ -70,9 +72,9 @@ const maxTokens = Number(values["max-tokens"]);
 class Picker extends TriggerPicker {
   messages(...a: Parameters<InstanceType<typeof TriggerPicker>["messages"]>) {
     const m = super.messages(...a);
-    if (values.answer === "signal") {
+    if (values.answer === "signal" || values.answer === "signals") {
       const u = m[1].content as { type: string; text: string }[];
-      const { system, user } = signalOnly(m[0].content as string, u[0].text);
+      const { system, user } = signalOnly(m[0].content as string, u[0].text, { many: values.answer === "signals" });
       return [{ ...m[0], content: system }, { ...m[1], content: [{ ...u[0], text: user }] }];
     }
     if (answerPart === null) return m;
@@ -105,8 +107,10 @@ for (const q of sheet) {
   const t0 = Date.now();
   const p = await picker!.pick(q.text, q.t * 1000, q.current, fsms[q.fsm]);
   const r = p.result as { t: number; trigger: string; state?: string; states?: string[] };
+  const many = (p.results as { result: { t: number; trigger: string }; by: string }[] | undefined)?.map((x) => ({ at: x.result.t / 1000, trigger: x.result.trigger, by: x.by }));
   appendFileSync(outPath, JSON.stringify({ video: q.video, t: q.t, at: r.t / 1000, answer: values.answer, maxTokens, current: q.current, state: r.state, states: r.states, trigger: r.trigger,
-    rejected: p.rejected, raw: p.raw, provider: last.provider, usage: last.usage, ms: Date.now() - t0 }) + "\n");
-  console.log(q.video, q.t, r.states ?? r.state ?? "-", r.trigger, p.rejected.length ? `거절 ${p.rejected.join(" | ")}` : "");
+    ...(many ? { signals: many } : {}), rejected: p.rejected, raw: p.raw, provider: last.provider, usage: last.usage, ms: Date.now() - t0 }) + "\n");
+  console.log(q.video, q.t, r.states ?? r.state ?? "-", many ? many.map((x) => `${x.trigger}(${x.by})`).join(", ") || "none" : r.trigger,
+    p.rejected.length ? `거절 ${p.rejected.join(" | ")}` : "");
 }
 console.log(`429 기다림 ${waits}번`);
