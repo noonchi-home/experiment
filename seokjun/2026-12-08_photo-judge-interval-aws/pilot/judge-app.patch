@@ -91,7 +91,7 @@ diff -ru main-orig-src/brain/keyword/triggers.ts main-src/src/brain/keyword/trig
  /** 코드가 찾은 변화 하나: 맞는 정의, 근거, 그 변화를 적은 줄들. */
 diff -ru main-orig-src/brain/userfsm/pick.ts main-src/src/brain/userfsm/pick.ts
 --- main-orig-src/brain/userfsm/pick.ts	2026-12-07 16:48:37.466802800 +0900
-+++ main-src/src/brain/userfsm/pick.ts	2026-12-07 16:50:51.842481200 +0900
++++ main-src/src/brain/userfsm/pick.ts	2026-12-08 10:59:36.557061900 +0900
 @@ -60,8 +60,9 @@
      "  · Object line {object}{value}{room}: an object's or appliance's contents or on/off state and the room it is in, e.g. {cup_2}{has_contents}{kitchen}, {tv_living}{turned_on}{living}. {object}{room} when there is no such value.",
      "    Values: has_contents, empty, contents_unknown (the inside cannot be seen, so the contents are unknown; it does NOT mean empty), turned_on, turned_off.",
@@ -113,6 +113,17 @@ diff -ru main-orig-src/brain/userfsm/pick.ts main-src/src/brain/userfsm/pick.ts
      ...rules,
      "- Otherwise pick a trigger only from a change in a line marked \"(new)\". Do not pick from lines already judged (without \"(new)\"), so the same change is not counted twice.",
      `- If several "(new)" lines match triggers, pick one. Prefer changes that move the state: the person leaving or coming back, putting an object somewhere, an activity starting or stopping. When the person lets go of an object and the same moment shows where it went (holding ends and inside or placed_on starts), pick where it went. If nothing matches, "${NOTHING}".`,
+@@ -225,7 +226,9 @@
+     // LLM이 고른 것: 코드가 찾은 변화 하나, 또는 정의가 없는 말·가전 Trigger
+     let said: CameraChange | string | null = null;
+     if (answer) {
+-      if (Array.isArray(answer.state)) {
++      // 판정 AI 시험: 신호만 답하는 모드(12-08 정오 설계)는 상태 칸이 없다 — 거절로 세지 않는다
++      if (answer.state === undefined) { /* 상태 없음 */ }
++      else if (Array.isArray(answer.state)) {
+         // 활동마다 하나(명세 6·7): unknown은 말없이 빼고, 목록 밖·같은 활동의 둘째는 버린다
+         for (const x of answer.state as unknown[]) {
+           if (x === UNKNOWN_STATE) continue;
 diff -ru main-orig-src/world/vocab.ts main-src/src/world/vocab.ts
 --- main-orig-src/world/vocab.ts	2026-12-07 16:48:36.155287600 +0900
 +++ main-src/src/world/vocab.ts	2026-12-07 16:50:45.123439900 +0900
