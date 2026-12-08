@@ -58,15 +58,29 @@ def photo_atoms(row, objs):
     return out
 
 
+def gaze_unknown(row, objs, on):
+    """켜진 바라봄 줄 중 이번 사진에서 «모름»인 것(12-04 «시선 사진 밖 = 모름» (12-08)).
+    시선 결과가 없거나 화면 안 확신이 INOUT_THR 미만이면 전부, 두 눈이 안 보이면(가구만 판단) 물건 바라봄."""
+    looks = {a for a in on if a.startswith("{person}{looking_at}{")}
+    g = row.get("gaze")
+    if not g or g["inout"] < INOUT_THR:
+        return looks
+    if not eyes_seen(row["kpts"]):
+        names = {o.name for o in objs}
+        return {a for a in looks if a[len("{person}{looking_at}{"):-1] in names}
+    return set()
+
+
 class Debounce:
     """START_N장 이어지면 start(시각 = 이어진 첫 장), END_N장 안 나오면 end(시각 = 안 나온 첫 장).
-    since: 물건 기억이 이미 5장을 기다려 정한 상태(잡음)는 그 시작 시각을 준다."""
+    since: 물건 기억이 이미 5장을 기다려 정한 상태(잡음)는 그 시작 시각을 준다.
+    keep: 이번 사진에서 «모름»인 켜진 줄 — 안 나온 장으로 세지 않는다(끝 세기를 멈춤)."""
 
     def __init__(self, start_n=START_N, end_n=END_N):
         self.start_n, self.end_n = start_n, end_n
         self.on, self.run, self.miss = {}, {}, {}
 
-    def step(self, t, atoms, since=None):
+    def step(self, t, atoms, since=None, keep=frozenset()):
         ev = []
         for a in sorted(atoms):
             self.miss.pop(a, None)
@@ -82,7 +96,7 @@ class Debounce:
                 self.run[a] = (n + 1, t0)
         for a in [a for a in self.run if a not in atoms]:
             del self.run[a]
-        for a in [a for a in self.on if a not in atoms]:
+        for a in [a for a in self.on if a not in atoms and a not in keep]:
             n, t0 = self.miss.get(a, (0, t))
             if n + 1 >= self.end_n:
                 del self.on[a]
@@ -130,7 +144,7 @@ def run(raw_path, out_dir, world):
             pts = trunk(row["kpts"]) if row["kpts"] is not None else []
             atoms |= carry.step(objs, mem.depth.patch(row["t"], pts) if pts else None)
         since = {line("person", "holding", o.name): o.held_since for o in objs if o.held_by and o.held_since is not None}
-        ev += deb.step(row["t"], atoms, since)
+        ev += deb.step(row["t"], atoms, since, gaze_unknown(row, objs, deb.on))
         for o in objs:
             if o.height is not None:
                 heights.setdefault(o.name, []).append((row["t"], o.height))
