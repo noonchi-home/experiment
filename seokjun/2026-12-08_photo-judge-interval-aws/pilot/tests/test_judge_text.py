@@ -57,6 +57,18 @@ class FromKeywords(unittest.TestCase):
             ("{person}{looking_at}{cup_1}", 2.0, 3.0), ("{person}{sitting_on}{sofa}", 10.0, 40.0),
             ("{bottle_1}{moving_up}", 13.4, 13.7), ("{person}{standing_at}", 1.2, 11.5)])
 
+    def test_same_line_split_only_by_unknown_stays_one_line(self):
+        # 12-08: 카메라가 돌아 «모름»인 동안 줄은 이어진다(끝·새 시작 신호 없음)
+        ans = {"objects": {},
+               "spans": [{"s": "person", "r": "sitting_on", "o": "couch", "t": [37.0, 49.8]},
+                         {"s": "person", "r": "sitting_on", "o": "couch", "t": [87.2, 98.6]},
+                         {"s": "person", "r": "standing_at", "o": None, "t": [26.8, 36.4]},
+                         {"s": "person", "r": "standing_at", "o": None, "t": [99.4, 105.2]}],
+               "unknown": [{"r": "sitting_on", "t": [49.8, 87.2]}, {"r": "sitting_on", "t": [58.2, 75.6]}]}
+        self.assertEqual(sorted(answer_spans(ans)), [
+            ("{person}{sitting_on}{sofa}", 37.0, 98.6),
+            ("{person}{standing_at}", 26.8, 36.4), ("{person}{standing_at}", 99.4, 105.2)])
+
 
 class Places(unittest.TestCase):
     def test_runs_join_same_values_and_skip_none(self):
