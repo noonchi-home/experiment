@@ -1,7 +1,7 @@
 """판정 AI 채점(judge_score.py) 시험."""
 import unittest
 
-from judge_score import accepted, activities, balanced, judge, look_score, match_signals, predicted, self_picked, signal_diff_ci, signals_of, state_at
+from judge_score import accepted, activities, balanced, judge, look_score, match_signals, predicted, self_picked, signal_diff_ci, signals_of, state_at, state_scored
 
 DAY = {"activity": "drinking", "primary": [[0, 22, "unknown"], [23, 44, "drinking ongoing"], [45, 46, "drinking done"], [47, 48, "unknown"]],
        "also": [[15, 17, "drinking ongoing"]]}
@@ -115,3 +115,12 @@ class Look(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SignalOnly(unittest.TestCase):
+    """12-08: 신호만 답한 실행(answer signal)은 상태를 채점하지 않는다."""
+    def test_signal_only_run_has_no_state_score(self):
+        self.assertFalse(state_scored([{"answer": "signal", "trigger": "none"}, {"answer": "signal", "trigger": "sat down(chair)"}]))
+
+    def test_state_runs_are_scored(self):
+        self.assertTrue(state_scored([{"answer": "look", "trigger": "none"}]))
