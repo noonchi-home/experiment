@@ -163,3 +163,11 @@ class Renames(unittest.TestCase):
     def test_rename_older_than_window_drops(self):
         text = render([], 120.0, end=130.0, renames=[(94.1, "{laptop_1}{renamed_to}{book_1}")])
         self.assertNotIn("rename", text)
+
+
+class Every(unittest.TestCase):
+    def test_sheet_can_be_made_every_tenth_second(self):
+        # 12-08 속도 시험: 판정 AI를 아무 때나 부르려면 0.1초마다 판단 글이 있어야 한다
+        from judge_text import sheet
+        ts = [q["t"] for q in sheet("kw-tv", "answer", every=0.1)][:3]
+        self.assertEqual(ts, [0.1, 0.2, 0.3])
