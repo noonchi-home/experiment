@@ -1,7 +1,7 @@
 """판정 AI 채점(judge_score.py) 시험."""
 import unittest
 
-from judge_score import accepted, activities, balanced, judge, look_score, match_signals, predicted, self_picked, signal_diff_ci, signals_of, state_at, state_scored
+from judge_score import accepted, activities, balanced, gold_of, judge, look_score, match_signals, predicted, self_picked, signal_diff_ci, signals_of, state_at, state_scored
 
 DAY = {"activity": "drinking", "primary": [[0, 22, "unknown"], [23, 44, "drinking ongoing"], [45, 46, "drinking done"], [47, 48, "unknown"]],
        "also": [[15, 17, "drinking ongoing"]]}
@@ -57,6 +57,20 @@ class Skip(unittest.TestCase):
         rows = [{"video": "v", "t": 72.0, "at": 71.0, "trigger": "person disappeared"},
                 {"video": "v", "t": 88.0, "at": 87.0, "trigger": "person appeared"}]
         self.assertEqual(signals_of(rows, "v", skip=self.SKIP), [(87.0, "person appeared")])
+
+    def test_named_skip_drops_only_those_signals(self):
+        # 12-08 결정(카메라가 다른 곳을 비추면 모름): 그 동안 사람 사라짐·나타남·자리 신호만 세지 않는다
+        rows = [{"video": "v", "t": 52.0, "at": 50.0, "trigger": "person disappeared"},
+                {"video": "v", "t": 88.0, "at": 87.0, "trigger": "watching_tv started"}]
+        skip = [(49.0, 88.0, ["person disappeared", "person appeared"])]
+        self.assertEqual(signals_of(rows, "v", skip=skip), [(87.0, "watching_tv started")])
+
+    def test_disappeared_at_video_start_is_not_counted(self):
+        # 12-08: 영상 첫 장면에 사람이 없는 것은 사라짐이 아니다(본 적이 없다)
+        rows = [{"video": "v", "t": 2.0, "at": 0.0, "trigger": "person disappeared"},
+                {"video": "v", "t": 2.0, "at": 1.0, "trigger": "person appeared"}]
+        self.assertEqual(signals_of(rows, "v"), [(1.0, "person appeared")])
+        self.assertEqual(gold_of([[0, "person disappeared"], [1, "person appeared"]], []), [(1, "person appeared")])
 
     def test_look_asks_in_skip_window_are_not_false_asks(self):
         rows = [{"video": "v", "t": 72.0, "raw": '{"look": "is that a hand?"}'},
