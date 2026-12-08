@@ -71,6 +71,30 @@ def gaze_unknown(row, objs, on):
     return set()
 
 
+PLACE_HIDE_M = 0.5   # 자리 앞 이만큼(m) 더 가까운 깊이가 있으면 가려짐(벽·문틀). 12-08 정한 값, 실험 안 함
+PLACE_EDGE = 0.0     # 사진 가장자리(폭·높이의 이 몫 안)를 안 보이는 곳으로 칠 몫. 0.1로 해 보니 kw-s3 105초 걸어 나감까지 모름이 돼 0(12-08)
+
+
+def place_seen(cam, depth_px, q, margin=PLACE_HIDE_M, edge=PLACE_EDGE):
+    """집 안 자리 q가 이번 사진에 보이나: 사진 안이고 그 픽셀 깊이가 자리보다 margin 넘게 가깝지 않음(가림 없음).
+    depth_px(u, v): 그 픽셀의 깊이(m) 또는 None(모르면 가림 없음으로 본다)."""
+    p = cam.project(q)
+    if p is None or not (edge * cam.w <= p[0] < (1 - edge) * cam.w and edge * cam.h <= p[1] < (1 - edge) * cam.h):
+        return False
+    d = depth_px(*p)
+    return d is None or d >= cam.depth(q) - margin
+
+
+def person_keep(on, atoms, seen):
+    """사람이 안 보이는 사진: 마지막 자리가 보이면(seen) 그대로(«안 보임»을 세고 사람 줄은 끝을 셈),
+    안 보이면 카메라가 다른 곳을 비춘 것 = 모름 — 켜진 사람 줄은 끝 세기에서 빼고, 새 «안 보임»은 안 쓴다(12-08).
+    이미 켜진 «안 보임»은 그대로 이어 센다(사람이 잘못 잡힌 한 장들이 끝 세기에 쌓이지 않게)."""
+    nv = line("person", "not_visible")
+    if seen:
+        return set(), atoms
+    return {a for a in on if a.startswith("{person}") and a != nv}, atoms if nv in on else atoms - {nv}
+
+
 class Debounce:
     """START_N장 이어지면 start(시각 = 이어진 첫 장), END_N장 안 나오면 end(시각 = 안 나온 첫 장).
     since: 물건 기억이 이미 5장을 기다려 정한 상태(잡음)는 그 시작 시각을 준다.
@@ -129,12 +153,12 @@ def body_for(mem):
     return Body(mem.world.seats, mem.world.margin, ray)
 
 
-def run(raw_path, out_dir, world):
+def run(raw_path, out_dir, world, camera_view=False):
     rows = read_raw(raw_path)
     mem, deb, ev = memory_for(rows, world), Debounce(), []
     body = body_for(mem)
     carry = Carry(mem.world.margin) if mem.depth is not None else None
-    objs, heights = [], {}
+    objs, heights, place = [], {}, None   # place: 사람이 마지막으로 보인 집 안 자리(몸통 점 깊이)
     for row in rows:
         n = len(mem.renames)
         objs = mem.step(row)
@@ -144,7 +168,15 @@ def run(raw_path, out_dir, world):
             pts = trunk(row["kpts"]) if row["kpts"] is not None else []
             atoms |= carry.step(objs, mem.depth.patch(row["t"], pts) if pts else None)
         since = {line("person", "holding", o.name): o.held_since for o in objs if o.held_by and o.held_since is not None}
-        ev += deb.step(row["t"], atoms, since, gaze_unknown(row, objs, deb.on))
+        pkeep = set()
+        if any(d["cls"] == "person" for d in merge_dets(row)):
+            pts = trunk(row["kpts"]) if row["kpts"] is not None and mem.depth is not None else []
+            q = mem.depth.patch(row["t"], pts) if pts else None
+            place = q if q is not None else place
+        elif camera_view and place is not None and mem.depth is not None and (cam := mem.world.at(row["t"])) is not None:
+            seen = place_seen(cam, lambda u, v: mem.depth.at_pixel(row["t"], u, v), place)
+            pkeep, atoms = person_keep(deb.on, atoms, seen)
+        ev += deb.step(row["t"], atoms, since, gaze_unknown(row, objs, deb.on) | pkeep)
         for o in objs:
             if o.height is not None:
                 heights.setdefault(o.name, []).append((row["t"], o.height))
@@ -168,11 +200,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(OUT), help="raw/ 가 있는 결과 폴더. keywords/ 에 쓴다")
     ap.add_argument("--world", required=True, help="카메라 길 폴더(twin_pose.npz). 집 안 자리로 잇고 keywords-3d/ 에 쓴다")
+    ap.add_argument("--camera-view", action="store_true", help="사람이 안 보일 때 마지막 자리가 사진에 없으면 모름(12-08, 기본 끔: 결정 전)")
     a = ap.parse_args()
     out = Path(a.out)
     dst = out / "keywords-3d"
     for raw in sorted((out / "raw").glob("*.jsonl")):
-        res = run(raw, dst, a.world)
+        res = run(raw, dst, a.world, a.camera_view)
         print(f"== {res['video']} (사진 {res['photos']}장) 물건: {', '.join(o['name'] for o in res['objects'])}")
         print((dst / f"{res['video']}.txt").read_text(encoding="utf-8"))
 
