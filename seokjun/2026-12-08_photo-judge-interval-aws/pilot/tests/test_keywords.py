@@ -241,7 +241,7 @@ class GazeUnknownTest(unittest.TestCase):
 
 
 class WalkTest(unittest.TestCase):
-    """서서 걷는 중(몸통이 0.5초 전보다 0.7m/s 넘게 움직임)에는 바라봄을 안 친다(kw-s3 101~105초 걸어 나가며 TV 쪽을 향함)."""
+    """서서 걷는 중(지난 1초 몸통 자리에 맞춘 직선 기울기가 0.6m/s 넘음)에는 바라봄을 안 친다(kw-s3 101~105초 걸어 나가며 TV 쪽을 향함)."""
 
     def walk(self, xs, dt=0.1):
         from keywords import Walk
@@ -251,20 +251,25 @@ class WalkTest(unittest.TestCase):
     def test_standing_still_is_not_walking(self):
         self.assertEqual(self.walk([0.0, 0.01, 0.0, 0.02, 0.01, 0.0, 0.01, 0.02]), [False] * 8)
 
-    def test_one_metre_per_second_is_walking_after_half_a_second(self):
+    def test_depth_jitter_is_not_walking(self):
+        # 12-08: 깊이가 사진마다 ±0.2m 흔들림 — 0.5초 전 한 장과 비교하면 0.8m/s(kw-reenter 53~55초 서서 책 읽기 0.45~0.71m/s)
+        self.assertEqual(self.walk([0.2 * (-1) ** i for i in range(15)]), [False] * 15)
+
+    def test_one_metre_per_second_is_walking_after_0_7_seconds(self):
         out = self.walk([i * 0.1 for i in range(10)])
-        self.assertEqual(out[:5], [False] * 5)          # 0.5초 전 자리가 아직 없음
-        self.assertEqual(out[5:], [True] * 5)
+        self.assertEqual(out[:7], [False] * 7)          # 지난 자리가 아직 0.7초어치가 안 됨
+        self.assertEqual(out[7:], [True] * 3)
 
     def test_slow_sway_is_not_walking(self):
         self.assertEqual(self.walk([i * 0.03 for i in range(10)]), [False] * 10)   # 0.3m/s
 
     def test_unknown_place_is_not_walking(self):
-        self.assertEqual(self.walk([0.0, 0.1, None, 0.3, None, 0.5, None]), [False, False, False, False, False, True, False])
+        self.assertEqual(self.walk([0.0, 0.1, None, 0.3, None, 0.5, None, 0.7, 0.8]), [False] * 7 + [True, True])
 
-    def test_sparse_photos_use_the_photo_half_a_second_back(self):
-        """사진 간격이 0.5초여도 바로 앞 장(0.5초 전)과 비교한다."""
-        self.assertEqual(self.walk([0.0, 0.5, 1.0], dt=0.5), [False, True, True])
+    def test_sparse_photos_use_the_photos_of_the_last_second(self):
+        """사진 간격이 0.5초면 지난 1초의 3장, 1초면 2장으로 잰다."""
+        self.assertEqual(self.walk([0.0, 0.5, 1.0], dt=0.5), [False, False, True])
+        self.assertEqual(self.walk([0.0, 1.0], dt=1.0), [False, True])
 
 
 class PlaceSeenTest(unittest.TestCase):
