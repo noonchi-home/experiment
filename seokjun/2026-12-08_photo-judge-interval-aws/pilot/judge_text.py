@@ -23,7 +23,7 @@ ANSWERS = HERE.parent / "answers"
 FINAL = RUNTIME / "pilot-out" / "final-r3"
 KW_DIR = {"kw-s3": RUNTIME / "pilot-out" / "s3-r4"}   # 긴 영상(12-07). 12-08 시선 모름 고친 키워드(전 s3-r3 = 얼린 3회차)
 VIDEOS = ["kw-water2", "kw-tv", "kw-reenter", "kw-s3"]
-FSM = {"kw-reenter": "fsm1", "kw-tv": "fsm2", "kw-water2": "fsm3", "kw-s3": "fsm3"}   # answer-days.md 날 차례(2·3·4일), kw-s3는 마시기·TV가 다 있는 fsm3
+FSM = {"kw-reenter": "fsm1", "kw-tv": "fsm2", "kw-water2": "fsm3", "kw-s3": "fsm3-gaze"}   # answer-days.md 날 차례(2·3·4일), kw-s3는 fsm3 + 시선 타이머 화살표(answers/fsm.json, 12-08)
 WINDOW = 10.0   # 앱 KeywordGraph windowMs 기본값
 EVERY = 2.0     # 판단 간격(앱과 같음)
 STEP = 0.1      # 키워드 사진 간격

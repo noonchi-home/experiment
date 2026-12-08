@@ -9,7 +9,7 @@
 // --answer(12-07): full = 앱 그대로(장면 한 문장·이유 한 문장 먼저), bare = 답만, basis = 활동마다 근거 줄만 낱말 그대로.
 // 지시문의 «# Answer» 절만 바꾼다. signal(12-08 정오 설계) = 상태 고르기·[Current state] 입력을 빼고 트리거·증거·볼 것만(judge_prompt.ts).
 // 열쇠는 환경변수에서만 읽고 Authorization 머리글로만 보낸다(앱 FsmLlm). 영상마다 새 TriggerPicker(새 날)를 쓴다.
-// [Current state]는 시험지 값(정답 상태), [User FSM]은 judge-model-size-2026-12-03/answer-fsm.json의 그날 FSM.
+// [Current state]는 시험지 값(정답 상태), [User FSM]은 judge-model-size-2026-12-03/answer-fsm.json의 그날 FSM, 더해 ../answers/fsm.json(fsm3-gaze, 12-08).
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -83,7 +83,8 @@ const llm = new FsmLlm({
   timeoutMs: 120_000, maxTokens: { predictor: maxTokens, reflector: 16384 }, maxModelLen: 32_768,
 }, { fetchImpl });
 
-const fsms = JSON.parse(readFileSync(join(here, "../../judge-model-size-2026-12-03/answer-fsm.json"), "utf-8"));
+const fsms = { ...JSON.parse(readFileSync(join(here, "../../judge-model-size-2026-12-03/answer-fsm.json"), "utf-8")),
+  ...JSON.parse(readFileSync(join(here, "../answers/fsm.json"), "utf-8")) };
 interface Q { video: string; t: number; fsm: string; current: string; text: string }
 let sheet: Q[] = readFileSync(sheetPath, "utf-8").trim().split("\n").map((l) => JSON.parse(l));
 if (values.only) sheet = sheet.filter((q) => q.video === values.only);
