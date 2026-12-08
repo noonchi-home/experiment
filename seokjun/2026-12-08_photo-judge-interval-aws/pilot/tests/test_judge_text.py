@@ -64,10 +64,18 @@ class FromKeywords(unittest.TestCase):
                          {"s": "person", "r": "sitting_on", "o": "couch", "t": [87.2, 98.6]},
                          {"s": "person", "r": "standing_at", "o": None, "t": [26.8, 36.4]},
                          {"s": "person", "r": "standing_at", "o": None, "t": [99.4, 105.2]}],
-               "unknown": [{"r": "sitting_on", "t": [49.8, 87.2]}, {"r": "sitting_on", "t": [58.2, 75.6]}]}
+               "unknown": [{"r": "sitting_on", "t": [49.8, 87.2], "camera_away": True}, {"r": "sitting_on", "t": [58.2, 75.6]}]}
         self.assertEqual(sorted(answer_spans(ans)), [
             ("{person}{sitting_on}{sofa}", 37.0, 98.6),
             ("{person}{standing_at}", 26.8, 36.4), ("{person}{standing_at}", 99.4, 105.2)])
+
+    def test_unknown_for_other_reasons_does_not_join(self):
+        # 컵이 얼굴을 가려 모름(kw-water2 22.2~44초)은 카메라가 돈 것이 아니다 — 잇지 않는다
+        ans = {"objects": {"컵": "cup"},
+               "spans": [{"s": "person", "r": "looking_at", "o": "컵", "t": [21.6, 22.2]},
+                         {"s": "person", "r": "looking_at", "o": "컵", "t": [44.0, 45.8]}],
+               "unknown": [{"r": "looking_at", "t": [22.2, 44.0]}]}
+        self.assertEqual(len(answer_spans(ans)), 2)
 
 
 class Places(unittest.TestCase):
