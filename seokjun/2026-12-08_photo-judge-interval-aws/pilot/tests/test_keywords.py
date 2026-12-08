@@ -211,3 +211,53 @@ class GazeUnknownTest(unittest.TestCase):
     def test_eyes_seen_and_gaze_inside_keeps_nothing(self):
         row = {"kpts": eyes(5.0), "gaze": {"x": 5.0, "y": 5.0, "inout": 0.9}}
         self.assertEqual(gaze_unknown(row, [self.cup()], {TV_LINE, CUP_LINE}), set())
+
+
+class PlaceSeenTest(unittest.TestCase):
+    """12-08: 사람이 안 보일 때 마지막 자리가 사진에 보이면 떠남, 안 보이면 모름."""
+
+    class Cam:
+        def __init__(self, px, d):
+            self.px, self.d, self.w, self.h = px, d, 1280, 720
+
+        def project(self, q):
+            return self.px
+
+        def depth(self, q):
+            return self.d
+
+    def test_place_in_photo_and_nothing_in_front_is_seen(self):
+        from keywords import place_seen
+        self.assertTrue(place_seen(self.Cam((640, 360), 3.0), lambda u, v: 3.1, (0, 0, 0)))
+
+    def test_place_outside_photo_is_not_seen(self):
+        from keywords import place_seen
+        self.assertFalse(place_seen(self.Cam((-50, 360), 3.0), lambda u, v: 3.1, (0, 0, 0)))
+        self.assertFalse(place_seen(self.Cam(None, 3.0), lambda u, v: 3.1, (0, 0, 0)))   # 카메라 뒤
+
+    def test_wall_in_front_of_place_is_not_seen(self):
+        from keywords import place_seen
+        self.assertFalse(place_seen(self.Cam((100, 300), 3.0), lambda u, v: 1.2, (0, 0, 0)))   # 1.2m에 벽, 자리는 3m
+
+    def test_no_depth_there_counts_as_seen(self):
+        from keywords import place_seen
+        self.assertTrue(place_seen(self.Cam((640, 360), 3.0), lambda u, v: None, (0, 0, 0)))
+
+    def test_turned_away_keeps_person_lines_and_writes_no_not_visible(self):
+        from keywords import person_keep
+        on = {"{person}{sitting_on}{sofa}": 45.0, "{person}{looking_at}{tv}": 87.0, "{cup_1}{placed_on}{dining_table}": 6.0,
+              "{person}{not_visible}": 105.4}   # 이미 켜진 «안 보임»도 모름 동안 이어진다
+        atoms = {"{person}{not_visible}"}
+        keep, out = person_keep(on, atoms, seen=False)
+        self.assertEqual(keep, {"{person}{sitting_on}{sofa}", "{person}{looking_at}{tv}"})
+        self.assertIn("{person}{not_visible}", out)   # 이미 켜진 «안 보임»은 이어 셈(가끔 잘못 잡힌 사람 한 장이 쌓여 끝나지 않게)
+        keep, out = person_keep({"{person}{sitting_on}{sofa}": 45.0}, atoms, seen=False)
+        self.assertNotIn("{person}{not_visible}", out)   # 새 «안 보임»은 안 씀
+        keep, atoms = person_keep(on, {"{person}{not_visible}"}, seen=True)
+        self.assertEqual((keep, atoms), (set(), {"{person}{not_visible}"}))
+
+    def test_place_at_photo_edge_is_not_seen(self):
+        # 사진 가장자리(폭의 10% 안)에 걸친 사람은 YOLO가 자주 놓친다 — 거기서 안 보여도 떠남으로 치지 않는다
+        from keywords import place_seen
+        self.assertFalse(place_seen(self.Cam((12, 155), 1.67), lambda u, v: 1.47, (0, 0, 0), edge=0.1))
+        self.assertTrue(place_seen(self.Cam((200, 155), 1.67), lambda u, v: 1.47, (0, 0, 0)))
