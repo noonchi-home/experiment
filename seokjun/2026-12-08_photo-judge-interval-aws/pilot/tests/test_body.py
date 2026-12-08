@@ -28,7 +28,7 @@ SHORT = body((500, 100), (500, 300), (560, 330))    # 허벅지 67: 몸통의 0.
 
 
 class PostureTest(unittest.TestCase):
-    """정오 src/world/pose.ts 그대로: 몸통 60° 넘으면 누움, 허벅지 45° 넘으면 앉음, 아니면 서 있음."""
+    """정오 src/world/pose.ts 그대로: 몸통 60° 넘으면 누움, 허벅지 45° 넘으면 앉음, 아니면 서 있음(허벅지 짧음 기준만 0.55)."""
 
     def test_standing(self):
         self.assertEqual(posture(STAND), "standing")
@@ -44,6 +44,10 @@ class PostureTest(unittest.TestCase):
 
     def test_short_thigh_is_unknown(self):
         self.assertIsNone(posture(SHORT))
+
+    def test_thigh_just_over_half_is_unknown(self):
+        # 12-08: 허벅지 몸통의 0.53배·35° — 의자에 앉아 앞으로 숙인 kw-reenter 13.3~15.8초가 서 있음으로 읽힘. 0.55배 미만은 모름
+        self.assertIsNone(posture(body((500, 100), (500, 300), (561, 387))))
 
     def test_low_score_knee_is_hidden(self):
         k = np.array(SIT)
