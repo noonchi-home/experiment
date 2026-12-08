@@ -20,8 +20,7 @@ from common import RUNTIME
 
 HERE = Path(__file__).resolve().parent
 ANSWERS = HERE.parent / "answers"
-FINAL = RUNTIME / "pilot-out" / "final-r3"
-KW_DIR = {"kw-s3": RUNTIME / "pilot-out" / "s3-r4"}   # 긴 영상(12-07). 12-08 시선 모름 고친 키워드(전 s3-r3 = 얼린 3회차)
+KW = RUNTIME / "pilot-out" / "prep-r5"   # 우리 키워드(12-08 준비 작업 6번, 네 영상). 전: final-r3, kw-s3는 s3-r4
 VIDEOS = ["kw-water2", "kw-tv", "kw-reenter", "kw-s3"]
 FSM = {"kw-reenter": "fsm1", "kw-tv": "fsm2", "kw-water2": "fsm3", "kw-s3": "fsm3-gaze"}   # answer-days.md 날 차례(2·3·4일), kw-s3는 fsm3 + 시선 타이머 화살표(answers/fsm.json, 12-08)
 WINDOW = 10.0   # 앱 KeywordGraph windowMs 기본값
@@ -210,8 +209,8 @@ def current_of(day, T):
 
 
 def sheet(video, keywords, every=EVERY):
-    kw = json.load(open(KW_DIR.get(video, FINAL) / "keywords-3d" / f"{video}.json", encoding="utf-8"))
-    end = round(kw["photos"] * STEP, 1)
+    kw = json.load(open(KW / "keywords-3d" / f"{video}.json", encoding="utf-8"))
+    end = round(kw.get("end", kw["photos"] * STEP), 1)   # 영상 끝: 결과의 end(마지막 사진 + 사진 간격), 옛 결과는 사진 수 × 0.1초
     ans = json.load(open(ANSWERS / f"{video}.json", encoding="utf-8"))
     spans = our_spans(kw, end) if keywords == "ours" else answer_spans(ans)
     renames = our_renames(kw) if keywords == "ours" else []
