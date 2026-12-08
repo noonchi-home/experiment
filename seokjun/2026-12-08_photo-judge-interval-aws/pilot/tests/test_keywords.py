@@ -196,29 +196,62 @@ class GazeUnknownTest(unittest.TestCase):
 
     def test_no_gaze_result_keeps_every_looking_line(self):
         on = {TV_LINE, CUP_LINE, A}
-        row = {"kpts": eyes(), "gaze": None}
+        row = {"kpts": eyes(), "gaze": None, "yolo": [PERSON], "yolo_low": []}
         self.assertEqual(gaze_unknown(row, [self.cup()], on), {TV_LINE, CUP_LINE})
 
     def test_gaze_outside_photo_keeps_every_looking_line(self):
-        row = {"kpts": eyes(), "gaze": {"x": 5.0, "y": 5.0, "inout": 0.3}}
+        row = {"kpts": eyes(), "gaze": {"x": 5.0, "y": 5.0, "inout": 0.3}, "yolo": [PERSON], "yolo_low": []}
         self.assertEqual(gaze_unknown(row, [self.cup()], {TV_LINE, CUP_LINE}), {TV_LINE, CUP_LINE})
 
     def test_back_turned_keeps_object_lines_only(self):
         """눈이 안 보이면 가구만 판단하므로, 물건 바라봄은 모름."""
-        row = {"kpts": eyes(1.0), "gaze": {"x": 5.0, "y": 5.0, "inout": 0.9}}
+        row = {"kpts": eyes(1.0), "gaze": {"x": 5.0, "y": 5.0, "inout": 0.9}, "yolo": [PERSON], "yolo_low": []}
         self.assertEqual(gaze_unknown(row, [self.cup()], {TV_LINE, CUP_LINE}), {CUP_LINE})
 
     def test_eyes_seen_and_gaze_inside_keeps_nothing(self):
-        row = {"kpts": eyes(5.0), "gaze": {"x": 5.0, "y": 5.0, "inout": 0.9}}
+        row = {"kpts": eyes(5.0), "gaze": {"x": 5.0, "y": 5.0, "inout": 0.9}, "yolo": [PERSON], "yolo_low": []}
         self.assertEqual(gaze_unknown(row, [self.cup()], {TV_LINE, CUP_LINE}), set())
+
+    def test_no_person_keeps_no_looking_line(self):
+        """사람이 안 보이면 시선을 모르는 것이 아니라 볼 사람이 없음: 바라봄 줄도 다른 사람 줄처럼 끝을 센다
+        (kw-s3 105초 나간 뒤 TV 바라봄이 끝까지 이어짐). 카메라가 돌아서 안 보이는 때는 person_keep이 따로 붙잡는다."""
+        row = {"kpts": None, "gaze": None, "yolo": [], "yolo_low": []}
+        self.assertEqual(gaze_unknown(row, [self.cup()], {TV_LINE, CUP_LINE}), set())
+
+
+class WalkTest(unittest.TestCase):
+    """서서 걷는 중(몸통이 0.5초 전보다 0.7m/s 넘게 움직임)에는 바라봄을 안 친다(kw-s3 101~105초 걸어 나가며 TV 쪽을 향함)."""
+
+    def walk(self, xs, dt=0.1):
+        from keywords import Walk
+        w = Walk()
+        return [w.step(round(i * dt, 3), None if x is None else (x, 0.0, 1.0)) for i, x in enumerate(xs)]
+
+    def test_standing_still_is_not_walking(self):
+        self.assertEqual(self.walk([0.0, 0.01, 0.0, 0.02, 0.01, 0.0, 0.01, 0.02]), [False] * 8)
+
+    def test_one_metre_per_second_is_walking_after_half_a_second(self):
+        out = self.walk([i * 0.1 for i in range(10)])
+        self.assertEqual(out[:5], [False] * 5)          # 0.5초 전 자리가 아직 없음
+        self.assertEqual(out[5:], [True] * 5)
+
+    def test_slow_sway_is_not_walking(self):
+        self.assertEqual(self.walk([i * 0.03 for i in range(10)]), [False] * 10)   # 0.3m/s
+
+    def test_unknown_place_is_not_walking(self):
+        self.assertEqual(self.walk([0.0, 0.1, None, 0.3, None, 0.5, None]), [False, False, False, False, False, True, False])
+
+    def test_sparse_photos_use_the_photo_half_a_second_back(self):
+        """사진 간격이 0.5초여도 바로 앞 장(0.5초 전)과 비교한다."""
+        self.assertEqual(self.walk([0.0, 0.5, 1.0], dt=0.5), [False, True, True])
 
 
 class PlaceSeenTest(unittest.TestCase):
     """12-08: 사람이 안 보일 때 마지막 자리가 사진에 보이면 떠남, 안 보이면 모름."""
 
     class Cam:
-        def __init__(self, px, d):
-            self.px, self.d, self.w, self.h = px, d, 1280, 720
+        def __init__(self, px, d, s=1.0):
+            self.px, self.d, self.w, self.h, self.s = px, d, 1280, 720, s   # s: 깊이 1단위가 몇 m(카메라 길 축척)
 
         def project(self, q):
             return self.px
@@ -256,8 +289,36 @@ class PlaceSeenTest(unittest.TestCase):
         keep, atoms = person_keep(on, {"{person}{not_visible}"}, seen=True)
         self.assertEqual((keep, atoms), (set(), {"{person}{not_visible}"}))
 
-    def test_place_at_photo_edge_is_not_seen(self):
-        # 사진 가장자리(폭의 10% 안)에 걸친 사람은 YOLO가 자주 놓친다 — 거기서 안 보여도 떠남으로 치지 않는다
+    def test_gone_kind_is_decided_on_the_first_photo_without_the_person(self):
+        """사라진 첫 사진에서 마지막 자리가 보였으면 «떠남»: 그 뒤 카메라가 사람을 따라 돌아 자리가 화면 밖이 돼도 떠남
+        (kw-water2 46.8초·kw-reenter 88.4초 걸어 나감). 첫 사진에서 안 보였으면 «모름»(카메라가 돎, kw-s3 50.4초),
+        모름 동안 카메라가 돌아와 빈 자리를 보면 그때부터 떠남."""
+        from keywords import Gone
+        g = Gone()
+        self.assertEqual([g.step(p, s) for p, s in [(True, False), (False, True), (False, False), (False, False)]],
+                         [None, "left", "left", "left"])
+        self.assertEqual([g.step(p, s) for p, s in [(True, False), (False, False), (False, False), (False, True), (False, False)]],
+                         [None, "away", "away", "left", "left"])
+        self.assertEqual([g.step(p, s) for p, s in [(False, False), (True, False)]], ["left", None])   # 다시 보이면 처음부터
+
+    def test_place_within_half_a_body_of_the_side_is_not_seen(self):
+        """몸 폭 절반(half픽셀)보다 좌우 끝에 가까우면 몸이 반 넘게 잘려 YOLO가 못 찾는다 — 거기서 안 보여도 떠남으로 치지 않는다
+        (kw-s3 50.4초: 몸통 가운데가 화면 왼쪽 12픽셀, 사람 상자 폭 약 118픽셀, 카메라가 부엌 쪽으로 돎)."""
         from keywords import place_seen
-        self.assertFalse(place_seen(self.Cam((12, 155), 1.67), lambda u, v: 1.47, (0, 0, 0), edge=0.1))
-        self.assertTrue(place_seen(self.Cam((200, 155), 1.67), lambda u, v: 1.47, (0, 0, 0)))
+        self.assertFalse(place_seen(self.Cam((12, 155), 1.67), lambda u, v: 1.67, (0, 0, 0), half=59))
+        self.assertFalse(place_seen(self.Cam((1250, 155), 1.67), lambda u, v: 1.67, (0, 0, 0), half=59))
+        self.assertTrue(place_seen(self.Cam((200, 155), 1.67), lambda u, v: 1.67, (0, 0, 0), half=59))
+
+    def test_hiding_margin_is_in_metres(self):
+        """깊이 지도는 카메라 길 단위(1단위 ≈ 4~6m)라 차이에 축척을 곱해 m로 비교한다(12-08 전에는 단위를 섞어 2~3m 앞이어야 가림)."""
+        from keywords import place_seen
+        self.assertFalse(place_seen(self.Cam((640, 360), 1.665, s=5.0), lambda u, v: 1.47, (0, 0, 0)))   # 0.98m 앞에 무언가
+        self.assertTrue(place_seen(self.Cam((640, 360), 1.665, s=1.0), lambda u, v: 1.47, (0, 0, 0)))    # 0.2m 앞: 가림 아님
+
+    def test_walking_out_is_left_even_if_the_place_is_out_of_view(self):
+        """걷다가 사라지면 그 자리를 떠난 것(kw-water2 46.8초: 사람이 화면 오른쪽 끝으로 걸어 나감)."""
+        from keywords import Gone
+        g = Gone()
+        self.assertEqual([g.step(True, walking=True), g.step(False, seen=False)], [None, "left"])
+        g = Gone()
+        self.assertEqual([g.step(True, walking=False), g.step(False, seen=False)], [None, "away"])
