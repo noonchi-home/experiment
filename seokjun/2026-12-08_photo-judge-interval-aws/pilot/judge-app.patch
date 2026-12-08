@@ -99,9 +99,31 @@ diff -ru main-orig-src/brain/keyword/triggers.ts main-src/src/brain/keyword/trig
  };
  
  /** 코드가 찾은 변화 하나: 맞는 정의, 근거, 그 변화를 적은 줄들. */
+diff -ru main-orig-src/brain/userfsm/node.ts main-src/src/brain/userfsm/node.ts
+--- main-orig-src/brain/userfsm/node.ts	2026-12-07 16:48:37.437744300 +0900
++++ main-src/src/brain/userfsm/node.ts	2026-12-08 20:22:24.077608800 +0900
+@@ -19,7 +19,7 @@
+ import { KeywordGraph } from "../keyword/text.js";
+ import type { FsmLlm } from "../llm/index.js";
+ import { TIMEOUT, type Lang, type UserFsm } from "./fsm.js";
+-import { TriggerPicker, type PickLists } from "./pick.js";
++import { cameraResults, TriggerPicker, type PickLists } from "./pick.js";
+ import { recordedComplete } from "./recorded.js";
+ import { UserFsmRunner } from "./run.js";
+ 
+@@ -148,7 +148,8 @@
+     this.photoMs = job.at;
+     let picked;
+     try { picked = await this.picker.pick(job.text, job.at, this.runner.fromStates(), fsm); } finally { this.photoMs = null; }
+-    const happened = this.runner.camera(picked.result);
++    // 판정 AI 시험(12-08): 한 번에 낸 Trigger를 시각 차례로 모두 FSM에 넣는다(기록 칸 trigger는 마지막 것)
++    const happened = cameraResults(picked).flatMap((r) => this.runner.camera(r));
+     const evidence = picked.result.trigger !== "none" ? evidenceOf(picked.result) : undefined;
+     this.o.publish({
+       observed_ms: job.at, trigger: picked.result.trigger, ...(evidence ? { evidence } : {}), ...(picked.result.state ? { said: picked.result.state } : {}),
 diff -ru main-orig-src/brain/userfsm/pick.ts main-src/src/brain/userfsm/pick.ts
 --- main-orig-src/brain/userfsm/pick.ts	2026-12-07 16:48:37.466802800 +0900
-+++ main-src/src/brain/userfsm/pick.ts	2026-12-08 19:59:16.488908100 +0900
++++ main-src/src/brain/userfsm/pick.ts	2026-12-08 20:22:19.521355900 +0900
 @@ -12,7 +12,7 @@
  import type { FsmLlm } from "../llm/index.js";
  import type { Generation, LlmMessage } from "../llm/index.js";
@@ -111,18 +133,19 @@ diff -ru main-orig-src/brain/userfsm/pick.ts main-src/src/brain/userfsm/pick.ts
  import { cameraChanges, evidenceProblem, sameChange, TRIGGER_DEFS, type CameraChange } from "../keyword/triggers.js";
  
  /** FSM을 지시문에 넣을 글로: 상태마다 한 줄, 화살표는 「트리거 또는 … / 행동 → 갈 상태」. */
-@@ -24,7 +24,9 @@
+@@ -24,7 +24,10 @@
  /** 카메라 트리거 하나: 이름과 판단 글로 알아내는 기준. */
  export interface CameraTrigger { name: string; rule: string }
  export interface PickLists { states: readonly string[]; triggers: readonly CameraTrigger[] }
 -export interface Picked { result: CameraResult; raw: string | null; rejected: string[] }
-+/** 판정 AI 시험(12-08): results = 이번 판단에 낸 Trigger 전부(시각 차례)와 고른 쪽(llm = 판정 AI, code = 안전망). result는 마지막 것에 상태를 더한 것이다.
-+ *  앱 node.ts·replay.ts는 result 하나만 FSM에 넣는다 — 한 번에 여러 변화를 쓰려면 results를 차례로 넣어야 한다. */
++/** 판정 AI 시험(12-08): results = 이번 판단에 낸 Trigger 전부(시각 차례)와 고른 쪽(llm = 판정 AI, code = 안전망). result는 마지막 것에 상태를 더한 것이다. */
 +export interface Picked { result: CameraResult; results?: { result: Trigger; by: "llm" | "code" }[]; raw: string | null; rejected: string[] }
++/** FSM에 차례로 넣을 카메라 결과: 낸 Trigger 전부(시각 차례), 마지막은 상태 칸이 붙은 result. 낸 것이 없으면 result 하나(none, 시각만 지남). */
++export const cameraResults = (p: Picked): CameraResult[] => (p.results?.length ? [...p.results.slice(0, -1).map((x) => x.result), p.result] : [p.result]);
  
  export const UNKNOWN_STATE = "unknown";
  /** 카메라 Trigger 정의(온톨로지 변화). 고른 Trigger에 정의가 있으면 근거가 정의와 맞고 판단 글의 「(새로)」 줄에 그 변화가 있어야 받는다(형식 검사, 결정 4-8).
-@@ -60,11 +62,13 @@
+@@ -60,11 +63,13 @@
      "  · Object line {object}{value}{room}: an object's or appliance's contents or on/off state and the room it is in, e.g. {cup_2}{has_contents}{kitchen}, {tv_living}{turned_on}{living}. {object}{room} when there is no such value.",
      "    Values: has_contents, empty, contents_unknown (the inside cannot be seen, so the contents are unknown; it does NOT mean empty), turned_on, turned_off.",
      "  · Relation line {subject}{relation}{target}. No line means no relation.",
@@ -138,7 +161,7 @@ diff -ru main-orig-src/brain/userfsm/pick.ts main-src/src/brain/userfsm/pick.ts
      "  · \"(new)\" in front of a line: a start/end line that arrived after your previous judgment. The robot's code adds it.",
      "  · \"HH:MM:SS 사람이 말함: 「…」\": words the person said (Korean).",
      "",
-@@ -84,7 +88,7 @@
+@@ -84,7 +89,7 @@
      "",
      "# Task 2: pick the trigger",
      `- One trigger from this list, or "${NOTHING}". The text in brackets is how to recognise it in the observation.`,
@@ -147,7 +170,7 @@ diff -ru main-orig-src/brain/userfsm/pick.ts main-src/src/brain/userfsm/pick.ts
      ...rules,
      "- Otherwise pick a trigger only from a change in a line marked \"(new)\". Do not pick from lines already judged (without \"(new)\"), so the same change is not counted twice.",
      `- If several "(new)" lines match triggers, pick one. Prefer changes that move the state: the person leaving or coming back, putting an object somewhere, an activity starting or stopping. When the person lets go of an object and the same moment shows where it went (holding ends and inside or placed_on starts), pick where it went. If nothing matches, "${NOTHING}".`,
-@@ -222,10 +226,12 @@
+@@ -222,10 +227,12 @@
      } catch (e) {
        rejected.push(`LLM 실패: ${(e as Error).message}`);
      }
@@ -163,7 +186,7 @@ diff -ru main-orig-src/brain/userfsm/pick.ts main-src/src/brain/userfsm/pick.ts
          // 활동마다 하나(명세 6·7): unknown은 말없이 빼고, 목록 밖·같은 활동의 둘째는 버린다
          for (const x of answer.state as unknown[]) {
            if (x === UNKNOWN_STATE) continue;
-@@ -236,25 +242,53 @@
+@@ -236,25 +243,53 @@
        } else if (answer.state === UNKNOWN_STATE || (typeof answer.state === "string" && this.lists.states.includes(answer.state))) state = answer.state;
        else rejected.push(`목록에 없는 상태: ${String(answer.state)}`);
        const names = [NOTHING, ...this.lists.triggers.map((x) => x.name)];
@@ -232,6 +255,31 @@ diff -ru main-orig-src/brain/userfsm/pick.ts main-src/src/brain/userfsm/pick.ts
 +    return { result: { ...last, ...(states.length === 1 ? { state: states[0] } : states.length > 1 ? { states } : state === UNKNOWN_STATE ? {} : { state }) }, results, raw, rejected };
    }
  }
+diff -ru main-orig-src/brain/userfsm/replay.ts main-src/src/brain/userfsm/replay.ts
+--- main-orig-src/brain/userfsm/replay.ts	2026-12-07 16:48:37.526400100 +0900
++++ main-src/src/brain/userfsm/replay.ts	2026-12-08 20:22:19.521355900 +0900
+@@ -3,7 +3,7 @@
+ import type { FsmLlm } from "../llm/index.js";
+ import type { Lang, Lists, UserFsm } from "./fsm.js";
+ import { buildFsm, type Built } from "./night.js";
+-import { TriggerPicker, type CameraTrigger, type Picked } from "./pick.js";
++import { cameraResults, TriggerPicker, type CameraTrigger, type Picked } from "./pick.js";
+ import { UserFsmRunner, type CameraResult, type Happened } from "./run.js";
+ 
+ /** 하루치 입력 한 줄: 카메라 키워드 글(2초마다) 또는 가전 트리거. t는 밀리초. */
+@@ -28,8 +28,10 @@
+     }
+     const p = await picker.pick(x.text, x.t, runner.fromStates(), fsm);
+     picked.push({ ...p, text: x.text });
+-    day.push(p.result);
+-    happened.push(...runner.camera(p.result));
++    for (const r of cameraResults(p)) {   // 판정 AI 시험(12-08): 한 번에 낸 Trigger를 시각 차례로 모두
++      day.push(r);
++      happened.push(...runner.camera(r));
++    }
+   }
+   const night = await buildFsm(llm, { day, happened, previous: fsm, lists: fsmLists(lists) }, o);
+   return { picked, happened, night };
 diff -ru main-orig-src/world/vocab.ts main-src/src/world/vocab.ts
 --- main-orig-src/world/vocab.ts	2026-12-07 16:48:36.155287600 +0900
 +++ main-src/src/world/vocab.ts	2026-12-08 19:42:02.567096600 +0900
