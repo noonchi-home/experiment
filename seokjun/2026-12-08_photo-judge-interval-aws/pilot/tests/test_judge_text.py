@@ -3,7 +3,8 @@ import unittest
 
 import numpy as np
 
-from judge_text import (answer_spans, clock, current_of, current_state, hand_put, our_spans, place_spans, render, runs, to_app, tv_spans)
+from judge_text import (answer_spans, clock, current_of, current_state, hand_put, our_renames, our_spans, place_spans, render, runs, to_app,
+                        tv_spans)
 
 
 class TextShape(unittest.TestCase):
@@ -130,3 +131,23 @@ class Current(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Renames(unittest.TestCase):
+    """이름 바꿈을 판정 AI에 알린다(12-07 결정 (12-08)): 창 안이면 «HH:MM:SS rename {옛}{renamed_to}{새}» 줄."""
+
+    def test_rename_events_are_read(self):
+        kw = {"events": [{"t": 94.1, "kind": "rename", "atom": "{laptop_1}{renamed_to}{book_1}"},
+                         {"t": 2.2, "kind": "start", "atom": "{person}{holding}{cup_2}"}]}
+        self.assertEqual(our_renames(kw), [(94.1, "{laptop_1}{renamed_to}{book_1}")])
+
+    def test_rename_line_in_window_comes_before_lines_of_the_same_second(self):
+        spans = [("{person}{holding}{laptop_1}", 90.0, 94.1), ("{person}{holding}{book_1}", 94.1, 99.0)]
+        text = render(spans, 96.0, end=99.0, renames=[(94.1, "{laptop_1}{renamed_to}{book_1}")])
+        self.assertEqual(text.splitlines()[:3], ["00:01:30 start {person}{holding}{laptop_1}",
+                                                "00:01:34 rename {laptop_1}{renamed_to}{book_1}",
+                                                "00:01:34 start {person}{holding}{book_1}"])   # 같은 시각은 생김 먼저(앱과 같음)
+
+    def test_rename_older_than_window_drops(self):
+        text = render([], 120.0, end=130.0, renames=[(94.1, "{laptop_1}{renamed_to}{book_1}")])
+        self.assertNotIn("rename", text)
