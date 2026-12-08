@@ -24,7 +24,7 @@ log "vLLM 켜기"
 docker run -d --name exp-35b --gpus all --ipc=host -p 127.0.0.1:8001:8000 --env-file $ENVF \
   -v /srv/noonchi/hf:/root/.cache/huggingface vllm/vllm-openai:v0.17.0 \
   --model Qwen/Qwen3.5-35B-A3B-FP8 --served-model-name q35 --max-model-len 16384 --gpu-memory-utilization 0.86 \
-  --max-num-seqs 4 --reasoning-parser qwen3 >/dev/null || fail "vLLM 시작"
+  --max-num-seqs 4 --max-num-batched-tokens 8192 --reasoning-parser qwen3 >/dev/null || fail "vLLM 시작"   # 8192: 글(최대 약 3,600토큰)을 자르지 않음 — 2,048로 자르면 끝 조각이 아주 짧을 때 처음 한 번 약 14초 멈춤(12-09)
 ok=
 for i in $(seq 1 90); do
   [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8001/health)" = 200 ] && { ok=1; log "vLLM 준비 $((i * 10))초"; break; }
@@ -39,5 +39,7 @@ leak=$(docker logs exp-35b 2>&1 | grep -c -F -f $KEY)
 log "열쇠 확인: 열쇠 없이 $no(401이어야), 열쇠로 $yes(200이어야), vLLM 기록 속 열쇠 $leak번(0이어야)"
 [ "$no" = 401 ] && [ "$yes" = 200 ] && [ "$leak" = 0 ] || fail "열쇠 확인"
 docker logs exp-35b 2>&1 | grep -E "KV cache|Maximum concurrency" | tail -2 | cut -c1-160
+docker logs exp-35b 2>&1 | grep -q "max_num_batched_tokens=8192" || fail "판정 AI가 글을 8,192토큰까지 한 번에 처리하게 안 됨"
+log "글 자르기: 한 번에 8,192토큰까지(설정 확인)"
 log "GPU 메모리 $(nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader)"
 log SETUP-OK
