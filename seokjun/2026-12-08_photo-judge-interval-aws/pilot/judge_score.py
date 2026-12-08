@@ -150,30 +150,44 @@ def match_signals(pred, gold, tol=SIGNAL_TOL):
 
 
 def inside_any(t, windows):
-    return any(a <= t <= b for a, b in windows)
+    """구간 안인가. 이름 목록이 붙은 구간(시작, 끝, [신호 이름])은 신호에만 쓰므로 여기서는 안 본다."""
+    return any(w[0] <= t <= w[1] for w in windows if len(w) == 2)
+
+
+def skipped(t, name, windows):
+    """세지 않는 신호: 구간 안 모든 신호(시작, 끝), 또는 구간 안 그 이름 신호(시작, 끝, [이름], 12-08 카메라가 돈 동안),
+    영상 첫 초의 «사람 사라짐»(본 적이 없으니 사라짐이 아니다, 12-08)."""
+    if name == "person disappeared" and t < 1:
+        return True
+    return any(w[0] <= t <= w[1] and (len(w) == 2 or name in w[2]) for w in windows)
+
+
+def gold_of(gold, skip):
+    return [tuple(x) for x in gold if not skipped(x[0], x[1], skip)]
 
 
 def signals_of(rows, video, only_self=False, skip=()):
-    """신호 목록. skip 구간(signals.json «skip», 12-07 kw-s3 로봇 역할 손) 안 신호는 뺀다."""
+    """신호 목록. skip(signals.json «skip»: 12-07 kw-s3 로봇 역할 손, 12-08 카메라가 돈 동안의 사람 신호)과 영상 첫 초 사라짐은 뺀다."""
     return [(r["at"], r["trigger"]) for r in rows if r["video"] == video and r["trigger"] != "none" and (not only_self or self_picked(r))
-            and not inside_any(r["at"], skip)]
+            and not skipped(r["at"], r["trigger"], skip)]
 
 
 def signal_summary(rows, gold, only_self=False, skip=None):
     hits, out = {}, {}
     for v in gold:
-        h, f = match_signals(signals_of(rows, v, only_self, (skip or {}).get(v, ())), [tuple(x) for x in gold[v]])
+        sk = (skip or {}).get(v, ())
+        h, f = match_signals(signals_of(rows, v, only_self, sk), gold_of(gold[v], sk))
         hits[v] = h
         out[v] = {"맞음": f"{sum(h)}/{len(h)}", "가짜": len(f), "가짜 신호": f}
     n = sum(len(h) for h in hits.values())
     return {"맞음": f"{sum(sum(h) for h in hits.values())}/{n}", "가짜": sum(o["가짜"] for o in out.values()), "영상마다": out}, hits
 
 
-def signal_diff_ci(hits_a, hits_b, gold, n=10_000, seed=0):
+def signal_diff_ci(hits_a, hits_b, gold, n=10_000, seed=0, skip=None):
     """맞은 정답 신호 비율 차이(a 평균 − b 평균)와 95% 범위(정답 신호를 같은 영상 10초 구간으로 묶어 다시 뽑기)."""
     blocks = defaultdict(list)
     for v in gold:
-        for i, (t, _) in enumerate(gold[v]):
+        for i, (t, _) in enumerate(gold_of(gold[v], (skip or {}).get(v, ()))):
             blocks[(v, int(t // BLOCK))].append((v, i))
     names = sorted(blocks)
 
@@ -236,7 +250,7 @@ def main():
             d, ci = diff_ci(js, jb)
             print(json.dumps({"상태 차이(앞 − 뒤)": d, "95% 범위": ci}, ensure_ascii=False))
         hb = [signal_hits(f)[2][1] for f in a.vs]
-        d, ci = signal_diff_ci(ha, hb, signal_hits(a.files[0])[1])
+        d, ci = signal_diff_ci(ha, hb, signal_hits(a.files[0])[1], skip=skip)
         print(json.dumps({"신호 맞음 비율 차이(앞 − 뒤)": d, "95% 범위": ci}, ensure_ascii=False))
 
 
