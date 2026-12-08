@@ -9,10 +9,13 @@ def clock_from_now():
     return lambda: time.perf_counter() - t0
 
 
+FRAMES = [(round(0.1 * i, 3), 3 * i, f"사진{i}") for i in range(20)]   # (영상 시각, 장 번호, 사진) — frames_of 모양
+
+
 class PhotoLoop(unittest.TestCase):
     def test_slow_model_drops_photos_and_takes_newest(self):
         out = []
-        photo_loop("v", list(range(20)), 0.1, lambda f: (time.sleep(0.25), {"yolo": 250.0, "rtmw": None, "gaze": None})[1],
+        photo_loop("v", FRAMES, 0.1, lambda f, t, n: (time.sleep(0.25), ({"yolo": 250.0, "rtmw": None, "gaze": None, "low": None}, {"t": t}))[1],
                    clock_from_now(), 1.0, out)
         dues = [r["due"] for r in out]
         self.assertEqual(dues[0], 0.0)
@@ -21,8 +24,12 @@ class PhotoLoop(unittest.TestCase):
 
     def test_fast_model_keeps_every_photo(self):
         out = []
-        photo_loop("v", list(range(20)), 0.2, lambda f: {"yolo": 1.0, "rtmw": None, "gaze": None}, clock_from_now(), 1.0, out)
+        raws = []
+        photo_loop("v", FRAMES, 0.2, lambda f, t, n: ({"yolo": 1.0, "rtmw": None, "gaze": None, "low": 2.0}, {"t": t, "frame": n}),
+                   clock_from_now(), 1.0, out, raws)
         self.assertEqual([r["due"] for r in out], [0.0, 0.2, 0.4, 0.6, 0.8])
+        self.assertEqual(raws, [{"t": t, "frame": n} for t, n in [(0.0, 0), (0.2, 6), (0.4, 12), (0.6, 18), (0.8, 24)]])   # 처리한 사진의 raw 줄
+        self.assertEqual(out[0]["low_ms"], 2.0)
 
 
 class JudgeLoop(unittest.TestCase):
