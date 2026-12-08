@@ -41,6 +41,9 @@ else
 fi
 log RUN-DONE
 aws s3 cp $W/run-$MODE.log $B/run-$MODE.log --only-show-errors
+docker logs exp-35b > $W/vllm-$MODE.log 2>&1   # 판정 AI 기록(10초마다 처리량·돌고 있는 요청 수): 느린 판단의 까닭을 보려고(12-09)
+n=$(grep -c -F -f /root/interval-key.txt $W/vllm-$MODE.log)
+if [ "$n" = 0 ]; then aws s3 cp $W/vllm-$MODE.log $B/vllm-$MODE.log --only-show-errors; log "판정 AI 기록 올림 $(wc -l < $W/vllm-$MODE.log)줄"; else log "판정 AI 기록에 열쇠 ${n}번 — 안 올림"; fi
 docker rm -f exp-35b >/dev/null 2>&1
 rm -f /root/interval-key.txt /root/interval-vllm.env /root/interval-auth.hdr
 log "판정 AI 지움, 열쇠 파일 $(ls /root/interval-* 2>/dev/null | wc -l)개 남음, 서버 끔"
