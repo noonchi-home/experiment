@@ -21,8 +21,8 @@ def summary(photos, judges, gpu, dur):
         s["사진 수"] = len(photos)
         s["사진 1장 중간(ms)"] = q([r["total_ms"] for r in photos], 50)
         s["사진 1장 95%(ms)"] = q([r["total_ms"] for r in photos], 95)
-        for m in ("yolo", "rtmw", "gaze"):
-            s[f"{m} 중간(ms)"] = q([r[f"{m}_ms"] for r in photos], 50)
+        for m in ("yolo", "rtmw", "gaze", "low"):   # low = 약한 결과(YOLO 한 번 더, 12-08부터)
+            s[f"{m} 중간(ms)"] = q([r.get(f"{m}_ms") for r in photos], 50)
         due = len(photos) + sum(r["dropped_after"] for r in photos)
         s["버린 사진(%)"] = round(100 * sum(r["dropped_after"] for r in photos) / due, 1)
         s["사진 늦음 중간(ms)"] = q([r["lag"] * 1000 for r in photos], 50)
@@ -43,6 +43,28 @@ def summary(photos, judges, gpu, dur):
     return s
 
 
+def accuracy(acc):
+    """맞히는 정도 칸(준비 작업 16번): accuracy.py가 남긴 acc/keywords.json·acc/judge.json. 다시 묻기 3번은 «·»로 잇는다."""
+    s = {}
+    if (acc / "keywords.json").exists():
+        tot = [r["total"] for r in json.load(open(acc / "keywords.json", encoding="utf-8"))]
+        s["키워드 잡음"] = f"{sum(t['caught'] for t in tot)}/{sum(t['answer'] for t in tot)}"
+        s["키워드 헛줄"] = sum(t["false_n"] for t in tot)
+    if (acc / "judge.json").exists():
+        res = json.load(open(acc / "judge.json", encoding="utf-8"))
+        for key, name in (("ours", "우리"), ("answer", "정답")):
+            runs = [res[k] for k in sorted(res) if k.rsplit("-", 1)[0] == key]
+            if not runs:
+                continue
+            hits = [r["앱이 낸 신호"]["맞음"].split("/") for r in runs]
+            s[f"{name} 신호 맞음"] = "·".join(h for h, _ in hits) + "/" + hits[0][1]
+            s[f"{name} 가짜"] = "·".join(str(r["앱이 낸 신호"]["가짜"]) for r in runs)
+            s[f"{name} 형식 실패"] = sum(r["형식 실패"] for r in runs)
+            late = [r["늦음"]["가운데"] for r in runs if r["늦음"]["가운데"] is not None]
+            s[f"{name} 늦음 가운데(초)"] = round(float(np.median(late)), 2) if late else None
+    return s
+
+
 def read_gpu(path):
     out = []
     for line in Path(path).read_text().splitlines():
@@ -57,7 +79,8 @@ def load(folder):
     rd = lambda n: [json.loads(l) for l in open(f / n, encoding="utf-8")] if (f / n).exists() else []
     info = json.load(open(f / "info.json", encoding="utf-8"))
     dur = sum(v["dur"] for v in info["videos"].values())
-    return summary(rd("photos.jsonl"), rd("judges.jsonl"), read_gpu(f / "gpu.csv") if (f / "gpu.csv").exists() else [], dur)
+    return {**summary(rd("photos.jsonl"), rd("judges.jsonl"), read_gpu(f / "gpu.csv") if (f / "gpu.csv").exists() else [], dur),
+            **accuracy(f / "acc")}
 
 
 def main():
