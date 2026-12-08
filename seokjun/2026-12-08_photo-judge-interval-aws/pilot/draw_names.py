@@ -47,16 +47,49 @@ def fill(poly, h, w):
 
 
 MAP_BOX, MAP_PX = ((4.8, -0.9), (12.4, 5.0)), 55          # 작은 도면에 그릴 곳(주방·식당·식탁, m)과 1m 픽셀
+HOME_BOX = ((0.0, -0.5), (16.2, 14.2))                     # 집 전체(floorplan.json 벽 끝)
+FEED_N, FEED_SCALE = 8, 0.5                                 # 오른쪽 아래 키워드: 줄 수, 글자 크기(가로 1280 기준)
 
 
-def draw_map(img, mem, objs):
+def map_box(centers, margin=2.5):
+    """카메라가 지나간 곳(집 안 xy) 둘레 margin m — 영상마다 로봇이 있는 곳을 작은 도면에 담는다(12-09). 집 밖은 자른다."""
+    (hx0, hy0), (hx1, hy1) = HOME_BOX
+    c = np.asarray(centers, float)[:, :2]
+    return ((max(hx0, c[:, 0].min() - margin), max(hy0, c[:, 1].min() - margin)),
+            (min(hx1, c[:, 0].max() + margin), min(hy1, c[:, 1].max() + margin)))
+
+
+def feed_lines(events, t, n=FEED_N):
+    """t초까지 «올라온»(알게 된 시각 known ≤ t) 키워드 줄 중 마지막 n개, 오래된 것이 위. 판정 AI 글과 같은 꼴."""
+    got = sorted((e["known"], e["t"], i, e) for i, e in enumerate(events) if e["known"] <= t + 1e-6)[-n:]
+    return [(f"{int(et) // 3600:02d}:{int(et) // 60 % 60:02d}:{int(et) % 60:02d} {e['kind']} {e['atom']}", e["kind"]) for _, et, _, e in got]
+
+
+def draw_feed(img, lines):
+    """오른쪽 아래, 작은 글씨, 새 줄이 맨 아래(위로 밀려 올라감). 시작은 흰색, 끝은 회색."""
+    if not lines:
+        return
+    h, w = img.shape[:2]
+    sc = FEED_SCALE * w / 1280
+    th = max(1, round(sc * 2))
+    lh = int(56 * sc)                                       # 줄 높이
+    tw = max(cv2.getTextSize(s, cv2.FONT_HERSHEY_SIMPLEX, sc, th)[0][0] for s, _ in lines)
+    x0, y0 = w - tw - int(24 * w / 1280), h - lh * len(lines) - int(16 * w / 1280)
+    roi = img[max(0, y0 - lh // 2):h - int(6 * w / 1280), max(0, x0 - 10):w - int(6 * w / 1280)]
+    roi[:] = (roi * 0.35).astype(np.uint8)
+    for i, (s, kind) in enumerate(lines):
+        cv2.putText(img, s, (x0, y0 + lh * i + lh // 2), cv2.FONT_HERSHEY_SIMPLEX, sc, WHITE if kind == "start" else GRAY, th, cv2.LINE_AA)
+
+
+def draw_map(img, mem, objs, box=MAP_BOX, px=MAP_PX):
     """오른쪽 위 작은 도면: 벽·가구 윗면·카메라(보는 쪽)·물건의 기억한 집 안 자리."""
     from world3d import HOME
-    (x0, y0), (x1, y1) = MAP_BOX
+    (x0, y0), (x1, y1) = box
+    MAP_PX = px
     mw, mh = int((x1 - x0) * MAP_PX), int((y1 - y0) * MAP_PX)
     ox = img.shape[1] - mw - 10
     roi = img[10:10 + mh, ox:ox + mw]
-    roi[:] = (roi * 0.25 + 30).astype(np.uint8)
+    roi[:] = (roi * 0.15 + 20).astype(np.uint8)
     P = lambda p: (int(ox + (p[0] - x0) * MAP_PX), int(10 + (p[1] - y0) * MAP_PX))
     if not hasattr(draw_map, "walls"):
         draw_map.walls = json.load(open(HOME / "floorplan.json", encoding="utf-8"))["walls"]
@@ -91,7 +124,7 @@ def draw_map(img, mem, objs):
         cv2.putText(img, label, (p[0] + 6, p[1] - 4), cv2.FONT_HERSHEY_SIMPLEX, 0.45, color, 1, cv2.LINE_AA)
 
 
-def draw(frame, row, objs, ongoing, mem=None):
+def draw(frame, row, objs, feed, mem=None, box=MAP_BOX, px=MAP_PX):
     h, w = frame.shape[:2]
     t, kpts = row["t"], row["kpts"]
     named = {tuple(o.box) for o in objs if o.seen_now and not o.gone}
@@ -156,14 +189,11 @@ def draw(frame, row, objs, ongoing, mem=None):
             cv2.ellipse(img, (hx, hy), (60, 60), 0, a, a + 15, color, 4)
         text(img, f"{o.name} (hidden in hand)", (hx - 60, hy - 75), color)
     if mem is not None:
-        draw_map(img, mem, objs)
-    # 5) 시각·지금 이어지는 키워드
-    lines = [f"{t:.1f}s"] + [f"{a}  since {since:.1f}s" for since, a in ongoing]
-    panel_w = max(cv2.getTextSize(s, cv2.FONT_HERSHEY_SIMPLEX, 1.1, 3)[0][0] for s in lines) + 40
-    roi = img[0:30 + 50 * len(lines), 0:panel_w]
-    roi[:] = (roi * 0.35).astype(np.uint8)  # 글씨 뒤 어두운 바탕
-    for i, s in enumerate(lines):
-        cv2.putText(img, s, (20, 50 + 50 * i), cv2.FONT_HERSHEY_SIMPLEX, 1.1, WHITE, 3, cv2.LINE_AA)
+        draw_map(img, mem, objs, box, px)
+    # 5) 왼쪽 위 시각, 오른쪽 아래 올라온 키워드 줄(12-09: 큰 «지금 이어지는 키워드» 칸 대신)
+    img[0:int(80 * w / 1280), 0:int(150 * w / 1280)] = (img[0:int(80 * w / 1280), 0:int(150 * w / 1280)] * 0.35).astype(np.uint8)   # 시각 뒤 어두운 바탕
+    text(img, f"{t:.1f}s", (int(14 * w / 1280), int(56 * w / 1280)), WHITE, 1.2 * w / 1280)
+    draw_feed(img, feed)
     return img
 
 
@@ -183,20 +213,17 @@ def main():
     dst = out / "keywords-3d" / f"{a.video}-all.mp4"
     dst.parent.mkdir(parents=True, exist_ok=True)
     res = run(out / "raw" / f"{a.video}.jsonl", dst.parent, a.world)    # 키워드 줄은 keywords.py 결과 그대로
-    spans, opened = [], {}
-    for e in res["events"]:
-        if e["kind"] == "start":
-            opened[e["atom"]] = e["t"]
-        elif e["atom"] in opened:
-            spans.append((opened.pop(e["atom"]), e["t"], e["atom"]))
-    spans += [(t0, float("inf"), at) for at, t0 in opened.items()]
-    writer, n = None, 0
+    box = map_box(np.load(Path(a.world) / "twin_pose.npz")["center"])
+    writer, n, px = None, 0, None
     for t, frame in sample_frames(Path(a.videos) / f"{a.video}.mp4", interval):
         row = rows.get(t)
         if row is None:
             continue
         objs = mem.step(row)
-        img = draw(frame, row, objs, sorted((t0, at) for t0, t1, at in spans if t0 <= t + 1e-6 < t1), mem)
+        if px is None:   # 작은 도면이 사진 가로 4분의 1, 세로 40%를 넘지 않게
+            (x0, y0), (x1, y1) = box
+            px = int(min(frame.shape[1] / 4 / (x1 - x0), frame.shape[0] * 0.4 / (y1 - y0)))
+        img = draw(frame, row, objs, feed_lines(res["events"], t), mem, box, px)
         s = a.width / max(img.shape[:2])
         img = cv2.resize(img, (int(img.shape[1] * s) // 2 * 2, int(img.shape[0] * s) // 2 * 2))
         if writer is None:
