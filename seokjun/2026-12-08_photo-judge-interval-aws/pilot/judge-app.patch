@@ -91,8 +91,8 @@ diff -ru main-orig-src/brain/keyword/triggers.ts main-src/src/brain/keyword/trig
  /** 코드가 찾은 변화 하나: 맞는 정의, 근거, 그 변화를 적은 줄들. */
 diff -ru main-orig-src/brain/userfsm/pick.ts main-src/src/brain/userfsm/pick.ts
 --- main-orig-src/brain/userfsm/pick.ts	2026-12-07 16:48:37.466802800 +0900
-+++ main-src/src/brain/userfsm/pick.ts	2026-12-08 10:59:36.557061900 +0900
-@@ -60,8 +60,9 @@
++++ main-src/src/brain/userfsm/pick.ts	2026-12-08 12:27:08.584453900 +0900
+@@ -60,11 +60,13 @@
      "  · Object line {object}{value}{room}: an object's or appliance's contents or on/off state and the room it is in, e.g. {cup_2}{has_contents}{kitchen}, {tv_living}{turned_on}{living}. {object}{room} when there is no such value.",
      "    Values: has_contents, empty, contents_unknown (the inside cannot be seen, so the contents are unknown; it does NOT mean empty), turned_on, turned_off.",
      "  · Relation line {subject}{relation}{target}. No line means no relation.",
@@ -104,7 +104,11 @@ diff -ru main-orig-src/brain/userfsm/pick.ts main-src/src/brain/userfsm/pick.ts
      "    An object with furniture: placed_on (it rests on top, e.g. {cup_2}{placed_on}{table}), inside (it is inside, e.g. {cup_2}{inside}{sink}).",
      "  · \"HH:MM:SS start <line>\": that line appeared at that time. \"HH:MM:SS end <line>\": that line was gone after that time. Times are photo times and may be earlier than your previous judgment.",
      "  · \"[ongoing] <line> since HH:MM:SS (Ns)\": a line that still holds.",
-@@ -84,7 +85,7 @@
++    "  · \"HH:MM:SS rename {old}{renamed_to}{new}\": the photo AI found it had called an object by the wrong kind. It is the same object, called new from then on: the old one did not leave and no new object appeared.",
+     "  · \"(new)\" in front of a line: a start/end line that arrived after your previous judgment. The robot's code adds it.",
+     "  · \"HH:MM:SS 사람이 말함: 「…」\": words the person said (Korean).",
+     "",
+@@ -84,7 +86,7 @@
      "",
      "# Task 2: pick the trigger",
      `- One trigger from this list, or "${NOTHING}". The text in brackets is how to recognise it in the observation.`,
@@ -113,7 +117,7 @@ diff -ru main-orig-src/brain/userfsm/pick.ts main-src/src/brain/userfsm/pick.ts
      ...rules,
      "- Otherwise pick a trigger only from a change in a line marked \"(new)\". Do not pick from lines already judged (without \"(new)\"), so the same change is not counted twice.",
      `- If several "(new)" lines match triggers, pick one. Prefer changes that move the state: the person leaving or coming back, putting an object somewhere, an activity starting or stopping. When the person lets go of an object and the same moment shows where it went (holding ends and inside or placed_on starts), pick where it went. If nothing matches, "${NOTHING}".`,
-@@ -225,7 +226,9 @@
+@@ -225,7 +227,9 @@
      // LLM이 고른 것: 코드가 찾은 변화 하나, 또는 정의가 없는 말·가전 Trigger
      let said: CameraChange | string | null = null;
      if (answer) {
