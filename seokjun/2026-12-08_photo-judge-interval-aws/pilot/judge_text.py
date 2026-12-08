@@ -98,9 +98,10 @@ def answer_spans(ans):
 
 
 def join_unknown(spans, unknown):
-    """같은 줄 두 구간 사이가 모두 그 관계의 «모름»이면 한 줄로 잇는다 — 카메라가 돌아 못 본 동안 줄은 이어진다(12-08)."""
+    """같은 줄 두 구간 사이가 모두 «카메라가 돌아 못 본» 모름(camera_away)이면 한 줄로 잇는다(12-08).
+    컵이 얼굴을 가린 것 같은 다른 까닭의 모름은 잇지 않는다."""
     rel = lambda a: REL.match(a).group(2)
-    covered = lambda r, a, b: any(u["r"] == r and u["t"][0] <= a + 1e-6 and b <= u["t"][1] + 1e-6 for u in unknown)
+    covered = lambda r, a, b: any(u.get("camera_away") and u["r"] == r and u["t"][0] <= a + 1e-6 and b <= u["t"][1] + 1e-6 for u in unknown)
     out = list(spans)
     for x in sorted(spans, key=lambda x: x[1]):
         a, s, e = x
