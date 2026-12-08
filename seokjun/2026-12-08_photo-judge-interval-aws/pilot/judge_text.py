@@ -94,6 +94,20 @@ def answer_spans(ans):
     for s in ans["spans"]:
         o = s["o"][0] if isinstance(s["o"], list) else s["o"]
         out.append((atom(name(s["s"]), s["r"], None if o is None else name(o)), s["t"][0], s["t"][1]))
+    return join_unknown(out, ans.get("unknown", []))
+
+
+def join_unknown(spans, unknown):
+    """같은 줄 두 구간 사이가 모두 그 관계의 «모름»이면 한 줄로 잇는다 — 카메라가 돌아 못 본 동안 줄은 이어진다(12-08)."""
+    rel = lambda a: REL.match(a).group(2)
+    covered = lambda r, a, b: any(u["r"] == r and u["t"][0] <= a + 1e-6 and b <= u["t"][1] + 1e-6 for u in unknown)
+    out = list(spans)
+    for x in sorted(spans, key=lambda x: x[1]):
+        a, s, e = x
+        prev = next((p for p in out if p[0] == a and p[2] <= s and covered(rel(a), p[2], s)), None)
+        if prev:
+            out[out.index(prev)] = (a, prev[1], e)
+            out.remove(x)
     return out
 
 
