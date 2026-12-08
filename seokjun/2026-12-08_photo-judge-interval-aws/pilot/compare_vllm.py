@@ -2,7 +2,7 @@
 판단마다 서버가 보낸 글을 그대로 다시 만들어(live_speed.judge_loop와 같은 «(new)» 표시) OpenRouter의 같은 모델
 (Qwen3.5-35B-A3B, DeepInfra FP8, 생각 끔, 온도 0, 답 한도 600)에 보내고 두 답을 비교한다.
 
-    python compare_vllm.py <조건 폴더> <speed-prompts-9.json> [--limit 40]
+    python compare_vllm.py <조건 폴더> <그 조건의 판단 글 파일(speed-prompts-10-p<사진 간격>.json)> [--limit 40]
 
 결과: <조건 폴더>/compare-openrouter.jsonl(판단마다 두 답)와 화면 요약(글자까지 같음·고른 신호가 같음·베낀 줄까지 같음).
 열쇠는 환경변수 OPENROUTER_API_KEY에서만 읽고 Authorization 머리글로만 보낸다. 실패하면 상태 번호만 찍는다.
@@ -27,7 +27,7 @@ def replay(p, judges):
     text_at = {round(t, 3): x for t, x in p["obs"]}
     seen, out = set(), []
     for j in judges:
-        text = text_at[round(j["obs_t"], 3)]
+        text = "" if j["obs_t"] is None else text_at[round(j["obs_t"], 3)]   # 아직 처리한 사진이 없으면 빈 글(live_speed.text_at)
         out.append((j, p["head"] + "\n" + (marked(text, seen) or "(none)")))
         seen = watched(text)
     return out

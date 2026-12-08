@@ -5,7 +5,9 @@
 
 - 사진: every초마다 그 시각의 사진(0.1초 간격으로 미리 풀어 둔 것)을 넣는다. 앞 사진이 안 끝났으면 끝난 뒤 가장 최근 사진 하나만
   바로 넣고 그 사이 사진은 버린다(실시간 카메라처럼). --photo-every 0이면 사진 AI를 안 돌림.
-- 판정 AI: 판단 글은 우리 키워드로 0.1초마다 미리 만든 것(judge_dump.ts) 중 지금 시각 것. «(new)»는 직전 판단에 보낸 줄과 비교해 붙인다.
+- 판정 AI: 판단 글은 우리 키워드로 0.1초마다 미리 만든 것(judge_dump.ts) 중 로봇이 아는 시각의 것. «(new)»는 직전 판단에 보낸 줄과 비교해 붙인다.
+  아는 시각(12-09) = 사진 AI가 처리를 끝낸 마지막 사진의 영상 시각(사진을 안 돌리면 지금 시각). 판단 글은 사진 간격마다
+  그 간격의 사진으로 만든 키워드, 줄은 알게 된 시각(known)부터 보인다(judge_text.py --known, interval_keywords.py).
   continuous = 끝나자마자 다음, fixed2·fixed2.5 = 2·2.5초마다(판단 중에 온 차례는 가장 새 것 하나만 기다림, 앱 node.ts와 같음),
   change = 새 줄이 생기면 바로(판단 중이면 끝난 뒤), off = 안 부름.
 - 시각은 모두 영상 시작부터 잰 벽시계 초. 열쇠는 파일에서 읽고 찍지 않는다.
@@ -36,6 +38,13 @@ def obs_at(obs, T):
     """미리 만든 판단 글 [(t, 글)] 중 t ≤ T인 마지막 것."""
     i = int(math.floor(T / STEP + 1e-6)) - 1
     return obs[max(0, min(i, len(obs) - 1))]
+
+
+def text_at(obs, T):
+    """T초(영상 시각)까지 알던 판단 글 (글 시각, 글). T가 없거나 첫 글보다 이르면 (None, "") — 아직 아는 줄이 없다."""
+    if T is None or T < obs[0][0] - 1e-6:
+        return None, ""
+    return obs_at(obs, T)
 
 
 def marked(text, seen):
@@ -111,7 +120,9 @@ def ask(url, key, model, system, user, max_tokens):
     return d["choices"][0]["message"]["content"], d.get("usage", {})
 
 
-def judge_loop(video, p, policy, ask_fn, clock, dur, out):
+def judge_loop(video, p, policy, ask_fn, clock, dur, out, know=None):
+    """know: 로봇이 아는 영상 시각을 주는 함수(사진 AI가 처리를 끝낸 마지막 사진 시각, 없으면 None). 없으면 지금 시각."""
+    know = know or clock
     seen, k = set(), 0
     period = {"fixed2": 2.0, "fixed2.5": 2.5}.get(policy)
     pending_due = None
@@ -131,14 +142,14 @@ def judge_loop(video, p, policy, ask_fn, clock, dur, out):
                     time.sleep(due - now)
             else:
                 due = pending_due
-        else:   # change
-            t, text = obs_at(p["obs"], now)
+        else:   # change: 로봇이 아는 줄에 새 줄이 생기면
+            t, text = text_at(p["obs"], know())
             if not (watched(text) - seen):
                 time.sleep(0.05)
                 continue
             due = now
         start = clock()
-        t, text = obs_at(p["obs"], start)
+        t, text = text_at(p["obs"], know())
         user = p["head"] + "\n" + (marked(text, seen) or "(none)")
         try:
             raw, usage = ask_fn(p["system"], user)
@@ -196,8 +207,9 @@ def main():
             th = []
             if model:
                 th.append(threading.Thread(target=photo_loop, args=(v, frames, a.photo_every, model, clock, dur, photos, raws)))
-            if a.judge != "off":
-                th.append(threading.Thread(target=judge_loop, args=(v, prompts[v], a.judge, ask_fn, clock, dur, judges)))
+            if a.judge != "off":   # 사진을 돌리면 처리를 끝낸 사진 시각까지만 안다(12-09)
+                know = (lambda raws=raws: raws[-1]["t"] if raws else None) if model else None
+                th.append(threading.Thread(target=judge_loop, args=(v, prompts[v], a.judge, ask_fn, clock, dur, judges, know)))
             wall0 = time.time()
             for x in th:
                 x.start()
