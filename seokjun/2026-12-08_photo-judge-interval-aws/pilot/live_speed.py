@@ -166,7 +166,7 @@ def main():
     ap.add_argument("--vllm", default="http://127.0.0.1:8001")
     ap.add_argument("--model", default="q35")
     ap.add_argument("--key-file", default="/root/exp-keys.txt")
-    ap.add_argument("--max-tokens", type=int, default=300)
+    ap.add_argument("--max-tokens", type=int, default=600, help="판정 AI 답 길이 한도 — 맞히는 정도 시험(judge_run)과 같게(근거 줄 답 최대 311토큰, 12-08)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     out = Path(a.out)

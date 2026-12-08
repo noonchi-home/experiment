@@ -1,4 +1,5 @@
 // 속도 시험(12-08)용: 판정 AI에 보내는 글(신호만, 정오 설계)을 영상마다 0.1초마다 미리 만들어 둔다. 모델은 부르지 않는다(돈 0원).
+// 지시문은 최종 판정 AI와 같은 «신호 여러 개 + 근거 줄 베끼기»(judge_run --answer lines, 12-08 준비 작업 9번) — 답 길이가 시간에 들어간다.
 // 서버의 live_speed.py가 이 글을 vLLM에 보낸다. «(new)» 표시는 직전 판단에 따라 달라서 여기서는 붙이지 않고 서버가 붙인다.
 //
 //   npx tsx judge_dump.ts <앱 main 코드 폴더> <시험지.jsonl(--every 0.1)> <결과.json>
@@ -26,7 +27,7 @@ const out: Record<string, { system: string; head: string; obs: [number, string][
 const picker = new Plain(null, PICK_LISTS, { lang: "en", timeoutMs: 1, offsetMinutes: 0 });
 for (const q of sheet) {
   const m = picker.messages(q.text, "", fsms[q.fsm]);
-  const { system, user } = signalOnly(m[0].content as string, (m[1].content as { text: string }[])[0].text);
+  const { system, user } = signalOnly(m[0].content as string, (m[1].content as { text: string }[])[0].text, { many: true, line: true });
   const at = user.indexOf(OBS);
   if (at < 0) throw new Error("보내는 글에 [Observation] 줄이 없다");
   const head = user.slice(0, at + OBS.length);
