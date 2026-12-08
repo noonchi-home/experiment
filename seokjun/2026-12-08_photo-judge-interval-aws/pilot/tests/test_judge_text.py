@@ -179,3 +179,36 @@ class Every(unittest.TestCase):
         from judge_text import sheet
         ts = [q["t"] for q in sheet("kw-tv", "answer", every=0.1)][:3]
         self.assertEqual(ts, [0.1, 0.2, 0.3])
+
+
+class Live(unittest.TestCase):
+    """간격 실험(12-08 준비 작업 12번): 판단을 부른 시각에 알던 키워드 줄만 보인다."""
+    KW = {"photos": 490, "end": 49.0, "events": [
+        {"t": 2.2, "kind": "start", "atom": "{person}{holding}{cup_2}", "known": 3.0},
+        {"t": 7.6, "kind": "end", "atom": "{person}{holding}{cup_2}", "known": 8.0}]}
+
+    def test_known_by_keeps_lines_whose_photo_was_done(self):
+        from judge_text import known_by
+        done = {3.0: 3.4, 8.0: 8.3}   # 사진 시각 → 그 사진 처리가 끝난 시각
+        ts = lambda T, d=done: [e["t"] for e in known_by(self.KW, T, d)["events"]]
+        self.assertEqual(ts(3.3), [])
+        self.assertEqual(ts(3.4), [2.2])
+        self.assertEqual(ts(9.0), [2.2, 7.6])
+        self.assertEqual(ts(9.0, {3.0: 3.4}), [2.2])   # 처리 기록이 없는 사진의 줄은 모른다
+        self.assertEqual(ts(3.0, None), [2.2])          # 처리 시각이 없으면 사진 시각에 안다
+
+    def test_live_sheet_shows_a_line_only_after_it_was_known(self):
+        from judge_text import live_sheet
+        hold = "{person}{holding}{cup_2}"
+        qs = live_sheet("kw-water2", "ours", [2.9, 3.0, 7.9, 8.0], self.KW)
+        self.assertEqual([q["t"] for q in qs], [2.9, 3.0, 7.9, 8.0])
+        self.assertNotIn(hold, qs[0]["text"])
+        self.assertIn(f"00:00:02 start {hold}", qs[1]["text"])
+        self.assertIn(f"[ongoing] {hold} since 00:00:02", qs[2]["text"])   # 7.6초에 끝났지만 8.0초에 앎
+        self.assertIn(f"00:00:07 end {hold}", qs[3]["text"])
+
+    def test_live_answer_sheet_is_the_usual_sheet_at_those_times(self):
+        from judge_text import live_sheet, sheet
+        usual = {q["t"]: q["text"] for q in sheet("kw-tv", "answer")}
+        live = live_sheet("kw-tv", "answer", [4.0, 10.0], self.KW | {"end": 46.5})
+        self.assertEqual([q["text"] for q in live], [usual[4.0], usual[10.0]])
