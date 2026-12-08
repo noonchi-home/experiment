@@ -20,7 +20,7 @@ from common import RUNTIME
 
 HERE = Path(__file__).resolve().parent
 ANSWERS = HERE.parent / "answers"
-KW = RUNTIME / "pilot-out" / "prep-r6"   # 우리 키워드(12-08 준비 작업 10번 키워드 고치기 세 번, 네 영상). 전: prep-r5(6번), final-r3, kw-s3는 s3-r4
+KW = RUNTIME / "pilot-out" / "prep-r7"   # 우리 키워드(12-08 준비 작업 10번 키워드 고치기 세 번 + kw-tv 카메라 길을 세 토막으로 바로잡음, 네 영상). 전: prep-r6, prep-r5(6번), final-r3, kw-s3는 s3-r4
 VIDEOS = ["kw-water2", "kw-tv", "kw-reenter", "kw-s3"]
 FSM = {"kw-reenter": "fsm1", "kw-tv": "fsm2", "kw-water2": "fsm3", "kw-s3": "fsm3-gaze"}   # answer-days.md 날 차례(2·3·4일), kw-s3는 fsm3 + 시선 타이머 화살표(answers/fsm.json, 12-08)
 WINDOW = 10.0   # 앱 KeywordGraph windowMs 기본값
