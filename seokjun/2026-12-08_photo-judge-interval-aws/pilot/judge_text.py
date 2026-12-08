@@ -208,7 +208,7 @@ def current_of(day, T):
     return known or "idle"
 
 
-def sheet(video, keywords):
+def sheet(video, keywords, every=EVERY):
     kw = json.load(open(KW_DIR.get(video, FINAL) / "keywords-3d" / f"{video}.json", encoding="utf-8"))
     end = round(kw["photos"] * STEP, 1)
     ans = json.load(open(ANSWERS / f"{video}.json", encoding="utf-8"))
@@ -220,18 +220,19 @@ def sheet(video, keywords):
     spans += tv_spans([e["t"] for e in ans.get("events", []) if e["what"].startswith("TV")], end)
     states = json.load(open(ANSWERS / "states.json", encoding="utf-8"))[video]
     return [{"video": video, "t": T, "fsm": FSM[video], "current": current_of(states, T), "text": render(spans, T, end, renames=renames)}
-            for T in np.round(np.arange(EVERY, end, EVERY), 1).tolist()]
+            for T in np.round(np.arange(every, end, every), 1).tolist()]
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--keywords", choices=["ours", "answer"], required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--every", type=float, default=EVERY, help="판단 간격(초). 속도 시험은 0.1(12-08)")
     a = ap.parse_args()
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     with open(a.out, "w", encoding="utf-8") as f:
         for v in VIDEOS:
-            for q in sheet(v, a.keywords):
+            for q in sheet(v, a.keywords, a.every):
                 f.write(json.dumps(q, ensure_ascii=False) + "\n")
 
 
