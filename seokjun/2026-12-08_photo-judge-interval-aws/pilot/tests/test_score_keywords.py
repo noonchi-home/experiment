@@ -23,6 +23,12 @@ SAME = [("{person}{holding}{cup_1}", 2.0, 6.0), ("{cup_1}{placed_on}{dining_tabl
 
 
 class ScoreTest(unittest.TestCase):
+    def test_video_end_from_result(self):
+        """영상 끝 = 결과에 적힌 end(마지막 사진 + 사진 간격). 옛 결과는 사진 수 × 0.1초(12-08 전, 사진 간격 0.1초만 맞음)."""
+        from score_keywords import video_end
+        self.assertEqual(video_end({"end": 12.3, "photos": 41}), 12.3)
+        self.assertAlmostEqual(video_end({"photos": 100}), 10.0)
+
     def test_renamed_object_lines_count_under_new_name(self):
         """이름 바꿈 줄({bottle_1}{renamed_to}{cup_1})을 판정 AI처럼 읽는다: 바꾸기 전 줄도 새 이름의 줄(12-07 2회차)."""
         res = result([("{person}{holding}{bottle_1}", 2.0, 6.0), ("{cup_1}{placed_on}{dining_table}", 6.0, None)], {"cup_1": "cup"})

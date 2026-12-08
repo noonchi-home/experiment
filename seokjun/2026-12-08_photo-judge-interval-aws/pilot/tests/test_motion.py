@@ -39,6 +39,13 @@ class HeightLinesTest(unittest.TestCase):
         s = [x for x in ramp(0.8, 1.2, 1.0, 1.5) if not 0.4 < x[0] < 2.1]          # 바뀐 앞뒤 0.5초 안 높이 모름
         self.assertEqual(height_lines({"cup_1": s}), [])
 
+    def test_wider_photo_interval_compares_with_the_photo_half_a_second_back(self):
+        """사진 간격이 0.2·0.3·1.0초면 딱 0.5초 전 사진이 없다: 0.5초 전부터 한 장 더 앞까지 중 가장 가까운 사진과 비교(12-08)."""
+        for step in (0.2, 0.3, 1.0):
+            s = [x for x in ramp(0.8, 1.2, 1.0, 2.0, until=6.0) if abs(x[0] / step - round(x[0] / step)) < 1e-6]
+            out = height_lines({"cup_1": s}, step=step)
+            self.assertEqual([r for _, _, r in out], ["{cup_1}{moving_up}"], step)
+
 
 
 def held(at, **kw):

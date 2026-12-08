@@ -40,6 +40,19 @@ class DebounceTest(unittest.TestCase):
         self.assertEqual(ev, [(0.6, "start", A)])
 
 
+class SecondsTest(unittest.TestCase):
+    """줄 켜고 끄기는 장 수가 아니라 시간(0.5초, 12-08): 사진 간격을 바꿔도 같은 시간을 기다린다(간격 실험)."""
+
+    def test_seconds_to_photos(self):
+        from keywords_rules import photos
+        self.assertEqual([photos(0.5, s) for s in (0.1, 0.2, 0.3, 0.5, 1.0)], [5, 3, 2, 1, 1])
+
+    def test_photo_interval_from_rows(self):
+        from keywords import photo_step
+        self.assertAlmostEqual(photo_step([{"t": 0.0}, {"t": 0.3}, {"t": 0.6}, {"t": 1.2}, {"t": 1.5}]), 0.3)
+        self.assertAlmostEqual(photo_step([{"t": 0.0}]), 0.1)
+
+
 class AtomsTest(unittest.TestCase):
     def test_hand_on_cup_on_table_is_holding(self):
         """손이 닿아 있으면 잡고 있음(만짐을 따로 두지 않음, 12-06 결정). 물건 기억이 놓였다고 하면(placed) 놓여 있음도 같이."""

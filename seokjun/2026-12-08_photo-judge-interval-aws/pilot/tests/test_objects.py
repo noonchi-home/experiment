@@ -58,6 +58,16 @@ class MemoryTest(unittest.TestCase):
             self.assertEqual(alive(self.step([det("cup", CUP_A)])), [])
         self.assertEqual(alive(self.step([det("cup", CUP_A)])), ["cup_1"])
 
+    def test_half_a_second_photos_make_a_new_object_and_grab_in_one_photo(self):
+        """이어짐은 장 수가 아니라 시간(START_S·END_S 0.5초, 12-08): 0.5초 간격이면 한 장으로 새 물건·잡음·손 뗌(간격 실험)."""
+        m = Memory(OBJECTS, FakeWorld(A), step=0.5)
+        objs = {o.name: o for o in m.step(make_row(0.0, [det("cup", CUP_A)]))}
+        self.assertEqual(alive(objs), ["cup_1"])
+        objs = {o.name: o for o in m.step(make_row(0.5, [det("cup", CUP_A)], left=grip_cup()))}
+        self.assertEqual((objs["cup_1"].held_by, objs["cup_1"].held_since), ("L", 0.5))
+        objs = {o.name: o for o in m.step(make_row(1.0, [det("cup", CUP_A)], left=FAR))}
+        self.assertIsNone(objs["cup_1"].held_by)
+
     def test_box_where_the_hand_took_the_bottle_is_the_bottle_whatever_its_name(self):
         """kw-water2 14.4초: 손에 든 물병을 YOLO가 «컵»이라 불러도 손이 옮긴 물병 예상 자리와 겹치면 그 물병.
         이 상자 바닥 광선은 식탁 위 컵 자리에서 0.36m(집 안 자리로 고르면 컵이 됨)."""
