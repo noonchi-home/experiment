@@ -10,11 +10,11 @@ log(){ echo "[$(date +%T)] $*"; }
 cd /srv/pilot/models && . /srv/pilot/venv/bin/activate && export HOME=/root PYTHONPATH=$W/code
 mkdir -p $OUT
 
-run(){
-  name=$1; shift
+run(){   # run <이름> <사진 간격(0 = 사진 안 봄)> <판정 방식> [--only 영상]
+  name=$1 every=$2 judge=$3; shift 3
+  pf=$W/speed-prompts-10-p$every.json; [ "$every" = 0 ] && pf=$W/speed-prompts-10-p0.1.json   # 판단 글은 그 사진 간격의 키워드(12-09)
   log "$name 시작"
-  python $W/code/live_speed.py --videos $W/vids --prompts $W/speed-prompts-9.json --key-file /root/interval-key.txt \
-    --out $OUT/$name "$@" > $OUT/$name.log 2>&1
+  python $W/code/live_speed.py --videos $W/vids --prompts $pf --key-file /root/interval-key.txt --photo-every $every --judge $judge --out $OUT/$name "$@" > $OUT/$name.log 2>&1
   rc=$?
   j=$OUT/$name/judges.jsonl
   log "$name 끝 rc=$rc 사진 $(cat $OUT/$name/photos.jsonl 2>/dev/null | wc -l) 판단 $(cat $j 2>/dev/null | wc -l) 판단 실패 $(grep -c '"error": "' $j 2>/dev/null)"
@@ -24,18 +24,18 @@ run(){
 }
 
 if [ "$MODE" = dry ]; then
-  for c in "0.1 continuous" "0.2 fixed2" "0.5 fixed2.5" "1.0 change"; do
-    set -- $c; run p$1-$2 --only kw-tv --photo-every $1 --judge $2
+  for c in "0.1 continuous" "0.2 fixed2" "0.2 change" "0.5 fixed2.5" "1.0 change"; do
+    set -- $c; run p$1-$2 $1 $2 --only kw-tv
   done
-  run base-photo0.1 --only kw-tv --photo-every 0.1 --judge off
-  run base-judge-fixed2 --only kw-tv --photo-every 0 --judge fixed2
+  run base-photo0.1 0.1 off --only kw-tv
+  run base-judge-fixed2 0 fixed2 --only kw-tv
 elif [ "$MODE" = full ]; then
-  run base-photo0.1 --photo-every 0.1 --judge off
-  run base-judge-continuous --photo-every 0 --judge continuous
-  run base-judge-fixed2 --photo-every 0 --judge fixed2
-  for p in 0.1 0.2 0.5 1.0; do for j in continuous fixed2 fixed2.5 change; do run p$p-$j --photo-every $p --judge $j; done; done
-  run again-p0.1-continuous --photo-every 0.1 --judge continuous
-  run again-p0.2-fixed2 --photo-every 0.2 --judge fixed2
+  run base-photo0.1 0.1 off
+  run base-judge-continuous 0 continuous
+  run base-judge-fixed2 0 fixed2
+  for p in 0.1 0.2 0.5 1.0; do for j in continuous fixed2 fixed2.5 change; do run p$p-$j $p $j; done; done
+  run again-p0.1-continuous 0.1 continuous
+  run again-p0.2-fixed2 0.2 fixed2
 else
   log "모름: $MODE"
 fi
