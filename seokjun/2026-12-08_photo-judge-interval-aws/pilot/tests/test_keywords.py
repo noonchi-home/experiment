@@ -5,7 +5,7 @@ import numpy as np
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from keywords import Debounce, photo_atoms  # noqa: E402
+from keywords import Debounce, gaze_unknown, photo_atoms  # noqa: E402
 from objects import Obj  # noqa: E402
 
 A = "{person}{holding}{bottle_1}"
@@ -163,3 +163,51 @@ class MouthTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+TV_LINE, CUP_LINE = "{person}{looking_at}{tv}", "{person}{looking_at}{cup_1}"
+
+
+class GazeUnknownTest(unittest.TestCase):
+    """시선을 모르면 바라봄 줄은 «안 봄»이 아니라 «모름»: 끝 세기에 안 넣는다(12-04 결정 (12-08))."""
+
+    def test_unknown_photos_do_not_end_a_line(self):
+        d, ev = Debounce(5, 5), []
+        for i in range(5):
+            ev += d.step(round(i / 10, 3), {TV_LINE})
+        for i in range(5, 40):                          # 3.5초 동안 모름
+            ev += d.step(round(i / 10, 3), set(), keep={TV_LINE})
+        self.assertEqual(ev, [(0.0, "start", TV_LINE)])
+
+    def test_known_not_looking_after_unknown_ends_at_first_known_photo(self):
+        d, ev = Debounce(5, 5), []
+        for i in range(5):
+            ev += d.step(round(i / 10, 3), {TV_LINE})
+        for i in range(5, 10):
+            ev += d.step(round(i / 10, 3), set(), keep={TV_LINE})
+        for i in range(10, 15):                         # 확실히 다른 곳을 봄
+            ev += d.step(round(i / 10, 3), set())
+        self.assertEqual(ev, [(0.0, "start", TV_LINE), (1.0, "end", TV_LINE)])
+
+    def cup(self):
+        o = Obj("cup_1", "cup", {"cup": 1.0}, [0, 0, 10, 10], [[0, 0], [10, 0], [10, 10], [0, 10]], 0.0, 0.0)
+        o.view = o.poly
+        return o
+
+    def test_no_gaze_result_keeps_every_looking_line(self):
+        on = {TV_LINE, CUP_LINE, A}
+        row = {"kpts": eyes(), "gaze": None}
+        self.assertEqual(gaze_unknown(row, [self.cup()], on), {TV_LINE, CUP_LINE})
+
+    def test_gaze_outside_photo_keeps_every_looking_line(self):
+        row = {"kpts": eyes(), "gaze": {"x": 5.0, "y": 5.0, "inout": 0.3}}
+        self.assertEqual(gaze_unknown(row, [self.cup()], {TV_LINE, CUP_LINE}), {TV_LINE, CUP_LINE})
+
+    def test_back_turned_keeps_object_lines_only(self):
+        """눈이 안 보이면 가구만 판단하므로, 물건 바라봄은 모름."""
+        row = {"kpts": eyes(1.0), "gaze": {"x": 5.0, "y": 5.0, "inout": 0.9}}
+        self.assertEqual(gaze_unknown(row, [self.cup()], {TV_LINE, CUP_LINE}), {CUP_LINE})
+
+    def test_eyes_seen_and_gaze_inside_keeps_nothing(self):
+        row = {"kpts": eyes(5.0), "gaze": {"x": 5.0, "y": 5.0, "inout": 0.9}}
+        self.assertEqual(gaze_unknown(row, [self.cup()], {TV_LINE, CUP_LINE}), set())
