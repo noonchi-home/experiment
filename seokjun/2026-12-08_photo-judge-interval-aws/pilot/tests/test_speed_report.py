@@ -18,7 +18,8 @@ class Summary(unittest.TestCase):
                   {"ms": 120000.0, "wait": 1.0, "error": "timeout", "prompt_tokens": None}]
         s = summary([], judges, [], dur=60.0)
         self.assertEqual((s["판단 수"], s["판단 실패"], s["판단 중간(초)"], s["분당 판단"]), (2, 1, 0.9, 2.0))
-        self.assertEqual(s["판정 AI 바쁜 시간(%)"], 201.5)   # 120.9초 / 60초 — 실패한 부름도 시간을 씀
+        self.assertEqual(s["판정 AI 바쁜 시간(%)"], 201.5)
+        self.assertIn("판정 AI 멈춤", s)   # 120.9초 / 60초 — 실패한 부름도 시간을 씀
 
 
 class Accuracy(unittest.TestCase):

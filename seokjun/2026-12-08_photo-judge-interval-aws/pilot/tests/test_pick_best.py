@@ -1,6 +1,6 @@
 import unittest
 
-from pick_best import noise, pick
+from pick_best import effective, noise, pick
 
 
 def r(name, hit, fake, busy, late, fail=0):
@@ -24,6 +24,13 @@ class Pick(unittest.TestCase):
     def test_latency_breaks_exact_busy_tie_and_missing_latency_goes_last(self):
         rows = [r("a", 50, 5, 40.0, None), r("b", 50, 5, 40.0, 2.0), r("c", 50, 5, 40.0, 1.5)]
         self.assertEqual(pick(rows, 0, 0)[1]["조건"], "c")
+
+
+class Effective(unittest.TestCase):
+    def test_rerun_replaces_stalled_condition_and_is_not_listed_twice(self):
+        rows = [r("p0.2-change", 4, 5, 112.0, 3.5), r("redo-p0.2-change", 6, 5, 100.0, 2.0), r("p0.2-fixed2", 4, 5, 100.0, 3.0)]
+        out = effective(rows)
+        self.assertEqual([(x["조건"], x["맞힘"], x.get("다시 돌림")) for x in out], [("p0.2-change", 6, True), ("p0.2-fixed2", 4, None)])
 
 
 class Noise(unittest.TestCase):
