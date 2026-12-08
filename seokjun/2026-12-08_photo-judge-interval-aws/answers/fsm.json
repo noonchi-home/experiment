@@ -1,0 +1,129 @@
+{
+ "note": "긴 영상(kw-s3)용 그날 FSM. fsm3(judge-model-size-2026-12-03/answer-fsm.json)에 시선·사람 사라짐 타이머 화살표 셋만 더함(12-08). 시선 신호는 타이머만 움직이고 TV 보기 끝은 tv off 또는 Timeout으로만.",
+ "fsm3-gaze": {
+  "states": [
+   {
+    "id": "drinking ongoing",
+    "timerSec": 45,
+    "next": [
+     {
+      "on": [
+       "left seat(chair)"
+      ],
+      "action": "Start_Timer",
+      "to": "drinking ongoing"
+     },
+     {
+      "on": [
+       "sat down(chair)"
+      ],
+      "action": "Stop_Timer",
+      "to": "drinking ongoing"
+     },
+     {
+      "on": [
+       "person appeared"
+      ],
+      "action": "Stop_Timer",
+      "to": "drinking ongoing"
+     },
+     {
+      "on": [
+       "put cup in sink"
+      ],
+      "to": "drinking done"
+     },
+     {
+      "on": [
+       "Timeout"
+      ],
+      "action": "clear cup",
+      "to": "drinking done"
+     },
+     {
+      "on": [
+       "person disappeared"
+      ],
+      "action": "Start_Timer",
+      "to": "drinking ongoing"
+     }
+    ]
+   },
+   {
+    "id": "drinking done",
+    "next": [
+     {
+      "on": [
+       "drinking started"
+      ],
+      "to": "drinking ongoing"
+     },
+     {
+      "on": [
+       "tv on"
+      ],
+      "to": "watching_tv ongoing"
+     }
+    ]
+   },
+   {
+    "id": "watching_tv ongoing",
+    "timerSec": 45,
+    "next": [
+     {
+      "on": [
+       "left seat(sofa)"
+      ],
+      "action": "Start_Timer",
+      "to": "watching_tv ongoing"
+     },
+     {
+      "on": [
+       "sat down(sofa)"
+      ],
+      "action": "Stop_Timer",
+      "to": "watching_tv ongoing"
+     },
+     {
+      "on": [
+       "tv off"
+      ],
+      "to": "watching_tv done"
+     },
+     {
+      "on": [
+       "Timeout"
+      ],
+      "action": "turn off tv",
+      "to": "watching_tv done"
+     },
+     {
+      "on": [
+       "watching_tv stopped"
+      ],
+      "action": "Start_Timer",
+      "to": "watching_tv ongoing"
+     },
+     {
+      "on": [
+       "watching_tv started"
+      ],
+      "action": "Stop_Timer",
+      "to": "watching_tv ongoing"
+     }
+    ]
+   },
+   {
+    "id": "watching_tv done",
+    "next": [
+     {
+      "on": [
+       "tv on"
+      ],
+      "to": "watching_tv ongoing"
+     }
+    ]
+   }
+  ]
+ }
+}

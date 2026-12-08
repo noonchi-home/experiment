@@ -1,0 +1,16 @@
+{
+  "note": "pilot-answers-draft.md를 옮긴 것(확인 전). 구간 [시작, 끝]은 영상 초, 끝 포함. mouth = 컵·병·캔이 입에 닿은 구간, look = 그 물건(COCO 이름)을 보는 구간, count = 실제 물건 수(drink = cup+bottle로 잡힐 그릇), fork_mouth = 포크가 입에 닿은 사진(채점 안 함, 띠에만).",
+  "videos": {
+    "kw-reenter": {"mouth": [[22, 24], [69, 71]], "look": {}, "count": {"drink": 2, "book": 1}},
+    "kw-tv": {"mouth": [], "look": {"tv": [[11, 36]]}, "count": {"tv": 1, "remote": 1, "drink": 1}},
+    "kw-sink": {"mouth": [[31, 34]], "look": {}, "count": {"drink": 2}},
+    "read_193230597": {"mouth": [[8.5, 10]], "look": {"book": [[0, 3.5], [15, 16.5]]}, "count": {"book": 1, "drink": 1}},
+    "laptop_193223629": {"mouth": [[9, 10.5]], "look": {"laptop": [[0, 1.5], [12, 13.5]]}, "count": {"laptop": 1, "drink": 1}},
+    "home_A1": {"mouth": [[77, 80], [127, 128]],
+                "look": {"cell phone": [[0, 18], [176, 191]], "book": [[45, 58], [83, 94]], "laptop": [[121, 147]]},
+                "count": {"cell phone": 1, "book": 1, "drink": 2, "laptop": 1}},
+    "home_B1": {"mouth": [[42, 45], [103, 108]], "fork_mouth": [78, 86, 114, 116, 120],
+                "look": {"cell phone": [[0, 12], [63, 87], [146, 158]]},
+                "count": {"cell phone": 1, "drink": 1, "bowl": 1, "fork": 1}}
+  }
+}

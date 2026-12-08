@@ -1,0 +1,13 @@
+# GPU 서버에서 run_models.py를 돌릴 때 (torch·torchvision은 서버의 CUDA에 맞는 판)
+torch
+torchvision
+ultralytics>=8.4.63   # YOLO26-l-seg, TrackTrack
+lap>=0.5.12           # 추적이 쓴다 (없으면 ultralytics가 돌다가 스스로 깐다)
+rtmlib                # RTMW
+onnxruntime-gpu       # RTMW를 GPU로. rtmlib가 CPU판 onnxruntime을 같이 깔면 그걸 지우고 이걸 다시 깔아야 GPU를 쓴다
+timm                  # Gaze-LLE
+matplotlib            # Gaze-LLE 그리기 함수
+scikit-learn          # Gaze-LLE utils가 불러온다
+opencv-python-headless
+pillow
+numpy
