@@ -39,7 +39,8 @@ leak=$(docker logs exp-35b 2>&1 | grep -c -F -f $KEY)
 log "열쇠 확인: 열쇠 없이 $no(401이어야), 열쇠로 $yes(200이어야), vLLM 기록 속 열쇠 $leak번(0이어야)"
 [ "$no" = 401 ] && [ "$yes" = 200 ] && [ "$leak" = 0 ] || fail "열쇠 확인"
 docker logs exp-35b 2>&1 | grep -E "KV cache|Maximum concurrency" | tail -2 | cut -c1-160
-docker logs exp-35b 2>&1 | grep -q "max_num_batched_tokens=8192" || fail "판정 AI가 글을 8,192토큰까지 한 번에 처리하게 안 됨"
+nb=$(docker logs exp-35b 2>&1 | grep -c "max_num_batched_tokens=8192")   # grep -q는 먼저 끝나 앞 명령이 끊겨 pipefail에 걸림
+[ "$nb" -ge 1 ] || fail "판정 AI가 글을 8,192토큰까지 한 번에 처리하게 안 됨"
 log "글 자르기: 한 번에 8,192토큰까지(설정 확인)"
 log "GPU 메모리 $(nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader)"
 log SETUP-OK
