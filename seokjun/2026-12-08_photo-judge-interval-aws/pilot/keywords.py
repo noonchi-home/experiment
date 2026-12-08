@@ -60,7 +60,10 @@ def photo_atoms(row, objs):
 
 def gaze_unknown(row, objs, on):
     """켜진 바라봄 줄 중 이번 사진에서 «모름»인 것(12-04 «시선 사진 밖 = 모름» (12-08)).
-    시선 결과가 없거나 화면 안 확신이 INOUT_THR 미만이면 전부, 두 눈이 안 보이면(가구만 판단) 물건 바라봄."""
+    시선 결과가 없거나 화면 안 확신이 INOUT_THR 미만이면 전부, 두 눈이 안 보이면(가구만 판단) 물건 바라봄.
+    사람이 안 보이면 모름이 아니라 볼 사람이 없음: 하나도 안 붙잡는다(카메라가 돌아 안 보일 때는 person_keep이 붙잡음)."""
+    if not any(d["cls"] == "person" for d in merge_dets(row)):
+        return set()
     looks = {a for a in on if a.startswith("{person}{looking_at}{")}
     g = row.get("gaze")
     if not g or g["inout"] < INOUT_THR:
@@ -72,17 +75,60 @@ def gaze_unknown(row, objs, on):
 
 
 PLACE_HIDE_M = 0.5   # 자리 앞 이만큼(m) 더 가까운 깊이가 있으면 가려짐(벽·문틀). 12-08 정한 값, 실험 안 함
-PLACE_EDGE = 0.0     # 사진 가장자리(폭·높이의 이 몫 안)를 안 보이는 곳으로 칠 몫. 0.1로 해 보니 kw-s3 105초 걸어 나감까지 모름이 돼 0(12-08)
 
 
-def place_seen(cam, depth_px, q, margin=PLACE_HIDE_M, edge=PLACE_EDGE):
-    """집 안 자리 q가 이번 사진에 보이나: 사진 안이고 그 픽셀 깊이가 자리보다 margin 넘게 가깝지 않음(가림 없음).
-    depth_px(u, v): 그 픽셀의 깊이(m) 또는 None(모르면 가림 없음으로 본다)."""
+def place_seen(cam, depth_px, q, margin=PLACE_HIDE_M, half=0.0):
+    """집 안 자리 q가 이번 사진에 보이나: 사진 안이고 좌우 끝에서 half픽셀 넘게 안쪽(몸이 반 넘게 잘리면 YOLO가 못 찾음),
+    그 픽셀 깊이가 자리보다 margin(m) 넘게 가깝지 않음(가림 없음). depth_px(u, v): 그 픽셀의 깊이(카메라 길 단위,
+    cam.s를 곱하면 m) 또는 None(모르면 가림 없음으로 본다)."""
     p = cam.project(q)
-    if p is None or not (edge * cam.w <= p[0] < (1 - edge) * cam.w and edge * cam.h <= p[1] < (1 - edge) * cam.h):
+    if p is None or not (half <= p[0] < cam.w - half and 0 <= p[1] < cam.h):
         return False
     d = depth_px(*p)
-    return d is None or d >= cam.depth(q) - margin
+    return d is None or (cam.depth(q) - d) * cam.s <= margin
+
+
+class Gone:
+    """사람이 안 보이게 된 까닭을 사라진 첫 사진에서 한 번 정한다(12-08): 걷다가 사라졌거나 마지막 자리가 보이면
+    «left»(떠남), 아니면 «away»(카메라가 다른 곳을 봄 = 모름). away 동안 카메라가 돌아와 빈 자리를 보면 그때부터 left.
+    사진마다 다시 정하면 걸어 나간 사람을 따라 카메라가 돌 때 떠남이 모름으로 바뀐다(kw-water2 47.0초)."""
+
+    def __init__(self):
+        self.kind, self.walking = None, False
+
+    def step(self, person, seen=False, walking=False):
+        """person: 이번 사진에 사람이 있나. seen: 마지막 자리가 보이나(사람이 없을 때만 씀). walking: 사람이 걷는 중인가
+        (사람이 있을 때만 씀). 돌려줌: None·"left"·"away"."""
+        if person:
+            self.kind, self.walking = None, walking
+        elif self.kind is None:
+            self.kind = "left" if self.walking or seen else "away"
+        elif self.kind == "away" and seen:
+            self.kind = "left"
+        return self.kind
+
+
+WALK_MPS = 0.7  # 서 있는 사람의 몸통이 이보다 빠르면(m/s) 걷는 중: 바라봄을 안 친다(12-08). 네 영상 정답 구간의 0.5초 빠르기
+                 # 중간값이 앉아서·서서 볼 때 0.02~0.48, 걸어 다닐 때 0.43~0.98, kw-s3 걸어 나가며 TV 쪽을 향한 101~105초 0.97
+WALK_WIN = 0.5   # 빠르기를 재는 시간(초): 지금 자리와 이만큼 앞(그보다 앞인 가장 가까운 장)의 자리를 비교
+
+
+class Walk:
+    """몸통 집 안 자리(깊이)로 걷는 중인지 본다."""
+
+    def __init__(self):
+        self.hist = []
+
+    def step(self, t, q):
+        """q: 몸통 집 안 자리 (x, y, 높이) 또는 None(사람이 없거나 깊이 모름). 걷는 중이면 True, 모르면 False."""
+        if q is None:
+            return False
+        self.hist = [(s, p) for s, p in self.hist if t - s <= 3 * WALK_WIN] + [(t, np.asarray(q[:2], float))]
+        back = [(s, p) for s, p in self.hist if t - s >= WALK_WIN - 1e-6]
+        if not back:
+            return False
+        s, p = back[-1]
+        return float(np.hypot(*(self.hist[-1][1] - p))) / (t - s) > WALK_MPS
 
 
 def person_keep(on, atoms, seen):
@@ -156,9 +202,9 @@ def body_for(mem):
 def run(raw_path, out_dir, world, camera_view=False):
     rows = read_raw(raw_path)
     mem, deb, ev = memory_for(rows, world), Debounce(), []
-    body = body_for(mem)
+    body, walk, gone = body_for(mem), Walk(), Gone()
     carry = Carry(mem.world.margin) if mem.depth is not None else None
-    objs, heights, place = [], {}, None   # place: 사람이 마지막으로 보인 집 안 자리(몸통 점 깊이)
+    objs, heights, place, half = [], {}, None, 0.0   # place: 사람이 마지막으로 보인 집 안 자리(몸통 점 깊이), half: 그때 몸 폭 절반(픽셀)
     for row in rows:
         n = len(mem.renames)
         objs = mem.step(row)
@@ -168,15 +214,23 @@ def run(raw_path, out_dir, world, camera_view=False):
             pts = trunk(row["kpts"]) if row["kpts"] is not None else []
             atoms |= carry.step(objs, mem.depth.patch(row["t"], pts) if pts else None)
         since = {line("person", "holding", o.name): o.held_since for o in objs if o.held_by and o.held_since is not None}
-        pkeep = set()
-        if any(d["cls"] == "person" for d in merge_dets(row)):
+        pkeep, walking = set(), False
+        people = [d["box"] for d in merge_dets(row) if d["cls"] == "person"]
+        if people:
             pts = trunk(row["kpts"]) if row["kpts"] is not None and mem.depth is not None else []
             q = mem.depth.patch(row["t"], pts) if pts else None
             place = q if q is not None else place
+            b = max(people, key=lambda b: (b[2] - b[0]) * (b[3] - b[1]))
+            if b[0] > 1 and b[2] < row["w"] - 1:          # 좌우 끝에 안 잘린 상자로만 몸 폭을 잰다
+                half = (b[2] - b[0]) / 2
+            walking = walk.step(row["t"], q) and body.last == "standing"
+            gone.step(True, walking=walking)
         elif camera_view and place is not None and mem.depth is not None and (cam := mem.world.at(row["t"])) is not None:
-            seen = place_seen(cam, lambda u, v: mem.depth.at_pixel(row["t"], u, v), place)
-            pkeep, atoms = person_keep(deb.on, atoms, seen)
-        ev += deb.step(row["t"], atoms, since, gaze_unknown(row, objs, deb.on) | pkeep)
+            seen = place_seen(cam, lambda u, v: mem.depth.at_pixel(row["t"], u, v), place, half=half)
+            pkeep, atoms = person_keep(deb.on, atoms, gone.step(False, seen=seen) == "left")
+        if walking:                                   # 걷는 중: 바라봄 없음(모름도 아님)
+            atoms = {a for a in atoms if not a.startswith("{person}{looking_at}{")}
+        ev += deb.step(row["t"], atoms, since, (set() if walking else gaze_unknown(row, objs, deb.on)) | pkeep)
         for o in objs:
             if o.height is not None:
                 heights.setdefault(o.name, []).append((row["t"], o.height))
@@ -200,7 +254,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(OUT), help="raw/ 가 있는 결과 폴더. keywords/ 에 쓴다")
     ap.add_argument("--world", required=True, help="카메라 길 폴더(twin_pose.npz). 집 안 자리로 잇고 keywords-3d/ 에 쓴다")
-    ap.add_argument("--camera-view", action="store_true", help="사람이 안 보일 때 마지막 자리가 사진에 없으면 모름(12-08, 기본 끔: 결정 전)")
+    ap.add_argument("--camera-view", action="store_true", help="사람이 안 보이게 된 까닭(떠남·카메라가 돎)을 가림(12-08). 기본 끔: "
+                    "VGGT 카메라 길로는 걸어 나감 3번(kw-water2·kw-tv·kw-reenter)을 카메라가 돎으로 잘못 가림")
     a = ap.parse_args()
     out = Path(a.out)
     dst = out / "keywords-3d"

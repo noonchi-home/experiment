@@ -70,6 +70,7 @@ class Cam:
     def __init__(self, center, axes, K, surfaces, w, h):
         self.c, self.A = np.asarray(center, float), np.asarray(axes, float)
         self.Ai, self.K = np.linalg.inv(self.A), np.asarray(K, float)
+        self.s = float(np.linalg.norm(self.A[:, 2]))   # 깊이(depth()·깊이 지도) 1단위가 몇 m: 카메라 길 축척(축 길이)
         self.Ki = np.linalg.inv(self.K)
         self.surfaces, self.w, self.h = surfaces, w, h
 
