@@ -1,4 +1,6 @@
-"""모델 결과(raw/*.jsonl) → 물건 이름 잇기 → 사진마다 키워드 → 5장 규칙으로 start·end 줄 (plan-keyword-rules.md 작업 4).
+"""모델 결과(raw/*.jsonl) → 물건 이름 잇기 → 사진마다 키워드 → 0.5초 이어짐 규칙으로 start·end 줄 (plan-keyword-rules.md 작업 4).
+
+0.5초(START_S·END_S)는 사진 간격에 맞춰 장 수로 바꾼다(0.1초 간격 5장, 12-08 전에는 늘 5장).
 
     python keywords.py --out ../../../../runtime/pilot-out/gpu-2차/out2/tracktrack
 
@@ -11,7 +13,7 @@ from pathlib import Path
 import numpy as np
 
 from common import FURNITURE, INOUT_THR, KPT_THR, OBJECTS, OUT, lips, mouth_center, poly_dist, read_raw
-from keywords_rules import END_N, START_N
+from keywords_rules import END_S, START_S, STEP_S, photos
 from body import trunk
 from motion import Carry, height_lines
 from objects import Memory, merge_dets
@@ -141,12 +143,18 @@ def person_keep(on, atoms, seen):
     return {a for a in on if a.startswith("{person}") and a != nv}, atoms if nv in on else atoms - {nv}
 
 
+def photo_step(rows):
+    """사진 간격(초): 이웃한 사진 시각 차이의 가운데 값. 사진이 한 장이면 STEP_S."""
+    ts = [r["t"] for r in rows]
+    return round(float(np.median(np.diff(ts))), 3) if len(ts) > 1 else STEP_S
+
+
 class Debounce:
-    """START_N장 이어지면 start(시각 = 이어진 첫 장), END_N장 안 나오면 end(시각 = 안 나온 첫 장).
+    """start_n장 이어지면 start(시각 = 이어진 첫 장), end_n장 안 나오면 end(시각 = 안 나온 첫 장). 기본은 0.1초 간격의 0.5초(5장).
     since: 물건 기억이 이미 5장을 기다려 정한 상태(잡음)는 그 시작 시각을 준다.
     keep: 이번 사진에서 «모름»인 켜진 줄 — 안 나온 장으로 세지 않는다(끝 세기를 멈춤)."""
 
-    def __init__(self, start_n=START_N, end_n=END_N):
+    def __init__(self, start_n=photos(START_S), end_n=photos(END_S)):
         self.start_n, self.end_n = start_n, end_n
         self.on, self.run, self.miss = {}, {}, {}
 
@@ -180,13 +188,13 @@ class Debounce:
         return sorted((t0, a) for a, t0 in self.on.items())
 
 
-def memory_for(rows, world):
-    """world: 카메라 길 폴더(twin_pose.npz, 있으면 depth.npz). 집 안 자리로 물건을 잇는다(objects.Memory)."""
+def memory_for(rows, world, step=STEP_S):
+    """world: 카메라 길 폴더(twin_pose.npz, 있으면 depth.npz). 집 안 자리로 물건을 잇는다(objects.Memory). step: 사진 간격(초)."""
     from depth3d import Depth
     from world3d import World
     w, h = rows[0]["w"], rows[0]["h"]
     depth = Depth(world, w, h) if (Path(world) / "depth.npz").exists() else None
-    return Memory(OBJECTS, World(world, w, h), depth)
+    return Memory(OBJECTS, World(world, w, h), depth, step)
 
 
 def body_for(mem):
@@ -201,7 +209,8 @@ def body_for(mem):
 
 def run(raw_path, out_dir, world, camera_view=False):
     rows = read_raw(raw_path)
-    mem, deb, ev = memory_for(rows, world), Debounce(), []
+    step = photo_step(rows)
+    mem, deb, ev = memory_for(rows, world, step), Debounce(photos(START_S, step), photos(END_S, step)), []
     body, walk, gone = body_for(mem), Walk(), Gone()
     carry = Carry(mem.world.margin) if mem.depth is not None else None
     objs, heights, place, half = [], {}, None, 0.0   # place: 사람이 마지막으로 보인 집 안 자리(몸통 점 깊이), half: 그때 몸 폭 절반(픽셀)
@@ -234,10 +243,10 @@ def run(raw_path, out_dir, world, camera_view=False):
         for o in objs:
             if o.height is not None:
                 heights.setdefault(o.name, []).append((row["t"], o.height))
-    for t0, t1, a in height_lines(heights):          # 올라감·내려감: 0.5초 창이 5장 규칙을 대신함
+    for t0, t1, a in height_lines(heights, step=step):   # 올라감·내려감: 0.5초 창이 이어짐 규칙을 대신함
         ev += [(t0, "start", a), (t1, "end", a)]
     ev.sort(key=lambda e: (e[0], e[1] != "end", e[2]))
-    res = {"video": Path(raw_path).stem, "photos": len(rows),
+    res = {"video": Path(raw_path).stem, "photos": len(rows), "step": step, "end": round(rows[-1]["t"] + step, 3),
            "objects": [{"name": o.name, "cls": o.cls, "votes": {k: round(v, 2) for k, v in o.votes.items()},
                         "first_seen": o.first_seen, "last_seen": o.last_seen, "gone_at": o.gone_at} for o in objs],
            "events": [{"t": t, "kind": k, "atom": a} for t, k, a in ev],

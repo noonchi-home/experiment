@@ -8,12 +8,12 @@
          닿은 상자(겹침 MATCH_IOU로 친다: 다른 물건 예상과 그보다 많이 겹치는 상자는 그 물건 것)
   (나) 짝짓기: YOLO 상자를 예상과 가장 많이 겹치는(MATCH_IOU 이상) 물건에 하나씩 붙인다(겹침 큰 짝부터).
        YOLO가 붙인 이름(cup·bottle)은 짝짓기에 쓰지 않고 그 물건의 표로만 더한다.
-       남은 상자가 이미 짝지은 물건 자리면 그 물건 표만 더하고, 어느 예상과도 안 겹치면 후보. 후보가 START_N장 이어지면 새 이름.
-  (다) 잡음·손 뗌(원칙 7·10): 보인 물건에 손가락 끝 TIPS_MIN개가 닿은 손이 있는 사진이 START_N장 이어지면 그 손이 잡고 있음
+       남은 상자가 이미 짝지은 물건 자리면 그 물건 표만 더하고, 어느 예상과도 안 겹치면 후보. 후보가 START_S초(0.1초 간격이면 5장) 이어지면 새 이름.
+  (다) 잡음·손 뗌(원칙 7·10): 보인 물건에 손가락 끝 TIPS_MIN개가 닿은 손이 있는 사진이 START_S초 이어지면 그 손이 잡고 있음
        (식탁 위든 공중이든, 시작 시각 = 이어진 첫 장 held_since). 손가락 끝이 닿은 뒤 물건이 안 보이면(손에 가려짐) 그 손이
        보이는 동안의 안 보인 장도 센다(집 안 물건은 갑자기 사라지지 않는다, 12-07 2회차).
        잡은 물건이 보이는데 잡은 손이 안 보이거나, 손가락 끝 0개이고 손 가운데가 상자에서 긴 변 × HAND_NEAR보다 멀면 «떨어짐».
-       떨어짐이 END_N장 이어지면 손 뗌. 물건이 안 보이는 동안은 세지 않고 잡은 채.
+       떨어짐이 END_S초 이어지면 손 뗌. 물건이 안 보이는 동안은 세지 않고 잡은 채.
        손 뗌도 시각은 떨어진 첫 장이라, 떨어짐을 세는 동안은 손에 없는 물건으로 본다(놓임 = 그 자리 가구, 손 자리 안 씀).
        잡은 손이 떨어졌을 때 다른 손 손가락 끝 TIPS_MIN개가 닿아 있으면 그 손이 잡은 손.
        손가락 끝 수가 같으면 손 점수가 높은 손. 집 안에서 손과 자리 고정 물건(평면)이 넓힘 + CARRY_EXTRA보다 멀면
@@ -36,7 +36,8 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from hands import HAND_BASE, box_dist, hand_center, hand_score, hand_seen, tips_on
-from keywords_rules import CARRY_EXTRA, END_N, GONE_S, HAND_NEAR, KEEP_S, MATCH_IOU, PLACE_TOL, RENAME_LEAD, START_N, TIPS_MIN, YOLO_MIN
+from keywords_rules import (CARRY_EXTRA, END_S, GONE_S, HAND_NEAR, KEEP_S, MATCH_IOU, PLACE_TOL, RENAME_LEAD, START_S, STEP_S,
+                            TIPS_MIN, YOLO_MIN, photos)
 from world3d import in_rect
 
 SIDES = ("L", "R")
@@ -110,8 +111,9 @@ class Obj:
 
 
 class Memory:
-    def __init__(self, object_classes, world, depth=None):
+    def __init__(self, object_classes, world, depth=None, step=STEP_S):
         self.object_classes = set(object_classes)
+        self.start_n, self.end_n = photos(START_S, step), photos(END_S, step)   # 이어짐 시간을 이 사진 간격의 장 수로
         self.world, self.depth, self.cam, self.t = world, depth, None, None
         self.objs: list[Obj] = []
         self.cands: list[dict] = []
@@ -239,7 +241,7 @@ class Memory:
         for i, c in enumerate(self.cands):
             if i not in hit:
                 continue
-            if c["n"] >= START_N:
+            if c["n"] >= self.start_n:
                 cls = max(c["votes"], key=c["votes"].get)
                 held = [o for o in self.objs if o.cls == cls and o.held_by and not o.seen_now and not o.gone]
                 if held:                                   # 손에 든 채 안 보이던 같은 종류가 손 없는 곳에 나타남: 내려놓은 그 물건
@@ -310,7 +312,7 @@ class Memory:
         if away and on:                                   # 잡은 손이 떨어졌는데 다른 손이 잡고 있음: 그 손이 잡은 손
             o.held_by, away = max(on, key=rank), False
         self.off[o.name] = self.off.get(o.name, 0) + 1 if away else 0
-        if self.off[o.name] >= END_N:
+        if self.off[o.name] >= self.end_n:
             o.held_by, o.held_since = None, None
             self.off.pop(o.name, None)
             self.grip_h.pop(o.name, None)
@@ -320,7 +322,7 @@ class Memory:
         if p is not None and hp is not None and o.name not in self.loose                 and np.hypot(*(np.asarray(hp[:2]) - p.xy)) > self.world.margin + CARRY_EXTRA:
             self.grab.pop(o.name, None)          # 사진에서는 겹쳐도 집 안에서 손이 물건 자리와 멀다: 앞을 지나간 손
             return
-        if n + 1 < START_N:
+        if n + 1 < self.start_n:
             self.grab[o.name] = (n + 1, t0, side)
             return
         self.grab.pop(o.name, None)

@@ -104,6 +104,13 @@ def err(x):
     return 0.0 if x <= SAME_S + 1e-9 else round(x, 1)
 
 
+def video_end(result):
+    """영상 끝(초): 결과의 end(마지막 사진 + 사진 간격). 옛 결과는 사진 수 × 0.1초(사진 간격 0.1초일 때만 맞음)."""
+    if "end" in result:
+        return result["end"]
+    return result["photos"] * 0.1 if "photos" in result else None
+
+
 def score(answer, result, end=None):
     scored = [s for s in answer["spans"] if None not in s["t"]]
     end = end if end is not None else max(s["t"][1] for s in scored)
@@ -213,7 +220,7 @@ def main():
         if res.exists():
             ans = json.loads(ap_.read_text(encoding="utf-8"))
             r = json.loads(res.read_text(encoding="utf-8"))
-            rs.append(score(ans, r, end=r["photos"] * 0.1 if "photos" in r else None))
+            rs.append(score(ans, r, end=video_end(r)))
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "점수표.md").write_text(table(rs), encoding="utf-8")
