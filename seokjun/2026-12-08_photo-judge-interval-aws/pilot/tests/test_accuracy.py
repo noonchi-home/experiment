@@ -1,7 +1,10 @@
 """간격 실험 맞히는 정도(accuracy.py) 시험: 사진 처리 끝난 시각 짝짓기, 판정 부른 시각, 로봇이 알게 된 늦음."""
+import json
+import tempfile
 import unittest
+from pathlib import Path
 
-from accuracy import delays, done_map, judge_times
+from accuracy import delays, done_map, judge_times, score
 
 
 class DoneMap(unittest.TestCase):
@@ -38,6 +41,24 @@ class Delays(unittest.TestCase):
     def test_skipped_answer_signals_are_left_out(self):
         rows = [{"video": "v", "t": 2.0, "signals": [{"at": 0, "trigger": "person disappeared", "by": "code"}]}]
         self.assertEqual(delays(rows, {"v": [[0, "person disappeared"]]}, {}, {("v", 2.0): 2.3}), {"v": []})
+
+
+class ScoreRepeats(unittest.TestCase):
+    """12-08: 다시 묻기를 조건마다 3번 — acc/answers-<시험지>-<번>.jsonl을 하나씩 따로 채점한다."""
+
+    def test_each_numbered_answer_file_is_scored(self):
+        with tempfile.TemporaryDirectory() as d:
+            cond = Path(d)
+            (cond / "acc").mkdir()
+            (cond / "judges.jsonl").write_text(json.dumps({"video": "kw-tv", "start": 2.0, "end": 2.5, "error": None}) + "\n", encoding="utf-8")
+            row = json.dumps({"video": "kw-tv", "t": 2.0, "signals": [], "rejected": [], "raw": "{}"})
+            for n in ("ours-1", "ours-2", "answer-1"):
+                (cond / "acc" / f"answers-{n}.jsonl").write_text(row + "\n", encoding="utf-8")
+            res = score(cond)
+            saved = json.loads((cond / "acc" / "judge.json").read_text(encoding="utf-8"))
+        self.assertEqual(sorted(res), ["answer-1", "ours-1", "ours-2"])
+        self.assertEqual(sorted(saved), ["answer-1", "ours-1", "ours-2"])
+        self.assertEqual(res["ours-2"]["판단 수"], 1)
 
 
 if __name__ == "__main__":
