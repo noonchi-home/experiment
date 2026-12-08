@@ -29,8 +29,14 @@ const key = process.env.OPENROUTER_API_KEY;
 if (!key) throw new Error("OPENROUTER_API_KEY가 없다");
 
 let last: { provider?: string; usage?: unknown } = {};
+let waits = 0;   // «요청 너무 많음»(429)으로 기다렸다 다시 보낸 횟수 — 끝에 찍는다(12-08: 거절된 판단이 점수를 흔듦)
 const fetchImpl: typeof fetch = async (url, init) => {
-  const res = await fetch(url, init);
+  let res = await fetch(url, init);
+  for (let i = 0; i < 6 && res.status === 429; i++) {
+    waits++;
+    await new Promise((r) => setTimeout(r, 2000 * 2 ** i));
+    res = await fetch(url, init);
+  }
   const body = await res.clone().json().catch(() => null) as { provider?: string; usage?: unknown } | null;
   last = { provider: body?.provider, usage: body?.usage };
   return res;
@@ -103,3 +109,4 @@ for (const q of sheet) {
     rejected: p.rejected, raw: p.raw, provider: last.provider, usage: last.usage, ms: Date.now() - t0 }) + "\n");
   console.log(q.video, q.t, r.states ?? r.state ?? "-", r.trigger, p.rejected.length ? `거절 ${p.rejected.join(" | ")}` : "");
 }
+console.log(`429 기다림 ${waits}번`);
