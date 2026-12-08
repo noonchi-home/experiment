@@ -14,7 +14,6 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-import torch
 from PIL import Image
 
 from common import OUT, VIDEOS, CLASSES, FACE, HEAD, INOUT_THR, KPT_THR, heat_encode, sample_frames_n
@@ -43,6 +42,7 @@ def gpu_mem_mb():
 
 
 def sync():
+    import torch
     if torch.cuda.is_available():
         torch.cuda.synchronize()
 
@@ -85,6 +85,58 @@ def eyes(kpts, hb, w, h):
     return None
 
 
+def photo_row(frame, t, num, yolo, ids, rtmw, gaze, gaze_tf, device, tracker, low, sync=sync, no_grad=None):
+    """사진 한 장에 사진 AI를 돌려 raw 한 줄, 걸린 시간(ms), 그림용 결과를 낸다. 차례: YOLOE 추적 → (사람이 있으면) RTMW → Gaze-LLE
+    → (low면) 같은 YOLOE로 약한 결과 한 번 더(추적이 버린 상자, 키워드가 씀). run_models와 속도 시험(live_speed.py)이 같이 쓴다(12-08)."""
+    if no_grad is None:
+        import torch
+        no_grad = torch.no_grad
+    h, w = frame.shape[:2]
+    sync(); t0 = time.perf_counter()
+    r = yolo.track(frame, persist=True, tracker=tracker, classes=ids, conf=YOLO_CONF, verbose=False, device=device)[0]
+    sync(); t1 = time.perf_counter()
+    dets, person = [], None
+    if r.boxes is not None and len(r.boxes):
+        tid = r.boxes.id.int().tolist() if r.boxes.is_track else [None] * len(r.boxes)
+        polys = r.masks.xy if r.masks is not None else [None] * len(r.boxes)
+        for i in range(len(r.boxes)):
+            cls = yolo.names[int(r.boxes.cls[i])]
+            box = [round(float(v), 1) for v in r.boxes.xyxy[i].tolist()]
+            conf = round(float(r.boxes.conf[i]), 3)
+            poly = outline(polys[i])
+            dets.append({"id": tid[i], "cls": cls, "conf": conf, "box": box, "poly": poly})
+            if cls == "person" and (person is None or conf > person["conf"]):
+                person = dets[-1]
+    kpts = hb = kp = sc = heat = None
+    src = "none"
+    g = None
+    ms = {"yolo": (t1 - t0) * 1000, "rtmw": None, "gaze": None, "low": None}
+    if person is not None:  # 사람은 늘 한 명: 가장 확신 높은 사람 하나만 본다
+        kp, sc = rtmw(frame, bboxes=[person["box"]])
+        sync(); t2 = time.perf_counter()
+        kpts = [[round(float(x), 1), round(float(y), 1), round(float(s), 3)] for (x, y), s in zip(kp[0], sc[0])]
+        hb, src = head_box(kpts, w, h)
+        img = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+        with no_grad():
+            o = gaze({"images": gaze_tf(img).unsqueeze(0).to(device), "bboxes": [[hb]]})
+        sync(); t3 = time.perf_counter()
+        heat = o["heatmap"][0][0].float().cpu().numpy()
+        yy, xx = np.unravel_index(int(heat.argmax()), heat.shape)
+        g = {"x": round((xx + 0.5) / heat.shape[1] * w, 1), "y": round((yy + 0.5) / heat.shape[0] * h, 1),
+             "inout": round(float(o["inout"][0][0]), 3), "heat": heat_encode(heat)}
+        ms["rtmw"], ms["gaze"] = (t2 - t1) * 1000, (t3 - t2) * 1000
+    weak = None
+    if low:
+        sync(); t4 = time.perf_counter()
+        p = yolo.predict(frame, classes=ids, conf=YOLO_CONF, verbose=False, device=device)[0]
+        lp = p.masks.xy if p.masks is not None else [None] * len(p.boxes)
+        weak = [{"cls": yolo.names[int(c)], "conf": round(float(f), 3), "box": [round(float(v), 1) for v in b],
+                 "poly": outline(m)} for c, f, b, m in zip(p.boxes.cls, p.boxes.conf, p.boxes.xyxy, lp)]
+        sync(); ms["low"] = (time.perf_counter() - t4) * 1000
+    row = {"t": t, "frame": num, "yolo_low": weak, "w": w, "h": h, "yolo": dets, "kpts": kpts, "head_box": hb, "head_src": src, "gaze": g}
+    return row, ms, {"r": r, "kp": kp, "sc": sc, "heat": heat}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--videos", default=str(VIDEOS))
@@ -100,6 +152,7 @@ def main():
     (out / "raw").mkdir(parents=True, exist_ok=True)
     (out / "overlay").mkdir(parents=True, exist_ok=True)
 
+    import torch   # 예전처럼 onnxruntime보다 먼저(파일 맨 위에 있던 것을 시험이 토치 없이 돌도록 옮김, 12-08)
     import onnxruntime as ort
     if hasattr(ort, "preload_dlls"):  # torch가 깐 CUDA 라이브러리를 onnxruntime도 쓰게
         ort.preload_dlls()
@@ -136,51 +189,20 @@ def main():
         yolo.set_classes(YOLO_WORDS)
         ids = [k for k, v in yolo.names.items() if v in CLASSES]
         warm = vi == 0
-        rows, ms = [], {"yolo": [], "rtmw": [], "gaze": []}
+        rows, ms = [], {"yolo": [], "rtmw": [], "gaze": [], "low": []}
         vw = None
         for t, num, frame in sample_frames_n(vp, a.interval):
             h, w = frame.shape[:2]
-            sync(); t0 = time.perf_counter()
-            r = yolo.track(frame, persist=True, tracker=a.tracker, classes=ids, conf=YOLO_CONF, verbose=False,
-                           device=a.device)[0]
-            sync(); t1 = time.perf_counter()
-            dets, person = [], None
-            if r.boxes is not None and len(r.boxes):
-                tid = r.boxes.id.int().tolist() if r.boxes.is_track else [None] * len(r.boxes)
-                polys = r.masks.xy if r.masks is not None else [None] * len(r.boxes)
-                for i in range(len(r.boxes)):
-                    cls = yolo.names[int(r.boxes.cls[i])]
-                    box = [round(float(v), 1) for v in r.boxes.xyxy[i].tolist()]
-                    conf = round(float(r.boxes.conf[i]), 3)
-                    poly = outline(polys[i])
-                    dets.append({"id": tid[i], "cls": cls, "conf": conf, "box": box, "poly": poly})
-                    if cls == "person" and (person is None or conf > person["conf"]):
-                        person = dets[-1]
-            kpts = hb = None
-            src = "none"
-            g = None
-            t2 = t3 = time.perf_counter()
-            if person is not None:  # 사람은 늘 한 명: 가장 확신 높은 사람 하나만 본다
-                kp, sc = rtmw(frame, bboxes=[person["box"]])
-                sync(); t2 = time.perf_counter()
-                kpts = [[round(float(x), 1), round(float(y), 1), round(float(s), 3)] for (x, y), s in zip(kp[0], sc[0])]
-                hb, src = head_box(kpts, w, h)
-                img = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
-                with torch.no_grad():
-                    o = gaze({"images": gaze_tf(img).unsqueeze(0).to(a.device), "bboxes": [[hb]]})
-                sync(); t3 = time.perf_counter()
-                heat = o["heatmap"][0][0].float().cpu().numpy()
-                yy, xx = np.unravel_index(int(heat.argmax()), heat.shape)
-                g = {"x": round((xx + 0.5) / heat.shape[1] * w, 1), "y": round((yy + 0.5) / heat.shape[0] * h, 1),
-                     "inout": round(float(o["inout"][0][0]), 3), "heat": heat_encode(heat)}
+            row, pms, x = photo_row(frame, t, num, yolo, ids, rtmw, gaze, gaze_tf, a.device, a.tracker, a.low)
+            r, kp, sc, heat = x["r"], x["kp"], x["sc"], x["heat"]
+            kpts, hb, g = row["kpts"], row["head_box"], row["gaze"]
             if not (warm and len(rows) < 20):  # 첫 영상 앞 20장은 예열: 시간은 버린다
-                ms["yolo"].append((t1 - t0) * 1000)
-                if person is not None:
-                    ms["rtmw"].append((t2 - t1) * 1000)
-                    ms["gaze"].append((t3 - t2) * 1000)
+                for k, v in pms.items():
+                    if v is not None:
+                        ms[k].append(v)
             keep = r.boxes.conf >= 0.25 if r.boxes is not None else None  # 영상에는 기본 기준(0.25) 넘는 것만 그린다
             vis = (r[keep] if keep is not None else r).plot()  # YOLO 그림: 윤곽·상자·종류·확신·추적 번호
-            if person is not None:
+            if kp is not None:
                 vis = draw_skeleton(vis, kp, sc, kpt_thr=KPT_THR)  # RTMW 그림 (점수 KPT_THR 미만 점은 안 그림)
                 hm = cv2.resize(heat, (w, h))  # Gaze-LLE 열 지도: 진한 곳만 색칠
                 cm = cv2.applyColorMap((np.clip(hm, 0, 1) * 255).astype(np.uint8), cv2.COLORMAP_JET)
@@ -194,14 +216,7 @@ def main():
                 vw = cv2.VideoWriter(str(out / "overlay" / f"{vp.stem}.mp4"), cv2.VideoWriter_fourcc(*"mp4v"),
                                      1 / a.interval, (vis.shape[1], vis.shape[0]))
             vw.write(vis)
-            low = None
-            if a.low:
-                p = yolo.predict(frame, classes=ids, conf=YOLO_CONF, verbose=False, device=a.device)[0]
-                lp = p.masks.xy if p.masks is not None else [None] * len(p.boxes)
-                low = [{"cls": yolo.names[int(c)], "conf": round(float(f), 3), "box": [round(float(v), 1) for v in b],
-                        "poly": outline(m)} for c, f, b, m in zip(p.boxes.cls, p.boxes.conf, p.boxes.xyxy, lp)]
-            rows.append({"t": t, "frame": num, "yolo_low": low, "w": w, "h": h, "yolo": dets, "kpts": kpts, "head_box": hb, "head_src": src,
-                         "gaze": g})
+            rows.append(row)
         if vw is not None:
             vw.release()
         with open(out / "raw" / f"{vp.stem}.jsonl", "w", encoding="utf-8") as f:
