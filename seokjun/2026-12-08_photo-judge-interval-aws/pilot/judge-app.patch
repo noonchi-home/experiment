@@ -32,7 +32,7 @@ diff -ru main-orig-src/brain/keyword/lists.ts main-src/src/brain/keyword/lists.t
  export const ACTIONS = Object.keys(ACTION_TASKS) as (keyof typeof ACTION_TASKS)[];
 diff -ru main-orig-src/brain/keyword/triggers.ts main-src/src/brain/keyword/triggers.ts
 --- main-orig-src/brain/keyword/triggers.ts	2026-12-07 16:48:37.003524100 +0900
-+++ main-src/src/brain/keyword/triggers.ts	2026-12-08 19:42:02.480500800 +0900
++++ main-src/src/brain/keyword/triggers.ts	2026-12-08 19:58:27.776523100 +0900
 @@ -4,7 +4,7 @@
  // 자리 Trigger(앉음·자리 떠남)는 대상 가구·가전 클래스마다 값이 하나다: 「sat down(chair)」, 「left seat(sofa)」(2026-12-03 사용자 결정). FSM 화살표도 이 값으로 건다.
  // 안전망(plans/2026-12-03-demo-expectations.md 2절): 판단 글의 새 start·end 줄이 정의와 딱 맞으면 코드가 그 Trigger를 낸다(cameraChanges, pick.ts).
@@ -51,7 +51,17 @@ diff -ru main-orig-src/brain/keyword/triggers.ts main-src/src/brain/keyword/trig
    food: [...FOOD, "bowl"],
  };
  /** 속성 값 무리: room은 안 보임·모름이 아닌 장소 값(방)이다. */
-@@ -67,6 +67,13 @@
+@@ -52,7 +52,8 @@
+  *  차례는 같은 시각에 여럿 맞을 때 LLM이 못 고르면 먼저 내는 차례다. */
+ export const TRIGGER_DEFS: readonly TriggerDef[] = [
+   ...perSeat("left seat", "자리 떠남", "end"),
+-  { name: "person disappeared", label: "사람 사라짐", kind: "attribute", cls: PERSON, attribute: "place", to: NOT_VISIBLE },
++  // 판정 AI 시험: 본 적 없는 사람은 사라진 것이 아니다 — 앞 값이 방일 때만(영상 처음 안 보임은 신호 아님, 12-08)
++  { name: "person disappeared", label: "사람 사라짐", kind: "attribute", cls: PERSON, attribute: "place", from: "room", to: NOT_VISIBLE },
+   { name: "person appeared", label: "사람 나타남", kind: "attribute", cls: PERSON, attribute: "place", from: NOT_VISIBLE, to: "room" },
+   ...perSeat("sat down", "앉음", "start"),
+   { name: "picked up cup", label: "컵을 듦", kind: "relation", subject: PERSON, relation: "holding", object: "vessel", change: "start" },
+@@ -67,6 +68,13 @@
    { name: "put down cup", label: "컵을 내려놓음", kind: "relation", subject: PERSON, relation: "holding", object: "vessel", change: "end" },
    { name: "cup became empty", label: "컵이 빔", kind: "attribute", cls: "vessel", attribute: "contents", to: "empty" },
    { name: "stood at fridge", label: "냉장고 앞에 섬", kind: "relation", subject: PERSON, relation: "standing_at", object: "fridge", change: "start" },
@@ -65,7 +75,7 @@ diff -ru main-orig-src/brain/keyword/triggers.ts main-src/src/brain/keyword/trig
  ];
  
  /** 온톨로지 변화로 적을 수 없어 목록에서 뺀 Trigger와, 적으려면 필요한 새 낱말(결정 4-7). */
-@@ -75,10 +82,7 @@
+@@ -75,10 +83,7 @@
    ...Object.fromEntries(([
      ["cooking", "관계 cooking_at(조리 기구 앞 조리)"],
      ["washing_dishes", "관계 rinsing(물에 헹굼)"],
@@ -76,7 +86,7 @@ diff -ru main-orig-src/brain/keyword/triggers.ts main-src/src/brain/keyword/trig
      ["grooming", "관계 wiping·brushing(몸 단장)"],
      ["resting", "속성 움직임(가만히 있음)"],
    ] as const).flatMap(([a, need]) => [[`${a} started`, need], [`${a} stopped`, need]])),
-@@ -137,9 +141,10 @@
+@@ -137,9 +142,10 @@
  };
  const isRelation = (e: EventLine) => e.cols.length === 3 && Object.hasOwn(RELATIONS, e.cols[1]!);
  /** 속성 줄 값의 속성: 내용물·비전 상태 값이 아니면 장소(방 또는 not_visible)다. */
@@ -91,7 +101,7 @@ diff -ru main-orig-src/brain/keyword/triggers.ts main-src/src/brain/keyword/trig
  /** 코드가 찾은 변화 하나: 맞는 정의, 근거, 그 변화를 적은 줄들. */
 diff -ru main-orig-src/brain/userfsm/pick.ts main-src/src/brain/userfsm/pick.ts
 --- main-orig-src/brain/userfsm/pick.ts	2026-12-07 16:48:37.466802800 +0900
-+++ main-src/src/brain/userfsm/pick.ts	2026-12-08 19:45:45.242742900 +0900
++++ main-src/src/brain/userfsm/pick.ts	2026-12-08 19:59:16.488908100 +0900
 @@ -12,7 +12,7 @@
  import type { FsmLlm } from "../llm/index.js";
  import type { Generation, LlmMessage } from "../llm/index.js";
@@ -153,7 +163,7 @@ diff -ru main-orig-src/brain/userfsm/pick.ts main-src/src/brain/userfsm/pick.ts
          // 활동마다 하나(명세 6·7): unknown은 말없이 빼고, 목록 밖·같은 활동의 둘째는 버린다
          for (const x of answer.state as unknown[]) {
            if (x === UNKNOWN_STATE) continue;
-@@ -236,25 +242,39 @@
+@@ -236,25 +242,53 @@
        } else if (answer.state === UNKNOWN_STATE || (typeof answer.state === "string" && this.lists.states.includes(answer.state))) state = answer.state;
        else rejected.push(`목록에 없는 상태: ${String(answer.state)}`);
        const names = [NOTHING, ...this.lists.triggers.map((x) => x.name)];
@@ -166,9 +176,23 @@ diff -ru main-orig-src/brain/userfsm/pick.ts main-src/src/brain/userfsm/pick.ts
 +      // 판정 AI 시험: 한 번에 여러 변화(12-08) — 답이 «triggers» 목록이면 하나씩 검사해 맞는 것을 모두 낸다. 옛 꼴(«trigger» 하나)도 받는다
 +      const list = (answer as { triggers?: unknown }).triggers;
 +      const items = (Array.isArray(list) ? list : [{ trigger: answer.trigger, evidence: answer.evidence }])
-+        .map((x) => (x && typeof x === "object" ? x : { trigger: x }) as { trigger?: unknown; evidence?: unknown });
++        .map((x) => (x && typeof x === "object" ? x : { trigger: x }) as { trigger?: unknown; evidence?: unknown; line?: unknown });
 +      for (const item of items) {
 +        const def = typeof item.trigger === "string" ? DEFS.get(item.trigger) : undefined;
++        // 판정 AI 시험: 근거 줄(12-08 준비 작업 9번) — 근거로 «(new)» 줄을 베껴 적으면(line) 그 줄에서 코드가 찾은 변화로 받는다.
++        // 말 Trigger도 새로 들어온 «사람이 말함» 줄이 있어야 받는다(말이 없는데 고른 other request를 막음)
++        if (typeof item.trigger === "string" && item.trigger !== NOTHING && names.includes(item.trigger) && "line" in item) {
++          const ln = typeof item.line === "string" ? item.line.trim().replace(/^\((?:new|새로)\)\s*/, "") : "";
++          if (!ln) rejected.push(`«${item.trigger}»의 근거 줄 꼴이 아니다: ${JSON.stringify(item.line ?? null)}`);
++          else if (!watched.includes(ln) || this.seen.has(ln)) rejected.push(`새 줄이 아닌 줄로 고른 «${item.trigger}»: ${ln}`);
++          else if (def) {
++            const c = found.find((c) => c.def === def && c.lines.includes(ln));
++            if (!c) rejected.push(`줄이 «${def.name}» 정의와 안 맞음: ${ln}`);
++            else if (!said.includes(c)) said.push(c);
++          } else if (!/^\d{2}:\d{2}:\d{2} 사람이 말함: /.test(ln)) rejected.push(`말한 줄이 아닌 줄로 고른 «${item.trigger}»: ${ln}`);
++          else if (!said.includes(item.trigger)) said.push(item.trigger);
++          continue;
++        }
 +        const problem = def ? evidenceProblem(def, item.evidence, text) : null;
 +        if (typeof item.trigger !== "string" || !names.includes(item.trigger)) rejected.push(`목록에 없는 트리거: ${String(item.trigger)}`);
 +        else if (problem) rejected.push(problem);
