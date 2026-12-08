@@ -99,6 +99,16 @@ test("근거 줄: 말 트리거는 새로 들어온 «사람이 말함» 줄이 
   assert.match(p.rejected[0], /말한 줄이 아닌 줄/);
 });
 
+test("FSM에 넣을 카메라 결과: 낸 신호 전부를 시각 차례로(앱 node.ts·replay.ts가 차례로 넣는다)", { skip }, async () => {
+  const { cameraResults } = await import(`file:///${MAIN}/src/brain/userfsm/pick.ts`);
+  const pk = await picker({ triggers: [{ trigger: "watching_tv stopped", line: TV_LINE }, { trigger: "left seat(sofa)", line: SOFA_LINE }], look: null });
+  const p = await pk.pick(TEXT, 100_000, "idle");
+  assert.deepEqual(cameraResults(p).map((r: { t: number; trigger: string }) => [r.t / 1000, r.trigger]), [[98, "left seat(sofa)"], [98, "watching_tv stopped"]]);
+  assert.equal(cameraResults(p).at(-1), p.result, "마지막은 상태 칸이 붙은 result 그대로");
+  const none = await (await picker({ triggers: [], look: null })).pick("[ongoing] {person}{living_room} since 00:01:00 (40s)", 100_000, "idle");
+  assert.deepEqual(cameraResults(none), [none.result], "신호가 없으면 none 결과 하나(시각만 지남)");
+});
+
 test("없음이면 신호가 없다", { skip }, async () => {
   const pk = await picker({ triggers: [], look: null });
   const p = await pk.pick("[ongoing] {person}{living_room} since 00:01:00 (40s)", 100_000, "idle");
