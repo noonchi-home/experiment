@@ -208,9 +208,8 @@ def current_of(day, T):
     return known or "idle"
 
 
-def sheet(video, keywords, every=EVERY):
-    kw = json.load(open(KW / "keywords-3d" / f"{video}.json", encoding="utf-8"))
-    end = round(kw.get("end", kw["photos"] * STEP), 1)   # 영상 끝: 결과의 end(마지막 사진 + 사진 간격), 옛 결과는 사진 수 × 0.1초
+def all_spans(video, keywords, kw, end):
+    """판단 글에 넣는 줄 전부 [(줄, 시작, 끝)](키워드 + 방 + TV)와 이름 바꿈."""
     ans = json.load(open(ANSWERS / f"{video}.json", encoding="utf-8"))
     spans = our_spans(kw, end) if keywords == "ours" else answer_spans(ans)
     renames = our_renames(kw) if keywords == "ours" else []
@@ -218,9 +217,48 @@ def sheet(video, keywords, every=EVERY):
     places = place_spans(spans, room_samples(rooms, end), furniture_rooms(), end)
     spans = [(to_app(a), s, e) for a, s, e in hand_put(spans)] + places
     spans += tv_spans([e["t"] for e in ans.get("events", []) if e["what"].startswith("TV")], end)
+    return spans, renames
+
+
+def video_end(kw):
+    return round(kw.get("end", kw["photos"] * STEP), 1)   # 영상 끝: 결과의 end(마지막 사진 + 사진 간격), 옛 결과는 사진 수 × 0.1초
+
+
+def question(video, states, T, text):
+    return {"video": video, "t": T, "fsm": FSM[video], "current": current_of(states, T), "text": text}
+
+
+def sheet(video, keywords, every=EVERY):
+    kw = json.load(open(KW / "keywords-3d" / f"{video}.json", encoding="utf-8"))
+    end = video_end(kw)
+    spans, renames = all_spans(video, keywords, kw, end)
     states = json.load(open(ANSWERS / "states.json", encoding="utf-8"))[video]
-    return [{"video": video, "t": T, "fsm": FSM[video], "current": current_of(states, T), "text": render(spans, T, end, renames=renames)}
-            for T in np.round(np.arange(every, end, every), 1).tolist()]
+    return [question(video, states, T, render(spans, T, end, renames=renames)) for T in np.round(np.arange(every, end, every), 1).tolist()]
+
+
+def known_by(kw, T, done=None):
+    """T초에 알던 키워드(간격 실험, 12-08): 줄을 알게 된 사진(known, 옛 결과는 줄 시각)의 처리가 T초까지 끝난 사건만.
+    done: 사진 시각 → 그 사진 처리가 끝난 시각(속도 시험 photos.jsonl의 end). 처리 기록이 없는 사진의 줄은 아직 모른다."""
+    def at(e):
+        k = e.get("known", e["t"])
+        return k if done is None else done.get(round(k, 3), np.inf)
+    return {**kw, "events": [e for e in kw["events"] if at(e) <= T + 1e-9]}
+
+
+def live_sheet(video, keywords, times, kw, done=None):
+    """간격 실험(12-08 준비 작업 12번): 판단을 부른 시각(times, 영상 처음부터 초)마다 그때 알던 키워드로 만든 판단 글.
+    kw: 그 실행의 우리 키워드(keywords.run 결과, 사건마다 known). 정답 키워드는 줄 시각에 바로 안다고 본다(판단 시각만의 영향)."""
+    end = video_end(kw)
+    states = json.load(open(ANSWERS / "states.json", encoding="utf-8"))[video]
+    made, out = {}, []
+    for T in times:
+        now = known_by(kw, T, done) if keywords == "ours" else kw
+        n = len(now["events"])   # 아는 사건은 시각 문턱으로 고르므로 수가 같으면 같은 사건들
+        if n not in made:
+            made[n] = all_spans(video, keywords, now, end)
+        spans, renames = made[n]
+        out.append(question(video, states, T, render(spans, T, end, renames=renames)))
+    return out
 
 
 def main():
