@@ -27,6 +27,7 @@ def summary(photos, judges, gpu, dur):
         s["버린 사진(%)"] = round(100 * sum(r["dropped_after"] for r in photos) / due, 1)
         s["사진 늦음 중간(ms)"] = q([r["lag"] * 1000 for r in photos], 50)
         s["초당 사진"] = round(len(photos) / dur, 2)
+        s["사진 AI 바쁜 시간(%)"] = round(100 * sum(r["total_ms"] for r in photos) / 1000 / dur, 1)   # 영상 시간 중 사진 AI가 일한 비율(12-09 여유)
     if judges:
         ok = [r for r in judges if not r["error"]]
         s["판단 수"] = len(judges)
@@ -37,6 +38,7 @@ def summary(photos, judges, gpu, dur):
         s["차례 기다림 중간(초)"] = q([r["wait"] for r in judges], 50)
         s["분당 판단"] = round(len(judges) / dur * 60, 1)
         s["보낸 글 토큰 중간"] = q([r["prompt_tokens"] for r in ok], 50)
+        s["판정 AI 바쁜 시간(%)"] = round(100 * sum(r["ms"] for r in judges) / 1000 / dur, 1)   # 실패한 부름도 GPU를 썼으므로 넣는다
     if gpu:
         s["GPU 메모리 최대(MiB)"] = max(m for m, _ in gpu)
         s["GPU 사용률 평균(%)"] = round(float(np.mean([u for _, u in gpu])), 1)
