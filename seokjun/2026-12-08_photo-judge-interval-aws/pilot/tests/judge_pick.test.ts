@@ -60,6 +60,45 @@ test("같은 변화를 두 번 적어도 한 번만 낸다", { skip }, async () 
   assert.deepEqual(p.rejected, []);
 });
 
+// 근거 줄(12-08 준비 작업 9번): 근거로 «(new)» 줄을 베껴 적는다
+const SOFA_LINE = "00:01:38 end {person}{sitting_on}{sofa}", TV_LINE = "00:01:38 end {person}{looking_at}{tv}";
+
+test("근거 줄: 베낀 줄이 새 줄이고 정의에 맞으면 낸다(앞의 «(new)» 표시는 떼고 본다)", { skip }, async () => {
+  const pk = await picker({ triggers: [{ trigger: "left seat(sofa)", line: `(new) ${SOFA_LINE}` }, { trigger: "watching_tv stopped", line: TV_LINE }], look: null });
+  const p = await pk.pick(TEXT, 100_000, "idle");
+  assert.deepEqual(signals(p), [[98, "left seat(sofa)", "llm"], [98, "watching_tv stopped", "llm"]]);
+  assert.deepEqual(p.rejected, []);
+});
+
+test("근거 줄: 정의와 안 맞는 줄·새 줄이 아닌 줄·빈 줄은 버린다", { skip }, async () => {
+  const pk = await picker({ triggers: [{ trigger: "left seat(sofa)", line: TV_LINE }, { trigger: "watching_tv stopped", line: "00:01:20 end {person}{looking_at}{tv}" },
+    { trigger: "picked up cup", line: null }], look: null });
+  const p = await pk.pick(TEXT, 100_000, "idle");
+  assert.deepEqual(signals(p), [[98, "left seat(sofa)", "code"]], "판정 AI가 하나도 못 맞히면 안전망");
+  assert.equal(p.rejected.length, 3);
+  assert.match(p.rejected[0], /정의와 안 맞음/);
+  assert.match(p.rejected[1], /새 줄이 아닌 줄/);
+  assert.match(p.rejected[2], /근거 줄 꼴이 아니다/);
+});
+
+test("근거 줄: 이미 판단한 줄을 다시 베끼면 버린다", { skip }, async () => {
+  const pk = await picker({ triggers: [{ trigger: "left seat(sofa)", line: SOFA_LINE }, { trigger: "watching_tv stopped", line: TV_LINE }], look: null });
+  await pk.pick(TEXT, 100_000, "idle");
+  const p = await pk.pick(TEXT, 102_000, "idle");
+  assert.deepEqual(signals(p), []);
+  assert.equal(p.rejected.length, 2);
+  assert.ok(p.rejected.every((x: string) => /새 줄이 아닌 줄/.test(x)));
+});
+
+test("근거 줄: 말 트리거는 새로 들어온 «사람이 말함» 줄이 있어야 낸다", { skip }, async () => {
+  const SAID = "00:01:39 사람이 말함: 「물 좀 줘」";
+  const pk = await picker({ triggers: [{ trigger: "asked for water", line: SAID }, { trigger: "other request", line: SOFA_LINE }], look: null });
+  const p = await pk.pick(`${TEXT}\n${SAID}`, 100_000, "idle");
+  assert.deepEqual(signals(p).map((x) => x.slice(1)), [["asked for water", "llm"]]);
+  assert.equal(p.rejected.length, 1);
+  assert.match(p.rejected[0], /말한 줄이 아닌 줄/);
+});
+
 test("없음이면 신호가 없다", { skip }, async () => {
   const pk = await picker({ triggers: [], look: null });
   const p = await pk.pick("[ongoing] {person}{living_room} since 00:01:00 (40s)", 100_000, "idle");
