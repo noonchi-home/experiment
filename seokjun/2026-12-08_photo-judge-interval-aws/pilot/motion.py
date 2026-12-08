@@ -15,8 +15,9 @@ import numpy as np
 from keywords_rules import CARRY_EXTRA, HEIGHT_THR, HEIGHT_WIN, STEP_S
 
 
-def height_lines(series, thr=HEIGHT_THR, win=HEIGHT_WIN, step=STEP_S):
-    """series: 물건 이름 → [(시각, 높이 m)] (높이를 모르는 사진은 빠짐). step: 사진 간격(초). 결과: [(시작, 끝, 줄)] 시각 차례."""
+def height_lines(series, thr=HEIGHT_THR, win=HEIGHT_WIN, step=STEP_S, detect=False):
+    """series: 물건 이름 → [(시각, 높이 m)] (높이를 모르는 사진은 빠짐). step: 사진 간격(초). 결과: [(시작, 끝, 줄)] 시각 차례.
+    detect: 줄마다 움직임을 처음·마지막으로 잡은 사진 시각을 더 붙인다(시작, 끝, 줄, 처음, 마지막) — 간격 실험에서 그때 알던 줄(12-08)."""
     out = []
     for name, pts in series.items():
         h = {round(t, 1): z for t, z in pts}
@@ -30,14 +31,14 @@ def height_lines(series, thr=HEIGHT_THR, win=HEIGHT_WIN, step=STEP_S):
                     if spans and t0 <= spans[-1][1] + 1e-6:
                         spans[-1][1] = t
                     else:
-                        spans.append([t0, t])
-            for a, b in spans:
+                        spans.append([t0, t, t])
+            for a, b, first in spans:
                 ts = [t for t in sorted(h) if a - 1e-6 <= t <= b + 1e-6]
                 top = max(ts, key=lambda t: (sign * h[t], -t))              # 가장 많이 간 첫 사진
                 before = [t for t in ts if t <= top]
                 low = min(before, key=lambda t: (sign * h[t], -t))          # 그 전 가장 덜 간 마지막 사진
                 if low < top:
-                    out.append((low, top, f"{{{name}}}{{{rel}}}"))
+                    out.append((low, top, f"{{{name}}}{{{rel}}}") + ((first, b) if detect else ()))
     return sorted(out)
 
 

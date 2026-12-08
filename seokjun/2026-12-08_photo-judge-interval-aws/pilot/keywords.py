@@ -217,7 +217,7 @@ def run(raw_path, out_dir, world, camera_view=False):
     for row in rows:
         n = len(mem.renames)
         objs = mem.step(row)
-        ev += [(t, "rename", line(a, "renamed_to", b)) for t, a, b in mem.renames[n:]]   # 판정 AI에 이름 바꿈을 알림(12-07 2회차)
+        ev += [(t, "rename", line(a, "renamed_to", b), row["t"]) for t, a, b in mem.renames[n:]]   # 판정 AI에 이름 바꿈을 알림(12-07 2회차)
         atoms = photo_atoms(row, objs) | body.step(row["t"], row["kpts"])
         if carry:
             pts = trunk(row["kpts"]) if row["kpts"] is not None else []
@@ -239,21 +239,23 @@ def run(raw_path, out_dir, world, camera_view=False):
             pkeep, atoms = person_keep(deb.on, atoms, gone.step(False, seen=seen) == "left")
         if walking:                                   # 걷는 중: 바라봄 없음(모름도 아님)
             atoms = {a for a in atoms if not a.startswith("{person}{looking_at}{")}
-        ev += deb.step(row["t"], atoms, since, (set() if walking else gaze_unknown(row, objs, deb.on)) | pkeep)
+        ev += [(t, k, a, row["t"]) for t, k, a in deb.step(row["t"], atoms, since, (set() if walking else gaze_unknown(row, objs, deb.on)) | pkeep)]
         for o in objs:
             if o.height is not None:
                 heights.setdefault(o.name, []).append((row["t"], o.height))
-    for t0, t1, a in height_lines(heights, step=step):   # 올라감·내려감: 0.5초 창이 이어짐 규칙을 대신함
-        ev += [(t0, "start", a), (t1, "end", a)]
+    ts = [r["t"] for r in rows]
+    for t0, t1, a, first, last in height_lines(heights, step=step, detect=True):   # 올라감·내려감: 0.5초 창이 이어짐 규칙을 대신함
+        done = next((t for t in ts if t > last + 1e-9), round(last + step, 3))     # 끝을 아는 사진 = 움직임을 마지막으로 잡은 다음 사진
+        ev += [(t0, "start", a, max(first, t0)), (t1, "end", a, done)]
     ev.sort(key=lambda e: (e[0], e[1] != "end", e[2]))
     res = {"video": Path(raw_path).stem, "photos": len(rows), "step": step, "end": round(rows[-1]["t"] + step, 3),
            "objects": [{"name": o.name, "cls": o.cls, "votes": {k: round(v, 2) for k, v in o.votes.items()},
                         "first_seen": o.first_seen, "last_seen": o.last_seen, "gone_at": o.gone_at} for o in objs],
-           "events": [{"t": t, "kind": k, "atom": a} for t, k, a in ev],
+           "events": [{"t": t, "kind": k, "atom": a, "known": kn} for t, k, a, kn in ev],   # known: 그 줄을 알게 된 사진 시각(12-08 간격 실험)
            "ongoing": [{"since": t, "atom": a} for t, a in deb.ongoing()]}
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    txt = [f"{t:5.1f}초 {k:5s} {a}" for t, k, a in ev] + [f"[ongoing] {a} since {t:.1f}초" for t, a in deb.ongoing()]
+    txt = [f"{t:5.1f}초 {k:5s} {a}" for t, k, a, _ in ev] + [f"[ongoing] {a} since {t:.1f}초" for t, a in deb.ongoing()]
     (out_dir / f"{res['video']}.txt").write_text("\n".join(txt) + "\n", encoding="utf-8")
     (out_dir / f"{res['video']}.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     return res
