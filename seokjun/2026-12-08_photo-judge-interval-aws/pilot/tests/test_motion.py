@@ -25,6 +25,10 @@ class HeightLinesTest(unittest.TestCase):
     def test_lift_is_one_up_line_cut_to_change(self):
         self.assertEqual(height_lines({"cup_1": ramp(0.8, 1.2, 1.0, 1.5)}), [(1.0, 1.5, "{cup_1}{moving_up}")])
 
+    def test_detect_gives_first_and_last_photo_that_saw_the_move(self):
+        # 1.1초에 처음 «0.5초 전보다 0.066m 넘게 높음», 1.9초가 마지막(2.0초는 1.5초와 같은 높이) — 간격 실험에서 그때 알던 줄(12-08)
+        self.assertEqual(height_lines({"cup_1": ramp(0.8, 1.2, 1.0, 1.5)}, detect=True), [(1.0, 1.5, "{cup_1}{moving_up}", 1.1, 1.9)])
+
     def test_lower_is_down_line(self):
         self.assertEqual(height_lines({"cup_1": ramp(1.2, 0.8, 2.0, 2.6)}), [(2.0, 2.6, "{cup_1}{moving_down}")])
 
