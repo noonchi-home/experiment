@@ -15,6 +15,7 @@ for c in "$@"; do
   [ -d "$c/raw" ] || { echo "$(basename "$c"): 사진 없음, 건너뜀"; continue; }
   echo "== $(basename "$c") $(date +%T)"
   "$PY" accuracy.py sheets "$c" || { echo "키워드·판단 글 실패"; bad=1; continue; }
+  [ -s "$c/acc/sheet-ours.jsonl" ] || { echo "판단 없음(사진 AI만), 키워드만 채점"; continue; }
   for s in ours answer; do for i in 1 2 3; do
     npx --no-install tsx judge_run.ts "$MAIN" "$c/acc/sheet-$s.jsonl" "$c/acc/answers-$s-$i.jsonl" --answer lines --max-tokens 600 \
       > "$c/acc/log-$s-$i.txt" 2>&1 &
