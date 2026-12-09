@@ -1,0 +1,138 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage[table]{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{amssymb}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black}
+\setlist{itemsep=1pt,topsep=3pt}
+\newcommand{\rel}[1]{\texttt{#1}}
+\newcommand{\pending}[1]{\textcolor{red}{[#1]}}
+\captionsetup{font=small,labelfont=bf}
+\definecolor{cdef}{HTML}{257DE0}\definecolor{cf10}{HTML}{F47230}\definecolor{coth}{HTML}{00B894}\definecolor{cgray}{HTML}{8A8A8A}
+
+\title{\vspace{-1.2cm}How often to look, and when to judge\\[2pt]
+\large Photo AI and judge AI sharing one L40S GPU: photo interval, judge timing and the keyword filter, four home videos}
+\author{Seokjun Park \quad (noonchi team)}
+\date{9 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.6cm}
+
+\section*{Conclusion}
+\pending{CONCLUSION}
+
+\section{Question}
+The robot watches a person at home. A \emph{photo AI} turns each camera photo into what it sees (objects, hand contact, body keypoints,
+gaze). Keyword rules turn these per-photo results into \emph{keyword lines} with a start and an end, for example
+\rel{\{person\}\{holding\}\{cup\_1\}} from 12.0\,s. A \emph{judge AI} reads the lines and emits app signals such as
+\emph{picked up cup}, \emph{reading started} or \emph{left seat (sofa)}. Both AIs must run on one GPU. We asked:
+\begin{enumerate}[leftmargin=*]
+\item How much do the two AIs slow each other down on one L40S?
+\item Which photo interval (0.1, 0.2, 0.5, 1.0\,s) and which judge timing give the most correct signals, the fewest fake ones and the
+lightest GPU load?
+\end{enumerate}
+
+\section{Setup}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Hardware and serving.} One AWS \texttt{g6e.2xlarge} (NVIDIA L40S, 46\,GB), Seoul. The photo AI and the judge AI run
+on the same GPU at the same time.
+\item \textbf{Photo AI (per photo).} YOLOE-26l-seg with a 13-word vocabulary (confidence $\ge 0.25$), tracked with TrackTrack, plus a
+second untracked YOLO pass that keeps boxes the tracker drops; RTMW whole-body keypoints; Gaze-LLE gaze.
+\item \textbf{Judge AI.} Qwen3.5-35B-A3B (FP8) served by vLLM 0.17.0, up to 8{,}192 tokens per batch (with 2{,}048 the server
+occasionally stalled for 14\,s while splitting a long prompt). The judge is given the app's state machine and copies the keyword lines it
+uses as evidence.
+\item \textbf{Videos.} The four videos that have a home map (304.7\,s in total, 64 correct signals): pouring and drinking water at the
+table (49.0\,s), turning the TV on and off (46.5\,s), drinking, leaving and coming back with a book (92.9\,s), and drinking water while
+watching TV (116.3\,s). Each condition streams all four videos in real time.
+\item \textbf{Conditions (21).} Three baselines (photo AI alone at 0.1\,s; judge alone, back to back and every 2\,s), 16 main conditions
+(4 photo intervals $\times$ 4 judge timings) and two repeats. Judge timings: \emph{back to back} (the next judgment starts as soon as
+the previous one ends), \emph{every 2\,s} (the current app), \emph{every 2.5\,s}, and \emph{on a new line} (called when a keyword line
+appears; a line that appears during a judgment triggers the next call right after it).
+\item \textbf{Keyword filter.} A line starts after 0.5\,s of agreeing photos and ends after 0.5\,s without them (1.0\,s for lines other
+than \emph{looking at}). The times are converted to photos for each interval (Table~\ref{tab:filter}); before 8 December the filter
+was a fixed 5 photos.
+\item \textbf{Repeats.} Two conditions (0.1\,s back to back; 0.2\,s every 2\,s) were run a second time. The larger difference between
+the two runs of a pair is the \emph{noise}: 1 correct signal and 1 fake signal.
+\end{itemize}
+
+\section{Scoring}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Keywords are rebuilt from the photos each condition actually processed}, so dropped photos count.
+\item \textbf{The judge is asked again three times per condition.} At every moment the GPU judge was called, the lines the robot knew
+at that moment (a photo counts once its processing has finished) are sent to the same model through OpenRouter (DeepInfra, FP8). We
+report the median of the three runs. The same is done with the correct keyword lines, which shows how much of the error comes from the
+photo AI and the keywords.
+\item \textbf{A signal is correct} when a signal of the same name is emitted within $\pm 2$\,s of the correct time; any other emitted
+signal is \emph{fake}. A ``person disappeared'' in the first second of a video is not counted.
+\item \textbf{Delay} of a correct signal = the time the judgment that first emitted it finished on the GPU $-$ the correct time.
+\item \textbf{Busy time} of an AI = the share of video time it was computing. The selection uses the sum for both AIs.
+\item \textbf{Connection failures.} About 1 in 120 OpenRouter calls did not answer within 2\,min. Such calls were asked again from
+the first failure on (earlier answers kept), until no failure was left in any run.
+\item \textbf{Selection rule, fixed before the run.} (1) Drop conditions with a judge failure on the GPU. (2) Keep conditions whose
+correct signals are within the noise of the best. (3) Among them keep those whose fake signals are within the noise of the fewest.
+(4) Pick the lowest busy-time sum. (5) Break ties by the shortest median delay.
+\end{itemize}
+
+\section{Results}
+\subsection{The two AIs on one GPU}
+\textbf{Only a judge called back to back slows the photo AI down noticeably.} With the other three timings a photo takes
+1--11\,ms longer than alone (median), but the slowest 5\,\% of photos take 145--155\,ms in every condition with the judge (84\,ms alone).
+Photos are dropped only at 0.1\,s. The judge is barely affected: its 95th percentile stays at or below 2.0\,s, and no judgment failed
+or stalled in any condition.
+
+\begin{table}[h]\centering\small
+\caption{Speed. Ranges are over the four photo intervals; dropped photos are for the 0.1\,s interval (0.0--0.7\,\% at 0.2\,s and above).}
+\label{tab:speed}
+\begin{tabular}{lcccc}
+\toprule
+Condition & Photo time (median) & Dropped photos at 0.1\,s & Judge time (median) & Judge time (95\,\%) \\
+\midrule
+Photo AI alone (0.1\,s) & 80.9\,ms & 0.8\,\% & -- & -- \\
+Judge alone, back to back & -- & -- & 0.6\,s & 1.3\,s \\
+Judge alone, every 2\,s & -- & -- & 0.9\,s & 1.4\,s \\
+\midrule
+Together, back to back & 138--142\,ms & 24.3\,\% & 0.6--0.8\,s & 1.3--1.7\,s \\
+Together, on a new line & 84--91\,ms & 15.8\,\% & 0.6--0.9\,s & 1.1--1.8\,s \\
+Together, every 2\,s & 84--92\,ms & 11.4\,\% & 0.8--0.9\,s & 1.5--1.9\,s \\
+Together, every 2.5\,s & 82--87\,ms & 9.3\,\% & 0.9--1.0\,s & 1.5--2.0\,s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+With the judge back to back at 0.1\,s, each photo model is 1.5--1.8$\times$ slower than alone: YOLO 26.4\,$\rightarrow$\,48.7\,ms,
+gaze 25.3\,$\rightarrow$\,45.6\,ms, second YOLO pass 20.3\,$\rightarrow$\,33.5\,ms, keypoints 8.4\,$\rightarrow$\,13.0\,ms.
+Peak GPU memory is 40{,}502--41{,}400\,MiB in every condition, mostly the memory the judge server reserves at start.
+The two repeats agree closely: 2{,}311 vs.\ 2{,}310 photos, 370 vs.\ 368 judgments and 49 vs.\ 49 correct signals (0.1\,s back to back);
+1{,}526 vs.\ 1{,}526 photos, 151 vs.\ 151 judgments and 52 vs.\ 51 correct signals (0.2\,s every 2\,s).
+
+\subsection{Photo interval $\times$ judge timing}
+\pending{TABLE main}
+
+\subsection{Selection}
+\pending{TABLE selection}
+
+\subsection{Cross-check with the GPU judge's own answers}
+\pending{TABLE gpu}
+
+\section{Why 0.5\,s catches the most and also fakes the most}
+\pending{WHY}
+
+\section{Post-hoc: changing the keyword filter}
+\pending{SUPP}
+
+\section{Limitations}
+\pending{LIMITS}
+
+\section{Cost}
+\pending{COST}
+
+\section{Next steps}
+\pending{NEXT}
+
+\end{document}
