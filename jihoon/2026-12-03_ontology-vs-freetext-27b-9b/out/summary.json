@@ -1,0 +1,941 @@
+{
+ "describe": {
+  "F27": {
+   "reps": 3,
+   "acc": [
+    0.9798657718120806,
+    0.9865771812080537,
+    0.9865771812080537
+   ],
+   "resp": [
+    1,
+    1,
+    1
+   ],
+   "strict": [
+    0.9664429530201343,
+    0.9664429530201343,
+    0.959731543624161
+   ],
+   "perSlot": {
+    "posture": 1,
+    "holding_bottle": 1,
+    "pouring": 1,
+    "drinking": 1,
+    "cup_place": 0.9102564102564102
+   },
+   "f0914": 0.8888888888888888,
+   "stability": {
+    "all": 0.9731543624161074,
+    "r12": 0.9731543624161074,
+    "cells": 149,
+    "dist": {
+     "3/3": 145,
+     "2/3": 3,
+     "1/3": 1
+    }
+   },
+   "invalid": [
+    0,
+    0,
+    0
+   ],
+   "offVocab": [
+    0,
+    0,
+    0
+   ],
+   "dropped": [
+    0,
+    0,
+    0
+   ],
+   "interpretFail": [
+    0,
+    0,
+    0
+   ],
+   "errors": [
+    0,
+    0,
+    0
+   ]
+  },
+  "F9": {
+   "reps": 3,
+   "acc": [
+    0.9798657718120806,
+    0.9463087248322147,
+    0.9530201342281879
+   ],
+   "resp": [
+    1,
+    1,
+    1
+   ],
+   "strict": [
+    0.9395973154362416,
+    0.9194630872483222,
+    0.912751677852349
+   ],
+   "perSlot": {
+    "posture": 0.9743589743589745,
+    "holding_bottle": 0.9494949494949495,
+    "pouring": 0.9797979797979798,
+    "drinking": 0.978494623655914,
+    "cup_place": 0.9102564102564102
+   },
+   "f0914": 0.75,
+   "stability": {
+    "all": 0.8859060402684564,
+    "r12": 0.912751677852349,
+    "cells": 149,
+    "dist": {
+     "3/3": 132,
+     "2/3": 16,
+     "1/3": 1
+    }
+   },
+   "invalid": [
+    0,
+    0,
+    0
+   ],
+   "offVocab": [
+    0,
+    0,
+    0
+   ],
+   "dropped": [
+    0,
+    0,
+    0
+   ],
+   "interpretFail": [
+    0,
+    0,
+    0
+   ],
+   "errors": [
+    0,
+    0,
+    0
+   ]
+  },
+  "O27": {
+   "reps": 1,
+   "acc": [
+    0.9852941176470589
+   ],
+   "resp": [
+    0.912751677852349
+   ],
+   "strict": [
+    0.8859060402684564
+   ],
+   "perSlot": {
+    "posture": 1,
+    "holding_bottle": 1,
+    "pouring": 1,
+    "drinking": 1,
+    "cup_place": 0.9230769230769231
+   },
+   "f0914": 1,
+   "stability": null,
+   "invalid": [
+    2
+   ],
+   "offVocab": [
+    0
+   ],
+   "dropped": [
+    9
+   ],
+   "interpretFail": [
+    0
+   ],
+   "errors": [
+    0
+   ]
+  },
+  "O9": {
+   "reps": 1,
+   "acc": [
+    0.875968992248062
+   ],
+   "resp": [
+    0.8657718120805369
+   ],
+   "strict": [
+    0.7449664429530202
+   ],
+   "perSlot": {
+    "posture": 1,
+    "holding_bottle": 0.8125,
+    "pouring": 0.9375,
+    "drinking": 0.9333333333333333,
+    "cup_place": 0.6
+   },
+   "f0914": 0.5,
+   "stability": null,
+   "invalid": [
+    1
+   ],
+   "offVocab": [
+    0
+   ],
+   "dropped": [
+    9
+   ],
+   "interpretFail": [
+    0
+   ],
+   "errors": [
+    0
+   ]
+  },
+  "S27": {
+   "reps": 3,
+   "acc": [
+    1,
+    1,
+    1
+   ],
+   "resp": [
+    1,
+    1,
+    1
+   ],
+   "strict": [
+    0.9932885906040269,
+    0.9865771812080537,
+    0.9932885906040269
+   ],
+   "perSlot": {
+    "posture": 1,
+    "holding_bottle": 1,
+    "pouring": 1,
+    "drinking": 1,
+    "cup_place": 1
+   },
+   "f0914": 1,
+   "stability": {
+    "all": 0.9932885906040269,
+    "r12": 0.9932885906040269,
+    "cells": 149,
+    "dist": {
+     "3/3": 148,
+     "2/3": 1
+    }
+   },
+   "invalid": [
+    0,
+    0,
+    0
+   ],
+   "offVocab": [
+    0,
+    0,
+    0
+   ],
+   "dropped": [
+    0,
+    0,
+    0
+   ],
+   "interpretFail": [
+    0,
+    0,
+    0
+   ],
+   "errors": [
+    0,
+    0,
+    0
+   ]
+  },
+  "S9": {
+   "reps": 3,
+   "acc": [
+    0.9121621621621622,
+    0.9319727891156463,
+    0.9379310344827586
+   ],
+   "resp": [
+    0.9932885906040269,
+    0.9865771812080537,
+    0.9731543624161074
+   ],
+   "strict": [
+    0.8859060402684564,
+    0.8993288590604027,
+    0.8926174496644296
+   ],
+   "perSlot": {
+    "posture": 0.96,
+    "holding_bottle": 0.9494949494949495,
+    "pouring": 1,
+    "drinking": 0.8494623655913979,
+    "cup_place": 0.8647268673355629
+   },
+   "f0914": 0.8510101010101009,
+   "stability": {
+    "all": 0.785234899328859,
+    "r12": 0.8657718120805369,
+    "cells": 149,
+    "dist": {
+     "3/3": 117,
+     "2/3": 31,
+     "1/3": 1
+    }
+   },
+   "invalid": [
+    0,
+    0,
+    0
+   ],
+   "offVocab": [
+    0,
+    0,
+    0
+   ],
+   "dropped": [
+    0,
+    0,
+    0
+   ],
+   "interpretFail": [
+    0,
+    0,
+    0
+   ],
+   "errors": [
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "trigger": {
+  "F27": [
+   {
+    "caught": 7,
+    "of": 12,
+    "hits": [
+     1.5,
+     6,
+     9,
+     null,
+     15,
+     null,
+     null,
+     21,
+     28.5,
+     null,
+     null,
+     43.5
+    ],
+    "wrong": [
+     "40.5s stood at fridge"
+    ],
+    "leftSeat": true,
+    "formatBreak": 0,
+    "callFail": 0,
+    "delays": [
+     0.5,
+     1,
+     0,
+     0,
+     -2,
+     0.5,
+     1.5
+    ]
+   },
+   {
+    "caught": 6,
+    "of": 12,
+    "hits": [
+     1.5,
+     4.5,
+     7.5,
+     null,
+     15,
+     null,
+     null,
+     null,
+     28.5,
+     null,
+     null,
+     43.5
+    ],
+    "wrong": [
+     "40.5s stood at fridge"
+    ],
+    "leftSeat": true,
+    "formatBreak": 0,
+    "callFail": 0,
+    "delays": [
+     0.5,
+     -0.5,
+     -1.5,
+     0,
+     0.5,
+     1.5
+    ]
+   },
+   {
+    "caught": 7,
+    "of": 12,
+    "hits": [
+     1.5,
+     4.5,
+     9,
+     null,
+     15,
+     null,
+     null,
+     null,
+     28.5,
+     30,
+     null,
+     43.5
+    ],
+    "wrong": [
+     "13.5s drinking started",
+     "40.5s stood at fridge"
+    ],
+    "leftSeat": true,
+    "formatBreak": 0,
+    "callFail": 0,
+    "delays": [
+     0.5,
+     -0.5,
+     0,
+     0,
+     0.5,
+     2,
+     1.5
+    ]
+   }
+  ],
+  "F9": [
+   {
+    "caught": 6,
+    "of": 12,
+    "hits": [
+     1.5,
+     7.5,
+     10.5,
+     null,
+     13.5,
+     null,
+     null,
+     null,
+     28.5,
+     null,
+     null,
+     45
+    ],
+    "wrong": [],
+    "leftSeat": true,
+    "formatBreak": 1,
+    "callFail": 0,
+    "delays": [
+     0.5,
+     2.5,
+     1.5,
+     -1.5,
+     0.5,
+     3
+    ]
+   },
+   {
+    "caught": 7,
+    "of": 12,
+    "hits": [
+     1.5,
+     9,
+     10.5,
+     null,
+     19.5,
+     null,
+     null,
+     22.5,
+     28.5,
+     null,
+     null,
+     42
+    ],
+    "wrong": [
+     "15s drinking started",
+     "39s stood at fridge",
+     "43.5s washing_dishes started"
+    ],
+    "leftSeat": true,
+    "formatBreak": 0,
+    "callFail": 0,
+    "delays": [
+     0.5,
+     4,
+     1.5,
+     4.5,
+     -0.5,
+     0.5,
+     0
+    ]
+   },
+   {
+    "caught": 8,
+    "of": 12,
+    "hits": [
+     1.5,
+     6,
+     10.5,
+     null,
+     18,
+     28.5,
+     22.5,
+     null,
+     null,
+     28.5,
+     null,
+     43.5
+    ],
+    "wrong": [
+     "9s left seat",
+     "15s drinking started",
+     "40.5s stood at fridge",
+     "45s washing_dishes started"
+    ],
+    "leftSeat": true,
+    "formatBreak": 0,
+    "callFail": 0,
+    "delays": [
+     0.5,
+     1,
+     1.5,
+     3,
+     10.5,
+     0.5,
+     0.5,
+     1.5
+    ]
+   }
+  ],
+  "O27": [
+   {
+    "caught": 5,
+    "of": 12,
+    "hits": [
+     1.5,
+     6,
+     9,
+     null,
+     null,
+     null,
+     null,
+     22.5,
+     30,
+     null,
+     null,
+     null
+    ],
+    "wrong": [
+     "42s put down cup",
+     "43.5s drinking stopped",
+     "45s washing_dishes started",
+     "46.5s drinking stopped"
+    ],
+    "leftSeat": true,
+    "formatBreak": 1,
+    "callFail": 0,
+    "delays": [
+     0.5,
+     1,
+     0,
+     -0.5,
+     2
+    ]
+   }
+  ],
+  "O9": [
+   {
+    "caught": 8,
+    "of": 12,
+    "hits": [
+     null,
+     null,
+     10.5,
+     null,
+     22.5,
+     27,
+     null,
+     24,
+     28.5,
+     27,
+     36,
+     43.5
+    ],
+    "wrong": [
+     "1.5s drinking started",
+     "6s drinking started",
+     "15s cooking started",
+     "19.5s drinking started",
+     "37.5s watching_tv started",
+     "39s drinking started",
+     "40.5s stood at fridge",
+     "48s drinking started"
+    ],
+    "leftSeat": true,
+    "formatBreak": 0,
+    "callFail": 0,
+    "delays": [
+     1.5,
+     7.5,
+     9,
+     1,
+     0.5,
+     -1,
+     4,
+     1.5
+    ]
+   }
+  ],
+  "S27": [
+   {
+    "caught": 10,
+    "of": 12,
+    "hits": [
+     1.5,
+     6,
+     10.5,
+     13.5,
+     15,
+     28.5,
+     null,
+     22.5,
+     30,
+     28.5,
+     null,
+     43.5
+    ],
+    "wrong": [
+     "37.5s stood at fridge",
+     "40.5s stood at fridge"
+    ],
+    "leftSeat": true,
+    "formatBreak": 1,
+    "callFail": 0,
+    "delays": [
+     0.5,
+     1,
+     1.5,
+     1.5,
+     0,
+     10.5,
+     -0.5,
+     2,
+     0.5,
+     1.5
+    ]
+   },
+   {
+    "caught": 10,
+    "of": 12,
+    "hits": [
+     1.5,
+     7.5,
+     10.5,
+     13.5,
+     15,
+     28.5,
+     null,
+     22.5,
+     30,
+     28.5,
+     null,
+     43.5
+    ],
+    "wrong": [
+     "37.5s stood at fridge",
+     "40.5s stood at fridge"
+    ],
+    "leftSeat": true,
+    "formatBreak": 0,
+    "callFail": 0,
+    "delays": [
+     0.5,
+     2.5,
+     1.5,
+     1.5,
+     0,
+     10.5,
+     -0.5,
+     2,
+     0.5,
+     1.5
+    ]
+   },
+   {
+    "caught": 10,
+    "of": 12,
+    "hits": [
+     1.5,
+     6,
+     10.5,
+     13.5,
+     15,
+     28.5,
+     null,
+     22.5,
+     30,
+     28.5,
+     null,
+     43.5
+    ],
+    "wrong": [
+     "37.5s stood at fridge",
+     "40.5s stood at fridge"
+    ],
+    "leftSeat": true,
+    "formatBreak": 0,
+    "callFail": 0,
+    "delays": [
+     0.5,
+     1,
+     1.5,
+     1.5,
+     0,
+     10.5,
+     -0.5,
+     2,
+     0.5,
+     1.5
+    ]
+   }
+  ],
+  "S9": [
+   {
+    "caught": 8,
+    "of": 12,
+    "hits": [
+     1.5,
+     6,
+     10.5,
+     null,
+     18,
+     null,
+     null,
+     27,
+     30,
+     34.5,
+     null,
+     43.5
+    ],
+    "wrong": [
+     "4.5s sat down",
+     "24s left seat",
+     "25.5s sat down",
+     "37.5s stood at fridge",
+     "45s drinking started"
+    ],
+    "leftSeat": true,
+    "formatBreak": 1,
+    "callFail": 0,
+    "delays": [
+     0.5,
+     1,
+     1.5,
+     3,
+     4,
+     2,
+     6.5,
+     1.5
+    ]
+   },
+   {
+    "caught": 7,
+    "of": 12,
+    "hits": [
+     1.5,
+     6,
+     10.5,
+     19.5,
+     15,
+     null,
+     null,
+     null,
+     30,
+     null,
+     null,
+     43.5
+    ],
+    "wrong": [
+     "9s drinking started",
+     "12s drinking stopped",
+     "16.5s drinking started",
+     "25.5s drinking stopped",
+     "39s stood at fridge"
+    ],
+    "leftSeat": true,
+    "formatBreak": 0,
+    "callFail": 0,
+    "delays": [
+     0.5,
+     1,
+     1.5,
+     7.5,
+     0,
+     2,
+     1.5
+    ]
+   },
+   {
+    "caught": 6,
+    "of": 12,
+    "hits": [
+     1.5,
+     6,
+     7.5,
+     null,
+     null,
+     null,
+     null,
+     27,
+     36,
+     null,
+     null,
+     43.5
+    ],
+    "wrong": [
+     "3s drinking started",
+     "9s left seat",
+     "12s drinking stopped",
+     "16.5s drinking started",
+     "37.5s stood at fridge",
+     "39s put cup in sink",
+     "46.5s stood at fridge"
+    ],
+    "leftSeat": true,
+    "formatBreak": 1,
+    "callFail": 0,
+    "delays": [
+     0.5,
+     1,
+     -1.5,
+     4,
+     8,
+     1.5
+    ]
+   }
+  ]
+ },
+ "eff": {
+  "F27": {
+   "describe": {
+    "n": 99,
+    "in": 2164.6060606060605,
+    "out": 149.8181818181818,
+    "ms": 17879.828282828283,
+    "runaway": 0,
+    "outNoRun": 149.8181818181818,
+    "msNoRun": 17879.828282828283
+   },
+   "interpret": {
+    "n": 99,
+    "in": 396.8181818181818,
+    "out": 53.39393939393939,
+    "ms": 2000.141414141414,
+    "runaway": 0,
+    "outNoRun": 53.39393939393939,
+    "msNoRun": 2000.141414141414
+   },
+   "latMs": 11935,
+   "costPerPhoto": 0.0012383624293505497,
+   "triggerCostPerPhoto": 0.0012848551736135035
+  },
+  "F9": {
+   "describe": {
+    "n": 99,
+    "in": 2164.6060606060605,
+    "out": 146.53535353535352,
+    "ms": 7746.080808080808,
+    "runaway": 0,
+    "outNoRun": 146.53535353535352,
+    "msNoRun": 7746.080808080808
+   },
+   "interpret": {
+    "n": 99,
+    "in": 393.5353535353535,
+    "out": 53.04040404040404,
+    "ms": 2056.2727272727275,
+    "runaway": 0,
+    "outNoRun": 53.04040404040404,
+    "msNoRun": 2056.2727272727275
+   },
+   "latMs": 4646,
+   "costPerPhoto": 0.0005840081183985131,
+   "triggerCostPerPhoto": 0.0012723140225755203
+  },
+  "O27": {
+   "describe": {
+    "n": 33,
+    "in": 3409.6060606060605,
+    "out": 728.7272727272727,
+    "ms": 58688.454545454544,
+    "runaway": 2,
+    "outNoRun": 511.48387096774195,
+    "msNoRun": 46065.8064516129
+   },
+   "interpret": null,
+   "latMs": 66682.33333333333,
+   "costPerPhoto": 0.005246378202801271,
+   "triggerCostPerPhoto": 0.0014965455980056035
+  },
+  "O9": {
+   "describe": {
+    "n": 33,
+    "in": 3409.6060606060605,
+    "out": 636.2121212121212,
+    "ms": 23593.030303030304,
+    "runaway": 2,
+    "outNoRun": 494.61290322580646,
+    "msNoRun": 19289.58064516129
+   },
+   "interpret": null,
+   "latMs": 15813.666666666666,
+   "costPerPhoto": 0.0020189029571743623,
+   "triggerCostPerPhoto": 0.0015168508681917975
+  },
+  "S27": {
+   "describe": {
+    "n": 99,
+    "in": 2764.6060606060605,
+    "out": 99.23232323232324,
+    "ms": 13349.343434343435,
+    "runaway": 0,
+    "outNoRun": 99.23232323232324,
+    "msNoRun": 13349.343434343435
+   },
+   "interpret": null,
+   "latMs": 7619.333333333333,
+   "costPerPhoto": 0.0008215254355852659,
+   "triggerCostPerPhoto": 0.001250370558649018
+  },
+  "S9": {
+   "describe": {
+    "n": 99,
+    "in": 2764.6060606060605,
+    "out": 113.81818181818181,
+    "ms": 5778.545454545455,
+    "runaway": 0,
+    "outNoRun": 113.81818181818181,
+    "msNoRun": 5778.545454545455
+   },
+   "interpret": null,
+   "latMs": 4937,
+   "costPerPhoto": 0.000344733423946521,
+   "triggerCostPerPhoto": 0.0012680162705709056
+  }
+ }
+}
