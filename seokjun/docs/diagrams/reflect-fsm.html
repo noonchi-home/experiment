@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PAM final memory: activity states and help rules</title>
+<title>Final habit memory: activity states and help rules</title>
 <style>
 :root { color-scheme:light; --paper:#fff; --ink:#111; --accent:#15117f; }
 * { box-sizing:border-box; }
@@ -10,7 +10,7 @@ main { max-width:2000px; min-width:0; margin:0 auto; }
 .diagram-container { width:100%; overflow-x:auto; }
 svg { display:block; width:100%; min-width:1600px; height:auto; }
 .state { fill:var(--paper); stroke:var(--ink); stroke-width:2.4; }
-.arrow { fill:none; stroke:var(--ink); stroke-width:2.3; stroke-linecap:round; marker-end:url(#pam-fsm-arrow); }
+.arrow { fill:none; stroke:var(--ink); stroke-width:2.3; stroke-linecap:round; marker-end:url(#reflect-fsm-arrow); }
 .heading { font-family:"Segoe Print","Segoe UI",sans-serif; font-size:38px; font-weight:600; fill:var(--accent); }
 .node-name { font-size:28px; text-anchor:middle; }
 .node-note { font-size:17px; text-anchor:middle; }
@@ -27,12 +27,12 @@ svg { display:block; width:100%; min-width:1600px; height:auto; }
 .divider { stroke:var(--ink); stroke-width:2; }
 @media print { .diagram-container { overflow-x:visible; } svg { min-width:0; } }
 </style></head><body><main><div class="diagram-container">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 1960" role="img" aria-labelledby="pam-fsm-title pam-fsm-desc">
-<title id="pam-fsm-title">PAM final memory: five states, five transitions and six help rules</title>
-<desc id="pam-fsm-desc">Meal preparation has four loops: bring the cereal bag, bring the milk bottle, put the cereal bag away, and put the milk bottle away. Eating has a loop for putting the empty bowl away, and Cleaning break has a loop for throwing the used wet wipe in the trash can. Above each loop's line is the observed condition; below it is the robot's help. Starting to type moves the person to Working. Working and Leaving have no help rules.</desc>
-<defs><marker id="pam-fsm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#111"/></marker></defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 1960" role="img" aria-labelledby="reflect-fsm-title reflect-fsm-desc">
+<title id="reflect-fsm-title">Final habit memory: five states, five transitions and six help rules</title>
+<desc id="reflect-fsm-desc">Meal preparation has four loops: bring the cereal bag, bring the milk bottle, put the cereal bag away, and put the milk bottle away. Eating has a loop for putting the empty bowl away, and Cleaning break has a loop for throwing the used wet wipe in the trash can. Above each loop's line is the observed condition; below it is the robot's help. Starting to type moves the person to Working. Working and Leaving have no help rules.</desc>
+<defs><marker id="reflect-fsm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#111"/></marker></defs>
 <rect x="0" y="0" width="2000" height="1960" fill="#fff"/>
-<text x="45" y="62" class="heading">PAM final memory (day 5, Figures 14 and 18)</text>
+<text x="45" y="62" class="heading">Final habit memory (day 5, Figures 14 and 18)</text>
 <path d="M 45 78 Q 512 74 979 78" fill="none" stroke="#15117f" stroke-width="2.5"/>
 <text x="45" y="115" class="source">Circles: activity states  ·  text above the line: observed condition  /  below: robot help</text>
 <g class="transition-edge">
@@ -139,5 +139,5 @@ svg { display:block; width:100%; min-width:1600px; height:auto; }
 <line x1="45" y1="1810" x2="1955" y2="1810" stroke="#999" stroke-width="1"/>
 <text x="45" y="1850" class="legend">Arrows to another circle: state transitions  ·  loops back to the same circle: help rules in that state (6 in total)</text>
 <text x="45" y="1890" class="source">Λ: no robot action on that transition. Help rules are drawn as loops; a loop does not mean the action repeats automatically.</text>
-<text x="45" y="1925" class="source">Source: PAM paper, Figures 14 and 18 (pp. 25–28), and the authors&#x27; public memory files. Conditions and actions are the authors&#x27; original English.</text>
+<text x="45" y="1925" class="source">Source: arXiv 2610.21211, Figures 14 and 18 (pp. 25–28), and the authors&#x27; public memory files. Conditions and actions are the authors&#x27; original English.</text>
 </svg></div></main></body></html>
