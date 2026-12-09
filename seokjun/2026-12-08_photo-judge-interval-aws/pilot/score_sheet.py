@@ -11,10 +11,11 @@ from yq import TOGETHER, q_atom
 REL = {"holding": "잡고 있음", "mouth_on": "입에 댐", "placed_on": "위에 놓여 있음", "sitting_on": "앉아 있음", "standing_at": "서 있음",
        "not_visible": "사람 안 보임", "carrying": "들고 옮김", "looking_at": "바라봄", "moving_up": "올라가는 중", "moving_down": "내려가는 중", "lying_on": "누워 있음"}
 WORD = {"person": "사람", "dining_table": "식탁", "sink_counter": "싱크대", "dining_chair": "의자", "chair": "의자", "sink": "싱크대"}
-RUNS = ["y-r1", "y-r2", "y-r3", "q2-r1", "q2-r2", "q2-r3", "q1-r1", "q1-r2", "q1-r3"]
+RUNS = ["y-r1", "y-r2", "y-r3", "q2-r1", "q2-r2", "q2-r3", "q1-r1", "q1-r2", "q1-r3"]   # 키워드 폴더에 있는 실행만 쓴다(12-09 지금 Qwen 다시 재기: y·q2만)
 NAME = {"y": "YOLO 0.5초마다", "q2": "Qwen 2초마다", "q1": "Qwen 1초마다"}
 
 runs, gold_p, out = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
+RUNS = [r for r in RUNS if (runs / "키워드" / f"{r}.jsonl").exists()]
 gold = json.loads(gold_p.read_text(encoding="utf-8"))
 w = lambda x: " 또는 ".join(WORD.get(v, v) for v in x) if isinstance(x, list) else WORD.get(x, x)
 
@@ -52,7 +53,7 @@ def scored(run, x):
 
 md = ["# YOLO 대 Qwen 키워드 채점표 (물 마시는 영상 kw-water2, 2026-12-09)", "",
       "결과를 보기 전에 정한 규칙(`yolo-vs-qwen-plan.md` «키워드 점수», 자동 채점기 `pilot/score_keywords.py`와 같은 규칙)을 손으로 따라 하게 옮겼다. 빈 칸을 채운다.", "",
-      "## 규칙", "",
+      "## 규칙", "", *([f"이 표의 Qwen은 지금 앱 방식(최신 main 6f9b1761, 장면 그래프로 물음)이다. YOLO는 3번의 키워드가 똑같다.", ""] if "scene" in str(runs) else []),
       "1. **정답:** 영상을 0.5초마다 한 장씩 보고 만든 정답 31줄(`answers/kw-water2.json`, 4판). 아래 «정답 줄» 표.",
       "2. **채점하는 뽑은 줄:** 정답에 있는 종류의 관계 줄만. Qwen의 방 줄(`{person}{unknown}` 등)·내용물 줄(`contents_unknown` 등)·TV 줄·시연자 줄은 뺀다(표에 «뺌»으로 적어 둠).",
       "3. **낱말 맞추기(Qwen 결과 보기 전에 정함):** `inside` → `placed_on`, `table` → 식탁, `counter` → 싱크대, `standing_at`은 대상을 지운다. 가구는 `sink`=싱크대, `chair`=의자.",
