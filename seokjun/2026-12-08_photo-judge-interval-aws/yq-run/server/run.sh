@@ -44,6 +44,10 @@ print(sum(x.get('result')=='ok' for x in p), len(p))" $d/raw.jsonl 2>/dev/null |
   [ "$rc" = 0 ] && [ $((ok * 2)) -ge "$all" ] && [ "$all" -gt 0 ]
 }
 
+# 예열(12-09): 첫 사진 요청은 서버가 답 형식(strict json_schema) 준비를 해야 하는데, CPU가 꽉 찬 실행 중에는 10초 안에 못 끝내 사진 27장이 모두 실패했다(decisions.md).
+# 측정 전에 같은 형식의 요청을 한 번 보내 둔다(YOLO도 모델을 띄운 뒤에 잰다).
+aws s3 cp $B/warmup.json $W/warmup.json --only-show-errors
+log "사진 AI 예열: $(curl -s -m 120 -o /dev/null -w '%{http_code} %{time_total}s' -H @/root/yq-auth.hdr -H 'Content-Type: application/json' --data-binary @$W/warmup.json http://127.0.0.1:8001/v1/chat/completions)"
 stop=
 for r in 1 2 3; do for c in "q2 2000" "q1 1000"; do
   set -- $c
