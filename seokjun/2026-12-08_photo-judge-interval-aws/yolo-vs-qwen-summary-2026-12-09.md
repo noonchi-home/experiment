@@ -73,7 +73,7 @@ Without the home map, from the photos alone, Qwen found 5 of 5 placed_on lines a
 - **Runner:** `scripts/keyword-video.ts` always sets `VLM_FACTS_ONLY=1` (keyword experiment mode), which asks in the old answer format instead of the scene graph. To measure with the scene graph, remove that line (`pilot/qwen-scene.patch`).
 - As the app runs now (scene graph, every 2 s), Qwen keywords found 3, 5 and 8 of 31 lines.
 
-## 6. Photo interval 0.2 s vs 0.5 s (YOLO, 4 videos, 64 answer signals, two photos in a row to accept)
+## 6. Photo interval: 0.2 s is the chosen interval (YOLO, 4 videos, 64 answer signals, two photos in a row to accept, judge every 2 s)
 
 | | 0.2 s | 0.5 s |
 |---|---|---|
@@ -81,8 +81,8 @@ Without the home map, from the photos alone, Qwen found 5 of 5 placed_on lines a
 | False signals | 18–19 (about 3.7 per minute) | 5 (1.0 per minute) |
 | Median delay | 2.7 s | 3.7 s |
 
-- **To catch more signals, sooner:** 0.2 s.
-- **To keep false signals down (when the robot must not act wrongly):** 0.5 s.
+- **The chosen interval is 0.2 s (on correct signals and delay).** It catches 5–6 more signals than 0.5 s and reports 1.0 s sooner. With the judge every 2 s no photo is dropped at 0.2 s (both AIs together busy 95.4%).
+- **When false signals must be lowest (the robot must not act wrongly):** 0.5 s.
 
 ## 7. Files
 
