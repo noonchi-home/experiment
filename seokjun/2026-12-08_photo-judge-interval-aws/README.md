@@ -15,6 +15,22 @@ A home robot watches a person through its camera. For each photo, a **photo AI**
 - Accuracy was measured after the GPU run on a PC: keywords rebuilt from the photos each condition actually processed, the same model asked again three times through OpenRouter. Scoring the GPU judge's own answers gives the same direction.
 - Cost: GPU about $14.7 (5.33 h), OpenRouter $8.88.
 
+## Follow-up checks (2026-12-09, afternoon)
+
+### 0.2 s photos with the two-photo filter
+- The same filter as the chosen setting (0.5 s + two photos) was applied to the 0.2 s run and asked three times on the GPU judge AI (4 videos, 64 signals).
+- **0.2 s + two photos: 56–57 hits, 18–19 false signals (about 3.7 per minute), median delay 2.70 s.**
+- **0.5 s + two photos: 51 hits, 5 false signals, 3.72 s** — the same as the earlier OpenRouter scores.
+- Under the pre-registered rule (at most 1 false signal per minute first), 0.5 s stays. 0.2 s finds 5–6 more signals and is 0.9 s faster, with about four times the false signals. Files: `runs/interval-2026-12-09/recheck/`.
+
+### YOLO vs Qwen photo reading (kw-water2 only, 3 runs per condition)
+- On the same L40S, the video was streamed at real speed with photo reading and the judge AI (every 2 s) running together. No scoring yet; accuracy is measured separately from the keyword files.
+- **Time to read one photo: YOLO 121 ms, Qwen every 2 s 5.8 s, Qwen every 1 s 6.5 s.** From capture to result: YOLO 0.12 s, Qwen 7.8–8.4 s.
+- **Photos read: YOLO 99 of 99, Qwen every 2 s about 21 of 27, Qwen every 1 s about 25 of 56.** Most photos Qwen skipped were never sent because of main's limit of 4 requests in flight.
+- Mean GPU use: YOLO 41%, Qwen 94–96%.
+- Keyword lines extracted (run 1): YOLO 43, Qwen every 2 s 7, Qwen every 1 s 9.
+- Result: `사진읽기비교-결과-2026-12-09.md` (Korean), plan: `yolo-vs-qwen-plan.md`, per-run files: `runs/yq-2026-12-09/` (keywords in `키워드/<run>.jsonl`).
+
 ## Results of the preparation (2026-12-08)
 
 **The judge is ready; the keywords are the weak part.**
