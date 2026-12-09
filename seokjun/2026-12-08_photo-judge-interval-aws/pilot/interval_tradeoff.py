@@ -1,7 +1,7 @@
 """간격 실험 보고서 그림(12-09): 맞힌 신호와 가짜 신호를 한 판에 — 본 조건 16개(기본 거르기)와 보충(거르기를 바꾼 사후 분석).
 
     python interval_tradeoff.py <결과 폴더(interval-full·interval-supp가 든 곳)> <보고서 폴더>
-    → 그림-맞힘-가짜.png, 표-보충.md
+    → 그림-맞힘-가짜.png, 표-보충.md(보충 표와 «실제로 쓸 설정» 고르기 차례)
 
 보충 폴더 이름: p<간격>-<방식>-hold<장>(그 간격 사진 장 수), -f<초>(거르기 초), -sim-f<초>(«새 줄 생기면» 모의).
 """
@@ -13,8 +13,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from interval_report import EVERY, GRID, INK, INK2, POLICIES
-from pick_best import row
+from interval_report import EVERY, GRID, INK, INK2, POLICIES, label
+from pick_best import effective, noise, pick, row
 
 MINUTES = 304.7 / 60          # 네 영상 합
 GOAL_FAKE = 1.0 * MINUTES     # 가짜 1분에 1.0개 이하(target-scores.md)
@@ -35,6 +35,20 @@ def supp_label(every, pol, f, sim):
     return f"{every:g}초 · {dict(POLICIES)[pol]}{'(모의)' if sim else ''} · 거르기 {f:.1f}초"
 
 
+def name_of(cond):
+    return supp_label(*supp_info(cond)) if re.search(r"-(hold|f|sim-f)[\d.]+$", cond) else label(cond)
+
+
+def practical(rows, m_hit, m_fake):
+    """«실제로 쓸 설정» 고르기(12-09, 사후, decisions.md): 가짜 목표(1분에 1개)를 먼저 걸고 본 조건 규칙(pick_best.pick) 차례대로.
+    목표를 넘는 것이 없으면 가짜가 가장 적은 것들로 시작한다."""
+    ok = [r for r in rows if r["가짜"] <= GOAL_FAKE]
+    first = (f"가짜 ≤ {GOAL_FAKE:.2f}개(1분에 1개)", ok) if ok else \
+        ("가짜 목표를 넘는 것 없음 → 가짜 가장 적은 것", [r for r in rows if r["가짜"] == min(x["가짜"] for x in rows)])
+    steps, chosen = pick(first[1], m_hit, m_fake)
+    return [(first[0], [r["조건"] for r in first[1]])] + steps, chosen
+
+
 def main(root, out):
     root, out = Path(root), Path(out)
     plt.rcParams["font.family"] = ["Malgun Gothic", "NanumGothic", "sans-serif"]
@@ -52,12 +66,13 @@ def main(root, out):
     ax.annotate(PICKED[1], (r["가짜"], r["맞힘"]), xytext=(-150, -40), textcoords="offset points", fontsize=8.5, color=INK,
                 arrowprops={"arrowstyle": "-", "color": INK2, "lw": 0.8})
 
-    rows = []
+    rows, cands = [], []
     sup = root / "interval-supp"
     for d in sorted(p for p in sup.iterdir() if (p / "acc" / "judge.json").exists()) if sup.exists() else []:
         every, pol, f, sim = supp_info(d.name)
         r = row(d)
         rows.append((supp_label(every, pol, f, sim), r))
+        cands.append(r)
         color = F10 if f == 1.0 else DEFAULT if f == 0.5 else OTHER
         ax.scatter([r["가짜"]], [r["맞힘"]], s=58, marker=SHAPE[every], color=color, edgecolors="white", linewidths=1.5, zorder=4)
         ax.annotate(supp_label(every, pol, f, sim), (r["가짜"], r["맞힘"]), xytext=(7, -3), textcoords="offset points", fontsize=8, color=INK2)
@@ -84,6 +99,13 @@ def main(root, out):
     lines = ["| 보충 조건(사후) | 맞힌 신호 | 가짜 신호(1분에) | 늦음 가운데(초) | 바쁜 시간 합(%) |", "|---|---|---|---|---|"]
     for name, r in rows:
         lines.append(f"| {name} | {r['맞힘']:g}/64 | {r['가짜']:g} ({r['가짜'] / MINUTES:.1f}) | {r['늦음']} | {r['바쁜 시간 합(%)']} |")
+    full = [row(d) for d in sorted((root / "interval-full").iterdir()) if (d / "acc" / "judge.json").exists()]
+    eff = effective(full)
+    m_hit, m_fake = noise(eff)
+    steps, chosen = practical([r for r in eff if r["조건"].startswith("p")] + cands, m_hit, m_fake)
+    lines += ["", f"실제로 쓸 설정 고르기(사후, 흔들림 맞힘 {m_hit:g}·가짜 {m_fake:g}):", ""]
+    lines += [f"{i}. {step}: {', '.join(name_of(c) for c in left)}" for i, (step, left) in enumerate(steps, 1)]
+    lines += ["", f"**고른 설정: {name_of(chosen['조건'])}**"]
     (out / "표-보충.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
