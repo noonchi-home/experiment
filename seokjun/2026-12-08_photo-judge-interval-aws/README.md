@@ -1,10 +1,21 @@
-# Photo AI and judge AI on one GPU: preparing the interval experiment (2026-12-08)
+# Photo AI and judge AI on one GPU: the interval experiment (prepared 2026-12-08, run 2026-12-09)
 
-**Status: the preparation is done; the interval experiment itself has not been run yet.** It will run on one L40S GPU after approval, and its results will be added to this folder. Korean version: [README.ko.md](README.ko.md).
+**Status: the interval experiment ran on one L40S GPU on 2026-12-09 and the results are in.** Report: [`interval-results/report.pdf`](interval-results/report.pdf) (English, 6 pages); Korean report: [`간격실험-결과-2026-12-09.md`](간격실험-결과-2026-12-09.md). Korean version of this page: [README.ko.md](README.ko.md).
 
 A home robot watches a person through its camera. For each photo, a **photo AI** finds objects, body keypoints and gaze. **Rules** (no language model) turn these into keyword lines such as `{person}{sitting_on}{sofa}`, placed in a 3D map of the home. A **judge AI** reads the recent lines and tells the app what changed, as signals such as `sat down(sofa)` or `watching_tv started`. The interval experiment asks: when both AIs share one GPU, how often should photos be processed and when should the judge be called, so that changes are caught quickly and correctly?
 
-## Results of the preparation
+## Results of the interval experiment (2026-12-09)
+
+- **The two AIs fit on one L40S.** Peak GPU memory use was 41,400 MiB, and no judgment failed or stalled in 21 conditions. At a 0.5 s interval a photo takes 83 ms while the judge is idle and 142 ms while it is computing (81 ms with the photo AI alone). Photos are dropped almost only at 0.1 s (9.3-24.3%).
+- **The rule fixed before the run picks photos every 0.5 s and the judge every 2.5 s:** 57 of 64 correct signals, 32 fake, median delay 3.5 s, both AIs together busy 56.8% of the time.
+- **32 fakes (6.3 per minute) are too many for the app.** They come from the keyword filter: at 0.5 s a single photo starts a line.
+- **Setting to use (chosen after the run with a rule written down before its checks): photos every 0.5 s, judge every 2 s, 2 photos (1.0 s) to accept a start.** The start filter covers the start of a keyword line, the naming of a new object and the acceptance of a grab. It gives 51 of 64 correct, 5 fake (1.0 per minute), delay 3.7 s, busy 64.0%.
+- **No setting met both targets** (at least 58 correct, at most 1 fake per minute). The 15 filter variants all lie on one line between 57 correct with 32 fakes and 51 correct with 5 fakes.
+- **The errors are not the judge's.** Given the correct keyword lines, it catches 61-64 of 64 signals with no fake in every condition.
+- Accuracy was measured after the GPU run on a PC: keywords rebuilt from the photos each condition actually processed, the same model asked again three times through OpenRouter. Scoring the GPU judge's own answers gives the same direction.
+- Cost: GPU about $14.7 (5.33 h), OpenRouter $8.88.
+
+## Results of the preparation (2026-12-08)
 
 **The judge is ready; the keywords are the weak part.**
 
@@ -84,7 +95,7 @@ The kw-tv keywords made on 12-08 used an older camera path, which puts the camer
   - it may return several signals per judgment, each with a copied keyword line marked "(new)" as evidence;
   - the changes are in `pilot/judge-app.patch`.
 
-## Next: the interval experiment (not run yet)
+## Interval experiment method
 
 | Group | Photo interval | Judge mode | Conditions |
 |---|---|---|---|
@@ -94,13 +105,12 @@ The kw-tv keywords made on 12-08 used an older camera path, which puts the camer
 
 - **Measured on the GPU (speed):** photo time, dropped photos, judge time, GPU memory and use.
 - **Measured on a PC (accuracy):**
-  - keywords are rebuilt from the photos each condition actually processed;
-  - the judge is asked again 3 times per condition through OpenRouter;
-  - signals are scored as above, plus their delay.
-- **Repeats:** each condition runs once on the GPU, and two conditions run a second time to show the run-to-run difference.
-- **Time and cost:** about 3 hours and $15 (g6e.2xlarge in Seoul at $2.75652 per hour; asking the judge again costs $0.00028 per call).
-- **Safety:** the run stops if spending would pass $25, and the server stops itself after the last condition.
-- Details (Korean): `interval-conditions.md`.
+  - keywords were rebuilt from the photos each condition actually processed;
+  - at every moment the judge was called, the lines known then were sent to the same model through OpenRouter, 3 times;
+  - signals were scored as above, plus their delay (from the correct time to the end of the judgment that first emitted the signal).
+- **Repeats:** each condition ran once on the GPU; two conditions (0.1 s back to back, 0.2 s every 2 s) ran a second time and differed by at most 1 correct and 1 fake signal.
+- **Actual time and cost:** the GPU was on for 5.33 h, about $14.7 (g6e.2xlarge in Seoul at $2.75652 per hour); OpenRouter for asking again and the post-hoc checks, $8.88.
+- The plan (`interval-conditions.md`, Korean) and the selection rules and every decision (`decisions.md`, Korean) were written before the runs they govern.
 
 ## Stopped speed test (not valid for conclusions)
 
@@ -119,7 +129,8 @@ What it showed, with photos every 0.1 s and the judge back to back on one GPU:
 ## Limitations
 
 - Rules and values were fixed while looking at these four videos (the only ones with a home map), so these are not scores on unseen videos.
-- The judge was tested through OpenRouter (DeepInfra, FP8 of the same model). Whether vLLM on the GPU answers the same way is checked in a short dry run before the experiment.
+- Accuracy was measured through OpenRouter (DeepInfra, FP8 of the same model). Given the same text, vLLM on the GPU chose the same signals in 73.8% of calls (2,020 of 2,738). Scoring the GPU judge's own answers gives the same direction.
+- The post-hoc keyword filter of the interval experiment was chosen on the same four videos and needs new videos to be confirmed.
 - Camera paths are joined VGGT parts (kw-reenter 2, kw-tv 3, kw-s3 3). Positions near the joins are less certain.
 - Depth maps (80–220 MB per video) are not included because of their size; an exact keyword rebuild needs them.
 
@@ -129,11 +140,14 @@ What it showed, with photos every 0.1 s and the judge back to back on one GPU:
 |---|---|
 | `decisions.md` | every decision, trial and error, with numbers (Korean) |
 | `target-scores.md` | targets fixed before fixing (Korean) |
-| `interval-conditions.md` | conditions, repeats, time and cost of the interval experiment (Korean) |
+| `interval-conditions.md` | conditions, repeats, time and cost of the interval experiment, fixed before the run (Korean) |
+| `간격실험-결과-2026-12-09.md` | interval experiment report (Korean) |
+| `interval-results/` | English report (`report.pdf`, `report.tex`), 4 tables, 3 figures |
+| `interval-run/` | GPU server scripts, accuracy and post-hoc check runners |
 | `final-prep-tasks.md` | preparation task list (Korean) |
 | other `*.md` | earlier plans, rule designs and logs (Korean) |
 | `answers/` | correct keyword lines, states, rooms, signals and places to look, per video (kw-sink was dropped from scoring) |
-| `pilot/` | code and 221 tests: photo AI runner, keyword rules, judge test sheets, judge runner (TypeScript, runs against the app), scoring |
+| `pilot/` | code and 256 tests: photo AI runner, keyword rules, judge test sheets, judge runner (TypeScript, runs against the app), scoring |
 | `pilot/judge-app.patch` | the judge changes as a patch for the app |
 | `speed-2026-12-08/scripts/` | scripts of the stopped speed test |
 | `runs/photo-ai/raw/` | photo AI output per photo (numbers only, no images) |
@@ -142,3 +156,6 @@ What it showed, with photos every 0.1 s and the judge back to back on one GPU:
 | `runs/judge/` | test sheets and judge answers: `p9-line-answer-*` correct keywords; `p9-line-ours-*` before the keyword fixes and `p10-line-ours-*` after them (both with the old kw-tv camera path); `p11-line-ours-*` final |
 | `runs/judge/speed-prompts-9.json` | judge texts every 0.1 s for the interval experiment |
 | `runs/speed-stopped-2026-12-08/` | the stopped speed test |
+| `runs/interval-2026-12-09/full/` | the 21 interval conditions: photo and judgment timings, GPU log, photo AI results (gzip), rebuilt keywords, test sheets, answers and scores, server logs |
+| `runs/interval-2026-12-09/gpu/` | scoring of the GPU judge's own answers |
+| `runs/interval-2026-12-09/supp/` | the 16 post-hoc filter checks (one of them a simulation check): keywords, test sheets, answers, scores, simulated call times |
