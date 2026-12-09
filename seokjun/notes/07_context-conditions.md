@@ -2,7 +2,7 @@
 
 ## What was the problem
 
-PAM's rules take the form "after this action, this help." So they cannot capture a habit like drinking beer only on Fridays. If, over 28 days, the person turns on the TV every night and drinks beer only on the 4 Fridays, "TV on → bring a beer" holds on 4 of 28 days (14%), fails the 80% criterion, and the habit is missed.
+The self-reflection FSM's rules take the form "after this action, this help." So they cannot capture a habit like drinking beer only on Fridays. If, over 28 days, the person turns on the TV every night and drinks beer only on the 4 Fridays, "TV on → bring a beer" holds on 4 of 28 days (14%), fails the 80% criterion, and the habit is missed.
 
 Allowing conditions creates the opposite problem. Combining day of week, weather, and people present yields hundreds of candidates, and some of them fit by chance ("snacks on Tuesdays"). I needed a way to capture habits without mistaking chance for habit.
 
@@ -87,7 +87,7 @@ I tested the criteria with a numerical simulation of 200 virtual people, each li
 
 ### Dropped from this version (November 12–14)
 
-On November 12 I postponed the appliance-signal-centered design and decided to work only on context conditions and chance probability. The next day, when I reset the direction, I dropped context conditions too. I kept the PAM approach (watch the day, make rules, and keep correcting them through self-reflection) as the base and carried over only chance probability. The November 14 design document records it as follows.
+On November 12 I postponed the appliance-signal-centered design and decided to work only on context conditions and chance probability. The next day, when I reset the direction, I dropped context conditions too. I kept the self-reflection FSM approach (watch the day, make rules, and keep correcting them through self-reflection) as the base and carried over only chance probability. The November 14 design document records it as follows.
 
 - Conditions such as day of week and people present are not used in this version. A trigger is a single event; two events are not combined.
 - Chance probability is applied to the trigger itself rather than to conditions. The baseline changes from "the rate without the condition" to "the action rate when the trigger is absent"; the formula stays the same.

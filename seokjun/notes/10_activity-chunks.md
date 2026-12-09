@@ -43,7 +43,7 @@ On the night of day 4, the three candidates for the clear-the-empty-can rule wer
   - A line restating what was just done goes into the chunk of the current activity.
   - Each chunk is written as one short sentence describing the activity and the surrounding objects that matter for it (something just emptied, something just put down).
 - The night-step prompt files are left unchanged; the code only swaps the one sentence that describes the log for "one line per activity chunk."
-- **This is a step not in the PAM paper.** Up to the November 16 experiment, the AI read the raw log directly and made rules, as in the paper.
+- **This is a step not in the paper.** Up to the November 16 experiment, the AI read the raw log directly and made rules, as in the paper.
 
 ## How far it got
 
@@ -74,7 +74,7 @@ On the night of day 4, the three candidates for the clear-the-empty-can rule wer
 
 ### The final product (noonchi)
 
-It went into habit learning in the README of the final product (noonchi). Once a day, that day's log is grouped into activity chunks, and PAM self-reflection proposes a candidate rule table. The candidates go through a code check (format) and an AI check (meaning), and then the adoption test. If the task was done within 300 seconds (5 minutes) of the signal at least 75% of the time and the chance probability is below 0.1%, the candidate goes into the next day's rule table. Before the cup-clearing habit is learned, the robot asks whether to clear; after it is learned, it clears cups confirmed to be empty without asking.
+It went into habit learning in the README of the final product (noonchi). Once a day, that day's log is grouped into activity chunks, and self-reflection proposes a candidate rule table. The candidates go through a code check (format) and an AI check (meaning), and then the adoption test. If the task was done within 300 seconds (5 minutes) of the signal at least 75% of the time and the chance probability is below 0.1%, the candidate goes into the next day's rule table. Before the cup-clearing habit is learned, the robot asks whether to clear; after it is learned, it clears cups confirmed to be empty without asking.
 
 ## Open questions
 

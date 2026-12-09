@@ -73,16 +73,16 @@ I then searched again for papers that dealt directly with the cup problem.
 
 | Paper | What it covers | Stated limitations |
 |---|---|---|
-| PAM (KAIST, 2026) | Reads recent photos and a memory of activity stages, then picks one task number or NO_ACT (do nothing). The decision model is not trained; only the memory is revised | Summarized separately below |
+| Self-reflection FSM (KAIST, 2026) | Reads recent photos and a memory of activity stages, then picks one task number or NO_ACT (do nothing). The decision model is not trained; only the memory is revised | Summarized separately below |
 | Proactive Physical AI (2026) | Separately trains a model that chooses when to intervene. Under a condition where it is given only its role and not told the target event, F1 28.72% → 33.45% | Did not validate cup clearing. A recent preprint |
 | Spatio-temporal object modeling (Patel & Chernova, CoRL 2022) | Predicts future object locations from object-placement history and moves objects in advance. Trained on synthetic household data | May clear too early if a meal runs longer than usual. Does not address human activity or object cleanliness |
 | ContextAgent (2025) | Decides on proactive services and tool calls from context. The main method is additional training | The approach that only adds examples is merely a comparison baseline |
 
 I excluded LIT, which starts only after receiving a command, and set aside Housekeep and TidyBot, where the tidying goal is already given.
 
-**Why I chose PAM.** The paper (§3.2) directly addresses the same concern as the cup problem. The same empty bowl is a cue to bring cereal before a meal and something to clear after it. Its approach asks not what object is visible now but what role that object plays in the current activity. The fact that it doesn't train the decision model and only revises memory from the day's log also matched the conclusion to test without training at first. During the survey, Codex put PAM forward as the top reference candidate for representing activity context, and I started reproducing PAM the next day.
+**Why I chose self-reflection FSM.** The paper (§3.2) directly addresses the same concern as the cup problem. The same empty bowl is a cue to bring cereal before a meal and something to clear after it. Its approach asks not what object is visible now but what role that object plays in the current activity. The fact that it doesn't train the decision model and only revises memory from the day's log also matched the conclusion to test without training at first. During the survey, Codex put self-reflection FSM forward as the top reference candidate for representing activity context, and I started reproducing self-reflection FSM the next day.
 
-**Limitations noted for PAM.**
+**Limitations noted for self-reflection FSM.**
 
 - The main decision evaluation used 1,146 photos taken over 5 days of one person's desk routine (3.5–4.5 minutes a day). It is not a long-term validation across a whole home.
 - The last-day F1 (accuracy score, 1 is perfect) for bowl clearing was 0.60±0.09.
@@ -103,18 +103,18 @@ From the cup experiment design Codex wrote, I adopted the following principles. 
 
 - I left a two-model meeting report, the answer on whether to train, paper survey memos, and a cup decision design document.
 - I didn't run DeepSeek experiments, train models, or control a robot. The inputs and outputs in the documents are illustrative examples.
-- From the next day (October 24), I moved on to reproducing PAM.
+- From the next day (October 24), I moved on to reproducing self-reflection FSM.
 
 ## Open questions
 
 - Not decided: what each device can actually do and at what permission level, whether to use probabilities, whether to include predicting and preventing problems that haven't happened yet, and the final model, number of agents, and whether to train.
-- PAM doesn't cover the ability to choose what to look at more. It needs separate validation.
+- Self-reflection FSM doesn't cover the ability to choose what to look at more. It needs separate validation.
 - How to distinguish "leave it as is" from "observe more" in outputs and evaluation remains open.
 - How to interpret actions the user undid led on to the later work on personal preference and inverse planning.
 
 ## Related
 
-- Note [2. PAM reproduction](02_pam-reproduction.md): the process of porting the chosen PAM as is. The question of layering a POMDP on top of PAM also continued there.
+- Note [2. Self-reflection FSM reproduction](02_reflect-fsm-reproduction.md): the process of porting the chosen self-reflection FSM as is. The question of layering a POMDP on top of self-reflection FSM also continued there.
 - Notes [3. Intrusiveness and personal preference](03_intrusiveness-and-personal-preference.md) and [4. Inverse planning](04_inverse-planning.md): the principle of not treating user reactions directly as marks of a misjudgment carried over.
 - Experiment [2026-11-04_four-day-routine-videos](../2026-11-04_four-day-routine-videos/): the first comparison of with and without memory, on videos I recorded myself.
 

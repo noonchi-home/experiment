@@ -2,7 +2,7 @@
 
 ## What was the problem
 
-PAM (the method from the KAIST paper: watch the person during the day, then at night review that day's log and revise an "after this action, this help" rule table) turns even something seen on a single day straight into a rule. This is because the prompt for the nightly self-reflection (the step where, after the day ends, the AI revises the habit memory from that day's log), which revises the rule table at night, is deliberately written to make rules generously.
+Self-reflection FSM (the method from the KAIST paper: watch the person during the day, then at night review that day's log and revise an "after this action, this help" rule table) turns even something seen on a single day straight into a rule. This is because the prompt for the nightly self-reflection (the step where, after the day ends, the AI revises the habit memory from that day's log), which revises the rule table at night, is deliberately written to make rules generously.
 
 This problem actually appeared in the four-day routine videos I recorded myself. After seeing only day 3 (the first day the routine changed), a rule "when sitting at the desk, bring the bowl" was created, and on day 4, while the person sat looking at their phone, the robot followed this rule and chose the bowl action (at the 13-second mark). I needed a criterion that separates something that happened once from a daily habit.
 
@@ -36,7 +36,7 @@ Lowering the rate criterion from 80% to 70% added 8.2 helps per person over 12 w
 
 ### Examining the basis for each number (November 14)
 
-Before attaching the checks to PAM, I examined the basis for each number.
+Before attaching the checks to self-reflection FSM, I examined the basis for each number.
 
 | Number | What it does | Basis |
 |---|---|---|
@@ -58,7 +58,7 @@ I compiled 8 questions, including whether there is a reason to keep both checks,
 
 ### Simplifying (November 14–15)
 
-I left PAM as it was and decided to filter only the trigger (signal that starts the robot's help) candidates produced by self-reflection through the checks.
+I left self-reflection FSM as it was and decided to filter only the trigger (signal that starts the robot's help) candidates produced by self-reflection through the checks.
 
 | What | Before | Changed to |
 |---|---|---|
@@ -95,7 +95,7 @@ FSM trigger(a) = ⋁ { c : adopt(c → a) }        (at most 3 candidates)
 - n is the number of times c occurred (excluding occurrences whose following 5 minutes could not be seen), and k is the number of those in which a came within 5 minutes (Δ) with no repeat of c in between.
 - The first condition is consistency; the second is not-by-chance. p̂₀ is the usual rate and ε is the floor. ∧ means "and," and ⋁ means the passing candidates are combined with "or."
 - This is not new math. It is an adoption rule that attaches a consistency threshold (τ) and a floor (ε) to a one-sided binomial test.
-- Values in the check code (`seokjun/pam/trigger_check.py`): pass rate (`RATE_MIN`) 0.75, chance threshold (`ALPHA`) 0.001, floor (`FLOOR`) 0.01, reference time (`FOLLOW_SECONDS`) 300 seconds. The reference time can be changed at run time (1 minute in the November 18 experiment, where a day lasted 5 minutes).
+- Values in the check code (`seokjun/reflect_fsm/trigger_check.py`): pass rate (`RATE_MIN`) 0.75, chance threshold (`ALPHA`) 0.001, floor (`FLOOR`) 0.01, reference time (`FOLLOW_SECONDS`) 300 seconds. The reference time can be changed at run time (1 minute in the November 18 experiment, where a day lasted 5 minutes).
 
 ### Experiments
 
@@ -140,9 +140,9 @@ The adoption test went into the team server (noonchi). Habit learning as describ
 
 - `seokjun/notes/sources/설계문서/2026-11-09_가전_관찰에서_도움_규칙_만들기.md` (making help rules from appliance observations: first criteria, results of the 50 virtual logs)
 - `seokjun/notes/sources/설계문서/2026-11-14_트리거_채택기준_80퍼센트와_p-value.md` (trigger adoption criteria, 80% and p-value: basis for the numbers, properties confirmed by calculation, the 8 questions for other AIs)
-- `seokjun/notes/sources/설계문서/2026-11-14_PAM_80퍼센트_p-value_구현계획서.md` (PAM 80% / p-value implementation plan: night-step flow, how to count, formula)
+- `seokjun/notes/sources/설계문서/2026-11-14_자기반성FSM_80퍼센트_p-value_구현계획서.md` (self-reflection FSM 80% / p-value implementation plan: night-step flow, how to count, formula)
 - `seokjun/2026-11-12_adoption-criteria-realism-test/결과표.md` (results table)
 - `seokjun/2026-11-16_synthetic-logs-morning-1-hour/README.md`
-- `seokjun/pam/trigger_check.py` (header description and threshold values), `seokjun/prompts/text/README.md` (the 75% adjustment)
+- `seokjun/reflect_fsm/trigger_check.py` (header description and threshold values), `seokjun/prompts/text/README.md` (the 75% adjustment)
 - KIST presentation slides, pp. 6, 8, 9
 - Four-day video case: `seokjun/2026-11-04_four-day-routine-videos/README.md`, item 3 under "What I found by digging into the results"

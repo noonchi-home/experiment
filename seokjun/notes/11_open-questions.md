@@ -2,7 +2,7 @@
 
 ## What was the problem
 
-To answer "when should a robot help a person?", I started from reproducing PAM (the method from the KAIST paper: watch the person during the day, then at night review that day's log and build an "after this action, this help" rule table for each person) and went on to the adoption test, the definition of a trigger (a signal that starts the robot's help), and activity chunks. All the experiments assumed one person and one robot, and looked only at cases where one task is done at a time. Real homes are not like that. The experiments also left questions unresolved even within the current approach.
+To answer "when should a robot help a person?", I started from reproducing self-reflection FSM (the method from the KAIST paper: watch the person during the day, then at night review that day's log and build an "after this action, this help" rule table for each person) and went on to the adoption test, the definition of a trigger (a signal that starts the robot's help), and activity chunks. All the experiments assumed one person and one robot, and looked only at cases where one task is done at a time. Real homes are not like that. The experiments also left questions unresolved even within the current approach.
 
 ## How I thought about it
 
@@ -37,7 +37,7 @@ I split the remaining questions into two groups.
 ### 4. Having self-reflection review the robot's own judgments
 
 - **Why it matters.** Self-reflection (the step where, after the day ends, the AI revises the rule table from that day's log) currently learns only from what the person did themselves. Once a rule exists and the robot acts first, scenes of the person doing the task themselves stop, so from then on the only clues for correcting a wrong rule are what the robot did and how the person reacted.
-- **Evidence so far.** In the four-day videos, 0 of the 6 reflections looked back on an action the robot chose as wrong. This was because the daily summary contained only "the robot did not actually move." The synthetic-log experiments also wrote "the robot did nothing today" in the self-reflection input. Writing down the reasons behind each night's judgment so that the next night can continue the reasoning (the same direction as Reflexion, which the PAM paper cites) was listed as a next step on November 16, but not tested.
+- **Evidence so far.** In the four-day videos, 0 of the 6 reflections looked back on an action the robot chose as wrong. This was because the daily summary contained only "the robot did not actually move." The synthetic-log experiments also wrote "the robot did nothing today" in the self-reflection input. Writing down the reasons behind each night's judgment so that the next night can continue the reasoning (the same direction as Reflexion, which the paper cites) was listed as a next step on November 16, but not tested.
 
 ### 5. Counting candidates that say the same thing in different words as one
 
@@ -62,6 +62,6 @@ I split the remaining questions into two groups.
 - `seokjun/2026-11-16_synthetic-logs-morning-1-hour/runs/model_start/night-5/predictor_fsm.json` (three tasks on one signal)
 - `seokjun/2026-11-18_real-video-cup-clearing/README.md` ("Remaining problems"), `runs/model/night-4/check_results.json`
 - `seokjun/2026-11-12_adoption-criteria-realism-test/결과표.md` (results table), section 4
-- `seokjun/notes/sources/설계문서/2026-11-14_PAM_80퍼센트_p-value_구현계획서.md` (PAM 80% / p-value implementation plan: section 5.1 self-reflection settings and the candidate-wording rule; chapter 11)
+- `seokjun/notes/sources/설계문서/2026-11-14_자기반성FSM_80퍼센트_p-value_구현계획서.md` (self-reflection FSM 80% / p-value implementation plan: section 5.1 self-reflection settings and the candidate-wording rule; chapter 11)
 - `seokjun/README.md` ("Remaining problems")
 - README of the final product (noonchi repository), "III-E" and "VI. Limitations and Next Steps"

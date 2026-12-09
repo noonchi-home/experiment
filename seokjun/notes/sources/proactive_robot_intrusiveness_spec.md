@@ -1,18 +1,18 @@
 # 간섭 민감도 기반 사람별 선제적 로봇 지원: 설계 명세 v0.1
 
 > 용도: 구현 에이전트(Codex) 전달용 설계 문서
-> 기반 시스템: PAM (Procedural Assistance Memory, KAIST 2026)
+> 기반 시스템: 자기반성 FSM (KAIST 2026)
 > 표기: **[확정]** 논의로 결정된 사항 / **[미정]** 구현 전 정해야 하거나 실험으로 정할 사항 / **[초기값]** 바꿔도 되는 설정값
 
 ---
 
 ## 0. 한 줄 요약
 
-로봇이 **"언제, 무엇을"** 도울지는 PAM의 FSM 메모리가 정하고, **"어떤 방식으로"** 도울지는 사람마다 학습한 **간섭 민감도 w**와 **도움 선호 h**로 **밤에 미리** 정해둔다. 낮에는 정해둔 방식대로 바로 실행하고, 그날의 반응으로 밤에 w와 h를 갱신한다.
+로봇이 **"언제, 무엇을"** 도울지는 습관 기억의 FSM 메모리가 정하고, **"어떤 방식으로"** 도울지는 사람마다 학습한 **간섭 민감도 w**와 **도움 선호 h**로 **밤에 미리** 정해둔다. 낮에는 정해둔 방식대로 바로 실행하고, 그날의 반응으로 밤에 w와 h를 갱신한다.
 
 ---
 
-## 1. 기반 시스템: PAM
+## 1. 기반 시스템: 자기반성 FSM
 
 ### 1.1 구성 요소 (원 논문 기준)
 
@@ -23,7 +23,7 @@
 | Executor (VLA) | 선택된 태스크를 로봇 동작으로 실행 | 태스크별로 파인튜닝된 원자 스킬 |
 | Reflector (VLM) | 하루가 끝나면 영상·요약·피드백으로 메모리 수정 | 하루 1회, thinking on, 메모리는 하루 동안 고정 |
 
-### 1.2 PAM 메모리 스키마 (원본)
+### 1.2 자기반성 FSM 메모리 스키마 (원본)
 
 ```json
 {
@@ -43,16 +43,16 @@
 
 `<location>` ∈ {`next to the person`, `in the designated storage area`, `in the trash can`}
 
-### 1.3 PAM 규칙 제약 (유지) [확정]
+### 1.3 자기반성 FSM 규칙 제약 (유지) [확정]
 
 - 규칙의 action은 영상에서 사람이 실제로 한 동작만 미러링한다.
 - 트리거가 사람이 물건을 다루는 중인 상황이면, 그 물건 ≠ action 대상 물건.
 - 트리거는 로봇 도움 여부와 무관하게 관찰되는 단서여야 한다.
 - 사람이 들고 있거나 만지는 물건은 내려놓기 전까지 조작 불가.
 
-### 1.4 PAM의 한계와 이 확장이 다루는 지점
+### 1.4 자기반성 FSM의 한계와 이 확장이 다루는 지점
 
-| PAM의 한계 | 이 확장의 대응 |
+| 자기반성 FSM의 한계 | 이 확장의 대응 |
 |---|---|
 | 선택지가 실행 / NO_ACT 두 개뿐 | 행동 방식 메뉴 (5장) |
 | 실행하면 사람을 방해하지 않는다고 가정 | 간섭 민감도 w로 방해 가능성 예측 (7장) |
@@ -121,7 +121,7 @@ w와 h의 차이: **h는 "도와줄까 말까", w는 "도와준다면 어떤 방
 - `w0`, `h0`: 고무줄 항의 기준점 (11장).
 - 유효 도움 선호: `h_eff(person, phase_type) = h + h_phase_offset[phase_type]`
 
-### 4.3 사람별 FSM (PAM 스키마 확장)
+### 4.3 사람별 FSM (습관 기억 스키마 확장)
 
 ```json
 {
@@ -312,7 +312,7 @@ P_annoy(person, rule, mode) = σ( w_person · x(rule, mode, person) + b )
 
 ### 8.1 순서
 
-1. **PAM 원래 작업**: 사람별로 그날 영상·요약·피드백으로 FSM 수정 (상태·규칙·전이 추가/수정). 새 상태에는 `phase_type`, 새 규칙에는 `owner`를 채운다.
+1. **습관 기억 원래 작업**: 사람별로 그날 영상·요약·피드백으로 FSM 수정 (상태·규칙·전이 추가/수정). 새 상태에는 `phase_type`, 새 규칙에는 `owner`를 채운다.
 2. **반응 이벤트 추출**: 영상 + 실행 로그(4.4)를 보고 4.5 형식 이벤트 목록 생성.
 3. **w 갱신** (10.2)
 4. **h 갱신** (10.3)
@@ -396,7 +396,7 @@ score_multi(m) = min_p( h_eff_p ) × help(m) − max_p( P_annoy_p(m) )
 
 1. `trash`는 반드시 `ask` (`absent`, `silent` 불가).
 2. 규칙이 다른 사람의 영역을 건드리고(`territory_other`) 그 주인이 없으면 `skip`, 주인이 나타날 때까지 보류.
-3. 사람이 들고 있거나 만지는 물건은 조작 불가 (PAM 제약 유지).
+3. 사람이 들고 있거나 만지는 물건은 조작 불가 (자기반성 FSM 제약 유지).
 4. **[미정]** 단계당 최대 개입 횟수 상한 (빈도 요인 대체용 고정 규칙, 필요 시).
 
 ### 9.6 당일 거부 처리
@@ -521,7 +521,7 @@ clip(h, h_min, h_max), clip(|Δh| per night ≤ Δh_max)
 ### 13.1 가상 가구
 
 - 사람 N명 (2~4), 각자 **진짜 값** w\*, h\*, h\*_phase_offset을 가짐.
-- 사람별 루틴 = FSM 템플릿 (예: 시리얼 아침 루틴, PAM의 6개 태스크 구조 참고). 단계 유형 포함.
+- 사람별 루틴 = FSM 템플릿 (예: 시리얼 아침 루틴, 습관 기억의 6개 태스크 구조 참고). 단계 유형 포함.
 - 공용/개인 물건과 영역 정의.
 
 ### 13.2 하루 시뮬레이션
@@ -558,7 +558,7 @@ clip(h, h_min, h_max), clip(|Δh| per night ≤ Δh_max)
 
 | ID | 설명 |
 |---|---|
-| B0 | PAM 기본: 항상 `now / near / silent` |
+| B0 | 자기반성 FSM 기본: 항상 `now / near / silent` |
 | B1 | 고정 w0, h0 (학습 없음) |
 | B2 | w만 학습 (h 없음, `missed_opportunity`는 w를 낮추는 방향으로 처리) |
 | Ours | w + h 학습 |
@@ -578,7 +578,7 @@ clip(h, h_min, h_max), clip(|Δh| per night ≤ Δh_max)
 
 1. **요인 검증 예비 연구**: 여러 공간(책상, 거실, 침실, 공용)의 로봇 행동 클립에서 4요인을 섞어 변화. 평가 문항: 간섭성 4문항(개인 공간 침범, 불필요한 방해, 부적절한 순간, 자율성 존중) + "도움이 됐다". 짧은 인터뷰로 누락 요인 탐색. 혼합효과 회귀로 요인별 효과 → w0, 범위 산출.
 2. **실제 로봇 다일 실험**: 책상 시나리오, 며칠 단위. 근접성·통제 침해·타이밍 개인화와 h 학습 효과 확인.
-3. **비교 실험 후보**: PAM 원본 vs 방식 메뉴 추가 / w 기반 vs LLM만 / 평균 w0 vs 성격 기반 w0 / 1인 vs 다인.
+3. **비교 실험 후보**: 자기반성 FSM 원본 vs 방식 메뉴 추가 / w 기반 vs LLM만 / 평균 w0 vs 성격 기반 w0 / 1인 vs 다인.
 
 ---
 
@@ -602,7 +602,7 @@ clip(h, h_min, h_max), clip(|Δh| per night ≤ Δh_max)
 | "알리고 함" 방식 | 제외 결정 | – |
 | MBTI 기반 성격 추정 | 재검사 신뢰도 낮음. 행동→성격→민감도 경로는 오차 누적. 윤리 문제 | 반응에서 w, h 직접 학습. 성격은 선택적 초기값(Big Five)만 |
 | 멀티헤드 어텐션 | 한 사람의 피드백 수십~수백 개로 수천 파라미터 학습 불가, 해석 불가 | 선형 w. 다수 사용자 사전학습이 가능해지면 비교 실험 |
-| 낮 실시간 점수 계산 | 느리고 PAM 설계(메모리 하루 고정)와 불일치 | 밤 사전 결정 + 낮 예외 처리 |
+| 낮 실시간 점수 계산 | 느리고 자기반성 FSM 설계(메모리 하루 고정)와 불일치 | 밤 사전 결정 + 낮 예외 처리 |
 
 ---
 
@@ -644,7 +644,7 @@ clip(h, h_min, h_max), clip(|Δh| per night ≤ Δh_max)
 
 > 인용 전 원문으로 서지 정보 확인 필요.
 
-- Lee, D., Park, M., et al. (2026). An Agentic Framework for Proactive Robots with Procedural Assistance Memory. arXiv:2610.21211. (PAM)
+- Lee, D., Park, M., et al. (2026). An Agentic Framework for Proactive Robots with Procedural Assistance Memory. arXiv:2610.21211.
 - Hriscu, L., Bo, V., Sanfeliu, A., & Garrell, A. (2026). When Should Robots Intervene? Balancing Engagement and Intrusiveness in Human-Robot Interaction. arXiv:2609.21734.
 - Bo, V., Hriscu, L., Sanfeliu, A., & Garrell, A. (2026). Understanding Engagement and Intrusiveness in Assistive Human-Robot Interaction Using Individual Traits. arXiv:2609.21744.
 - McFarlane, D. C. (2002). Comparison of Four Primary Methods for Coordinating the Interruption of People in Human-Computer Interaction. Human-Computer Interaction, 17.

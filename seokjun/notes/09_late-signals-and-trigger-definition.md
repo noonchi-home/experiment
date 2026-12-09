@@ -21,7 +21,7 @@ When I ran the 5 days of one-morning-hour synthetic logs with a real AI on Novem
 
 A trigger must appear before the person starts moving to do the task. This is not a new principle; it already existed.
 
-- PAM paper, main text: the signal must appear before the person starts the task. The paper tries to enforce this through the prompt for self-reflection (the step where, after the day ends, the AI revises the rule table from that day's log): "use only signals the person would show even if the robot helps," and "it cannot be a signal that the person is going to get something."
+- The paper, main text: the signal must appear before the person starts the task. The paper tries to enforce this through the prompt for self-reflection (the step where, after the day ends, the AI revises the rule table from that day's log): "use only signals the person would show even if the robot helps," and "it cannot be a signal that the person is going to get something."
 - November 9 design (Note 5): "If the robot does this task instead, does this event still happen?" If not, it is part of the task. The person has already started moving, so the robot is late, and if the robot does the task instead, the person never makes that motion and the trigger itself disappears.
 
 "Walking to the window" is not a trigger, because the person is already moving toward the curtains. "Gets out of bed" is a moment when where the person will go has not been decided yet, so it can be a trigger. In fact, on day 2 the person got up and went to wash first.

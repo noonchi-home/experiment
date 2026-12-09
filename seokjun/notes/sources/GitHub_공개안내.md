@@ -4,7 +4,7 @@
 
 ## 포함
 
-- `pam/`: 사진 준비, 프롬프트, API, 형식 검사, 날짜별 기억 저장
+- `reflect_fsm/`: 사진 준비, 프롬프트, API, 형식 검사, 날짜별 기억 저장
 - `prompts/`, `config/`: 원문 전사와 출처, 공개 연결 설정(키 없음)
 - `scenarios/breakfast/`: 현재 식탁 시작 기억; `scenarios/morning/`: 보존용 과거 설정
 - `tests/`, `tools/`: 검사·실행·합성 생성 도구
@@ -19,7 +19,7 @@
 공개용 사본만 새 폴더에 만들 수 있습니다. 기존 폴더를 덮어쓰지 않습니다.
 
 ```powershell
-python tools/prepare_github_snapshot.py --output publish/PAM_breakfast_reviewed
+python tools/prepare_github_snapshot.py --output publish/reflect_fsm_breakfast_reviewed
 ```
 
 이 명령은 **Git 저장소 생성, 커밋, GitHub 업로드를 하지 않습니다.** `snapshot_manifest.json`은 파일과 SHA-256 목록입니다. 새 원격 저장소 이름·공개 범위·코드 라이선스는 업로드 단계에서 정합니다.

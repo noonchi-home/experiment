@@ -2,7 +2,7 @@
 
 ## What was the problem
 
-PAM looks for triggers (signals that start the robot's help) in human actions. But much of the help worth offering proactively at home is tied to appliances. When the wash finishes, you take out the laundry; when it is hot, you turn on the air conditioner. At the November 6 all-hands meeting we agreed to narrow the first version's help to appliance-related tasks, and I took on refining the trigger-finding prompt so that appliance states, not only human actions, could serve as triggers.
+Self-reflection FSM looks for triggers (signals that start the robot's help) in human actions. But much of the help worth offering proactively at home is tied to appliances. When the wash finishes, you take out the laundry; when it is hot, you turn on the air conditioner. At the November 6 all-hands meeting we agreed to narrow the first version's help to appliance-related tasks, and I took on refining the trigger-finding prompt so that appliance states, not only human actions, could serve as triggers.
 
 The November 8 fridge test exposed a problem. I fed in two scenes, each with the same "fridge door open alarm," separately and had the model make rules (model Qwen3.5-27B, one run per scene, about $0.02 in total).
 
@@ -30,7 +30,7 @@ The idea I raised at the meeting was the difference between the washing machine 
 
 ### A question to tell whether something is a trigger
 
-The PAM paper's prompt has a principle: "use as triggers only signals that appear whether or not the robot helps." To apply this to appliance signals too, I turned it into one question: **If the robot does this task instead, does this event still happen?**
+The paper's prompt has a principle: "use as triggers only signals that appear whether or not the robot helps." To apply this to appliance signals too, I turned it into one question: **If the robot does this task instead, does this event still happen?**
 
 - Wash finished → take out the laundry: even if the robot takes it out, the end-of-wash chime still sounds. It stays a candidate.
 - TV turned on → bring a beer: even if the robot brings the beer, the person still turns on the TV. It stays a candidate.

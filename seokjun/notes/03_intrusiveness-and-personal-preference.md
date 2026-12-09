@@ -2,10 +2,10 @@
 
 ## What was the problem
 
-After reproducing PAM, I looked for ways to reduce unnecessary interventions in the decisions built by following the paper.
+After reproducing self-reflection FSM, I looked for ways to reduce unnecessary interventions in the decisions built by following the paper.
 
 - **The discomfort caused by wrong help differs by action.** Bringing milk that isn't needed and clearing away something still in use carry different weight. Bringing, clearing, and throwing away also differ in the cost of undoing them when they're wrong.
-- **PAM doesn't deal with this difference.** There are only two options, "act / do nothing," and it assumes that acting doesn't disturb the person. Asking when uncertain is out of scope, and because it leans toward adding rules, over-intervention can arise. It handles only one person.
+- **Self-reflection FSM doesn't deal with this difference.** There are only two options, "act / do nothing," and it assumes that acting doesn't disturb the person. Asking when uncertain is out of scope, and because it leans toward adding rules, over-intervention can arise. It handles only one person.
 - **Reactions are hard to read.** No reaction doesn't mean satisfaction. A person doing a task themselves when the robot didn't help isn't evidence that they wanted that help, either. They may simply prefer doing it themselves.
 
 ## How I thought about it
@@ -19,9 +19,9 @@ The reason for separating the two is to represent "a person who wants help but d
 
 Of the four factors, proximity, timing, and loss of control were taken from the questionnaire items of HRI (human–robot interaction) studies that measured the intrusiveness of robot interventions (Hriscu et al.; Bo et al., 2026), and territory intrusion was added with multi-person homes in mind. The two papers are companion papers from the same 32-person experiment, so I counted them as one independent source. Territory intrusion still needed more support from HRI research.
 
-### PAM decides when and what; the way of helping is set in advance at night
+### Self-reflection FSM decides when and what; the way of helping is set in advance at night
 
-PAM's memory decides when and what to help with, and how to help is decided in advance at night using h and w. During the day, the robot carries out the preset way, and steps it down one level as a defined exception only when confidence is low, when it has already been refused that day, or when someone else is present. Computing scores every time during the day would be slow, and wouldn't fit PAM's design of fixing memory for the day.
+The self-reflection FSM's memory decides when and what to help with, and how to help is decided in advance at night using h and w. During the day, the robot carries out the preset way, and steps it down one level as a defined exception only when confidence is low, when it has already been refused that day, or when someone else is present. Computing scores every time during the day would be slow, and wouldn't fit the self-reflection FSM's design of fixing memory for the day.
 
 The way of helping is chosen from a predefined menu.
 
@@ -73,11 +73,11 @@ Asking for the reason every time burdens the user, while judging from observatio
 
 ### A question I left for myself
 
-How is this different from PAM with just an added prompt? In the presentation, I said I would compare per-action memory, a method where a language model reads the log and decides directly, and a personal model that uses common traits, all on the same logs and with the same action options. The spec's comparison set also included "a language model choosing the way of helping from the log alone, with no numbers." For the question "doesn't the language model end up deciding everything anyway?", I prepared only this answer: I would not take the model's stated interpretation directly as a fixed disposition, and would check whether there is any advantage over having the model decide directly.
+How is this different from self-reflection FSM with just an added prompt? In the presentation, I said I would compare per-action memory, a method where a language model reads the log and decides directly, and a personal model that uses common traits, all on the same logs and with the same action options. The spec's comparison set also included "a language model choosing the way of helping from the log alone, with no numbers." For the question "doesn't the language model end up deciding everything anyway?", I prepared only this answer: I would not take the model's stated interpretation directly as a fixed disposition, and would check whether there is any advantage over having the model decide directly.
 
 ## How far it got
 
-- **October 31.** I organized the discussion I'd had on claude.ai into design spec v0.1, to hand to an implementation agent. As a first step, I designed a simulated household: give 2–4 virtual people true w and h values, and compare PAM default (always now, close, quietly) / no learning / learning w only / learning w and h / deciding with a language model alone, on complaint rate, help rate, value error, and days to converge. I also wrote plans for human experiments (a pilot study to validate the factors, and a multi-day experiment with a real robot).
+- **October 31.** I organized the discussion I'd had on claude.ai into design spec v0.1, to hand to an implementation agent. As a first step, I designed a simulated household: give 2–4 virtual people true w and h values, and compare self-reflection FSM default (always now, close, quietly) / no learning / learning w only / learning w and h / deciding with a language model alone, on complaint rate, help rate, value error, and days to converge. I also wrote plans for human experiments (a pilot study to validate the factors, and a multi-day experiment with a real robot).
 - **November 1.** I made research-direction presentation slides and a script and linked them to a team ticket (S01-PSJ-01). The presentation is a proposal for a research direction, not an implementation or a validation of effects.
 - **No experiment was run.** No code implementation, real model comparison, or user experiment. The numbers in the documents are illustrative initial values.
 - On November 2, I narrowed the first experiment to interpreting observable behavior and updating help rules, and kept h and w only as background perspectives. The numerical model and the learning equations were not finalized.
@@ -93,12 +93,12 @@ How is this different from PAM with just an added prompt? In the presentation, I
 
 - Note [4. Inverse planning](04_inverse-planning.md): revisited the problem of forcing people's reactions into four predefined factors.
 - Note [1. Decision logic and choosing a paper](01_decision-logic-and-paper-choice.md): the costs of intervening, not intervening, and asking (Horvitz); the principle of not treating an undone action directly as a misjudgment.
-- Note [2. PAM reproduction](02_pam-reproduction.md): "asking," which the paper left out of scope. The spec framed the problem as a POMDP and noted that it would actually be solved by stage tracking with an approximation that looks only one step ahead.
+- Note [2. Self-reflection FSM reproduction](02_reflect-fsm-reproduction.md): "asking," which the paper left out of scope. The spec framed the problem as a POMDP and noted that it would actually be solved by stage tracking with an approximation that looks only one step ahead.
 - Note 5 (appliance signals and triggers): the design of watching reactions after helping and classifying their strength (undoing, blocking, refusing verbally) comes up again.
 
 ## Sources
 
 - Design spec v0.1: `seokjun/notes/sources/proactive_robot_intrusiveness_spec.md`
 - Research direction (written November 1, updated November 2): `seokjun/notes/sources/개인별선호모델_연구방향.md`
-- Presentation: `PAM_개인별선호모델_발표자료.md`, `PAM_개인별선호모델_발표대본.md`
+- Presentation: `자기반성FSM_개인별선호모델_발표자료.md`, `자기반성FSM_개인별선호모델_발표대본.md`
 - Team docs repository (docs): `03_Sprints/Sprint-01/Tickets/S01-PSJ-01_선제적-도움의-간섭도와-개인화-방식-검토.md`, and the October 31 and November 1 entries in `03_Sprints/Sprint-01/Daily/PSJ.md`

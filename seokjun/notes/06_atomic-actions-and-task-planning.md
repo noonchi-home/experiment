@@ -2,7 +2,7 @@
 
 ## What was the problem
 
-What PAM's judgment outputs is a single goal, such as "bring a cola from the fridge." For the robot to actually move, this goal has to be turned into a sequence of motions such as "go to the fridge → open the door → pick up the cola → …". If the result ends as a line of text, it does not connect to a real robot.
+What the self-reflection FSM's judgment outputs is a single goal, such as "bring a cola from the fridge." For the robot to actually move, this goal has to be turned into a sequence of motions such as "go to the fridge → open the door → pick up the cola → …". If the result ends as a line of text, it does not connect to a real robot.
 
 The same goal calls for a different sequence depending on the state of the home at that moment.
 
@@ -22,7 +22,7 @@ At the November 6 meeting we agreed to attach task planning (breaking a goal int
 In the November 8 design summary I laid out the overall structure as follows.
 
 ```
-① 1-second judgment (PAM): what is it time to help with now → one goal (e.g., bring something to drink)
+① 1-second judgment (self-reflection FSM): what is it time to help with now → one goal (e.g., bring something to drink)
 ② Probability part: if it is a drink, cola or milk
 ③ Task planner: goal → sequence of atomic actions
 ④ Execute → if it fails, decide what to do instead
@@ -61,7 +61,7 @@ In settling this table I weighed four points.
 ### Relationship to task-planning methods
 
 - The condition table listing, for each motion, "what it needs / what it removes / what it creates" has the same shape as classical task planning (STRIPS (1971) and PDDL: you give the current state, the goal state, and each action's conditions and effects, and the computer finds a sequence of actions). If no sequence is found, the answer is "cannot do."
-- Task planning handles only "how." It does not handle "when to do it" or "whether the person wants it"; PAM's judgment and the triggers take care of those. It also does not handle fine-grained motion such as arm movements or paths, which are left to the navigation and grasping implementations.
+- Task planning handles only "how." It does not handle "when to do it" or "whether the person wants it"; the self-reflection FSM's judgment and the triggers take care of those. It also does not handle fine-grained motion such as arm movements or paths, which are left to the navigation and grasping implementations.
 
 ### What to bring: choosing by probability (November 8)
 
