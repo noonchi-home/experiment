@@ -11,7 +11,7 @@ Experiments the four of us ran for noonchi, including the ones that did not make
 |---|---|---|
 | [seokjun/](seokjun/) | Seokjun Park | PAM paper reproduction → learning habits (memory, nightly self-reflection, adoption test) |
 | [junhyeong/](junhyeong/) | Junhyeong Kim | COACHI mode (proactive help for users with developmental disabilities) test → removed as it was judged not meaningful as the project progressed |
-| [jihoon/](jihoon/) | Jihun Shin | Real LG TV control (Arduino IR on/off, power check over Wi-Fi) and a Wi-Fi power check for noonchi's IR path; photo description as free text vs ontology |
+| [jihoon/](jihoon/) | Jihun Shin | Real LG TV control (Arduino IR for on/off, Wi-Fi to check power), task-planning generalization, photo descriptions as free text vs ontology |
 | [jeong-o/](jeong-o/) | Jeong-O Heo | (to be filled in by the owner) |
 
 Each folder has its own README that lists that person's experiments.
