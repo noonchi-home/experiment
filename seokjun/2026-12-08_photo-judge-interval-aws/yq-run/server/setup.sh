@@ -12,12 +12,12 @@ fail(){ log "실패: $*"; exit 1; }
 
 shutdown -h +"${1:-150}" >/dev/null 2>&1 && log "안전 꺼짐 ${1:-150}분 뒤 예약(끝나면 finish.sh가 바로 끔)"
 rm -rf $W && mkdir -p $W && cd $W || fail "작업 폴더"
-aws s3 cp $B/ . --recursive --only-show-errors --exclude 'out/*' --exclude 'sheets/*' --exclude 'answers/*' --exclude '*.log' || fail "S3 받기"
+aws s3 cp $B/ . --recursive --only-show-errors --exclude 'out/*' --exclude 'out-*' --exclude 'ask-*' --exclude 'vllm.log' --exclude 'sheets/*' --exclude 'answers/*' --exclude '*.log' || fail "S3 받기"
 md5sum -c --quiet manifest.md5 || fail "받은 파일이 이 PC 것과 다름"
 log "받은 파일 $(wc -l < manifest.md5)개, 이 PC 것과 같음"
 
 mkdir app && tar -xf app.tar -C app || fail "앱 풀기"
-(cd app && patch -p1 -s < ../judge-app.patch && patch -p1 -s < ../qwen-app.patch) || fail "패치"
+(cd app && for p in judge-app qwen-app; do [ -s ../$p.patch ] || continue; patch -p1 -s < ../$p.patch || exit 1; done) || fail "패치"   # 빈 패치는 건너뜀(12-09 최신 main)
 mkdir -p app/ui/dist && tar -xzf ui-dist.tgz -C app/ui/dist || fail "화면 풀기"
 [ -d /srv/exp/kw/node_modules ] || fail "패키지 폴더(/srv/exp/kw/node_modules) 없음"
 cmp -s app/package-lock.json /srv/exp/kw/package-lock.json || fail "package-lock이 12-04 앱과 다름"
