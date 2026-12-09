@@ -8,13 +8,14 @@ P=$W/exp/photo-yolo-keywords/pilot
 KEY=/root/yq-key.txt UKEY=/home/ubuntu/.yq-key
 log(){ echo "[$(date +%T)] $*"; }
 . /srv/pilot/venv/bin/activate && export HOME=/root PYTHONPATH=$P
-rm -rf $OUT && mkdir -p $OUT
+mkdir -p $OUT   # 12-09: 끝난 실행은 건너뛴다(done 표시), 다시 돌려도 앞 결과를 지우지 않는다
 
 judge(){ (cd /srv/pilot/models && python $P/live_speed.py --videos $W/vids --prompts $W/speed-prompts-10-p0.5.json --key-file $KEY --judge fixed2 --only kw-water2 "$@"); }
 jfail(){ grep -c '"error": "' "$1" 2>/dev/null; }
 up(){ aws s3 cp $OUT/$1 $B/out-2/$1 --recursive --only-show-errors; }
 
 y(){   # y <이름>
+  [ -f $OUT/$1/judges.jsonl ] && { log "$1 이미 끝남, 건너뜀"; return 0; }
   log "$1 시작(YOLO 0.5초)"
   judge --photo-every 0.5 --out $OUT/$1 > $OUT/$1.log 2>&1; rc=$?
   mv $OUT/$1.log $OUT/$1/run.log 2>/dev/null || true
@@ -23,6 +24,7 @@ y(){   # y <이름>
 }
 
 q(){   # q <이름> <사진 AI 간격 ms>
+  [ -f $OUT/$1/kw-water2.keywords.jsonl ] && { log "$1 이미 끝남, 건너뜀"; return 0; }
   d=$OUT/$1; mkdir -p $d && chown ubuntu:ubuntu $d
   log "$1 시작(Qwen ${2}ms)"
   nvidia-smi --query-gpu=timestamp,memory.used,utilization.gpu --format=csv,noheader,nounits -lms 200 > $d/gpu.csv & smi=$!
@@ -34,14 +36,16 @@ q(){   # q <이름> <사진 AI 간격 ms>
   judge --photo-every 0 --out $d/judge > $d/judge.log 2>&1; jr=$?
   wait $kv; rc=$?
   kill $smi 2>/dev/null
-  read ok all <<< "$(python3 -c "
+  # 멈춤 조건(12-09 고침): 보낸 사진 중 절반 넘게 실패(시간 초과·형식·오류)일 때. 동시 4장 제한으로 보내지 않은 사진(cap)은 main 동작이라 실패로 안 센다
+  read ok all cap <<< "$(python3 -c "
 import json,sys
 r=[json.loads(l) for l in open(sys.argv[1]) if l.strip()]
 p=[x for x in r if x.get('kind')=='photo']
-print(sum(x.get('result')=='ok' for x in p), len(p))" $d/raw.jsonl 2>/dev/null || echo '0 0')"
-  log "$1 끝 rc=$rc 판정 rc=$jr 글 $(wc -l < $d/kw-water2.keywords.jsonl 2>/dev/null) 사진 AI 성공 $ok/$all 판단 $(wc -l < $d/judge/judges.jsonl) 판단 실패 $(jfail $d/judge/judges.jsonl)"
+print(sum(x.get('result')=='ok' for x in p), len(p), sum(x.get('result')=='cap' for x in p))" $d/raw.jsonl 2>/dev/null || echo '0 0 0')"
+  sent=$((all - cap))
+  log "$1 끝 rc=$rc 판정 rc=$jr 글 $(wc -l < $d/kw-water2.keywords.jsonl 2>/dev/null) 사진 AI 성공 $ok/$all(보낸 것 $sent, 동시 제한으로 안 보냄 $cap) 판단 $(wc -l < $d/judge/judges.jsonl) 판단 실패 $(jfail $d/judge/judges.jsonl)"
   up $1
-  [ "$rc" = 0 ] && [ $((ok * 2)) -ge "$all" ] && [ "$all" -gt 0 ]
+  [ "$rc" = 0 ] && [ "$sent" -gt 0 ] && [ $(((sent - ok) * 2)) -le "$sent" ]
 }
 
 # 예열(12-09): 첫 사진 요청은 서버가 답 형식(strict json_schema) 준비를 해야 하는데, CPU가 꽉 찬 실행 중에는 10초 안에 못 끝내 사진 27장이 모두 실패했다(decisions.md).
