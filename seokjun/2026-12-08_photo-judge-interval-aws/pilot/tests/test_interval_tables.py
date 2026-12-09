@@ -24,6 +24,12 @@ class SplitTimesTest(unittest.TestCase):
         self.assertEqual(res["쉴 때"][4], None)          # 사람이 안 보인 사진만이면 RTMW 값 없음
         self.assertEqual(res["돌 때"][4], 13.5)
 
+    def test_condition_without_judge_is_labelled_none(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            (d / "photos.jsonl").write_text(json.dumps(photo(0.0, 80)) + "\n", encoding="utf-8")
+            self.assertEqual(list(split_times(d)), ["없음"])
+
 
 if __name__ == "__main__":
     unittest.main()
