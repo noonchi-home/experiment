@@ -8,7 +8,7 @@
          닿은 상자(겹침 MATCH_IOU로 친다: 다른 물건 예상과 그보다 많이 겹치는 상자는 그 물건 것)
   (나) 짝짓기: YOLO 상자를 예상과 가장 많이 겹치는(MATCH_IOU 이상) 물건에 하나씩 붙인다(겹침 큰 짝부터).
        YOLO가 붙인 이름(cup·bottle)은 짝짓기에 쓰지 않고 그 물건의 표로만 더한다.
-       남은 상자가 이미 짝지은 물건 자리면 그 물건 표만 더하고, 어느 예상과도 안 겹치면 후보. 후보가 START_S초(0.1초 간격이면 5장) 이어지면 새 이름.
+       남은 상자가 이미 짝지은 물건 자리면 그 물건 표만 더하고, 어느 예상과도 안 겹치면 후보. 후보가 NEW_S초(기본 START_S, 0.1초 간격이면 5장) 이어지면 새 이름.
   (다) 잡음·손 뗌(원칙 7·10): 보인 물건에 손가락 끝 TIPS_MIN개가 닿은 손이 있는 사진이 START_S초 이어지면 그 손이 잡고 있음
        (식탁 위든 공중이든, 시작 시각 = 이어진 첫 장 held_since). 손가락 끝이 닿은 뒤 물건이 안 보이면(손에 가려짐) 그 손이
        보이는 동안의 안 보인 장도 센다(집 안 물건은 갑자기 사라지지 않는다, 12-07 2회차).
@@ -36,8 +36,8 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from hands import HAND_BASE, box_dist, hand_center, hand_score, hand_seen, tips_on
-from keywords_rules import (CARRY_EXTRA, END_S, GONE_S, HAND_NEAR, KEEP_S, MATCH_IOU, PLACE_TOL, RECENT_S, RENAME_LEAD, RESTART_S,
-                            START_S, STEP_S, TIPS_MIN, YOLO_MIN, photos)
+from keywords_rules import (CARRY_EXTRA, END_S, GONE_S, HAND_NEAR, KEEP_S, MATCH_IOU, NEW_S, PLACE_TOL, RECENT_S, RENAME_LEAD,
+                            RESTART_S, START_S, STEP_S, TIPS_MIN, YOLO_MIN, photos)
 from world3d import in_rect
 
 SIDES = ("L", "R")
@@ -115,6 +115,7 @@ class Memory:
         self.object_classes = set(object_classes)
         self.start_n, self.end_n = photos(START_S, step), photos(END_S, step)   # 이어짐 시간을 이 사진 간격의 장 수로
         self.restart_n, self.released = photos(RESTART_S, step), {}            # 놓은 지 RECENT_S초 안에 다시 잡음(12-09)
+        self.new_n = photos(NEW_S, step)                                       # 새 물건 이름(12-09, 기본은 start_n과 같음)
         self.world, self.depth, self.cam, self.t = world, depth, None, None
         self.objs: list[Obj] = []
         self.cands: list[dict] = []
@@ -242,7 +243,7 @@ class Memory:
         for i, c in enumerate(self.cands):
             if i not in hit:
                 continue
-            if c["n"] >= self.start_n:
+            if c["n"] >= self.new_n:
                 cls = max(c["votes"], key=c["votes"].get)
                 held = [o for o in self.objs if o.cls == cls and o.held_by and not o.seen_now and not o.gone]
                 if held:                                   # 손에 든 채 안 보이던 같은 종류가 손 없는 곳에 나타남: 내려놓은 그 물건
