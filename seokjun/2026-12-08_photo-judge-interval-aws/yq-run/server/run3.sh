@@ -54,13 +54,13 @@ aws s3 cp $B/warmup.json $W/warmup.json --only-show-errors
 log "사진 AI 예열: $(curl -s -m 120 -o /dev/null -w '%{http_code} %{time_total}s' -H @/root/yq-auth.hdr -H 'Content-Type: application/json' --data-binary @$W/warmup.json http://127.0.0.1:8001/v1/chat/completions)"
 for r in 1 2 3; do
   q q2-r$r 2000 || { log "멈춤: q2-r$r 실행기 실패 또는 사진 AI 절반 넘게 실패"; tail -5 $OUT/q2-r$r/run.log; break; }
-  # 첫 번은 장면 그래프로 물었는지 확인: 답이 {"relations": …} 꼴이어야 한다(옛 꼴은 household·observations)
+  # 첫 번은 장면 그래프로 물었는지 확인: 답에 "relations" 칸이 있어야 한다(옛 꼴은 household·observations). 12-09 고침: 최신 main은 tv_attention 칸이 앞에 와서 «맨 앞이 relations»로 보면 안 됨
   if [ $r = 1 ]; then
     g=$(python3 -c "
 import json,sys
 c=[json.loads(l) for l in open(sys.argv[1]) if l.strip()]
 c=[x for x in c if x.get('kind')=='call' and x.get('ok')]
-print(sum(x['text'].lstrip().startswith('{\"relations\"') for x in c), sum('observations' in x['text'] for x in c), len(c))" $OUT/q2-r1/raw.jsonl)
+print(sum('\"relations\"' in x['text'] for x in c), sum('observations' in x['text'] for x in c), len(c))" $OUT/q2-r1/raw.jsonl)
     log "답 꼴 확인(장면 그래프 / 옛 꼴 / 성공한 답): $g"
     set -- $g; [ "$1" -gt 0 ] && [ "$2" = 0 ] || { log "멈춤: 장면 그래프 답이 아님"; break; }
   fi
