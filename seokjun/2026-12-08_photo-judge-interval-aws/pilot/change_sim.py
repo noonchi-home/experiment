@@ -66,9 +66,11 @@ def main(src, start_s, body_s, out):
         known = [(T, q["text"]) for T, q in zip(times, judge_text.live_sheet(v, "ours", times, kw, done))]
         mine = [j for j in real if j["video"] == v and j.get("error") is None]
         starts = np.array([j["start"] for j in mine])
-        took = lambda T: (lambda j: j["end"] - j["start"])(mine[int(np.abs(starts - T).argmin())])
-        for s, e in change_calls(known, info["videos"][v]["dur"], took):
-            rows.append({"video": v, "policy": "change-sim", "start": round(s, 4), "end": round(e, 4), "ms": round((e - s) * 1000, 1), "error": None})
+        near = lambda T: mine[int(np.abs(starts - T).argmin())]
+        for s, e in change_calls(known, info["videos"][v]["dur"], lambda T: near(T)["end"] - near(T)["start"]):
+            j = near(s)
+            rows.append({"video": v, "policy": "change-sim", "start": round(s, 4), "end": round(e, 4), "wait": 0.0, "ms": round((e - s) * 1000, 1),
+                         "error": None, "prompt_tokens": j.get("prompt_tokens"), "completion_tokens": j.get("completion_tokens")})
     (out / "judges.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
     print("모의 부름", len(rows), "번(실제", len(real), "번), 판정 AI 바쁜 시간",
           round(100 * sum(r["ms"] for r in rows) / 1000 / sum(x["dur"] for x in info["videos"].values()), 1), "%")
