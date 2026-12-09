@@ -23,7 +23,12 @@ A home robot watches a person through its camera. For each photo, a **photo AI**
 - **0.5 s + two photos: 51 hits, 5 false signals, 3.72 s** — the same as the earlier OpenRouter scores.
 - Under the pre-registered rule (at most 1 false signal per minute first), 0.5 s stays. 0.2 s finds 5–6 more signals and is 0.9 s faster, with about four times the false signals. Files: `runs/interval-2026-12-09/recheck/`.
 
-### YOLO vs Qwen photo reading (kw-water2 only, 3 runs per condition)
+### YOLO vs the current Qwen (re-measured with the scene graph)
+- The Qwen in «YOLO vs Qwen» below ran in the old keyword experiment mode (PR #6 answer format) and is kept for reference only. It was re-measured with the current app path (latest main 6f9b1761, scene graph), every 2 s, 3 runs.
+- **Qwen: 2.99 s per photo, 3.92 s from capture to result, 28–30 of 30 photos read, 86% GPU use, 11–15 keyword lines.** YOLO: 0.12 s, all 99 photos, 41%, 43 lines.
+- Result: `사진읽기비교-결과-지금Qwen-2026-12-09.md` (Korean), blank scoring sheet: `키워드-채점표-지금Qwen-2026-12-09.md`, per-run files: `runs/yq-scene-2026-12-09/`.
+
+### YOLO vs Qwen photo reading (old keyword mode, reference only; kw-water2 only, 3 runs per condition)
 - On the same L40S, the video was streamed at real speed with photo reading and the judge AI (every 2 s) running together. No scoring yet; accuracy is measured separately from the keyword files.
 - **Time to read one photo: YOLO 121 ms, Qwen every 2 s 5.8 s, Qwen every 1 s 6.5 s.** From capture to result: YOLO 0.12 s, Qwen 7.8–8.4 s.
 - **Photos read: YOLO 99 of 99, Qwen every 2 s about 21 of 27, Qwen every 1 s about 25 of 56.** Most photos Qwen skipped were never sent because of main's limit of 4 requests in flight.
