@@ -5,7 +5,7 @@
     python yq.py keywords <runs>   키워드 채점(score_keywords.py): Y는 다시 만든 키워드, Q는 q-text.jsonl 줄을 사건으로 바꾸고 Q_MAP으로 낱말을 맞춘 뒤.
     python yq.py score <runs>      신호 채점: <runs>/answers/<조건>__<시험지>-<i>.jsonl → 맞힘·가짜·늦음.
     python yq.py speed <runs>      속도: 사진 한 장·사진 늦음·못 읽은 사진·판단 한 번·GPU.
-    python yq.py report <runs> <결과.md>   뽑은 키워드(조건마다 1회차, 낱말 그대로)와 속도 표(3번의 가운데 값과 범위). 채점은 없다.
+    python yq.py report <runs> <결과.md>   뽑은 키워드(문서에는 조건마다 1회차, 파일은 실행마다 <runs>/키워드/)와 속도 표(3번의 가운데 값과 범위). 채점은 없다.
 
 Y 실제 설정 = 인정·새 물건·다시 시작 1.0초, 바라봄 끝 0.5초, 몸 줄 끝 1.0초(간격 실험 p0.5-fixed2-start2와 키워드·시험지가 같음을 확인).
 늦음 = 신호를 처음 낸 판단 시각 + 그 실행의 판단 한 번 가운데 시간 − 정답 시각(두 방식 같은 식).
@@ -275,6 +275,11 @@ def report(runs, out):
             md.append(f"| {NAMES[pre]} | " + " | ".join(rng([r[k2] for r in rs if r[k2] is not None]) for _, k2 in cols) + " |")
     md += ["", "- YOLO의 사진 한 장 = YOLOE(물건)·RTMW(몸 관절)·Gaze-LLE(시선) 합. Qwen의 사진 한 장 = Qwen에 사진 한 장을 보내고 답을 받기까지(main은 CPU의 작은 YOLO도 함께 돌림).",
            "- 판정 AI 한 번 = 같은 판단 글(YOLO 0.5초 키워드)을 2초마다 보낸 시간. 사진 읽기가 GPU를 얼마나 잡아먹는지 보려고 둘 다 같은 글을 보냈다.", ""]
+    kdir = runs / "키워드"   # 실행마다 뽑은 키워드 줄(낱말 그대로, 채점 없음): 사용자가 직접 정확도를 잰다(12-09)
+    kdir.mkdir(exist_ok=True)
+    for d in conds(runs, "y") + conds(runs, "q2") + conds(runs, "q1"):
+        write_jsonl(kdir / f"{d.name}.jsonl", [{"s": s_, "r": r_, "o": o_, "start": round(t0, 2), "end": round(t1, 2)} for s_, r_, o_, t0, t1 in spans_of(runs, d.name, end)])
+    md += [f"뽑은 키워드 파일: `키워드/<실행>.jsonl`(실행마다, 한 줄에 주어 s·관계 r·대상 o·시작 초·끝 초). Qwen 실행의 2초마다 판단 글 그대로는 `<실행>/q-text.jsonl`.", ""]
     for pre in ("y", "q2", "q1"):
         name = f"{pre}-r1"
         if not (runs / name).exists():
