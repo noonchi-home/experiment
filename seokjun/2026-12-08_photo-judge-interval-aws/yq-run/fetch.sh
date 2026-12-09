@@ -9,7 +9,7 @@ R=$WT/runtime/pilot-out/yq-2026-12-09
 PY=$WT/runtime/pilot-venv/Scripts/python.exe
 APP=${QAPP:?QAPP=<앱 사본>}
 A="aws --profile team --region ap-northeast-2"
-$A s3 cp s3://judge-size-tmp-20261203212755/pilot/yq/out "$R" --recursive --only-show-errors
+$A s3 cp s3://judge-size-tmp-20261203212755/pilot/yq/out-2 "$R" --recursive --only-show-errors
 $A s3 cp s3://judge-size-tmp-20261203212755/pilot/yq/run.log "$R/run.log" --only-show-errors || true
 for q in "$R"/q*-r*; do
   (cd "$APP" && node --import tsx "$P/q_text.ts" "$APP" "$q/kw-water2.keywords.world.jsonl" "$q/kw-water2.keywords.jsonl" "$q/q-text.jsonl") | sed "s#^#$(basename "$q") #"

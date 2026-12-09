@@ -3,7 +3,7 @@
 # 판정 AI는 셋 다 같은 0.5초 판단 글을 2초마다(live_speed.py). 실행마다 S3 out/에 올린다. 다시 묻기가 남아서 서버는 끄지 않는다.
 B=s3://judge-size-tmp-20261203212755/pilot/yq
 W=/srv/pilot/yq
-OUT=$W/out
+OUT=$W/out-2   # 12-09: 예열 없이 실패한 첫 시도는 S3 out/에 그대로 둔다
 P=$W/exp/photo-yolo-keywords/pilot
 KEY=/root/yq-key.txt UKEY=/home/ubuntu/.yq-key
 log(){ echo "[$(date +%T)] $*"; }
@@ -12,7 +12,7 @@ rm -rf $OUT && mkdir -p $OUT
 
 judge(){ (cd /srv/pilot/models && python $P/live_speed.py --videos $W/vids --prompts $W/speed-prompts-10-p0.5.json --key-file $KEY --judge fixed2 --only kw-water2 "$@"); }
 jfail(){ grep -c '"error": "' "$1" 2>/dev/null; }
-up(){ aws s3 cp $OUT/$1 $B/out/$1 --recursive --only-show-errors; }
+up(){ aws s3 cp $OUT/$1 $B/out-2/$1 --recursive --only-show-errors; }
 
 y(){   # y <이름>
   log "$1 시작(YOLO 0.5초)"
