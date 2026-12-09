@@ -24,7 +24,7 @@ cmp -s app/package-lock.json /srv/exp/kw/package-lock.json || fail "package-lock
 ln -s /srv/exp/kw/node_modules app/node_modules
 mkdir -p app/runtime/videos && cp vids/kw-water2.mp4 app/runtime/videos/
 mkdir -p $P $W/exp/photo-yolo-keywords/answers $W/exp/judge-model-size-2026-12-03
-cp code/* $P/ && cp fsm/photo-fsm.json $W/exp/photo-yolo-keywords/answers/fsm.json && cp fsm/answer-fsm.json $W/exp/judge-model-size-2026-12-03/answer-fsm.json
+echo '{"type":"module"}' > $W/exp/package.json && cp code/* $P/ && cp fsm/photo-fsm.json $W/exp/photo-yolo-keywords/answers/fsm.json && cp fsm/answer-fsm.json $W/exp/judge-model-size-2026-12-03/answer-fsm.json
 chown -R ubuntu:ubuntu $W/app
 u=$(cd $W/app && sudo -u ubuntu -H env PATH=/opt/node22/bin:/usr/bin:/bin timeout 120 node --import tsx scripts/keyword-video.ts 2>&1 | grep -c "쓰는 법")
 [ "$u" = 1 ] || fail "Qwen 실행기가 뜨지 않음"
