@@ -1,24 +1,21 @@
 import unittest
 
-from interval_tradeoff import practical, supp_info, supp_label
+from interval_tradeoff import SUPP, name_of, practical
 
 
 def r(name, hit, fake, busy, late=3.0):
     return {"조건": name, "판단 실패": 0, "맞힘": hit, "가짜": fake, "바쁜 시간 합(%)": busy, "늦음": late}
 
 
-class SuppNameTest(unittest.TestCase):
-    def test_photo_count_becomes_seconds(self):
-        self.assertEqual(supp_info("p0.5-fixed2-hold2"), (0.5, "fixed2", 1.0, False))
-        self.assertEqual(supp_info("p0.2-fixed2-hold1"), (0.2, "fixed2", 0.2, False))
+class NameTest(unittest.TestCase):
+    def test_supplementary_folder_gets_its_listed_name(self):
+        self.assertEqual(name_of("p0.5-fixed2-new2"), SUPP["interval-supp-new/p0.5-fixed2-new2"][0])
 
-    def test_seconds_and_simulation(self):
-        self.assertEqual(supp_info("p0.1-fixed2-f1.0"), (0.1, "fixed2", 1.0, False))
-        self.assertEqual(supp_info("p0.5-fixed2.5-hold2"), (0.5, "fixed2.5", 1.0, False))
-        self.assertEqual(supp_info("p0.5-change-sim-f1.0"), (0.5, "change", 1.0, True))
+    def test_main_condition_falls_back_to_main_label(self):
+        self.assertNotIn("거르기", name_of("p0.5-fixed2.5"))
 
-    def test_label(self):
-        self.assertEqual(supp_label(0.5, "change", 1.0, True), "0.5초 · 새 줄 생기면(모의) · 거르기 1.0초")
+    def test_every_listed_interval_is_known(self):
+        self.assertTrue(all(every in (0.1, 0.2, 0.5, 1.0) for _, _, every in SUPP.values()))
 
 
 class PracticalTest(unittest.TestCase):
