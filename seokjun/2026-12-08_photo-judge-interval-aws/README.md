@@ -4,6 +4,8 @@
 
 A home robot watches a person through its camera. For each photo, a **photo AI** finds objects, body keypoints and gaze. **Rules** (no language model) turn these into keyword lines such as `{person}{sitting_on}{sofa}`, placed in a 3D map of the home. A **judge AI** reads the recent lines and tells the app what changed, as signals such as `sat down(sofa)` or `watching_tv started`. The interval experiment asks: when both AIs share one GPU, how often should photos be processed and when should the judge be called, so that changes are caught quickly and correctly?
 
+**Porting into the app:** [`porting-guide-2026-12-10.md`](porting-guide-2026-12-10.md) — pipeline, files, models, settings, data formats, the judge-side patch (`pilot/judge-app-main.patch`, for main 6f9b1761), where the data is (camera paths, depth maps and videos on the team S3), and how to check a port.
+
 ## Results of the interval experiment (2026-12-09)
 
 - **The two AIs fit on one L40S.** Peak GPU memory use was 41,400 MiB, and no judgment failed or stalled in 21 conditions. At a 0.5 s interval a photo takes 83 ms while the judge is idle and 142 ms while it is computing (81 ms with the photo AI alone). Photos are dropped almost only at 0.1 s (9.3-24.3%).
