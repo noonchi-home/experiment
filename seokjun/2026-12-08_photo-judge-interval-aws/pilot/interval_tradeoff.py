@@ -1,11 +1,10 @@
 """간격 실험 보고서 그림(12-09): 맞힌 신호와 가짜 신호를 한 판에 — 본 조건 16개(기본 거르기)와 보충(거르기를 바꾼 사후 분석).
 
-    python interval_tradeoff.py <결과 폴더(interval-full·interval-supp가 든 곳)> <보고서 폴더>
+    python interval_tradeoff.py <결과 폴더(interval-full·보충 폴더가 든 곳)> <보고서 폴더>
     → 그림-맞힘-가짜.png, 표-보충.md(보충 표와 «실제로 쓸 설정» 고르기 차례)
 
-보충 폴더 이름: p<간격>-<방식>-hold<장>(그 간격 사진 장 수), -f<초>(거르기 초), -sim-f<초>(«새 줄 생기면» 모의).
+보충은 SUPP에 적은 폴더만 읽는다(폴더 → 보고서 이름, 무리, 사진 간격). 맞춰 보기용 모의는 표에만 넣고 그림·고르기에서 뺀다.
 """
-import re
 import sys
 from pathlib import Path
 
@@ -19,24 +18,34 @@ from pick_best import effective, noise, pick, row
 MINUTES = 304.7 / 60          # 네 영상 합
 GOAL_FAKE = 1.0 * MINUTES     # 가짜 1분에 1.0개 이하(target-scores.md)
 GOAL_HIT = 57.6               # 정답 키워드(64/64)보다 10점 넘게 낮지 않음
-DEFAULT, F10, OTHER = "#257de0", "#f47230", "#00b894"   # dataviz 범주 색 1~3(흩뿌림 그림은 세 색까지 모든 쌍 검사 통과): 색 = 거르기
+DEFAULT, WHOLE, PART = "#257de0", "#f47230", "#00b894"  # dataviz 범주 색 1~3(흩뿌림 그림은 세 색까지 모든 쌍 검사 통과): 색 = 거르기 무리
 SHAPE = {0.1: "o", 0.2: "s", 0.5: "^", 1.0: "D"}         # 모양 = 사진 간격
 PICKED = ("p0.5-fixed2.5", "미리 정한 규칙으로 고른 것")
-
-
-def supp_info(name):
-    """보충 폴더 이름 → (간격, 방식, 거르기 초, 모의인가)."""
-    m = re.fullmatch(r"p([\d.]+)-(fixed2\.5|fixed2|change|continuous)-(sim-f|f|hold)([\d.]+)", name)
-    every, pol, kind, n = float(m[1]), m[2], m[3], float(m[4])
-    return every, pol, round(n * every, 2) if kind == "hold" else n, kind == "sim-f"
-
-
-def supp_label(every, pol, f, sim):
-    return f"{every:g}초 · {dict(POLICIES)[pol]}{'(모의)' if sim else ''} · 거르기 {f:.1f}초"
+CHECK = "맞춰 보기"
+SUPP = {   # 폴더 → (이름, 무리, 사진 간격). 무리: 전체(인정·끝을 같이 늘림) / 일부(하나만 바꿈) / 맞춰 보기
+    "interval-supp/p0.5-fixed2-hold2": ("0.5초 · 2초마다 · 거르기 1.0초(인정·끝 2장)", "전체", 0.5),
+    "interval-supp/p0.5-fixed2-hold3": ("0.5초 · 2초마다 · 거르기 1.5초(3장)", "전체", 0.5),
+    "interval-supp/p0.5-fixed2.5-hold2": ("0.5초 · 2.5초마다 · 거르기 1.0초", "전체", 0.5),
+    "interval-supp/p0.2-fixed2-hold1": ("0.2초 · 2초마다 · 거르기 1장(0.2초)", "전체", 0.2),
+    "interval-supp/p0.2-fixed2-f1.0": ("0.2초 · 2초마다 · 거르기 1.0초(5장)", "전체", 0.2),
+    "interval-supp/p0.1-fixed2-f1.0": ("0.1초 · 2초마다 · 거르기 1.0초(10장)", "전체", 0.1),
+    "interval-supp/p0.5-change-sim-f0.5": ("0.5초 · 새 줄 생기면(모의) · 기본 거르기", CHECK, 0.5),
+    "interval-supp/p0.5-change-sim-f1.0": ("0.5초 · 새 줄 생기면(모의) · 거르기 1.0초", "전체", 0.5),
+    "interval-supp-ab/p0.5-fixed2-start2": ("0.5초 · 2초마다 · 인정만 2장", "일부", 0.5),
+    "interval-supp-ab/p0.5-fixed2-end2": ("0.5초 · 2초마다 · 끝만 2장", "일부", 0.5),
+    "interval-supp-ab/p0.5-fixed2.5-start2": ("0.5초 · 2.5초마다 · 인정만 2장", "일부", 0.5),
+    "interval-supp-ab/p0.5-fixed2-linestart2": ("0.5초 · 2초마다 · 줄 시작만 2장", "일부", 0.5),
+    "interval-supp-ab/p0.5-fixed2-objstart2": ("0.5초 · 2초마다 · 물건 기억만 2장", "일부", 0.5),
+    "interval-supp-ab/p0.5-fixed2-restart2": ("0.5초 · 2초마다 · 다시 시작만 2장", "일부", 0.5),
+    "interval-supp-new/p0.5-fixed2-new2": ("0.5초 · 2초마다 · 새 물건만 2장", "일부", 0.5),
+    "interval-supp-new/p0.5-fixed2-new2-line2": ("0.5초 · 2초마다 · 새 물건 + 줄 시작 2장", "일부", 0.5),
+}
+COLOR = {"전체": WHOLE, "일부": PART}
 
 
 def name_of(cond):
-    return supp_label(*supp_info(cond)) if re.search(r"-(hold|f|sim-f)[\d.]+$", cond) else label(cond)
+    """조건 이름(폴더 끝 이름) → 보고서 이름."""
+    return next((v[0] for k, v in SUPP.items() if k.endswith("/" + cond)), None) or label(cond)
 
 
 def practical(rows, m_hit, m_fake):
@@ -53,7 +62,7 @@ def main(root, out):
     root, out = Path(root), Path(out)
     plt.rcParams["font.family"] = ["Malgun Gothic", "NanumGothic", "sans-serif"]
     plt.rcParams["axes.unicode_minus"] = False
-    fig, ax = plt.subplots(figsize=(10, 6.4), dpi=150)
+    fig, ax = plt.subplots(figsize=(11, 7), dpi=150)
     ax.add_patch(plt.Rectangle((-1, GOAL_HIT), GOAL_FAKE + 1, 64.5 - GOAL_HIT, color="#eeeeee", zorder=0))
     ax.text(0.2, 64.2, "목표: 가짜 1분에 1개 이하 · 맞힘 90% 이상", fontsize=8.5, color=INK2, va="top")
 
@@ -67,21 +76,23 @@ def main(root, out):
                 arrowprops={"arrowstyle": "-", "color": INK2, "lw": 0.8})
 
     rows, cands = [], []
-    sup = root / "interval-supp"
-    for d in sorted(p for p in sup.iterdir() if (p / "acc" / "judge.json").exists()) if sup.exists() else []:
-        every, pol, f, sim = supp_info(d.name)
+    for key, (name, group, every) in SUPP.items():
+        d = root / key
+        if not (d / "acc" / "judge.json").exists():
+            continue
         r = row(d)
-        rows.append((supp_label(every, pol, f, sim), r))
+        rows.append((name, r))
+        if group == CHECK:
+            continue
         cands.append(r)
-        color = F10 if f == 1.0 else DEFAULT if f == 0.5 else OTHER
-        ax.scatter([r["가짜"]], [r["맞힘"]], s=58, marker=SHAPE[every], color=color, edgecolors="white", linewidths=1.5, zorder=4)
-        ax.annotate(supp_label(every, pol, f, sim), (r["가짜"], r["맞힘"]), xytext=(7, -3), textcoords="offset points", fontsize=8, color=INK2)
+        ax.scatter([r["가짜"]], [r["맞힘"]], s=58, marker=SHAPE[every], color=COLOR[group], edgecolors="white", linewidths=1.5, zorder=4)
+        ax.annotate(name, (r["가짜"], r["맞힘"]), xytext=(7, -3), textcoords="offset points", fontsize=7.5, color=INK2)
 
     hs = [plt.Line2D([], [], marker=SHAPE[e], ls="", color=INK2, markeredgecolor="white", markersize=8, label=f"사진 {e:g}초") for e in EVERY]
     hs += [plt.Line2D([], [], marker="o", ls="", color=c, markeredgecolor="white", markersize=8, label=l) for c, l in (
-        (DEFAULT, "거르기 0.5초(기본, 본 조건 16개)"), (F10, "거르기 1.0초(보충)"), (OTHER, "다른 거르기(보충)"))]
+        (DEFAULT, "기본 거르기(본 조건 16개)"), (WHOLE, "인정·끝을 같이 바꿈(보충)"), (PART, "하나만 바꿈(보충)"))]
     ax.legend(handles=hs, loc="lower right", fontsize=8.5, frameon=True, framealpha=0.95, edgecolor="none", ncol=2)
-    ax.set_xlim(-1, 35)
+    ax.set_xlim(-1, 58)
     ax.set_ylim(33, 64.5)
     ax.set_xlabel("가짜 신호 수(네 영상 합 5분 5초)", fontsize=9, color=INK2)
     ax.set_ylabel("맞힌 신호 수(64개 중, 우리 키워드 다시 묻기 3번 가운데)", fontsize=9, color=INK2)
