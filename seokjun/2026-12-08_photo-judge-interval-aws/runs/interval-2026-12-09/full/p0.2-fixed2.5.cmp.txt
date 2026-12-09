@@ -1,0 +1,10 @@
+글자까지 같음: 52/114
+고른 신호 같음: 89/114
+베낀 줄까지 같음: 82/114
+GPU 답 JSON: 114/114
+OpenRouter 답 JSON: 114/114
+ 다름 kw-water2 4.8 | GPU {"triggers": [{"trigger": "picked up cup", "line": "(new) 00:00:02 start {person}{holding}{cup_2}"}, {"trigger": "put do | OpenRouter {"triggers": [{"trigger": "picked up cup", "line": "(new) 00:00:02 start {person}{holding}{cup_2}"}], "look": null}
+ 다름 kw-water2 7.4 | GPU {"triggers": [{"trigger": "picked up cup", "line": "(new) 00:00:02 start {person}{holding}{cup_2}"}, {"trigger": "put do | OpenRouter {"triggers": [{"trigger": "picked up cup", "line": "(new) 00:00:05 start {person}{looking_at}{cup_2}"}], "look": null}
+ 다름 kw-water2 17.4 | GPU {"triggers": [{"trigger": "put down cup", "line": "(new) 00:00:15 end {bottle_2}{placed_on}{dining_table}"}, {"trigger": | OpenRouter {"triggers": [{"trigger": "sat down(chair)", "line": "(new) 00:00:11 start {person}{sitting_on}{chair}"}, {"trigger": "p
+ 다름 kw-water2 24.8 | GPU {"triggers": [{"trigger": "picked up cup", "line": "(new) 00:00:21 start {person}{holding}{cup_2}"}, {"trigger": "drinki | OpenRouter {"triggers": [{"trigger": "picked up cup", "line": "(new) 00:00:21 start {person}{holding}{cup_2}"}, {"trigger": "put do
+ 다름 kw-water2 42.4 | GPU {"triggers": [], "look": null} | OpenRouter {"triggers": [{"trigger": "stood at fridge", "line": "(new) 00:00:40 start {person}{looking_at}{refrigerator}"}], "look"
