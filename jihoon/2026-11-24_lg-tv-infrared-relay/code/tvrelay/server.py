@@ -1,13 +1,13 @@
-"""중계 HTTP 서버: 눈치서버(EC2)가 Tailscale로 부른다. 눈치서버 src/devices/relay/client.ts와 짝이다.
+"""중계 HTTP 서버. 눈치서버가 Tailscale로 부른다.
 
-  GET  /health                          → {"ok": true}                          (토큰 없이)
-  GET  /api/devices/tv                  → {"power": "on"|"off"|"unknown", "since": ISO, "online": true, "ir": bool}
-  POST /api/devices/tv/command {type}   → {"ok", "outcome": done|unverified|failed|not_sent, "power", "error"?}
-  /api/* 요청은 Authorization: Bearer <TV_RELAY_TOKEN>이 맞아야 한다(401).
+  GET  /health                       토큰 없이 {"ok": true}
+  GET  /api/devices/tv               {power, since, online, ir}
+  POST /api/devices/tv/command       {type: on|off} -> {ok, outcome, power, error?}
+/api/* 는 Authorization: Bearer <TV_RELAY_TOKEN> 이 맞아야 한다.
 
-켜기: 적외선(켜기 전용 0xC4 → 안 되면 토글) → TV 와이파이 응답으로 확인 → 셋톱 신호(녹음해 둔 것, 있으면).
-끄기: 와이파이(페어링돼 있으면) → 안 되면 적외선 → 응답이 없어지는지 확인.
-쏘았는데 확인 못 하면 unverified(ok). 한 번에 한 명령만(앞 명령 중이면 409, not_sent).
+켜기: 적외선(전용 코드, 안 되면 토글) -> 와이파이 응답 확인 -> 셋톱 신호.
+끄기: 와이파이(페어링 있을 때), 안 되면 적외선.
+쏘았는데 확인이 안 되면 outcome은 unverified. 명령은 한 번에 하나만 받고, 처리 중이면 409.
 """
 
 from __future__ import annotations

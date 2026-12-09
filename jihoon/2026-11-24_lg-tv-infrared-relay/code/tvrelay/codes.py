@@ -1,8 +1,6 @@
-"""녹음한 리모컨 신호 저장소: tvrelay/local/codes.json (gitignore).
+"""녹음한 리모컨 신호를 tvrelay/local/codes.json에 저장한다(git 제외).
 
-  { "<이름>": {"kind": "raw", "khz": 38, "ticks": [...], "decoded": {"protocol", "address", "command"} | null, "at": ISO},
-    "<이름>": {"kind": "nec", "address": 4, "command": 8} }
-원본(raw)은 켜짐·꺼짐 길이(50us 단위) 목록이라 방식을 몰라도 그대로 다시 쏠 수 있다(구형 에어컨·셋톱).
+원본(raw)은 켜짐·꺼짐 길이 목록이라 방식을 몰라도 그대로 다시 쏠 수 있다.
 """
 
 from __future__ import annotations

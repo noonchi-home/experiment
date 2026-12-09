@@ -1,0 +1,291 @@
+{
+ "home": "oneroom",
+ "source": "twin-studio data/homes/oneroom (placement.json, drawn_fixtures.json, catalog)",
+ "items": [
+  {
+   "id": "bed_1",
+   "type": "bed_single",
+   "room": "room",
+   "label": "침대",
+   "position": [
+    0.65,
+    1.125
+   ],
+   "facing_deg": 90,
+   "footprint": [
+    1.1,
+    2.05
+   ]
+  },
+  {
+   "id": "desk_1",
+   "type": "desk_small",
+   "room": "room",
+   "label": "책상",
+   "position": [
+    3.6,
+    1
+   ],
+   "facing_deg": 180,
+   "footprint": [
+    1.2,
+    0.6
+   ]
+  },
+  {
+   "id": "chair_1",
+   "type": "chair",
+   "room": "room",
+   "label": "의자",
+   "position": [
+    3.05,
+    1
+   ],
+   "facing_deg": 0,
+   "footprint": [
+    0.46,
+    0.49
+   ]
+  },
+  {
+   "id": "purifier_1",
+   "type": "air_purifier",
+   "room": "room",
+   "label": "공기청정기",
+   "position": [
+    3.7,
+    1.95
+   ],
+   "facing_deg": 180,
+   "footprint": [
+    0.29,
+    0.29
+   ]
+  },
+  {
+   "id": "ac_1",
+   "type": "wall_ac",
+   "room": "room",
+   "label": "벽걸이 에어컨",
+   "position": [
+    3.9,
+    2.7
+   ],
+   "facing_deg": 180,
+   "footprint": [
+    0.85,
+    0.22
+   ]
+  },
+  {
+   "id": "light_room",
+   "type": "ceiling_light",
+   "room": "room",
+   "label": "방 천장등",
+   "position": [
+    2,
+    2
+   ],
+   "facing_deg": 90,
+   "footprint": [
+    0.45,
+    0.45
+   ]
+  },
+  {
+   "id": "tv_stand_1",
+   "type": "tv_stand",
+   "room": "room",
+   "label": "TV장",
+   "position": [
+    1,
+    3.73
+   ],
+   "facing_deg": 270,
+   "footprint": [
+    1.8,
+    0.42
+   ]
+  },
+  {
+   "id": "tv_1",
+   "type": "tv",
+   "room": "room",
+   "label": "TV",
+   "position": [
+    1,
+    3.75
+   ],
+   "facing_deg": 270,
+   "footprint": [
+    1.45,
+    0.22
+   ]
+  },
+  {
+   "id": "dock",
+   "type": "robot_dock",
+   "room": "room",
+   "label": "로봇 충전대",
+   "position": [
+    2.6,
+    3.55
+   ],
+   "facing_deg": 270,
+   "footprint": [
+    0.4,
+    0.4
+   ]
+  },
+  {
+   "id": "vacuum_dock_1",
+   "type": "vacuum_dock",
+   "room": "room",
+   "label": "로봇청소기 충전대",
+   "position": [
+    3.75,
+    3.65
+   ],
+   "facing_deg": 180,
+   "footprint": [
+    0.35,
+    0.3
+   ]
+  },
+  {
+   "id": "robot_vacuum_1",
+   "type": "robot_vacuum",
+   "room": "room",
+   "label": "로봇청소기",
+   "position": [
+    3.4,
+    3.65
+   ],
+   "facing_deg": 180,
+   "footprint": [
+    0.35,
+    0.35
+   ]
+  },
+  {
+   "id": "induction_1",
+   "type": "induction_counter",
+   "room": "kitchen",
+   "label": "인덕션",
+   "position": [
+    3.6,
+    4.35
+   ],
+   "facing_deg": 180,
+   "footprint": [
+    0.7,
+    0.6
+   ]
+  },
+  {
+   "id": "sink_1",
+   "type": "sink_counter",
+   "room": "kitchen",
+   "label": "싱크대",
+   "position": [
+    3.6,
+    5.1
+   ],
+   "facing_deg": 180,
+   "footprint": [
+    0.8,
+    0.6
+   ]
+  },
+  {
+   "id": "fridge_1",
+   "type": "fridge",
+   "room": "kitchen",
+   "label": "냉장고",
+   "position": [
+    2.135,
+    4.5
+   ],
+   "facing_deg": 0,
+   "footprint": [
+    0.92,
+    0.75
+   ]
+  },
+  {
+   "id": "vanity_1",
+   "type": "vanity",
+   "room": "bathroom",
+   "label": "세면대",
+   "position": [
+    0.5,
+    4.29
+   ],
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.46
+   ]
+  },
+  {
+   "id": "washer_1",
+   "type": "washer",
+   "room": "bathroom",
+   "label": "세탁기",
+   "position": [
+    1.3,
+    4.385
+   ],
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.65
+   ]
+  },
+  {
+   "id": "toilet_1",
+   "type": "toilet",
+   "room": "bathroom",
+   "label": "변기",
+   "position": [
+    0.45,
+    5.2
+   ],
+   "facing_deg": 0,
+   "footprint": [
+    0.46,
+    0.7
+   ]
+  },
+  {
+   "id": "light_bath",
+   "type": "downlight",
+   "room": "bathroom",
+   "label": "욕실 등",
+   "position": [
+    0.85,
+    5.3
+   ],
+   "facing_deg": 90,
+   "footprint": [
+    0.14,
+    0.14
+   ]
+  },
+  {
+   "id": "wallpad_1",
+   "type": "wall_pad",
+   "room": "entrance",
+   "label": "월패드",
+   "position": [
+    3.9,
+    6
+   ],
+   "facing_deg": 180,
+   "footprint": [
+    0.3,
+    0.04
+   ]
+  }
+ ]
+}

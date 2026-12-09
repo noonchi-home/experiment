@@ -1,14 +1,14 @@
-"""TV 중계 실행.
+"""사용법
 
-  python -m tvrelay pair  --tv-host 192.168.0.23           TV 화면에 번호를 띄우고 입력받아 페어링 확인 → TV_PAIR_KEY로 쓸 값
-  python -m tvrelay learn  --ir-port /dev/cu.usbserial-XXX       리모컨 신호 보기: 누르면 해석한 줄(NEC 0x4 0x8 등)이 찍힘
-  python -m tvrelay record --ir-port /dev/cu.usbserial-XXX 이름  리모컨 버튼 하나를 원본으로 녹음해 이름으로 저장(구형 에어컨·셋톱)
-  python -m tvrelay send   --ir-port /dev/cu.usbserial-XXX 이름  저장한 신호 쏘기
-  python -m tvrelay codes                                         저장한 신호 목록
-  TV_RELAY_TOKEN=... python -m tvrelay serve --host <Tailscale IP> --tv-host 192.168.0.23 --ir-port /dev/cu.usbserial-XXX [--stb 셋톱신호이름]
-  TV_RELAY_TOKEN=... python -m tvrelay serve --fake        가짜 TV·가짜 아두이노로 띄우기(눈치서버 연결 시험)
+  python -m tvrelay pair   --tv-host IP                  TV 페어링
+  python -m tvrelay learn  --ir-port 포트                리모컨 신호 보기
+  python -m tvrelay record --ir-port 포트 이름           리모컨 버튼을 녹음해 저장
+  python -m tvrelay send   --ir-port 포트 이름           저장한 신호 쏘기
+  python -m tvrelay codes                                저장한 신호 목록
+  python -m tvrelay serve  --host IP --tv-host IP --ir-port 포트 [--stb 이름]
+  python -m tvrelay serve  --fake                        가짜 TV로 띄우기
 
-토큰은 명령줄이 아니라 환경 변수 TV_RELAY_TOKEN으로만 받는다(셸 기록에 남지 않게). 눈치서버 .env의 TV_RELAY_TOKEN과 같은 값.
+토큰은 셸 기록에 남지 않도록 환경 변수 TV_RELAY_TOKEN으로만 받는다.
 """
 
 from __future__ import annotations

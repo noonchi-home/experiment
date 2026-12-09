@@ -1,9 +1,9 @@
 # NOONCHI Experiment Repository
 
-This repository collects every experiment the four team members ran, whether or not it made it into the final product (noonchi).
+Experiments the four of us ran for noonchi, including the ones that did not make it into the product.
 
 - Final product code: [noonchi-home/noonchi](https://github.com/noonchi-home/noonchi)
-- Development story: [noonchi-home/blog](https://github.com/noonchi-home/blog)
+- Dev blog: [noonchi-home/blog](https://github.com/noonchi-home/blog)
 
 ## Folders by person
 
@@ -11,10 +11,10 @@ This repository collects every experiment the four team members ran, whether or 
 |---|---|---|
 | [seokjun/](seokjun/) | Seokjun Park | PAM paper reproduction → learning habits (memory, nightly self-reflection, adoption test) |
 | [junhyeong/](junhyeong/) | Junhyeong Kim | COACHI mode (proactive help for users with developmental disabilities) test → removed as it was judged not meaningful as the project progressed |
-| [jihoon/](jihoon/) | Jihun Shin | Real LG TV control: Arduino infrared on/off, NetCast Wi-Fi power readback, how to merge into noonchi's IR path |
+| [jihoon/](jihoon/) | Jihun Shin | Real LG TV control (Arduino IR on/off, power check over Wi-Fi) and a Wi-Fi power check for noonchi's IR path; photo description as free text vs ontology |
 | [jeong-o/](jeong-o/) | Jeong-O Heo | (to be filled in by the owner) |
 
-Each folder's README describes how that person's thinking developed and lists their experiments.
+Each folder has its own README that lists that person's experiments.
 
 ## Layout of an experiment folder
 

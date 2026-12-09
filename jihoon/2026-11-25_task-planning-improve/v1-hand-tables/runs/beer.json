@@ -1,0 +1,122 @@
+{
+  "derived_facts": [
+    "on remote_1 tv_stand_2fdbdf48  ← remote_1 좌표가 tv_stand_2fdbdf48 바닥 안",
+    "on milk_1 dining_table_978b20c7  ← milk_1 좌표가 dining_table_978b20c7 바닥 안",
+    "on cup_1 dining_table_978b20c7  ← cup_1 좌표가 dining_table_978b20c7 바닥 안",
+    "on cup_2 coffee_table_38536572  ← cup_2 좌표가 coffee_table_38536572 바닥 안",
+    "on book_1 desk_small_ce7e768b  ← book_1 좌표가 desk_small_ce7e768b 바닥 안",
+    "user_at sofa_a848b595  ← 사용자 위치에서 0.14m",
+    "user_reach coffee_table_38536572  ← 사용자 위치에서 0.92m (1.5m 안)",
+    "near dining_table_978b20c7  ← 폰 든 사람 위치에서 가장 가까운 자리(0.00m)"
+  ],
+  "goal": [
+    "delivered beer_1",
+    "closed storage_cabinet_f657b011",
+    "closed dish_cabinet_6c6899cf",
+    "closed fridge_bbc363a3",
+    "closed washer_d559f0ae",
+    "closed dryer_7aa61816",
+    "closed freezer_0c022ae2",
+    "closed kimchi_fridge_bce0bf96",
+    "closed kitchen_cabinet_23109a26",
+    "closed wardrobe_0358a8fe",
+    "closed wardrobe_4ef026d4",
+    "closed wardrobe_9135a34e",
+    "closed wardrobe_dba14d56",
+    "closed shoe_cabinet_c7d9244e",
+    "closed storage_cabinet_141e4df4",
+    "closed wardrobe_821557c9",
+    "closed storage_cabinet_6ca18ec6",
+    "closed storage_cabinet_90380e6a",
+    "closed storage_cabinet_21cbd674",
+    "handempty"
+  ],
+  "noonchi_plan": [
+    "가기(fridge_bbc363a3)",
+    "꺼내기(beer_1, fridge_bbc363a3)",
+    "가기(coffee_table_38536572)",
+    "놓기(beer_1, coffee_table_38536572)"
+  ],
+  "check": [
+    {
+      "step": 2,
+      "type": "missing_step",
+      "reason": "take_out의 전제 not closed fridge_bbc363a3가 거짓. 그것을 만드는 단계가 없음",
+      "literal": {
+        "fact": "closed fridge_bbc363a3",
+        "neg": true
+      }
+    }
+  ],
+  "repairs": [
+    {
+      "kind": "insert",
+      "at": 2,
+      "step": "열기(fridge_bbc363a3)",
+      "why": "take_out의 전제 not closed fridge_bbc363a3가 거짓. 그것을 만드는 단계가 없음"
+    },
+    {
+      "kind": "insert",
+      "at": 4,
+      "step": "닫기(fridge_bbc363a3)",
+      "why": "끝났을 때 closed fridge_bbc363a3가 참이 아님"
+    }
+  ],
+  "fixed_plan": [
+    {
+      "step": "가기(fridge_bbc363a3)",
+      "until": {
+        "phone_near": "fridge_bbc363a3"
+      }
+    },
+    {
+      "step": "열기(fridge_bbc363a3)",
+      "until": {
+        "device": "fridge_bbc363a3",
+        "state": "door_open"
+      }
+    },
+    {
+      "step": "꺼내기(beer_1, fridge_bbc363a3)",
+      "until": {
+        "object": "beer_1",
+        "facts": {
+          "place": "in_hand"
+        }
+      }
+    },
+    {
+      "step": "닫기(fridge_bbc363a3)",
+      "until": {
+        "device": "fridge_bbc363a3",
+        "state": "door_closed"
+      }
+    },
+    {
+      "step": "가기(coffee_table_38536572)",
+      "until": {
+        "phone_near": "coffee_table_38536572"
+      }
+    },
+    {
+      "step": "놓기(beer_1, coffee_table_38536572)",
+      "until": {
+        "all": [
+          {
+            "object": "beer_1",
+            "surface": "coffee_table_38536572"
+          },
+          {
+            "not": {
+              "object": "beer_1",
+              "facts": {
+                "place": "in_hand"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "fixed_ok": true
+}

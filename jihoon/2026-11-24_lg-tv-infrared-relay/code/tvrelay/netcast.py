@@ -1,25 +1,19 @@
-"""LG NetCast TV(2012 NetCast 3.0 · 2013 NetCast 4.0)를 와이파이로 다루기. 표준 라이브러리만 씀.
+"""LG NetCast TV를 와이파이(ROAP)로 다룬다. 표준 라이브러리만 쓴다.
 
-경로와 키 코드는 Home Assistant가 쓰는 pylgnetcast 0.3.9와 같게 맞췄다.
-  - 2012년형 이후: http://TV:8080/roap/api/{auth,command,data}
-  - 2011년형 이전: http://TV:8080/hdcp/api/dtv_wifirc (명령만 /hdcp/api/command)
-  - 모델 정보: /udap/api/data?target=rootservice.xml (User-Agent: UDAP/2.0)
-페어링: AuthKeyReq를 보내면 TV 화면에 6자리 번호가 뜨고, 그 번호로 AuthReq → session을 받는다.
-TV가 꺼지면 와이파이도 같이 꺼져서 응답이 없다 → '응답 있음 = 켜짐'으로 상태를 본다. 켜기는 와이파이로 못 한다.
+2012년형 이후는 /roap/api, 2011년형 이전은 /hdcp/api 경로를 쓴다(pylgnetcast와 같다).
+페어링은 AuthKeyReq로 TV 화면에 번호를 띄우고, 그 번호로 AuthReq를 보내 session을 받는다.
+TV가 꺼지면 와이파이도 꺼지므로 응답이 있으면 켜짐으로 본다. 켜기는 와이파이로 못 한다.
 """
 
 from __future__ import annotations
 
 import socket
-import time
 import urllib.error
-import urllib.parse
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor
 from xml.etree import ElementTree
 
 PORTS = (8080, 60128)
-KEY_POWER, KEY_VOLUME_UP, KEY_VOLUME_DOWN, KEY_MUTE = 1, 24, 25, 26
+KEY_POWER = 1
 XML = '<?xml version="1.0" encoding="utf-8"?>'
 
 
@@ -36,59 +30,6 @@ def reachable(host: str, ports=PORTS, timeout: float = 0.8) -> int | None:
         except OSError:
             continue
     return None
-
-
-def local_ip() -> str | None:
-    """이 노트북의 공유기 쪽 IP. UDP connect는 패킷을 보내지 않고 길만 고른다."""
-    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    try:
-        s.connect(("10.255.255.255", 1))
-        return s.getsockname()[0]
-    except OSError:
-        return None
-    finally:
-        s.close()
-
-
-def discover(timeout: float = 3.0) -> list[dict]:
-    """SSDP로 같은 공유기의 LG TV를 찾는다. [{ip, server, location}]"""
-    found: dict[str, dict] = {}
-    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
-    sock.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 2)
-    sock.settimeout(0.5)
-    try:
-        for st in ("urn:schemas-udap:service:netrcu:1", "udap:rootservice", "ssdp:all"):
-            msg = ("M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\n"
-                   f"MX: 2\r\nST: {st}\r\nUSER-AGENT: UDAP/2.0\r\n\r\n")
-            sock.sendto(msg.encode(), ("239.255.255.250", 1900))
-        end = time.time() + timeout
-        while time.time() < end:
-            try:
-                data, (ip, _) = sock.recvfrom(4096)
-            except socket.timeout:
-                continue
-            text = data.decode("utf-8", "replace")
-            head = {k.strip().lower(): v.strip() for k, _, v in (ln.partition(":") for ln in text.split("\r\n")[1:]) if k}
-            blob = text.lower()
-            if "lg" in blob or "udap" in blob or "roap" in blob or ":8080/" in blob:
-                found.setdefault(ip, {"ip": ip, "server": head.get("server", ""), "location": head.get("location", "")})
-    except OSError:
-        pass
-    finally:
-        sock.close()
-    return list(found.values())
-
-
-def scan(port: int = 8080, timeout: float = 0.3) -> list[str]:
-    """노트북과 같은 /24 대역에서 port가 열린 기기(SSDP로 못 찾을 때). 이 집 공유기 안만 본다."""
-    me = local_ip()
-    if not me:
-        return []
-    base = me.rsplit(".", 1)[0]
-    hosts = [f"{base}.{i}" for i in range(1, 255) if f"{base}.{i}" != me]
-    with ThreadPoolExecutor(64) as ex:
-        hits = ex.map(lambda h: h if reachable(h, (port,), timeout) else None, hosts)
-    return [h for h in hits if h]
 
 
 class NetCast:
@@ -181,13 +122,3 @@ class NetCast:
 
     def power_off(self) -> None:
         self.send_key(KEY_POWER)
-
-    def volume(self) -> tuple[float, bool] | None:
-        code, text = self._req(self._url("data") + "?" + urllib.parse.urlencode({"target": "volume_info"}))
-        if code != 200:
-            return None
-        try:
-            d = ElementTree.fromstring(text.encode()).find(".//data")
-            return float(d.findtext("level")), d.findtext("mute") == "true"
-        except (ElementTree.ParseError, AttributeError, TypeError, ValueError):
-            return None
