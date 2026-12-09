@@ -62,7 +62,9 @@ def main(root, out):
     root, out = Path(root), Path(out)
     plt.rcParams["font.family"] = ["Malgun Gothic", "NanumGothic", "sans-serif"]
     plt.rcParams["axes.unicode_minus"] = False
-    fig, ax = plt.subplots(figsize=(11, 7), dpi=150)
+    fig = plt.figure(figsize=(13, 7), dpi=150)
+    ax, side = fig.add_axes([0.06, 0.08, 0.6, 0.84]), fig.add_axes([0.68, 0.08, 0.31, 0.84])
+    side.axis("off")
     ax.add_patch(plt.Rectangle((-1, GOAL_HIT), GOAL_FAKE + 1, 64.5 - GOAL_HIT, color="#eeeeee", zorder=0))
     ax.text(0.2, 64.2, "목표: 가짜 1분에 1개 이하 · 맞힘 90% 이상", fontsize=8.5, color=INK2, va="top")
 
@@ -72,21 +74,28 @@ def main(root, out):
         ax.scatter(xs, ys, s=52, marker=SHAPE[e], color=DEFAULT, edgecolors="white", linewidths=1.5, zorder=3)
         ax.annotate(f"{e:g}초", (max(xs), max(ys)), xytext=(7, 4), textcoords="offset points", fontsize=9, color=INK)
     r = row(root / "interval-full" / PICKED[0])
-    ax.annotate(PICKED[1], (r["가짜"], r["맞힘"]), xytext=(-150, -40), textcoords="offset points", fontsize=8.5, color=INK,
+    ax.annotate(PICKED[1], (r["가짜"], r["맞힘"]), xytext=(-20, 34), textcoords="offset points", fontsize=8.5, color=INK, ha="right",
                 arrowprops={"arrowstyle": "-", "color": INK2, "lw": 0.8})
 
-    rows, cands = [], []
+    rows, cands, at = [], [], {}
     for key, (name, group, every) in SUPP.items():
         d = root / key
         if not (d / "acc" / "judge.json").exists():
             continue
         r = row(d)
-        rows.append((name, r))
         if group == CHECK:
+            rows.append(("", name, r))
             continue
         cands.append(r)
+        no = str(len(cands))
+        rows.append((no, name, r))
+        at.setdefault((r["가짜"], r["맞힘"]), []).append(no)    # 같은 자리 점은 번호를 이어 붙인다
         ax.scatter([r["가짜"]], [r["맞힘"]], s=58, marker=SHAPE[every], color=COLOR[group], edgecolors="white", linewidths=1.5, zorder=4)
-        ax.annotate(name, (r["가짜"], r["맞힘"]), xytext=(7, -3), textcoords="offset points", fontsize=7.5, color=INK2)
+    for (x, y), nos in at.items():
+        ax.annotate("·".join(nos), (x, y), xytext=(6, 3), textcoords="offset points", fontsize=8.5, color=INK, zorder=5)
+    side.text(0, 1, "보충(사후) 번호", fontsize=10, color=INK, va="top", weight="bold")
+    for i, (no, name, r) in enumerate(x for x in rows if x[0]):
+        side.text(0, 0.95 - i * 0.052, f"{no}. {name}  ({r['맞힘']:g} · 가짜 {r['가짜']:g})", fontsize=8.2, color=INK2, va="top")
 
     hs = [plt.Line2D([], [], marker=SHAPE[e], ls="", color=INK2, markeredgecolor="white", markersize=8, label=f"사진 {e:g}초") for e in EVERY]
     hs += [plt.Line2D([], [], marker="o", ls="", color=c, markeredgecolor="white", markersize=8, label=l) for c, l in (
@@ -103,13 +112,10 @@ def main(root, out):
     for s in ("left", "bottom"):
         ax.spines[s].set_color(GRID)
     ax.set_title("맞힌 신호와 가짜 신호: 왼쪽 위로 갈수록 좋다", loc="left", fontsize=12, color=INK)
-    fig.tight_layout()
-    out.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out / "그림-맞힘-가짜.png", facecolor="white")
 
-    lines = ["| 보충 조건(사후) | 맞힌 신호 | 가짜 신호(1분에) | 늦음 가운데(초) | 바쁜 시간 합(%) |", "|---|---|---|---|---|"]
-    for name, r in rows:
-        lines.append(f"| {name} | {r['맞힘']:g}/64 | {r['가짜']:g} ({r['가짜'] / MINUTES:.1f}) | {r['늦음']} | {r['바쁜 시간 합(%)']} |")
+    lines = ["| 번호 | 보충 조건(사후) | 맞힌 신호 | 가짜 신호(1분에) | 늦음 가운데(초) | 바쁜 시간 합(%) |", "|---|---|---|---|---|---|"]
+    for no, name, r in rows:
+        lines.append(f"| {no or CHECK} | {name} | {r['맞힘']:g}/64 | {r['가짜']:g} ({r['가짜'] / MINUTES:.1f}) | {r['늦음']} | {r['바쁜 시간 합(%)']} |")
     full = [row(d) for d in sorted((root / "interval-full").iterdir()) if (d / "acc" / "judge.json").exists()]
     eff = effective(full)
     m_hit, m_fake = noise(eff)
@@ -117,6 +123,11 @@ def main(root, out):
     lines += ["", f"실제로 쓸 설정 고르기(사후, 흔들림 맞힘 {m_hit:g}·가짜 {m_fake:g}):", ""]
     lines += [f"{i}. {step}: {', '.join(name_of(c) for c in left)}" for i, (step, left) in enumerate(steps, 1)]
     lines += ["", f"**고른 설정: {name_of(chosen['조건'])}**"]
+    no = next((x[0] for x in rows if x[0] and x[1] == name_of(chosen["조건"])), None)
+    side.text(0, 0.95 - len(cands) * 0.052 - 0.03, f"사후 고르기(가짜 목표 먼저)로 고른 것: {no}번" if no else
+              f"사후 고르기로 고른 것: {name_of(chosen['조건'])}", fontsize=9, color=INK, va="top", weight="bold")
+    out.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out / "그림-맞힘-가짜.png", facecolor="white")
     (out / "표-보충.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
