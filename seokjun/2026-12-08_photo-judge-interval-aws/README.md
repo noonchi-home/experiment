@@ -23,10 +23,10 @@ A home robot watches a person through its camera. For each photo, a **photo AI**
 - **0.5 s + two photos: 51 hits, 5 false signals, 3.72 s** — the same as the earlier OpenRouter scores.
 - Under the pre-registered rule (at most 1 false signal per minute first), 0.5 s stays. 0.2 s finds 5–6 more signals and is 0.9 s faster, with about four times the false signals. Files: `runs/interval-2026-12-09/recheck/`.
 
-### YOLO vs Qwen photo reading (water video) — summary: `사진읽기비교-정리-2026-12-09.md` (Korean)
-- **Given the same keyword definitions and the same photos (99 photos, every 0.5 s), accuracy is the same:** of 31 answer lines, Qwen 18 (6 false lines), YOLO 18 (4 false lines), median time error 0.4 s for both.
-- **YOLO is about 30 times faster:** 0.12 s per photo vs 3–4 s for Qwen, which cannot keep up with 0.5 s in real time → YOLO for real-time keywords.
-- **YOLO suits real-time keywords (every 0.5 s) and sharing the GPU with the judge AI; Qwen suits looking closely at a single photo.** The summary has a table by situation and what to align when using Qwen in the app (words, photo interval, runner).
+### YOLO vs Qwen photo reading (water video) — summary: `yolo-vs-qwen-summary-2026-12-09.md`
+- **On the water video, given the same keyword definitions and the same photos (99 photos, every 0.5 s), accuracy was the same:** of 31 answer lines, Qwen 18 (6 false lines), YOLO 18 (4 false lines), median time error 0.4 s for both.
+- **YOLO is 25–33 times faster:** 0.12 s per photo vs 2.99–3.92 s for Qwen → YOLO for real-time keywords every 0.5 s.
+- What to align when using Qwen in the app (words, photo interval, runner) is in the summary.
 
 ## Results of the preparation (2026-12-08)
 
