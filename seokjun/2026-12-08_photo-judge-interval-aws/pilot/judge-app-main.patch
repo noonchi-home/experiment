@@ -1,0 +1,296 @@
+diff -ru japorig/src/brain/keyword/lists.ts japtest/src/brain/keyword/lists.ts
+--- a/src/brain/keyword/lists.ts
++++ b/src/brain/keyword/lists.ts
+@@ -10,7 +10,8 @@
+ 
+ /** 하는 일 10개: 트리거 「<활동> started」·「<활동> stopped」와 상태 「<활동> ongoing」·「<활동> done」의 앞부분. 사진 한 장 낱말로 알아챌 길이 없는 활동은 뺐다. */
+ export const ACTIVITIES = [
+-  "drinking", "eating", "cooking", "washing_dishes", "watching_tv", "using_phone", "using_laptop", "reading", "grooming", "resting",
++  // 판정 AI 시험: 사진 AI 낱말로 알아볼 수 없는 요리·설거지·휴대폰 쓰기·몸단장 뺌(2026-12-07)
++  "drinking", "eating", "watching_tv", "using_laptop", "reading", "resting",
+ ] as const;
+ 
+ /** 상태 이름 끝: fsm 쪽이 「<활동><DOING>」「<활동><DONE>」 모양을 본다(fsm.ts DOING·DONE). */
+@@ -25,7 +26,6 @@
+ export const SPEECH_TRIGGERS: Readonly<Record<string, string>> = {
+   "said it is hot": "words like 덥다 or 더워",
+   "asked for water": "asks for water or says they are thirsty",
+-  "asked for beer": "asks for beer",
+   "called the robot": "calls the robot (클로이드)",
+   "other request": "any other request",
+ };
+@@ -44,8 +44,8 @@
+ /** 로봇 행동 11개(영어 이름) → 실제 로봇 일 이름(src/act/tasks.ts, 한국어). tasks.ts에서 「알려 주기」 둘을 빼고 TV 켜기·끄기를 더한 것에서
+  *  「컵에 물 채워 주기」를 뺐다. Start_Timer·Stop_Timer는 fsm 규칙이 따로 더한다. */
+ export const ACTION_TASKS = {
+-  "clear cup": "컵 치우기", "pour cola into cup": "컵에 콜라 따라 주기", "bring a glass of water": "물 한 잔 가져다주기", "bring beer": "맥주 가져다주기",
+-  "clear beer can": "맥주 캔 치우기", "turn on aircon": "에어컨 켜기", "turn on tv": "TV 켜기", "turn off tv": "TV 끄기",
++  "clear cup": "컵 치우기", "pour cola into cup": "컵에 콜라 따라 주기", "bring a glass of water": "물 한 잔 가져다주기",
++  "turn on aircon": "에어컨 켜기", "turn on tv": "TV 켜기", "turn off tv": "TV 끄기",
+   "move laundry to dryer": "세탁물 건조기로 옮기기", "ask the user": "사용자에게 물어보기", "answer the call": "부름에 응하기",
+ } as const;
+ export const ACTIONS = Object.keys(ACTION_TASKS) as (keyof typeof ACTION_TASKS)[];
+diff -ru japorig/src/brain/keyword/triggers.ts japtest/src/brain/keyword/triggers.ts
+--- a/src/brain/keyword/triggers.ts
++++ b/src/brain/keyword/triggers.ts
+@@ -4,7 +4,7 @@
+ // 자리 Trigger(앉음·자리 떠남)는 대상 가구·가전 클래스마다 값이 하나다: 「sat down(chair)」, 「left seat(sofa)」. FSM 화살표도 이 값으로 건다.
+ // 안전망: 판단 글의 새 start·end 줄이 정의와 딱 맞으면 코드가 그 Trigger를 낸다(cameraChanges, pick.ts).
+ // 말 Trigger·가전 Trigger는 온톨로지 변화가 아니라 따로 둔다(src/brain/keyword/lists.ts). 가전 Trigger의 근거는 신호 상태의 바뀜이다.
+-import { ATTRIBUTE_VALUES, CLASSES, DRINKWARE, FOOD, RELATIONS, STATES, type AttributeKey, type RelationKey, type StateKey } from "../../world/vocab.js";
++import { ATTRIBUTE_VALUES, CLASSES, DRINKWARE, FOOD, RELATIONS, ROOMS, STATES, type AttributeKey, type RelationKey, type StateKey } from "../../world/vocab.js";
+ 
+ export type TriggerDef =
+   | { name: string; label: string; kind: "relation"; subject: string; relation: RelationKey; object: string; change: "start" | "end" }
+@@ -32,7 +32,7 @@
+ 
+ /** 정의 칸에 쓰는 무리 낱말: 그 무리의 낱말 어느 것이나 맞는다. 마실 그릇(vessel)은 컵·병·캔, 먹을 것(food)은 음식과 그릇이다. */
+ const ENTITY_GROUPS: Readonly<Record<string, readonly string[]>> = {
+-  vessel: [...DRINKWARE, "beer_can"],
++  vessel: [...DRINKWARE],   // 판정 AI 시험: 맥주 뺌(2026-12-07)
+   food: [...FOOD, "bowl"],
+ };
+ /** 속성 값 무리: room은 안 보임·모름이 아닌 장소 값(방)이다. */
+@@ -52,7 +52,8 @@
+  *  차례는 같은 시각에 여럿 맞을 때 LLM이 못 고르면 먼저 내는 차례다. */
+ export const TRIGGER_DEFS: readonly TriggerDef[] = [
+   ...perSeat("left seat", "자리 떠남", "end"),
+-  { name: "person disappeared", label: "사람 사라짐", kind: "attribute", cls: PERSON, attribute: "place", to: NOT_VISIBLE },
++  // 판정 AI 시험: 본 적 없는 사람은 사라진 것이 아니다 — 앞 값이 방일 때만(영상 처음 안 보임은 신호 아님, 12-08)
++  { name: "person disappeared", label: "사람 사라짐", kind: "attribute", cls: PERSON, attribute: "place", from: "room", to: NOT_VISIBLE },
+   { name: "person appeared", label: "사람 나타남", kind: "attribute", cls: PERSON, attribute: "place", from: NOT_VISIBLE, to: "room" },
+   ...perSeat("sat down", "앉음", "start"),
+   { name: "picked up cup", label: "컵을 듦", kind: "relation", subject: PERSON, relation: "holding", object: "vessel", change: "start" },
+@@ -67,6 +68,13 @@
+   { name: "put down cup", label: "컵을 내려놓음", kind: "relation", subject: PERSON, relation: "holding", object: "vessel", change: "end" },
+   { name: "cup became empty", label: "컵이 빔", kind: "attribute", cls: "vessel", attribute: "contents", to: "empty" },
+   { name: "stood at fridge", label: "냉장고 앞에 섬", kind: "relation", subject: PERSON, relation: "standing_at", object: "fridge", change: "start" },
++  // 판정 AI 시험: 바라봄(looking_at)이 생겨 적을 수 있게 된 활동 시작·멈춤(2026-12-07)
++  { name: "watching_tv started", label: "TV 보기 시작", kind: "relation", subject: PERSON, relation: "looking_at", object: "tv", change: "start" },
++  { name: "watching_tv stopped", label: "TV 보기 멈춤", kind: "relation", subject: PERSON, relation: "looking_at", object: "tv", change: "end" },
++  { name: "reading started", label: "읽기 시작", kind: "relation", subject: PERSON, relation: "looking_at", object: "book", change: "start" },
++  { name: "reading stopped", label: "읽기 멈춤", kind: "relation", subject: PERSON, relation: "looking_at", object: "book", change: "end" },
++  { name: "using_laptop started", label: "노트북 쓰기 시작", kind: "relation", subject: PERSON, relation: "looking_at", object: "laptop", change: "start" },
++  { name: "using_laptop stopped", label: "노트북 쓰기 멈춤", kind: "relation", subject: PERSON, relation: "looking_at", object: "laptop", change: "end" },
+ ];
+ 
+ /** 온톨로지 변화로 적을 수 없어 목록에서 뺀 Trigger와, 적으려면 필요한 새 낱말(결정 4-7). */
+@@ -75,10 +83,7 @@
+   ...Object.fromEntries(([
+     ["cooking", "관계 cooking_at(조리 기구 앞 조리)"],
+     ["washing_dishes", "관계 rinsing(물에 헹굼)"],
+-    ["watching_tv", "관계 looking_at(바라봄)"],
+     ["using_phone", "관계 pressing·looking_at(화면을 누름·봄)"],
+-    ["using_laptop", "관계 pressing·looking_at(화면을 누름·봄)"],
+-    ["reading", "관계 looking_at(바라봄)"],
+     ["grooming", "관계 wiping·brushing(몸 단장)"],
+     ["resting", "속성 움직임(가만히 있음)"],
+   ] as const).flatMap(([a, need]) => [[`${a} started`, need], [`${a} stopped`, need]])),
+@@ -137,9 +142,10 @@
+ };
+ const isRelation = (e: EventLine) => e.cols.length === 3 && Object.hasOwn(RELATIONS, e.cols[1]!);
+ /** 속성 줄 값의 속성: 내용물·비전 상태 값이 아니면 장소(방 또는 not_visible)다. */
+-const attributeOf = (value: string): AttributeKey => {
++const attributeOf = (value: string): AttributeKey | null => {
+   const a = (ATTRIBUTE_VALUES as Record<string, { attribute: AttributeKey } | undefined>)[value]?.attribute;
+-  return a ?? "place";
++  // 판정 AI 시험: 장소는 방 이름·안 보임·모름뿐. 모르는 낱말({person}{standing_at}, {cup_2}{moving_up})은 속성이 아니다(2026-12-07)
++  return a ?? (Object.hasOwn(ROOMS, value) || value === NOT_VISIBLE || value === UNKNOWN ? "place" : null);
+ };
+ 
+ /** 코드가 찾은 변화 하나: 맞는 정의, 근거, 그 변화를 적은 줄들. */
+diff -ru japorig/src/brain/userfsm/node.ts japtest/src/brain/userfsm/node.ts
+--- a/src/brain/userfsm/node.ts
++++ b/src/brain/userfsm/node.ts
+@@ -19,7 +19,7 @@
+ import { KeywordGraph } from "../keyword/text.js";
+ import type { FsmLlm } from "../llm/index.js";
+ import { TIMEOUT, type Lang, type UserFsm } from "./fsm.js";
+-import { TriggerPicker, type PickLists } from "./pick.js";
++import { cameraResults, TriggerPicker, type PickLists } from "./pick.js";
+ import { recordedComplete } from "./recorded.js";
+ import { UserFsmRunner } from "./run.js";
+ import type { ApplianceTrigger } from "./sofa-viewing.js";
+@@ -178,7 +178,8 @@
+     let picked;
+     try { picked = await this.picker.pick(job.text, job.at, this.runner.fromStates(), fsm); } finally { this.photoMs = null; }
+     const timers = this.o.judged ? [] : undefined;
+-    const happened = this.runner.camera(picked.result, job.at, timers);
++    // 판정 AI 시험(12-08): 한 번에 고른 Trigger를 시각 차례로 모두 FSM에 넣는다(결과 칸 trigger는 첫째와 같음)
++    const happened = cameraResults(picked).flatMap((r) => this.runner.camera(r, job.at, timers));
+     const evidence = picked.result.trigger !== "none" ? evidenceOf(picked.result) : undefined;
+     const judgment: UserFsmJudgment = {
+       observed_ms: job.at, trigger: picked.result.trigger, ...(evidence ? { evidence } : {}), ...(picked.result.state ? { said: picked.result.state } : {}),
+diff -ru japorig/src/brain/userfsm/pick.ts japtest/src/brain/userfsm/pick.ts
+--- a/src/brain/userfsm/pick.ts
++++ b/src/brain/userfsm/pick.ts
+@@ -12,7 +12,7 @@
+ import type { FsmLlm } from "../llm/index.js";
+ import type { Generation, LlmMessage } from "../llm/index.js";
+ import { activityOf, type Lang, type UserFsm } from "./fsm.js";
+-import { IDLE, NOTHING, type CameraResult } from "./run.js";
++import { IDLE, NOTHING, type CameraResult, type Trigger } from "./run.js";
+ import { cameraChanges, evidenceProblem, sameChange, TRIGGER_DEFS, type CameraChange } from "../keyword/triggers.js";
+ 
+ /** FSM을 지시문에 넣을 글로: 상태마다 한 줄, 화살표는 「트리거 또는 … / 행동 → 갈 상태」. */
+@@ -24,7 +24,10 @@
+ /** 카메라 트리거 하나: 이름과 판단 글로 알아내는 기준. */
+ export interface CameraTrigger { name: string; rule: string }
+ export interface PickLists { states: readonly string[]; triggers: readonly CameraTrigger[] }
+-export interface Picked { result: CameraResult; raw: string | null; rejected: string[] }
++/** 판정 AI 시험(12-08): results = 이번 판단에 낸 Trigger 전부(시각 차례)와 고른 쪽(llm = 판정 AI, code = 안전망). result는 마지막 것에 상태를 더한 것이다. */
++export interface Picked { result: CameraResult; results?: { result: Trigger; by: "llm" | "code" }[]; raw: string | null; rejected: string[] }
++/** FSM에 차례로 넣을 카메라 결과: 낸 Trigger 전부(시각 차례), 마지막은 상태 칸이 붙은 result. 낸 것이 없으면 result 하나(none, 시각만 지남). */
++export const cameraResults = (p: Picked): CameraResult[] => (p.results?.length ? [...p.results.slice(0, -1).map((x) => x.result), p.result] : [p.result]);
+ 
+ export const UNKNOWN_STATE = "unknown";
+ /** 카메라 Trigger 정의(온톨로지 변화). 고른 Trigger에 정의가 있으면 근거가 정의와 맞고 판단 글의 「(새로)」 줄에 그 변화가 있어야 받는다(형식 검사, 결정 4-8).
+@@ -60,11 +63,13 @@
+     "  · Object line {object}{value}{room}: an object's or appliance's contents or on/off state and the room it is in, e.g. {cup_2}{has_contents}{kitchen}, {tv_living}{turned_on}{living}. {object}{room} when there is no such value.",
+     "    Values: has_contents, empty, contents_unknown (the inside cannot be seen, so the contents are unknown; it does NOT mean empty), turned_on, turned_off.",
+     "  · Relation line {subject}{relation}{target}. No line means no relation.",
+-    "    The person with an object: holding (the person holds it), mouth_on (its rim touches the person's lips).",
+-    "    The person with furniture: sitting_on, lying_on (the person sits or lies on it), standing_at (the person stands at it).",
++    "    The person with an object: holding (the person holds it), carrying (the person holds it while walking), mouth_on (its rim touches the person's lips), looking_at (the person's gaze is on it; also furniture or the tv).",
++    "    The person with furniture: sitting_on, lying_on (the person sits or lies on it), standing_at (the person stands at it). {person}{standing_at} with no furniture means the person is standing.",
++    "    An object alone: {cup_2}{moving_up} (it is being lifted), {cup_2}{moving_down} (it is being lowered).",
+     "    An object with furniture: placed_on (it rests on top, e.g. {cup_2}{placed_on}{table}), inside (it is inside, e.g. {cup_2}{inside}{sink}).",
+     "  · \"HH:MM:SS start <line>\": that line appeared at that time. \"HH:MM:SS end <line>\": that line was gone after that time. Times are photo times and may be earlier than your previous judgment.",
+     "  · \"[ongoing] <line> since HH:MM:SS (Ns)\": a line that still holds.",
++    "  · \"HH:MM:SS rename {old}{renamed_to}{new}\": the photo AI found it had called an object by the wrong kind. It is the same object, called new from then on: the old one did not leave and no new object appeared.",
+     "  · \"(new)\" in front of a line: a start/end line that arrived after your previous judgment. The robot's code adds it.",
+     "  · \"HH:MM:SS 사람이 말함: 「…」\": words the person said (Korean).",
+     "",
+@@ -84,7 +89,7 @@
+     "",
+     "# Task 2: pick the trigger",
+     `- One trigger from this list, or "${NOTHING}". The text in brackets is how to recognise it in the observation.`,
+-    "- A camera trigger is one change in the scene graph: a relation line starting or ending, or an attribute value changing (the person's room, an object's contents). In the brackets, cup_N is a cup, bottle or can id such as cup_2, food_N a food or bowl id, <furniture> a furniture word and <room> a room name.",
++    "- A camera trigger is one change in the scene graph: a relation line starting or ending, or an attribute value changing (the person's room, an object's contents). In the brackets, cup_N is a cup or bottle id such as cup_2, food_N a food or bowl id, <furniture> a furniture word and <room> a room name.",
+     ...rules,
+     "- Otherwise pick a trigger only from a change in a line marked \"(new)\". Do not pick from lines already judged (without \"(new)\"), so the same change is not counted twice.",
+     `- If several "(new)" lines match triggers, pick one. Prefer changes that move the state: the person leaving or coming back, putting an object somewhere, an activity starting or stopping. When the person lets go of an object and the same moment shows where it went (holding ends and inside or placed_on starts), pick where it went. If nothing matches, "${NOTHING}".`,
+@@ -222,10 +227,12 @@
+     } catch (e) {
+       rejected.push(`LLM 실패: ${(e as Error).message}`);
+     }
+-    // LLM이 고른 것: 코드가 찾은 변화 하나, 또는 정의가 없는 말·가전 Trigger
+-    let said: CameraChange | string | null = null;
++    // LLM이 고른 것: 코드가 찾은 변화, 또는 정의가 없는 말·가전 Trigger
++    const said: (CameraChange | string)[] = [];
+     if (answer) {
+-      if (Array.isArray(answer.state)) {
++      // 판정 AI 시험: 신호만 답하는 모드(12-08 정오 설계)는 상태 칸이 없다 — 거절로 세지 않는다
++      if (answer.state === undefined) { /* 상태 없음 */ }
++      else if (Array.isArray(answer.state)) {
+         // 활동마다 하나(명세 6·7): unknown은 말없이 빼고, 목록 밖·같은 활동의 둘째는 버린다
+         for (const x of answer.state as unknown[]) {
+           if (x === UNKNOWN_STATE) continue;
+@@ -236,25 +243,53 @@
+       } else if (answer.state === UNKNOWN_STATE || (typeof answer.state === "string" && this.lists.states.includes(answer.state))) state = answer.state;
+       else rejected.push(`목록에 없는 상태: ${String(answer.state)}`);
+       const names = [NOTHING, ...this.lists.triggers.map((x) => x.name)];
+-      const def = typeof answer.trigger === "string" ? DEFS.get(answer.trigger) : undefined;
+-      const problem = def ? evidenceProblem(def, answer.evidence, text) : null;
+-      if (typeof answer.trigger !== "string" || !names.includes(answer.trigger)) rejected.push(`목록에 없는 트리거: ${String(answer.trigger)}`);
+-      else if (problem) rejected.push(problem);
+-      else if (def) said = found.find((c) => c.def === def && sameChange(c.evidence, answer!.evidence)) ?? (rejected.push(`새 줄에 없는 변화로 고른 «${def.name}»`), null);
+-      else if (answer.trigger !== NOTHING) said = answer.trigger;
++      // 판정 AI 시험: 한 번에 여러 변화(12-08) — 답이 «triggers» 목록이면 하나씩 검사해 맞는 것을 모두 낸다. 옛 꼴(«trigger» 하나)도 받는다
++      const list = (answer as { triggers?: unknown }).triggers;
++      const items = (Array.isArray(list) ? list : [{ trigger: answer.trigger, evidence: answer.evidence }])
++        .map((x) => (x && typeof x === "object" ? x : { trigger: x }) as { trigger?: unknown; evidence?: unknown; line?: unknown });
++      for (const item of items) {
++        const def = typeof item.trigger === "string" ? DEFS.get(item.trigger) : undefined;
++        // 판정 AI 시험: 근거 줄(12-08 준비 작업 9번) — 근거로 «(new)» 줄을 베껴 적으면(line) 그 줄에서 코드가 찾은 변화로 받는다.
++        // 말 Trigger도 새로 들어온 «사람이 말함» 줄이 있어야 받는다(말이 없는데 고른 other request를 막음)
++        if (typeof item.trigger === "string" && item.trigger !== NOTHING && names.includes(item.trigger) && "line" in item) {
++          const ln = typeof item.line === "string" ? item.line.trim().replace(/^\((?:new|새로)\)\s*/, "") : "";
++          if (!ln) rejected.push(`«${item.trigger}»의 근거 줄 꼴이 아니다: ${JSON.stringify(item.line ?? null)}`);
++          else if (!watched.includes(ln) || this.seen.has(ln)) rejected.push(`새 줄이 아닌 줄로 고른 «${item.trigger}»: ${ln}`);
++          else if (def) {
++            const c = found.find((c) => c.def === def && c.lines.includes(ln));
++            if (!c) rejected.push(`줄이 «${def.name}» 정의와 안 맞음: ${ln}`);
++            else if (!said.includes(c)) said.push(c);
++          } else if (!/^\d{2}:\d{2}:\d{2} 사람이 말함: /.test(ln)) rejected.push(`말한 줄이 아닌 줄로 고른 «${item.trigger}»: ${ln}`);
++          else if (!said.includes(item.trigger)) said.push(item.trigger);
++          continue;
++        }
++        const problem = def ? evidenceProblem(def, item.evidence, text) : null;
++        if (typeof item.trigger !== "string" || !names.includes(item.trigger)) rejected.push(`목록에 없는 트리거: ${String(item.trigger)}`);
++        else if (problem) rejected.push(problem);
++        else if (def) {
++          const c = found.find((c) => c.def === def && sameChange(c.evidence, item.evidence));
++          if (!c) rejected.push(`새 줄에 없는 변화로 고른 «${def.name}»`);
++          else if (!said.includes(c)) said.push(c);
++        } else if (item.trigger !== NOTHING && !said.includes(item.trigger)) said.push(item.trigger);
++      }
+     }
+-    const chosen = said ?? found[0] ?? null;
++    // 고른 변화는 코드가 찾은 차례(이른 시각부터), 말 Trigger는 그 뒤. LLM이 하나도 못 고르면 코드가 가장 이른 변화 하나를 낸다(안전망)
++    const rank = (x: CameraChange | string) => (typeof x === "string" ? found.length : found.indexOf(x));
++    const chosen = said.length ? [...said].sort((a, b) => rank(a) - rank(b)) : found.slice(0, 1);
+     // 고르지 않은 변화의 줄은 다음 판단에서도 「(새로)」다. LLM이 답하지 못한 판단의 들은 말 줄도 그렇다.
+-    const left = new Set(found.filter((c) => c !== chosen).flatMap((c) => c.lines));
+-    if (answer || chosen) this.seen = new Set(watched.filter((l) => !left.has(l) && (answer || /^\d{2}:\d{2}:\d{2} (start|end) /.test(l) || this.seen.has(l))));
+-    const trigger = chosen === null ? NOTHING : typeof chosen === "string" ? chosen : chosen.def.name;
+-    const change = chosen !== null && typeof chosen !== "string" ? chosen : null;
+-    const evidence = change?.evidence;
++    const left = new Set(found.filter((c) => !chosen.includes(c)).flatMap((c) => c.lines));
++    if (answer || chosen.length) this.seen = new Set(watched.filter((l) => !left.has(l) && (answer || /^\d{2}:\d{2}:\d{2} (start|end) /.test(l) || this.seen.has(l))));
+     // 카메라 Trigger의 시각은 그 변화가 난 시각(판단 글 줄 시각)이다: 판단은 한 번에 하나라 변화가 적힌 사진보다 늦은 사진에서 고를 수 있고,
+     // FSM 시각(타이머 시작 · Timeout · Stop_Timer 차례)은 변화가 난 시각으로 센다. 판단 글 시간대를 모르면 사진 시각이다
+     // 남아 있던 옛 변화를 뒤 판단에서 골랐으면(실제 04-4 34.7초에 고른 29.6초 줄) 앞서 고른 변화 시각이다
+-    const at = change && this.o.offsetMinutes !== undefined ? Math.min(t, Math.max(this.lastAt, lineMs(change.sec, t, this.o.offsetMinutes))) : t;
+-    if (trigger !== NOTHING) this.lastAt = Math.max(this.lastAt, at);
+-    return { result: { t: at, trigger, ...(evidence ? { evidence } : {}), ...(states.length === 1 ? { state: states[0] } : states.length > 1 ? { states } : state === UNKNOWN_STATE ? {} : { state }) }, raw, rejected };
++    const results = chosen.map((c) => {
++      const change = typeof c === "string" ? null : c;
++      const at = change && this.o.offsetMinutes !== undefined ? Math.min(t, Math.max(this.lastAt, lineMs(change.sec, t, this.o.offsetMinutes))) : t;
++      this.lastAt = Math.max(this.lastAt, at);
++      const result: Trigger = { t: at, trigger: change ? change.def.name : (c as string), ...(change ? { evidence: change.evidence } : {}) };
++      return { result, by: said.includes(c) ? ("llm" as const) : ("code" as const) };
++    });
++    const last = results.at(-1)?.result ?? { t, trigger: NOTHING };
++    return { result: { ...last, ...(states.length === 1 ? { state: states[0] } : states.length > 1 ? { states } : state === UNKNOWN_STATE ? {} : { state }) }, results, raw, rejected };
+   }
+ }
+diff -ru japorig/src/brain/userfsm/replay.ts japtest/src/brain/userfsm/replay.ts
+--- a/src/brain/userfsm/replay.ts
++++ b/src/brain/userfsm/replay.ts
+@@ -4,7 +4,7 @@
+ import type { FsmLlm } from "../llm/index.js";
+ import type { Lang, Lists, UserFsm } from "./fsm.js";
+ import { buildFsm, type Built } from "./night.js";
+-import { TriggerPicker, type CameraTrigger, type Picked } from "./pick.js";
++import { cameraResults, TriggerPicker, type CameraTrigger, type Picked } from "./pick.js";
+ import { UserFsmRunner, type CameraResult, type Happened } from "./run.js";
+ import { SOFA_WATCH } from "./labels.js";
+ 
+@@ -33,9 +33,11 @@
+     }
+     const p = await picker.pick(x.text, x.t, runner.fromStates(), fsm);
+     picked.push({ ...p, text: x.text });
+-    day.push(p.result);
+     if (x.sofa_viewing) runner.observeSofa({ t: x.t, ...x.sofa_viewing });
+-    happened.push(...runner.camera(p.result, x.t));
++    for (const r of cameraResults(p)) {   // 판정 AI 시험(12-08): 한 번에 고른 Trigger를 시각 차례로 모두
++      day.push(r);
++      happened.push(...runner.camera(r, x.t));
++    }
+   }
+   const last = ordered.at(-1);
+   if (last && "appliance" in last) happened.push(...runner.clock(last.t));
+diff -ru japorig/src/world/vocab.ts japtest/src/world/vocab.ts
+--- a/src/world/vocab.ts
++++ b/src/world/vocab.ts
+@@ -251,6 +251,9 @@
+   sitting_on: { label: "앉아 있다", from: "person", to: "furniture", hint: "the person sits on that furniture" },
+   lying_on: { label: "누워 있다", from: "person", to: "furniture", hint: "the person lies on that furniture" },
+   standing_at: { label: "서 있다", from: "person", to: "furniture", hint: "the person stands at or beside that furniture" },
++  // 판정 AI 시험(사진 AI 키워드, 2026-12-07): 사진 AI가 내는 관계 둘
++  carrying: { label: "들고 걷다", from: "person", to: "object", hint: "the person holds the object while walking" },
++  looking_at: { label: "바라보다", from: "person", to: "object", hint: "the person's gaze is on the object, furniture or tv" },
+ } as const satisfies Record<string, RelationEntry>;
+ export type RelationKey = keyof typeof RELATIONS;
+ 
