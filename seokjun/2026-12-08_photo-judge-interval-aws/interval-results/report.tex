@@ -99,7 +99,8 @@ correct signals are within the noise of the best. (3) Among them keep those whos
 \textbf{The photo AI slows down only while the judge is computing.} A photo processed during a judgment takes about 142\,ms instead
 of about 83\,ms (Table~\ref{tab:split}). With the judge back to back this is every photo; with the other timings it is about half of
 them, so their median over all photos (Table~\ref{tab:speed}) is only 1--11\,ms above the photo AI alone, while the slowest 5\,\% of
-photos take 145--155\,ms in every condition with the judge (84\,ms alone). Photos are dropped only at 0.1\,s. The judge is barely
+photos take 145--155\,ms in every condition with the judge (84\,ms alone). Photos are dropped almost only at 0.1\,s (at most
+0.7\,\% at 0.2\,s). The judge is barely
 affected: its 95th percentile stays at or below 2.0\,s, and no judgment failed or stalled in any condition.
 
 \begin{table}[h]\centering\small
@@ -370,10 +371,10 @@ row 7 (on a new line, simulated) reports 0.9\,s sooner with the same 51 and 5.
 so it needs new videos to be confirmed. The noise (1 correct, 1 fake) comes from only two repeated conditions.
 \item \textbf{Accuracy is measured on OpenRouter's copy of the model.} The GPU server and OpenRouter chose the same signals in 73.8\,\% of
 calls given the same text. Scoring the GPU judge's own answers gives the same direction (Table~\ref{tab:gpu}).
-\item \textbf{The GPU judge read prompts prepared in advance} from the full photo stream. This matters only at 0.1\,s, the only interval
-that drops photos: there the call times of \emph{on a new line} follow the full stream. Accuracy uses lines rebuilt from the photos
+\item \textbf{The GPU judge read prompts prepared in advance} from the full photo stream. This matters only where photos are dropped, mainly
+at 0.1\,s: there the call times of \emph{on a new line} follow the full stream. Accuracy uses lines rebuilt from the photos
 actually processed, so only the call times are affected.
-\item \textbf{The filter counts photos.} When photos are dropped (0.1\,s only), 5 photos span more than 0.5\,s, so lines start slightly
+\item \textbf{The filter counts photos.} When photos are dropped (mainly at 0.1\,s), 5 photos span more than 0.5\,s, so lines start slightly
 later than intended.
 \item \textbf{The post-hoc checks reuse the photo-AI results} of the GPU run. This is exact because the photo AI does not depend on the
 filter, but row 7 rests on a simulation of the call times, and its busy time uses the lengths of the nearest real calls.
