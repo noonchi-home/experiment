@@ -56,4 +56,4 @@ done; done
 [ -n "$stop" ] || for r in 1 2 3; do y y-r$r; done
 log "결과 속 열쇠 $(grep -rlF -f $KEY $OUT | wc -l)개 파일(0이어야)"
 log RUN-DONE
-aws s3 cp $W/run.log $B/run.log --only-show-errors
+aws s3 cp $W/run.log $B/run-2.log --only-show-errors
