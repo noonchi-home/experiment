@@ -1,0 +1,409 @@
+{
+ "note": "scene = 카메라·가전 연결이 모았다고 치는 장면. at은 World State가 준 트윈 좌표 [x, y](m)이고, 어느 면 위인지는 코드가 가구 바닥 크기로 계산한다. inside는 마지막으로 본 기록(그릇 안은 카메라가 못 봄), unknown=true는 그 기록도 확실하지 않은 것. user_pos·helper_pos는 사용자와 폰 든 사람의 바닥 좌표. in_scenario=true는 눈치 시연 시나리오 안의 요청(맥주)이다.",
+ "scenes": {
+  "mokryeon_180b": {
+   "home": "mokryeon_180b",
+   "user_pos": [
+    8.0,
+    9.814
+   ],
+   "helper_pos": [
+    10.061,
+    3.924
+   ],
+   "power_on": [
+    "stand_ac_dc22b8f3"
+   ],
+   "items": [
+    {
+     "id": "beer_1",
+     "type": "beer_can",
+     "label": "맥주 캔",
+     "inside": "fridge_bbc363a3"
+    },
+    {
+     "id": "water_1",
+     "type": "water_bottle",
+     "label": "물병",
+     "inside": "fridge_bbc363a3"
+    },
+    {
+     "id": "remote_1",
+     "type": "remote",
+     "label": "TV 리모컨",
+     "at": [
+      11.541,
+      9.972
+     ]
+    },
+    {
+     "id": "milk_1",
+     "type": "milk",
+     "label": "우유 팩",
+     "at": [
+      10.011,
+      3.974
+     ]
+    },
+    {
+     "id": "cup_1",
+     "type": "cup",
+     "label": "빈 컵",
+     "at": [
+      10.011,
+      3.974
+     ]
+    },
+    {
+     "id": "cup_2",
+     "type": "cup",
+     "label": "다 마신 컵",
+     "at": [
+      9.282,
+      10.012
+     ]
+    },
+    {
+     "id": "kimchi_1",
+     "type": "kimchi",
+     "label": "김치 통",
+     "inside": "kimchi_fridge_bce0bf96"
+    },
+    {
+     "id": "book_1",
+     "type": "book",
+     "label": "책",
+     "at": [
+      6.286,
+      11.784
+     ]
+    },
+    {
+     "id": "laundry_1",
+     "type": "laundry",
+     "label": "빨래",
+     "inside": "washer_d559f0ae"
+    },
+    {
+     "id": "icecream_1",
+     "type": "ice_cream",
+     "label": "아이스크림",
+     "inside": "freezer_0c022ae2",
+     "unknown": true
+    }
+   ],
+   "connected": [
+    "stand_ac_dc22b8f3",
+    "wall_ac_703d00ba",
+    "washer_d559f0ae",
+    "dryer_7aa61816",
+    "tv_62442cb3"
+   ]
+  },
+  "oneroom": {
+   "home": "oneroom",
+   "user_pos": [
+    0.65,
+    1.125
+   ],
+   "helper_pos": [
+    3.7,
+    1
+   ],
+   "power_on": [
+    "ac_1",
+    "light_room"
+   ],
+   "items": [
+    {
+     "id": "beer_1",
+     "type": "beer_can",
+     "label": "맥주 캔",
+     "inside": "fridge_1"
+    },
+    {
+     "id": "water_1",
+     "type": "water_bottle",
+     "label": "물병",
+     "inside": "fridge_1"
+    },
+    {
+     "id": "juice_1",
+     "type": "juice",
+     "label": "주스",
+     "inside": "fridge_1",
+     "unknown": true
+    },
+    {
+     "id": "remote_1",
+     "type": "remote",
+     "label": "TV 리모컨",
+     "at": [
+      1.05,
+      3.78
+     ]
+    },
+    {
+     "id": "milk_1",
+     "type": "milk",
+     "label": "우유 팩",
+     "at": [
+      3.65,
+      1.05
+     ]
+    },
+    {
+     "id": "cup_1",
+     "type": "cup",
+     "label": "빈 컵",
+     "at": [
+      3.65,
+      1.05
+     ]
+    },
+    {
+     "id": "cup_2",
+     "type": "cup",
+     "label": "다 마신 컵",
+     "at": [
+      1.05,
+      3.78
+     ]
+    },
+    {
+     "id": "laundry_1",
+     "type": "laundry",
+     "label": "빨래",
+     "inside": "washer_1"
+    }
+   ],
+   "connected": [
+    "purifier_1",
+    "ac_1",
+    "light_room",
+    "tv_1",
+    "robot_vacuum_1",
+    "washer_1",
+    "light_bath"
+   ]
+  }
+ },
+ "tasks": [
+  {
+   "id": "m0",
+   "home": "mokryeon_180b",
+   "in_scenario": true,
+   "say": "맥주 가져와",
+   "goal": {
+    "template": "bring",
+    "object": "beer_1"
+   }
+  },
+  {
+   "id": "m1",
+   "home": "mokryeon_180b",
+   "say": "리모컨 좀 갖다줘",
+   "goal": {
+    "template": "bring",
+    "object": "remote_1"
+   }
+  },
+  {
+   "id": "m2",
+   "home": "mokryeon_180b",
+   "say": "우유 냉장고에 넣어 줘",
+   "goal": {
+    "template": "put",
+    "object": "milk_1",
+    "dest": "fridge_bbc363a3"
+   }
+  },
+  {
+   "id": "m3",
+   "home": "mokryeon_180b",
+   "say": "김치냉장고에서 김치 꺼내서 식탁에 놔 줘",
+   "goal": {
+    "template": "put",
+    "object": "kimchi_1",
+    "dest": "dining_table_978b20c7"
+   }
+  },
+  {
+   "id": "m4",
+   "home": "mokryeon_180b",
+   "say": "식탁 위 컵에 물 좀 따라 줘",
+   "goal": {
+    "template": "fill",
+    "object": "cup_1",
+    "source": "water_1"
+   }
+  },
+  {
+   "id": "m5",
+   "home": "mokryeon_180b",
+   "say": "거실 에어컨 꺼 줘",
+   "goal": {
+    "template": "device",
+    "device": "stand_ac_dc22b8f3",
+    "to": "off"
+   }
+  },
+  {
+   "id": "m6",
+   "home": "mokryeon_180b",
+   "say": "빨래 건조기로 옮겨 줘",
+   "goal": {
+    "template": "put",
+    "object": "laundry_1",
+    "dest": "dryer_7aa61816"
+   }
+  },
+  {
+   "id": "m7",
+   "home": "mokryeon_180b",
+   "say": "거실 탁자 위 컵 싱크대에 치워 줘",
+   "goal": {
+    "template": "put",
+    "object": "cup_2",
+    "dest": "sink_counter_kitchen"
+   }
+  },
+  {
+   "id": "m8",
+   "home": "mokryeon_180b",
+   "say": "책상 위 책 책장에 꽂아 줘",
+   "goal": {
+    "template": "put",
+    "object": "book_1",
+    "dest": "bookcase_6b627971"
+   }
+  },
+  {
+   "id": "m9",
+   "home": "mokryeon_180b",
+   "say": "거실 TV 켜 줘",
+   "goal": {
+    "template": "device",
+    "device": "tv_62442cb3",
+    "to": "on"
+   }
+  },
+  {
+   "id": "m10",
+   "home": "mokryeon_180b",
+   "say": "아이스크림 갖다줘",
+   "goal": {
+    "template": "bring",
+    "object": "icecream_1"
+   }
+  },
+  {
+   "id": "o0",
+   "home": "oneroom",
+   "in_scenario": true,
+   "say": "맥주 가져와",
+   "goal": {
+    "template": "bring",
+    "object": "beer_1"
+   }
+  },
+  {
+   "id": "o1",
+   "home": "oneroom",
+   "say": "리모컨 좀 갖다줘",
+   "goal": {
+    "template": "bring",
+    "object": "remote_1"
+   }
+  },
+  {
+   "id": "o2",
+   "home": "oneroom",
+   "say": "우유 냉장고에 넣어 줘",
+   "goal": {
+    "template": "put",
+    "object": "milk_1",
+    "dest": "fridge_1"
+   }
+  },
+  {
+   "id": "o3",
+   "home": "oneroom",
+   "say": "책상 위 컵에 물 좀 따라 줘",
+   "goal": {
+    "template": "fill",
+    "object": "cup_1",
+    "source": "water_1"
+   }
+  },
+  {
+   "id": "o4",
+   "home": "oneroom",
+   "say": "에어컨 꺼 줘",
+   "goal": {
+    "template": "device",
+    "device": "ac_1",
+    "to": "off"
+   }
+  },
+  {
+   "id": "o5",
+   "home": "oneroom",
+   "say": "공기청정기 켜 줘",
+   "goal": {
+    "template": "device",
+    "device": "purifier_1",
+    "to": "on"
+   }
+  },
+  {
+   "id": "o6",
+   "home": "oneroom",
+   "say": "TV 선반 위 컵 싱크대에 치워 줘",
+   "goal": {
+    "template": "put",
+    "object": "cup_2",
+    "dest": "sink_1"
+   }
+  },
+  {
+   "id": "o7",
+   "home": "oneroom",
+   "say": "세탁기에서 빨래 꺼내서 침대에 놔 줘",
+   "goal": {
+    "template": "put",
+    "object": "laundry_1",
+    "dest": "bed_1"
+   }
+  },
+  {
+   "id": "o8",
+   "home": "oneroom",
+   "say": "방 불 꺼 줘",
+   "goal": {
+    "template": "device",
+    "device": "light_room",
+    "to": "off"
+   }
+  },
+  {
+   "id": "o9",
+   "home": "oneroom",
+   "say": "냉장고에서 주스 꺼내서 책상에 놔 줘",
+   "goal": {
+    "template": "put",
+    "object": "juice_1",
+    "dest": "desk_1"
+   }
+  },
+  {
+   "id": "o10",
+   "home": "oneroom",
+   "say": "라면 끓이는 법 알려 줘",
+   "goal": {
+    "template": "guide",
+    "topic": "라면 끓이기"
+   }
+  }
+ ]
+}

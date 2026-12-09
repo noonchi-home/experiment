@@ -1,0 +1,786 @@
+{
+ "home": "mokryeon_180b",
+ "source": "twin-studio data/homes/mokryeon_180b (placement.json, drawn_fixtures.json, catalog)",
+ "items": [
+  {
+   "id": "stand_ac_dc22b8f3",
+   "type": "stand_ac",
+   "room": "living",
+   "label": "거실·복도 에어컨",
+   "position": [
+    7.322,
+    11.9774
+   ],
+   "facing_deg": 270,
+   "footprint": [
+    0.36,
+    0.36
+   ]
+  },
+  {
+   "id": "wall_ac_703d00ba",
+   "type": "wall_ac",
+   "room": "bed_sw",
+   "label": "침실 1 에어컨",
+   "position": [
+    6.7594,
+    11.6023
+   ],
+   "facing_deg": 180,
+   "footprint": [
+    0.827,
+    0.211
+   ]
+  },
+  {
+   "id": "bed_single_100dda69",
+   "type": "bed_single",
+   "room": "bed_sw",
+   "label": "침실 1 침대",
+   "position": [
+    4.3504,
+    10.9614
+   ],
+   "facing_deg": 270,
+   "footprint": [
+    1.297,
+    2.392
+   ]
+  },
+  {
+   "id": "bed_single_2f581c50",
+   "type": "bed_single_2",
+   "room": "bed_se",
+   "label": "침실 2 침대",
+   "position": [
+    14.2706,
+    10.9614
+   ],
+   "facing_deg": 270,
+   "footprint": [
+    1.319,
+    2.392
+   ]
+  },
+  {
+   "id": "bed_queen_aedb6a01",
+   "type": "bed_queen",
+   "room": "alpha",
+   "label": "알파룸 침대",
+   "position": [
+    2.409,
+    9.4605
+   ],
+   "facing_deg": 180,
+   "footprint": [
+    1.434,
+    2.228
+   ]
+  },
+  {
+   "id": "bed_queen_08dcffff",
+   "type": "bed_queen",
+   "room": "bed_ne",
+   "label": "침실 3 침대",
+   "position": [
+    14.409,
+    5.1761
+   ],
+   "facing_deg": 180,
+   "footprint": [
+    1.434,
+    2.228
+   ]
+  },
+  {
+   "id": "sofa_a848b595",
+   "type": "sofa",
+   "room": "living",
+   "label": "거실·복도 소파",
+   "position": [
+    7.3864,
+    9.8138
+   ],
+   "facing_deg": 0,
+   "footprint": [
+    2.1,
+    0.95
+   ]
+  },
+  {
+   "id": "coffee_table_38536572",
+   "type": "coffee_table",
+   "room": "living",
+   "label": "거실·복도 테이블",
+   "position": [
+    9.2324,
+    9.9616
+   ],
+   "facing_deg": 0,
+   "footprint": [
+    1.45,
+    0.62
+   ]
+  },
+  {
+   "id": "armchair_d3ed5f21",
+   "type": "armchair",
+   "room": "living",
+   "label": "거실·복도 의자 1",
+   "position": [
+    8.6218,
+    8.041
+   ],
+   "facing_deg": 90,
+   "footprint": [
+    0.827,
+    0.729
+   ]
+  },
+  {
+   "id": "armchair_39fafa97",
+   "type": "armchair",
+   "room": "living",
+   "label": "거실·복도 의자 2",
+   "position": [
+    9.4714,
+    8.0437
+   ],
+   "facing_deg": 90,
+   "footprint": [
+    0.827,
+    0.729
+   ]
+  },
+  {
+   "id": "tv_stand_2fdbdf48",
+   "type": "tv_stand",
+   "room": "living",
+   "label": "거실·복도 TV수납장",
+   "position": [
+    11.4909,
+    9.9222
+   ],
+   "facing_deg": 180,
+   "footprint": [
+    3.743,
+    0.433
+   ]
+  },
+  {
+   "id": "storage_cabinet_f657b011",
+   "type": "storage_cabinet",
+   "room": "living",
+   "label": "거실·복도 수납장",
+   "position": [
+    13.4212,
+    6.8918
+   ],
+   "facing_deg": 180,
+   "footprint": [
+    1.648,
+    0.341
+   ]
+  },
+  {
+   "id": "dish_cabinet_6c6899cf",
+   "type": "dish_cabinet",
+   "room": "living",
+   "label": "거실·복도 식기수납장",
+   "position": [
+    11.3924,
+    3.8651
+   ],
+   "facing_deg": 180,
+   "footprint": [
+    3.053,
+    0.63
+   ]
+  },
+  {
+   "id": "dining_table_978b20c7",
+   "type": "dining_table",
+   "room": "living",
+   "label": "거실·복도 식탁",
+   "position": [
+    9.9612,
+    3.9242
+   ],
+   "facing_deg": 0,
+   "footprint": [
+    1.438,
+    0.788
+   ]
+  },
+  {
+   "id": "fridge_bbc363a3",
+   "type": "fridge",
+   "room": "kitchen",
+   "label": "주방·식당 냉장고",
+   "position": [
+    5.9191,
+    2.4596
+   ],
+   "facing_deg": 0,
+   "footprint": [
+    1.064,
+    0.778
+   ]
+  },
+  {
+   "id": "induction_counter_5641ccf0",
+   "type": "induction_counter",
+   "room": "kitchen",
+   "label": "주방·식당 인덕션",
+   "position": [
+    7.0471,
+    -0.0706
+   ],
+   "facing_deg": 90,
+   "footprint": [
+    0.886,
+    0.611
+   ]
+  },
+  {
+   "id": "washer_d559f0ae",
+   "type": "washer",
+   "room": "balcony_north",
+   "label": "후면 발코니 세탁기",
+   "position": [
+    9.4321,
+    0.427
+   ],
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.65
+   ]
+  },
+  {
+   "id": "dryer_7aa61816",
+   "type": "dryer",
+   "room": "balcony_north",
+   "label": "후면 발코니 건조기",
+   "position": [
+    10.2999,
+    1.1864
+   ],
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.65
+   ]
+  },
+  {
+   "id": "freezer_0c022ae2",
+   "type": "freezer",
+   "room": "balcony_north",
+   "label": "후면 발코니 냉동고",
+   "position": [
+    12.7989,
+    1.7609
+   ],
+   "facing_deg": 270,
+   "footprint": [
+    0.886,
+    0.768
+   ]
+  },
+  {
+   "id": "kimchi_fridge_bce0bf96",
+   "type": "kimchi_fridge",
+   "room": "balcony_north",
+   "label": "후면 발코니 김치냉장고",
+   "position": [
+    13.8527,
+    1.8394
+   ],
+   "facing_deg": 270,
+   "footprint": [
+    1.103,
+    0.611
+   ]
+  },
+  {
+   "id": "kitchen_cabinet_23109a26",
+   "type": "kitchen_cabinet",
+   "room": "kitchen",
+   "label": "주방·식당 주방수납장",
+   "position": [
+    7.2047,
+    3.7391
+   ],
+   "facing_deg": 270,
+   "footprint": [
+    1.556,
+    0.749
+   ]
+  },
+  {
+   "id": "wardrobe_0358a8fe",
+   "type": "wardrobe",
+   "room": "bed_se",
+   "label": "침실 2 옷장",
+   "position": [
+    15.708,
+    10.0151
+   ],
+   "facing_deg": 180,
+   "footprint": [
+    3.324,
+    0.78
+   ]
+  },
+  {
+   "id": "tv_stand_4136aadf",
+   "type": "tv_stand_2",
+   "room": "bed_se",
+   "label": "침실 2 TV수납장",
+   "position": [
+    12.3144,
+    10.8733
+   ],
+   "facing_deg": 0,
+   "footprint": [
+    2.285,
+    0.906
+   ]
+  },
+  {
+   "id": "wardrobe_4ef026d4",
+   "type": "wardrobe_2",
+   "room": "bed_sw",
+   "label": "침실 1 옷장 1",
+   "position": [
+    4.0258,
+    8.3093
+   ],
+   "facing_deg": 90,
+   "footprint": [
+    0.698,
+    0.827
+   ]
+  },
+  {
+   "id": "wardrobe_9135a34e",
+   "type": "wardrobe_3",
+   "room": "bed_sw",
+   "label": "침실 1 옷장 2",
+   "position": [
+    4.781,
+    8.3093
+   ],
+   "facing_deg": 90,
+   "footprint": [
+    0.768,
+    0.827
+   ]
+  },
+  {
+   "id": "bookcase_6b627971",
+   "type": "bookcase",
+   "room": "bed_sw",
+   "label": "침실 1 책장",
+   "position": [
+    6.5704,
+    9.7702
+   ],
+   "facing_deg": 180,
+   "footprint": [
+    1.655,
+    0.374
+   ]
+  },
+  {
+   "id": "desk_small_ce7e768b",
+   "type": "desk_small",
+   "room": "bed_sw",
+   "label": "침실 1 책상",
+   "position": [
+    6.2357,
+    11.7339
+   ],
+   "facing_deg": 270,
+   "footprint": [
+    1.043,
+    0.847
+   ]
+  },
+  {
+   "id": "wardrobe_dba14d56",
+   "type": "wardrobe_4",
+   "room": "alpha",
+   "label": "알파룸 옷장",
+   "position": [
+    0.3965,
+    7.5545
+   ],
+   "facing_deg": 0,
+   "footprint": [
+    2.974,
+    0.589
+   ]
+  },
+  {
+   "id": "dresser_6e620743",
+   "type": "dresser",
+   "room": "alpha",
+   "label": "알파룸 화장대",
+   "position": [
+    3.247,
+    8.0565
+   ],
+   "facing_deg": 180,
+   "footprint": [
+    1.3,
+    0.552
+   ]
+  },
+  {
+   "id": "tv_stand_48d2767d",
+   "type": "tv_stand_3",
+   "room": "alpha",
+   "label": "알파룸 TV수납장",
+   "position": [
+    1.4002,
+    6.3531
+   ],
+   "facing_deg": 90,
+   "footprint": [
+    1.261,
+    0.571
+   ]
+  },
+  {
+   "id": "shoe_cabinet_c7d9244e",
+   "type": "shoe_cabinet",
+   "room": "entrance",
+   "label": "현관 신발장",
+   "position": [
+    5.1211,
+    5.1081
+   ],
+   "facing_deg": 180,
+   "footprint": [
+    1.681,
+    0.46
+   ]
+  },
+  {
+   "id": "storage_cabinet_141e4df4",
+   "type": "storage_cabinet_2",
+   "room": "vestibule",
+   "label": "전실 수납장",
+   "position": [
+    5.0826,
+    3.4175
+   ],
+   "facing_deg": 180,
+   "footprint": [
+    1.342,
+    0.537
+   ]
+  },
+  {
+   "id": "dining_chair_e6fb32fb",
+   "type": "dining_chair",
+   "room": "living",
+   "label": "거실·복도 식탁 의자 1",
+   "position": [
+    9.2994,
+    3.5613
+   ],
+   "facing_deg": 0,
+   "footprint": [
+    0.45,
+    0.5
+   ]
+  },
+  {
+   "id": "dining_chair_78d2a498",
+   "type": "dining_chair",
+   "room": "living",
+   "label": "거실·복도 식탁 의자 2",
+   "position": [
+    9.2342,
+    4.2631
+   ],
+   "facing_deg": 0,
+   "footprint": [
+    0.45,
+    0.5
+   ]
+  },
+  {
+   "id": "dining_chair_a2480df6",
+   "type": "dining_chair",
+   "room": "living",
+   "label": "거실·복도 식탁 의자 3",
+   "position": [
+    10.703,
+    4.2938
+   ],
+   "facing_deg": 180,
+   "footprint": [
+    0.45,
+    0.5
+   ]
+  },
+  {
+   "id": "dining_chair_0c88369b",
+   "type": "dining_chair",
+   "room": "living",
+   "label": "거실·복도 식탁 의자 4",
+   "position": [
+    10.6954,
+    3.5384
+   ],
+   "facing_deg": 180,
+   "footprint": [
+    0.45,
+    0.5
+   ]
+  },
+  {
+   "id": "wardrobe_821557c9",
+   "type": "wardrobe_5",
+   "room": "bed_ne",
+   "label": "침실 3 옷장",
+   "position": [
+    15.8625,
+    3.6764
+   ],
+   "facing_deg": 180,
+   "footprint": [
+    2.627,
+    0.471
+   ]
+  },
+  {
+   "id": "storage_cabinet_6ca18ec6",
+   "type": "storage_cabinet_3",
+   "room": "bed_ne",
+   "label": "침실 3 수납장 1",
+   "position": [
+    12.1969,
+    2.8614
+   ],
+   "facing_deg": 0,
+   "footprint": [
+    1.074,
+    0.671
+   ]
+  },
+  {
+   "id": "storage_cabinet_90380e6a",
+   "type": "storage_cabinet_4",
+   "room": "bed_ne",
+   "label": "침실 3 수납장 2",
+   "position": [
+    12.1969,
+    3.6859
+   ],
+   "facing_deg": 0,
+   "footprint": [
+    0.575,
+    0.671
+   ]
+  },
+  {
+   "id": "storage_cabinet_21cbd674",
+   "type": "storage_cabinet_5",
+   "room": "bed_ne",
+   "label": "침실 3 수납장 3",
+   "position": [
+    14.4191,
+    2.6344
+   ],
+   "facing_deg": 90,
+   "footprint": [
+    2.109,
+    0.671
+   ]
+  },
+  {
+   "id": "tv_62442cb3",
+   "type": "tv",
+   "room": "living",
+   "label": "거실·복도 TV",
+   "position": [
+    11.4412,
+    9.9068
+   ],
+   "facing_deg": 180,
+   "footprint": [
+    1.45,
+    0.22
+   ]
+  },
+  {
+   "id": "toilet_bath_west",
+   "type": "toilet",
+   "room": "bath_west",
+   "label": null,
+   "position": [
+    0.53,
+    4.63
+   ],
+   "facing_deg": 90,
+   "footprint": [
+    0.4,
+    0.68
+   ]
+  },
+  {
+   "id": "vanity_bath_west",
+   "type": "vanity",
+   "room": "bath_west",
+   "label": null,
+   "position": [
+    1.53,
+    4.496
+   ],
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.46
+   ]
+  },
+  {
+   "id": "toilet_bath_center",
+   "type": "toilet",
+   "room": "bath_center",
+   "label": null,
+   "position": [
+    5.89,
+    4.606
+   ],
+   "facing_deg": 90,
+   "footprint": [
+    0.4,
+    0.68
+   ]
+  },
+  {
+   "id": "vanity_bath_center",
+   "type": "vanity",
+   "room": "bath_center",
+   "label": null,
+   "position": [
+    6.66,
+    4.496
+   ],
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.46
+   ]
+  },
+  {
+   "id": "tub_bath_center",
+   "type": "bathtub",
+   "room": "bath_center",
+   "label": null,
+   "position": [
+    7.43,
+    5.066
+   ],
+   "facing_deg": 180,
+   "footprint": [
+    1.6,
+    0.72
+   ]
+  },
+  {
+   "id": "toilet_bath_east",
+   "type": "toilet",
+   "room": "bath_east",
+   "label": null,
+   "position": [
+    14.22,
+    6.406
+   ],
+   "facing_deg": 90,
+   "footprint": [
+    0.4,
+    0.68
+   ]
+  },
+  {
+   "id": "vanity_bath_east",
+   "type": "vanity",
+   "room": "bath_east",
+   "label": null,
+   "position": [
+    15.04,
+    6.296
+   ],
+   "facing_deg": 90,
+   "footprint": [
+    0.6,
+    0.46
+   ]
+  },
+  {
+   "id": "tub_bath_east",
+   "type": "bathtub",
+   "room": "bath_east",
+   "label": null,
+   "position": [
+    15.76,
+    6.866
+   ],
+   "facing_deg": 180,
+   "footprint": [
+    1.6,
+    0.68
+   ]
+  },
+  {
+   "id": "sink_counter_kitchen",
+   "type": "sink_counter",
+   "room": "kitchen",
+   "label": null,
+   "position": [
+    5.853,
+    0.761
+   ],
+   "facing_deg": 0,
+   "footprint": [
+    2.278,
+    0.65
+   ]
+  },
+  {
+   "id": "counter_kitchen_w",
+   "type": "counter",
+   "room": "kitchen",
+   "label": null,
+   "position": [
+    6.391,
+    -0.0715
+   ],
+   "facing_deg": 90,
+   "footprint": [
+    0.426,
+    0.611
+   ]
+  },
+  {
+   "id": "counter_kitchen_e",
+   "type": "counter",
+   "room": "kitchen",
+   "label": null,
+   "position": [
+    7.66,
+    -0.0715
+   ],
+   "facing_deg": 90,
+   "footprint": [
+    0.34,
+    0.611
+   ]
+  }
+ ]
+}

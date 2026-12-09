@@ -1,0 +1,132 @@
+{
+  "rules": "data/vh/virtualhome.pddl (VirtualHome, EAI 원본) + data/noonchi.pddl (우리가 더한 동작 4개)",
+  "derived_facts": [
+    "obj_ontop remote_1 tv_stand_2fdbdf48  ← remote_1 좌표가 tv_stand_2fdbdf48(table) 바닥 안",
+    "obj_ontop milk_1 dining_table_978b20c7  ← milk_1 좌표가 dining_table_978b20c7(table) 바닥 안",
+    "obj_ontop cup_1 dining_table_978b20c7  ← cup_1 좌표가 dining_table_978b20c7(table) 바닥 안",
+    "obj_ontop cup_2 coffee_table_38536572  ← cup_2 좌표가 coffee_table_38536572(coffee_table) 바닥 안",
+    "obj_ontop book_1 desk_small_ce7e768b  ← book_1 좌표가 desk_small_ce7e768b(desk) 바닥 안",
+    "obj_next_to user sofa_a848b595  ← 사용자 위치에서 0.14m",
+    "user_reach coffee_table_38536572  ← 사용자 위치에서 0.92m (1.5m 안)",
+    "next_to character dining_table_978b20c7  ← 폰 든 사람 위치에서 가장 가까운 가구(0.00m)"
+  ],
+  "goal": [
+    "(delivered beer_1)",
+    "(closed storage_cabinet_f657b011)",
+    "(closed dish_cabinet_6c6899cf)",
+    "(closed fridge_bbc363a3)",
+    "(closed induction_counter_5641ccf0)",
+    "(closed washer_d559f0ae)",
+    "(closed dryer_7aa61816)",
+    "(closed freezer_0c022ae2)",
+    "(closed kimchi_fridge_bce0bf96)",
+    "(closed kitchen_cabinet_23109a26)",
+    "(closed wardrobe_0358a8fe)",
+    "(closed wardrobe_4ef026d4)",
+    "(closed wardrobe_9135a34e)",
+    "(closed desk_small_ce7e768b)",
+    "(closed wardrobe_dba14d56)",
+    "(closed dresser_6e620743)",
+    "(closed shoe_cabinet_c7d9244e)",
+    "(closed storage_cabinet_141e4df4)",
+    "(closed wardrobe_821557c9)",
+    "(closed storage_cabinet_6ca18ec6)",
+    "(closed storage_cabinet_90380e6a)",
+    "(closed storage_cabinet_21cbd674)",
+    "(closed toilet_bath_west)",
+    "(closed toilet_bath_center)",
+    "(closed toilet_bath_east)",
+    "(hands_free character)"
+  ],
+  "noonchi_plan": [
+    "walk_towards(fridge_bbc363a3)",
+    "grab(beer_1)",
+    "walk_towards(coffee_table_38536572)",
+    "put_on(beer_1, coffee_table_38536572)"
+  ],
+  "check": [
+    {
+      "step": 2,
+      "type": "missing_step",
+      "reason": "grab의 전제 not closed fridge_bbc363a3가 거짓. 그것을 만드는 단계가 없음",
+      "literal": {
+        "pred": "closed",
+        "args": [
+          "fridge_bbc363a3"
+        ],
+        "neg": true
+      }
+    }
+  ],
+  "repairs": [
+    {
+      "kind": "insert",
+      "at": 2,
+      "step": "open(fridge_bbc363a3)",
+      "why": "grab의 전제 not closed fridge_bbc363a3가 거짓. 그것을 만드는 단계가 없음"
+    },
+    {
+      "kind": "insert",
+      "at": 4,
+      "step": "close(fridge_bbc363a3)",
+      "why": "끝났을 때 (closed fridge_bbc363a3)가 참이 아님(closed fridge_bbc363a3)"
+    }
+  ],
+  "fixed_plan": [
+    {
+      "step": "walk_towards(fridge_bbc363a3)",
+      "until": {
+        "phone_near": "fridge_bbc363a3"
+      }
+    },
+    {
+      "step": "open(fridge_bbc363a3)",
+      "until": {
+        "device": "fridge_bbc363a3",
+        "state": "door_open"
+      }
+    },
+    {
+      "step": "grab(beer_1)",
+      "until": {
+        "object": "beer_1",
+        "facts": {
+          "place": "in_hand"
+        }
+      }
+    },
+    {
+      "step": "close(fridge_bbc363a3)",
+      "until": {
+        "device": "fridge_bbc363a3",
+        "state": "door_closed"
+      }
+    },
+    {
+      "step": "walk_towards(coffee_table_38536572)",
+      "until": {
+        "phone_near": "coffee_table_38536572"
+      }
+    },
+    {
+      "step": "put_on(beer_1, coffee_table_38536572)",
+      "until": {
+        "all": [
+          {
+            "object": "beer_1",
+            "surface": "coffee_table_38536572"
+          },
+          {
+            "not": {
+              "object": "beer_1",
+              "facts": {
+                "place": "in_hand"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "fixed_ok": true
+}
