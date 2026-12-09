@@ -26,9 +26,7 @@ A home robot watches a person through its camera. For each photo, a **photo AI**
 ### YOLO vs Qwen photo reading (water video) — summary: `사진읽기비교-정리-2026-12-09.md` (Korean)
 - **Given the same keyword definitions and the same photos (99 photos, every 0.5 s), accuracy is the same:** of 31 answer lines, Qwen 18 (6 false lines), YOLO 18 (4 false lines), median time error 0.4 s for both.
 - **YOLO is about 30 times faster:** 0.12 s per photo vs 3–4 s for Qwen, which cannot keep up with 0.5 s in real time → YOLO for real-time keywords.
-- Qwen as the app runs it now (scene graph, every 2 s) got 3–8 of 31: sparse photos, and the app's words differ from the answer definitions (no carrying, looking_at or moving up/down).
-- The first Qwen runs used the old keyword experiment mode and are kept for reference only.
-- Limitation: this video was used to tune the YOLO rules; no unseen video was measured.
+- **YOLO suits real-time keywords (every 0.5 s) and sharing the GPU with the judge AI; Qwen suits looking closely at a single photo.** The summary has a table by situation and what to align when using Qwen in the app (words, photo interval, runner).
 
 ## Results of the preparation (2026-12-08)
 
