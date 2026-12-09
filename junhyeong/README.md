@@ -2,7 +2,7 @@
 
 ## Starting point
 
-In our team project (a home where the LG CLOiD home robot helps people before they ask), I tried two ideas on top of the PAM structure. The first was a decision model that lets the VLM only observe and lets code decide with probabilities, so that decisions are stable and explainable. The second was a coach mode for users with developmental disabilities, who need help keeping essential habits such as taking medicine.
+In our team project (a home where the LG CLOiD home robot helps people before they ask), I tried two ideas on top of the habit-memory structure. The first was a decision model that lets the VLM only observe and lets code decide with probabilities, so that decisions are stable and explainable. The second was a coach mode for users with developmental disabilities, who need help keeping essential habits such as taking medicine.
 
 Both were tested and both were discarded: neither fit the final project. The code stays in the repository history, and only the write-ups are kept here.
 
@@ -10,16 +10,16 @@ Both were tested and both were discarded: neither fit the final project. The cod
 
 | Term | Meaning |
 |---|---|
-| PAM | The paper's method: the robot reads photos together with its habit memory to decide whether to help, and at the end of each day revises the memory using that day's log |
+| Habit-memory method | The method of the paper we followed: the robot reads photos together with its habit memory to decide whether to help, and at the end of each day revises the memory using that day's log |
 | POMDP | A way to decide under uncertainty. The robot keeps a probability (belief) about what it cannot observe directly and picks the action with the best expected value |
 | Habit memory (FSM) | A rule table that splits the day into stages and attaches "when this, this help" rules to each stage |
 | COACHI | The coach mode I built: a care profile with its own seed FSM, habit records and rule-based actions, for users with developmental disabilities |
 
 ## How my thinking developed
 
-### 1. Can a POMDP make PAM's decisions steadier? (November 3)
+### 1. Can a POMDP make the habit-memory method's decisions steadier? (November 3)
 
-In PAM the VLM decides the trigger and the task in one call, so the same input can give different answers. I wanted to see whether letting the VLM only observe, and letting code decide with probabilities, would give stable and explainable decisions.
+In the habit-memory method the VLM decides the trigger and the task in one call, so the same input can give different answers. I wanted to see whether letting the VLM only observe, and letting code decide with probabilities, would give stable and explainable decisions.
 
 I split one 22-second video of a man drinking coffee into 2-second windows and had Qwen3.5-27B describe each window (11 calls). Code fired the trigger from time plus a belief about the person's place and activity, and picked tasks out of 20 by expected value (P(trigger) × P(wanted)). The rewards followed Kostavelis et al., A POMDP Design Framework for Decision Making in Assistive Robots (2017). At the end of each day it compared the chosen tasks with an answer set and edited the FSM. I ran the same video as three days.
 
@@ -54,7 +54,7 @@ Nothing from these two experiments was moved into noonchi. The POMDP model was r
 
 | Date | Experiment | Inputs | One-line result | Folder |
 |---|---|---|---|---|
-| 11-03 | PAM decision model with a POMDP | One 22-second coffee video run as three days, Qwen3.5-27B | By day 3 the chosen tasks matched the answer; discarded because the probabilities had to be hand-set per task | [2026-11-03_pomdp-judge-model](2026-11-03_pomdp-judge-model/) |
+| 11-03 | Habit-memory decision model with a POMDP | One 22-second coffee video run as three days, Qwen3.5-27B | By day 3 the chosen tasks matched the answer; discarded because the probabilities had to be hand-set per task | [2026-11-03_pomdp-judge-model](2026-11-03_pomdp-judge-model/) |
 | 11-22 | COACHI mode (users with developmental disabilities) | 9 AI-generated videos, gpt-5.4-mini | Two scenarios worked, medicine recorded in 1 of 9 runs, two scenarios failed; discarded | [2026-11-22_coach-mode-video](2026-11-22_coach-mode-video/) |
 
 ## Also included
