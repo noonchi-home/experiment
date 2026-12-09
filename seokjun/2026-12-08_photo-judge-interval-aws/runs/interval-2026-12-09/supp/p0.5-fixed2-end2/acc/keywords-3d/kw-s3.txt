@@ -1,0 +1,189 @@
+  0.0초 start {bottle_1}{placed_on}{kitchen_cabinet}
+  0.0초 start {person}{not_visible}
+  1.0초 end   {person}{not_visible}
+  2.0초 start {person}{standing_at}
+  3.0초 end   {person}{standing_at}
+  3.0초 start {cup_4}{placed_on}{kitchen_cabinet}
+  3.5초 start {cup_5}{placed_on}{kitchen_cabinet}
+  4.0초 end   {bottle_1}{placed_on}{kitchen_cabinet}
+  5.0초 start {bottle_2}{placed_on}{dining_table}
+  6.5초 start {cup_9}{placed_on}{dining_table}
+  7.0초 start {person}{holding}{cup_9}
+  7.0초 start {person}{looking_at}{cup_9}
+  7.0초 start {person}{standing_at}
+  7.5초 end   {person}{looking_at}{cup_9}
+  7.5초 start {person}{looking_at}{dining_table}
+  8.0초 start {bottle_3}{placed_on}{coffee_table}
+  8.5초 end   {person}{holding}{cup_9}
+  9.0초 end   {person}{looking_at}{dining_table}
+  9.0초 start {cup_10}{placed_on}{dining_table}
+  9.0초 start {person}{looking_at}{cup_9}
+  9.5초 start {person}{holding}{cup_9}
+ 10.0초 end   {person}{standing_at}
+ 10.5초 end   {person}{holding}{cup_9}
+ 11.0초 end   {bottle_3}{placed_on}{coffee_table}
+ 11.0초 start {person}{sitting_on}{dining_chair}
+ 11.5초 end   {person}{looking_at}{cup_9}
+ 11.5초 start {bottle_2}{moving_up}
+ 11.5초 start {person}{holding}{bottle_2}
+ 11.5초 start {person}{looking_at}{bottle_2}
+ 12.0초 end   {bottle_2}{moving_up}
+ 12.0초 end   {person}{looking_at}{bottle_2}
+ 13.5초 end   {bottle_2}{placed_on}{dining_table}
+ 13.5초 start {person}{looking_at}{bottle_2}
+ 14.0초 end   {person}{looking_at}{bottle_2}
+ 14.0초 start {person}{looking_at}{cup_9}
+ 15.0초 start {bottle_2}{moving_up}
+ 15.0초 start {bottle_2}{placed_on}{dining_table}
+ 15.5초 end   {bottle_2}{moving_up}
+ 16.0초 end   {person}{looking_at}{cup_9}
+ 16.0초 start {person}{looking_at}{bottle_2}
+ 16.5초 end   {cup_10}{placed_on}{dining_table}
+ 17.5초 end   {person}{looking_at}{bottle_2}
+ 18.0초 start {bottle_2}{moving_down}
+ 18.0초 start {person}{looking_at}{cup_9}
+ 18.5초 end   {bottle_2}{moving_down}
+ 19.0초 start {bottle_4}{placed_on}{coffee_table}
+ 19.0초 start {cup_9}{moving_up}
+ 19.0초 start {person}{holding}{cup_9}
+ 19.5초 end   {cup_9}{placed_on}{dining_table}
+ 19.5초 end   {person}{holding}{bottle_2}
+ 20.0초 end   {cup_5}{placed_on}{kitchen_cabinet}
+ 20.0초 end   {cup_9}{moving_up}
+ 20.0초 start {person}{mouth_on}{cup_9}
+ 21.0초 start {cup_9}{moving_up}
+ 21.5초 end   {cup_9}{moving_up}
+ 22.0초 end   {bottle_4}{placed_on}{coffee_table}
+ 22.5초 start {cup_9}{moving_down}
+ 23.5초 end   {cup_9}{moving_down}
+ 23.5초 end   {person}{mouth_on}{cup_9}
+ 23.5초 start {cup_9}{placed_on}{dining_table}
+ 25.5초 end   {person}{holding}{cup_9}
+ 25.5초 start {person}{looking_at}{dining_table}
+ 26.5초 end   {person}{sitting_on}{dining_chair}
+ 26.5초 start {person}{standing_at}
+ 27.5초 end   {person}{looking_at}{cup_9}
+ 28.0초 end   {person}{looking_at}{dining_table}
+ 28.5초 start {person}{looking_at}{chair}
+ 29.5초 end   {person}{standing_at}
+ 31.5초 end   {person}{looking_at}{chair}
+ 31.5초 start {person}{standing_at}
+ 33.5초 end   {person}{standing_at}
+ 36.0초 start {person}{looking_at}{chair}
+ 36.0초 start {person}{standing_at}
+ 36.5초 end   {person}{standing_at}
+ 37.5초 start {person}{sitting_on}{armchair}
+ 38.5초 end   {person}{looking_at}{chair}
+ 39.5초 start {cup_11}{placed_on}{dining_table}
+ 41.5초 start {laptop_1}{placed_on}{coffee_table}
+ 41.5초 start {person}{looking_at}{chair}
+ 42.5초 end   {person}{looking_at}{chair}
+ 44.5초 end   {laptop_1}{placed_on}{coffee_table}
+ 46.0초 end   {person}{sitting_on}{armchair}
+ 46.0초 start {person}{sitting_on}{sofa}
+ 49.5초 start {person}{looking_at}{chair}
+ 50.5초 end   {person}{looking_at}{chair}
+ 50.5초 end   {person}{sitting_on}{sofa}
+ 50.5초 start {cup_12}{placed_on}{dining_table}
+ 50.5초 start {person}{not_visible}
+ 54.0초 end   {cup_12}{placed_on}{dining_table}
+ 54.5초 end   {cup_11}{placed_on}{dining_table}
+ 58.5초 end   {person}{not_visible}
+ 60.0초 start {person}{not_visible}
+ 60.5초 end   {person}{not_visible}
+ 62.5초 start {bottle_6}{placed_on}{dish_cabinet}
+ 63.0초 end   {bottle_2}{placed_on}{dining_table}
+ 65.0초 end   {cup_4}{placed_on}{kitchen_cabinet}
+ 65.0초 start {bottle_7}{placed_on}{kitchen_cabinet}
+ 68.0초 end   {bottle_7}{placed_on}{kitchen_cabinet}
+ 71.5초 start {bottle_8}{placed_on}{dining_table}
+ 72.0초 start {person}{not_visible}
+ 72.5초 end   {person}{not_visible}
+ 73.0초 rename {bowl_2}{renamed_to}{bottle_10}
+ 75.0초 start {person}{not_visible}
+ 77.5초 rename {laptop_2}{renamed_to}{bottle_15}
+ 80.0초 start {bottle_2}{placed_on}{dining_table}
+ 82.0초 start {bottle_18}{placed_on}{kitchen_cabinet}
+ 82.5초 end   {cup_9}{placed_on}{dining_table}
+ 82.5초 start {cup_23}{placed_on}{kitchen_cabinet}
+ 83.0초 end   {bottle_6}{placed_on}{dish_cabinet}
+ 83.0초 end   {bottle_8}{placed_on}{dining_table}
+ 83.5초 end   {bottle_2}{placed_on}{dining_table}
+ 84.5초 start {bowl_5}{placed_on}{dish_cabinet}
+ 84.5초 start {cup_34}{placed_on}{dish_cabinet}
+ 84.5초 start {cup_35}{placed_on}{dish_cabinet}
+ 84.5초 start {cup_36}{placed_on}{dish_cabinet}
+ 84.5초 start {cup_38}{placed_on}{dining_table}
+ 84.5초 start {cup_39}{placed_on}{dish_cabinet}
+ 84.5초 start {cup_40}{placed_on}{dish_cabinet}
+ 85.0초 start {cup_41}{placed_on}{dish_cabinet}
+ 85.0초 start {cup_8}{placed_on}{dining_table}
+ 85.5초 start {bottle_20}{placed_on}{dining_table}
+ 86.0초 start {bottle_21}{placed_on}{dining_table}
+ 87.0초 end   {person}{not_visible}
+ 90.0초 start {person}{standing_at}
+ 90.5초 end   {person}{standing_at}
+ 91.5초 start {person}{not_visible}
+ 92.5초 end   {person}{not_visible}
+ 93.0초 rename {bottle_3}{renamed_to}{laptop_3}
+ 93.0초 start {laptop_3}{placed_on}{coffee_table}
+ 93.0초 start {remote_2}{placed_on}{coffee_table}
+ 93.5초 start {cup_19}{placed_on}{coffee_table}
+ 93.5초 start {cup_9}{placed_on}{dining_table}
+ 94.0초 start {cup_20}{placed_on}{coffee_table}
+ 94.5초 start {remote_3}{placed_on}{coffee_table}
+ 95.0초 start {person}{looking_at}{tv}
+ 95.0초 start {person}{sitting_on}{sofa}
+ 96.0초 end   {cup_20}{placed_on}{coffee_table}
+ 96.0초 end   {laptop_3}{placed_on}{coffee_table}
+ 96.0초 end   {remote_2}{placed_on}{coffee_table}
+ 96.0초 rename {cup_20}{renamed_to}{laptop_7}
+ 96.0초 start {laptop_7}{placed_on}{coffee_table}
+ 96.5초 end   {cup_19}{placed_on}{coffee_table}
+ 97.0초 start {remote_4}{placed_on}{coffee_table}
+ 97.5초 end   {remote_3}{placed_on}{coffee_table}
+ 98.5초 end   {person}{looking_at}{tv}
+ 98.5초 start {remote_3}{placed_on}{coffee_table}
+ 99.5초 end   {person}{sitting_on}{sofa}
+ 99.5초 start {person}{standing_at}
+100.0초 end   {remote_4}{placed_on}{coffee_table}
+100.5초 start {laptop_3}{placed_on}{coffee_table}
+101.0초 start {remote_4}{placed_on}{coffee_table}
+101.5초 start {remote_5}{placed_on}{coffee_table}
+102.0초 start {person}{looking_at}{tv}
+102.5초 end   {laptop_7}{placed_on}{coffee_table}
+102.5초 end   {person}{looking_at}{tv}
+103.0초 end   {person}{standing_at}
+105.0초 end   {cup_34}{placed_on}{dish_cabinet}
+105.0초 end   {cup_39}{placed_on}{dish_cabinet}
+105.0초 end   {cup_40}{placed_on}{dish_cabinet}
+105.0초 start {person}{not_visible}
+105.5초 end   {bottle_20}{placed_on}{dining_table}
+105.5초 end   {bottle_21}{placed_on}{dining_table}
+105.5초 start {book_4}{placed_on}{dish_cabinet}
+105.5초 start {cup_47}{placed_on}{dish_cabinet}
+106.0초 start {bottle_30}{placed_on}{dish_cabinet}
+108.0초 end   {laptop_3}{placed_on}{coffee_table}
+108.5초 end   {remote_3}{placed_on}{coffee_table}
+108.5초 end   {remote_5}{placed_on}{coffee_table}
+108.5초 start {laptop_13}{placed_on}{coffee_table}
+110.0초 start {remote_6}{placed_on}{coffee_table}
+112.5초 end   {remote_4}{placed_on}{coffee_table}
+114.0초 end   {cup_41}{placed_on}{dish_cabinet}
+114.0초 rename {cup_41}{renamed_to}{laptop_19}
+114.0초 start {laptop_19}{placed_on}{dish_cabinet}
+[ongoing] {bottle_18}{placed_on}{kitchen_cabinet} since 82.0초
+[ongoing] {cup_23}{placed_on}{kitchen_cabinet} since 82.5초
+[ongoing] {bowl_5}{placed_on}{dish_cabinet} since 84.5초
+[ongoing] {cup_35}{placed_on}{dish_cabinet} since 84.5초
+[ongoing] {cup_36}{placed_on}{dish_cabinet} since 84.5초
+[ongoing] {cup_38}{placed_on}{dining_table} since 84.5초
+[ongoing] {cup_8}{placed_on}{dining_table} since 85.0초
+[ongoing] {cup_9}{placed_on}{dining_table} since 93.5초
+[ongoing] {person}{not_visible} since 105.0초
+[ongoing] {book_4}{placed_on}{dish_cabinet} since 105.5초
+[ongoing] {cup_47}{placed_on}{dish_cabinet} since 105.5초
+[ongoing] {bottle_30}{placed_on}{dish_cabinet} since 106.0초
+[ongoing] {laptop_13}{placed_on}{coffee_table} since 108.5초
+[ongoing] {remote_6}{placed_on}{coffee_table} since 110.0초
+[ongoing] {laptop_19}{placed_on}{dish_cabinet} since 114.0초
