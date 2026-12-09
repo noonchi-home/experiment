@@ -68,6 +68,20 @@ class MemoryTest(unittest.TestCase):
         objs = {o.name: o for o in m.step(make_row(1.0, [det("cup", CUP_A)], left=FAR))}
         self.assertIsNone(objs["cup_1"].held_by)
 
+    def test_new_object_time_set_apart_from_grab(self):
+        """12-09 보충: 새 물건 이름 시간(NEW_S)을 잡음(START_S)과 따로 — 0.5초 간격에 NEW_S 1.0초면 새 물건은 2장, 잡음은 1장."""
+        import objects
+        old = objects.NEW_S
+        objects.NEW_S = 1.0
+        try:
+            m = Memory(OBJECTS, FakeWorld(A), step=0.5)
+            self.assertEqual(alive({o.name: o for o in m.step(make_row(0.0, [det("cup", CUP_A)]))}), [])
+            self.assertEqual(alive({o.name: o for o in m.step(make_row(0.5, [det("cup", CUP_A)]))}), ["cup_1"])
+            objs = {o.name: o for o in m.step(make_row(1.0, [det("cup", CUP_A)], left=grip_cup()))}
+            self.assertEqual(objs["cup_1"].held_by, "L")
+        finally:
+            objects.NEW_S = old
+
     def test_regrab_soon_after_letting_go_waits_longer(self):
         """12-09 보충(다시 시작 거르기): 놓은 지 RECENT_S 안에 다시 잡으면 RESTART_S, 처음 잡음은 START_S(0.5초 간격 1장)."""
         import objects
