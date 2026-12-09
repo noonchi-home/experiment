@@ -36,8 +36,8 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from hands import HAND_BASE, box_dist, hand_center, hand_score, hand_seen, tips_on
-from keywords_rules import (CARRY_EXTRA, END_S, GONE_S, HAND_NEAR, KEEP_S, MATCH_IOU, PLACE_TOL, RENAME_LEAD, START_S, STEP_S,
-                            TIPS_MIN, YOLO_MIN, photos)
+from keywords_rules import (CARRY_EXTRA, END_S, GONE_S, HAND_NEAR, KEEP_S, MATCH_IOU, PLACE_TOL, RECENT_S, RENAME_LEAD, RESTART_S,
+                            START_S, STEP_S, TIPS_MIN, YOLO_MIN, photos)
 from world3d import in_rect
 
 SIDES = ("L", "R")
@@ -114,6 +114,7 @@ class Memory:
     def __init__(self, object_classes, world, depth=None, step=STEP_S):
         self.object_classes = set(object_classes)
         self.start_n, self.end_n = photos(START_S, step), photos(END_S, step)   # 이어짐 시간을 이 사진 간격의 장 수로
+        self.restart_n, self.released = photos(RESTART_S, step), {}            # 놓은 지 RECENT_S초 안에 다시 잡음(12-09)
         self.world, self.depth, self.cam, self.t = world, depth, None, None
         self.objs: list[Obj] = []
         self.cands: list[dict] = []
@@ -314,6 +315,7 @@ class Memory:
         self.off[o.name] = self.off.get(o.name, 0) + 1 if away else 0
         if self.off[o.name] >= self.end_n:
             o.held_by, o.held_since = None, None
+            self.released[o.name] = self.t
             self.off.pop(o.name, None)
             self.grip_h.pop(o.name, None)
 
@@ -322,7 +324,7 @@ class Memory:
         if p is not None and hp is not None and o.name not in self.loose                 and np.hypot(*(np.asarray(hp[:2]) - p.xy)) > self.world.margin + CARRY_EXTRA:
             self.grab.pop(o.name, None)          # 사진에서는 겹쳐도 집 안에서 손이 물건 자리와 멀다: 앞을 지나간 손
             return
-        if n + 1 < self.start_n:
+        if n + 1 < (self.restart_n if t0 - self.released.get(o.name, float("-inf")) < RECENT_S else self.start_n):
             self.grab[o.name] = (n + 1, t0, side)
             return
         self.grab.pop(o.name, None)

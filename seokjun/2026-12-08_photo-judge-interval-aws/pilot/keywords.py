@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 
 from common import FURNITURE, INOUT_THR, KPT_THR, OBJECTS, OUT, lips, mouth_center, poly_dist, read_raw
-from keywords_rules import BODY_END_S, END_S, START_S, STEP_S, photos
+from keywords_rules import BODY_END_S, END_S, RECENT_S, RESTART_S, START_S, STEP_S, photos
 from body import trunk
 from motion import Carry, height_lines
 from objects import Memory, merge_dets
@@ -154,12 +154,14 @@ class Debounce:
     """start_n장 이어지면 start(시각 = 이어진 첫 장), end_n장 안 나오면 end(시각 = 안 나온 첫 장). 기본은 0.1초 간격의 0.5초(5장).
     body_end_n: 바라봄 말고 다른 줄이 끝나려면 안 나와야 하는 장 수(없으면 end_n, 12-08 BODY_END_S).
     since: 물건 기억이 이미 5장을 기다려 정한 상태(잡음)는 그 시작 시각을 준다.
-    keep: 이번 사진에서 «모름»인 켜진 줄 — 안 나온 장으로 세지 않는다(끝 세기를 멈춤)."""
+    keep: 이번 사진에서 «모름»인 켜진 줄 — 안 나온 장으로 세지 않는다(끝 세기를 멈춤).
+    restart_n: 같은 줄이 끝난 지 recent_s초 안에 다시 시작하려면 이어져야 하는 장 수(없으면 start_n, 12-09 RESTART_S)."""
 
-    def __init__(self, start_n=photos(START_S), end_n=photos(END_S), body_end_n=None):
+    def __init__(self, start_n=photos(START_S), end_n=photos(END_S), body_end_n=None, restart_n=None, recent_s=RECENT_S):
         self.start_n, self.end_n = start_n, end_n
         self.body_end_n = end_n if body_end_n is None else body_end_n
-        self.on, self.run, self.miss = {}, {}, {}
+        self.restart_n, self.recent_s = (start_n if restart_n is None else restart_n), recent_s
+        self.on, self.run, self.miss, self.ended = {}, {}, {}, {}
 
     def step(self, t, atoms, since=None, keep=frozenset()):
         ev = []
@@ -168,7 +170,7 @@ class Debounce:
             if a in self.on:
                 continue
             n, t0 = self.run.get(a, (0, t))
-            if n + 1 >= self.start_n:
+            if n + 1 >= (self.restart_n if t0 - self.ended.get(a, float("-inf")) < self.recent_s else self.start_n):
                 t0 = (since or {}).get(a, t0)
                 self.on[a] = t0
                 self.run.pop(a, None)
@@ -182,6 +184,7 @@ class Debounce:
             if n + 1 >= (self.end_n if "{looking_at}" in a else self.body_end_n):
                 del self.on[a]
                 self.miss.pop(a, None)
+                self.ended[a] = t
                 ev.append((t0, "end", a))
             else:
                 self.miss[a] = (n + 1, t0)
@@ -213,7 +216,8 @@ def body_for(mem):
 def run(raw_path, out_dir, world, camera_view=False):
     rows = read_raw(raw_path)
     step = photo_step(rows)
-    mem, deb, ev = memory_for(rows, world, step), Debounce(photos(START_S, step), photos(END_S, step), photos(BODY_END_S, step)), []
+    mem, deb, ev = memory_for(rows, world, step), Debounce(photos(START_S, step), photos(END_S, step), photos(BODY_END_S, step),
+                                                       photos(RESTART_S, step)), []
     body, walk, gone = body_for(mem), Walk(), Gone()
     carry = Carry(mem.world.margin) if mem.depth is not None else None
     objs, heights, place, half = [], {}, None, 0.0   # place: 사람이 마지막으로 보인 집 안 자리(몸통 점 깊이), half: 그때 몸 폭 절반(픽셀)
