@@ -108,7 +108,7 @@ Fixes (moderate realism, 80% threshold)
 - I did not include cases where a time of day is the trigger, where the person has already done the action, or where the person acts before the robot.
 - I kept things simple: one trigger per day and one weather value per day. Indoor temperature in 2-degree steps and 3 public holidays are also assumptions of this test.
 
-In the next design (November 14), I simplified the criteria. I dropped context conditions such as day of week and who is present from this version, kept the PAM paper's method as it is, and decided to filter only the trigger candidates produced by nightly self-reflection (the step where, after the day ends, the AI updates the habit memory from that day's log) using the 80% rate and a p-value below 0.001. The p-value applies to the trigger itself, not to a condition.
+In the next design (November 14), I simplified the criteria. I dropped context conditions such as day of week and who is present from this version, kept the paper's method as it is, and decided to filter only the trigger candidates produced by nightly self-reflection (the step where, after the day ends, the AI updates the habit memory from that day's log) using the 80% rate and a p-value below 0.001. The p-value applies to the trigger itself, not to a condition.
 
 ## Files
 

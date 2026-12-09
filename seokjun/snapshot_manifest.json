@@ -52,17 +52,17 @@
       "sha256": "6a5b636819d7633bde98c14f9017bd93127719e6a8e9eba4cb26ca26bcbc1333"
     },
     {
-      "path": "docs/diagrams/pam-fsm-rdt.html",
+      "path": "docs/diagrams/reflect-fsm-rdt.html",
       "bytes": 13272,
       "sha256": "10ad0b51478af0aebf74ed0a4fbfcbb8bf4f3a7194e5c9c3985ba32505065b91"
     },
     {
-      "path": "docs/diagrams/pam-fsm-rdt.png",
+      "path": "docs/diagrams/reflect-fsm-rdt.png",
       "bytes": 378881,
       "sha256": "d2119702086d0ddc69ae655749ae795bb74922f0dbdf95c6ffad2a2d0f4655b5"
     },
     {
-      "path": "docs/diagrams/pam-fsm-rdt.svg",
+      "path": "docs/diagrams/reflect-fsm-rdt.svg",
       "bytes": 13225,
       "sha256": "99bc9928b9380d61671dbea87942b3ea3f556182b4e1f4c2d8bb6ee1b100a38b"
     },
@@ -272,52 +272,52 @@
       "sha256": "893867897a82c55ed0e22a7fd42081dd82d184050762eb20f9eb6667143218da"
     },
     {
-      "path": "pam/__init__.py",
+      "path": "reflect_fsm/__init__.py",
       "bytes": 101,
       "sha256": "dd56156bc2eeecb22946f92b0eb98148dbf698e9bf90cb95beee3a0d3d667223"
     },
     {
-      "path": "pam/__main__.py",
+      "path": "reflect_fsm/__main__.py",
       "bytes": 15321,
       "sha256": "de44625ee96f9595b747fe877e08af8d0ddf808e7c3dc0342cede10306e4e3d1"
     },
     {
-      "path": "pam/contracts.py",
+      "path": "reflect_fsm/contracts.py",
       "bytes": 7544,
       "sha256": "fae20ada496a36e564af54267400f130a23cfa1f29b6f732e3f6006d181751ba"
     },
     {
-      "path": "pam/inference.py",
+      "path": "reflect_fsm/inference.py",
       "bytes": 11590,
       "sha256": "b84eaa3e93ffb43d858a019837df64759067ccfbb7240a336538eb945e4f756d"
     },
     {
-      "path": "pam/memory_store.py",
+      "path": "reflect_fsm/memory_store.py",
       "bytes": 17143,
       "sha256": "a42ee4d3cdd912efc009d72b42af98c574a90dad784ee7364f649146373b2b6e"
     },
     {
-      "path": "pam/messages.py",
+      "path": "reflect_fsm/messages.py",
       "bytes": 10527,
       "sha256": "7f54aec46803cfcb55b363aa23a871541a40d6530f3fae65fd0b3838b4402b25"
     },
     {
-      "path": "pam/observations.py",
+      "path": "reflect_fsm/observations.py",
       "bytes": 9441,
       "sha256": "815743d1634fbcbe4329c705dc6fca04dbf116a5b235532321db2ff899e87836"
     },
     {
-      "path": "pam/openrouter.py",
+      "path": "reflect_fsm/openrouter.py",
       "bytes": 18244,
       "sha256": "3ced07cced7b0a784c1cd28f999813cf4f2da7c6d7def9d45aabe2746da9bbbb"
     },
     {
-      "path": "pam/reflection_experiment.py",
+      "path": "reflect_fsm/reflection_experiment.py",
       "bytes": 18934,
       "sha256": "577a7d55b0315edf9a52b215ded1567af4e02c6f6b2cb72ad38b695110916f9f"
     },
     {
-      "path": "pam/scenarios.py",
+      "path": "reflect_fsm/scenarios.py",
       "bytes": 3548,
       "sha256": "538f271ea086ce5f0460d1738bcbe8295d60973f124c14422116b3cdcdcdfd45"
     },
@@ -492,7 +492,7 @@
       "sha256": "7d6182026baefbb2cbec32cbc29704167359ea24e654f1705ce398cd60e1b56d"
     },
     {
-      "path": "tools/build_pam_presentation.py",
+      "path": "tools/build_reflect_fsm_presentation.py",
       "bytes": 43139,
       "sha256": "04a9fb3003a084b14882149c321bef94955a0e918915c9f62859e57fcee38301"
     },

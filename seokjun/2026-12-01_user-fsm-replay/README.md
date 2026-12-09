@@ -48,10 +48,10 @@ At night, the LLM builds or revises the FSM from that day's record. If the FSM b
 | Group | Run | Judgment text | What changed | Lists |
 |---|---|---|---|---|
 | 1. Water video as two days | a-first | old text (`kw-water.thigh`) | first code | `lists-12-01-with-refill.json` |
-| | b-night-paper-prompt | same | night prompt moved to the PAM reflection prompt | same |
+| | b-night-paper-prompt | same | night prompt moved to the paper's reflection prompt | same |
 | | c-new-line-mark | same | only lines new since the last judgment are marked "(new)" | `lists-12-01.json` |
 | | d-no-more-arrows | same | removed the paper's "when unsure, add more" line | same |
-| | e-day-paper-prompt-1 to 3 | same | day prompt moved to the PAM predictor prompt; same setup three times | same |
+| | e-day-paper-prompt-1 to 3 | same | day prompt moved to the paper's predictor prompt; same setup three times | same |
 | 2. Five videos as five days | one run | single-photo fact text (`kw-*.facts`) | day prompt fitted to 3-slot scene-graph lines; alignment bug fixed | `lists-12-02-old-text.json` |
 | 3. Five videos as five days | ko-1, ko-2, en-1 | interim scene-graph text (`kw-*.graph2`) | English list names, English prompts added | `lists-12-02-scene-graph.json` |
 
@@ -97,7 +97,7 @@ One note on the criteria. `scoring.md` sets "drinking timer > 15 s from day 2" b
    - At first the code moved the state on triggers.
    - Now the LLM picks the state, and the code aligns to it when the LLM names the same state twice in a row.
    - Aligning never takes a timeout arrow; this is the bug found in e-1 and e-3.
-2. **The night prompt follows the PAM paper's reflection prompt.**
+2. **The night prompt follows the paper's reflection prompt.**
    - The first, short prompt made up help the person never gave (1-a).
    - We moved the paper's wording over and removed the "when unsure, add more" line.
    - For the same reason, "refill the cup with water" was taken out of the action list.

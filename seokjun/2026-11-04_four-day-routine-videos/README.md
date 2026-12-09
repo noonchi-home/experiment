@@ -2,11 +2,11 @@
 
 ## Summary
 
-I ran PAM on four days of routine videos I filmed myself. With memory, the action score rose sharply (0.41 vs. 0.04 on the second day), but when the routine changed, the old rules were erased, and the self-reflection did not look back on the robot's own mistakes.
+I ran self-reflection FSM on four days of routine videos I filmed myself. With memory, the action score rose sharply (0.41 vs. 0.04 on the second day), but when the routine changed, the old rules were erased, and the self-reflection did not look back on the robot's own mistakes.
 
 ## Why I ran this experiment
 
-- I wanted to see whether PAM's memory helps on real daily-life videos, not only on synthetic scenes.
+- I wanted to see whether the self-reflection FSM's memory helps on real daily-life videos, not only on synthetic scenes.
 - I followed the paper's method as is, but judged that numbers such as the frame interval had to be re-chosen to fit our videos.
 - I decided in advance what to measure.
   1. Does it build the right rules?

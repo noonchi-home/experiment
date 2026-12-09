@@ -1,9 +1,9 @@
-# The PAM paper, explained
+# The paper, explained
 
-This is a reader's guide to the PAM (Procedural Assistance Memory) paper, written while I was reproducing its method. It is not the authors' document and does not speak for them. It covers the problem the paper addresses, how the method works, what the paper reports, and where its limits are, with page numbers so each point can be checked against the original. Page numbers refer to arXiv v1.
+This is a reader's guide to the paper, written while I was reproducing its method. It is not the authors' document and does not speak for them. It covers the problem the paper addresses, how the method works, what the paper reports, and where its limits are, with page numbers so each point can be checked against the original. Page numbers refer to arXiv v1.
 
 - Paper: **An Agentic Framework for Proactive Robots with Procedural Assistance Memory**, Dohyun Lee, Minho Park, et al., KAIST AI, CoRL 2026. [Read the paper](https://arxiv.org/abs/2610.21211)
-- Authors' public materials: [DAVIAN-Robotics/PAM](https://github.com/DAVIAN-Robotics/PAM)
+- Authors' public materials: [authors' repository](https://github.com/DAVIAN-Robotics/PAM)
 - Versions checked: paper v1 and public repository commit `656a63ef4607177dd3b404042086486531a573f4`
 - The reproduction is not the authors' official code. It was written from the paper and its appendix.
 
@@ -22,16 +22,16 @@ Figure 1 (p. 2) shows a user arriving in the morning with a bowl. General intent
 
 The paper's approach, then, is to **remember the user's activity phases and repeated behavior, interpret the current observation in that context, and decide when to help and with what.**
 
-## What are PAM, FSM, and VLM?
+## What are the habit memory, FSM, and VLM?
 
 | Term | Plain meaning | Role |
 |---|---|---|
-| **PAM** — Procedural Assistance Memory | A habit memory of when to help and what help to give | Stores the user's activity phases, assistance conditions and actions, and the links between phases |
-| **FSM** — Finite-State Machine | A structure that splits an activity into a few states and moves to the next state when a given event happens | The format PAM is organized in |
-| **VLM** — Vision-Language Model | A model that understands images and text together | Reads recent photos together with PAM to choose an action, or revises the memory |
+| **Habit memory** | A memory of when to help and what help to give | Stores the user's activity phases, assistance conditions and actions, and the links between phases |
+| **FSM** — Finite-State Machine | A structure that splits an activity into a few states and moves to the next state when a given event happens | The format the habit memory is organized in |
+| **VLM** — Vision-Language Model | A model that understands images and text together | Reads recent photos together with the habit memory to choose an action, or revises the memory |
 | **VLA** — Vision-Language-Action model | A model that turns images and an instruction into robot motions | Carries out the chosen task on the real robot in the paper. Not used in the reproduction, which prints the chosen action as text |
 
-**PAM is the habit memory, FSM is the shape of that memory, and the VLM is the model that reads the memory and the photos.** The three terms should not be used interchangeably.
+**The habit memory is what the robot remembers, FSM is the shape of that memory, and the VLM is the model that reads the memory and the photos.** The three terms should not be used interchangeably.
 
 ### What goes into the FSM?
 
@@ -41,7 +41,7 @@ The figure below draws **the five states and five transitions of the paper's fin
 
 > **Figure 3 versus the final memory:** Figure 3 in the main text (p. 4) draws typing on the laptop as `Cleanup → Eating`, but the final memory in Figures 14 and 18 has `cleaning_break → working`. The figure here follows the final memory and draws it as **Cleaning break → Working**. Whether the authors intended this or it is a slip has not been confirmed; the point is only that the two sources differ.
 
-![The paper's final PAM memory (Figures 14 and 18): five activity states (Meal preparation, Eating, Working, Cleaning break, Leaving) connected by five transitions, with six assistance rules drawn as self-loops: four on Meal preparation, put the empty bowl away on Eating, and throw away the used wet wipe on Cleaning break](docs/diagrams/pam-fsm.png)
+![The paper's final habit memory (Figures 14 and 18): five activity states (Meal preparation, Eating, Working, Cleaning break, Leaving) connected by five transitions, with six assistance rules drawn as self-loops: four on Meal preparation, put the empty bowl away on Eating, and throw away the used wet wipe on Cleaning break](docs/diagrams/reflect-fsm.png)
 
 | Mark in the figure | Meaning | Example from the paper's final memory |
 |---|---|---|
@@ -55,7 +55,7 @@ The figure below draws **the five states and five transitions of the paper's fin
 
 Reading the figure: Meal preparation has the assistance rule **"if the person places a bowl on the desk or sits down, bring cereal."** After that, **picking up a spoon leads to Eating**, and **starting to type leads to Working**. While working, reaching for wet wipes leads to Cleaning break, and typing on the laptop after wiping leads back to Working. **Typing is not read as resuming the meal.**
 
-The figure draws the assistance rules that the paper keeps inside each state as loops. The actual PAM stores per-state assistance rules and state transitions separately. A loop does not mean the action repeats automatically, and **bringing cereal is not itself the condition for moving to Eating.**
+The figure draws the assistance rules that the paper keeps inside each state as loops. The actual habit memory stores per-state assistance rules and state transitions separately. A loop does not mean the action repeats automatically, and **bringing cereal is not itself the condition for moving to Eating.**
 
 **Looking at the states alone is not enough; one also has to see which observation, in each state, triggers which help.** The six assistance rules of the paper's final memory are below. In each row, observing any one of the conditions joined by "or" makes the help a candidate; the deciding model also checks the current context and whether the help can be carried out right away.
 
@@ -76,7 +76,7 @@ The figure draws the assistance rules that the paper keeps inside each state as 
 
 **How is this different from "bring wet wipes when the meal is finished"?** Such help could be designed. In fact, the **list memory in Appendix Figure 19 (p. 28)** contains a rule that brings the wet wipe package when the person types on the laptop, rests hands on the keyboard, or finishes eating. But Figure 19 is a **separate comparison method** with no states, and the final FSM memory of Figure 18 described here has no such rule. In addition, the six evaluation tasks in Figure 4 of the main text (p. 5) include "throw away the used wet wipe" but not "bring wet wipes." So a rule sentence generated in the appendix should not be read as that action being part of the final FSM or of the evaluation task set.
 
-PAM stores this structure as structured text such as JSON (p. 4). The actual fields are `initial_state` (the starting state), `states` (the activity phases), `rules` (triggers and actions), and `next` (the conditions for moving to the next phase). A state may have no rules or several.
+The habit memory stores this structure as structured text such as JSON (p. 4). The actual fields are `initial_state` (the starting state), `states` (the activity phases), `rules` (triggers and actions), and `next` (the conditions for moving to the next phase). A state may have no rules or several.
 
 The paper does not, however, choose actions by having a program fix one current state and run its conditions. **The VLM reads the whole memory written in FSM form together with the recent photos and chooses the action that fits the current situation** (p. 4). The FSM supplies activity context for that judgment.
 
@@ -85,12 +85,12 @@ The paper does not, however, choose actions by having a program fix one current 
 ```mermaid
 flowchart TD
     O["Photos from 5 moments over the last 8 seconds"] --> P["VLM: what help is needed now?"]
-    M["Today's PAM: memory in FSM form"] --> P
+    M["Today's habit memory: memory in FSM form"] --> P
     P --> A["One action, or wait"]
     A --> X["Paper: robot carries it out / reproduction: printed as text"]
     H["The day's observed frames + summary of actual actions + user feedback, if given"] --> R["VLM nightly self-reflection after the day ends"]
     M --> R
-    R --> N["Revised PAM"]
+    R --> N["Revised habit memory"]
     N --> D["Used with the next day's new photos"]
 ```
 
@@ -99,7 +99,7 @@ The day's observations and the **actions that actually happened** are recorded a
 ### During the day: choose an action from photos and memory
 
 1. **Prepare recent photos.** Take five moments: 8, 6, 4, and 2 seconds ago, and now (p. 15). The left and right camera images from the same moment are placed side by side, so the model receives 5 combined images, or 10 original camera images.
-2. **Send the photos together with PAM.** The list of possible actions and the instruction for the decision go with them. Evaluation ground truth is not sent.
+2. **Send the photos together with the habit memory.** The list of possible actions and the instruction for the decision go with them. Evaluation ground truth is not sent.
 3. **The VLM interprets whether help is needed and can be carried out.** It reads the people, objects, and actions in the photos together with the activity context in the memory.
 4. **It outputs one action or wait.** The response format is checked, and the action number is shown as a readable sentence.
 
@@ -107,7 +107,7 @@ The paper uses Qwen3.5-27B for both the decision and self-reflection. The extra 
 
 In the model's response, `observation` is a description of what is seen, `reasoning` is a short reason for the decision, and `task_index` is the number of the chosen action. `-1` means wait, the paper's NO_ACT (no help needed). In the reproduction, a broken or cut-off response is recorded as an error rather than turned into a wait.
 
-### After the day ends: the VLM revises PAM through self-reflection
+### After the day ends: the VLM revises the habit memory through self-reflection
 
 "Nightly" self-reflection is a plain way of saying that the log is reviewed after the day's activity ends. It does not mean the step runs automatically at a set time.
 
@@ -116,7 +116,7 @@ The self-reflection VLM receives the following:
 | Input | Purpose |
 |---|---|
 | Photos sampled evenly from the day's recording | See how the person actually behaved |
-| The PAM used today | Check the existing assistance rules and activity structure |
+| The habit memory used today | Check the existing assistance rules and activity structure |
 | A time-ordered summary of the person's and the robot's actions | Show who actually did what |
 | User feedback, if any | Reflect help the user does or does not want |
 
@@ -134,11 +134,11 @@ Candidate new rule: when the person brings out an empty bowl → bring cereal.
 
 The guidelines in the appendix ask the model to base rules on object movements that were actually observed, to use observation signals that the person will still produce even when the robot helps, and not to delete an existing rule just because it did not show up today. They tell the model to avoid conditions that defeat the purpose of helping in advance, such as bringing the milk after the user has already started picking it up. User feedback, when present, takes priority.
 
-The output is not a written reflection but **the whole revised PAM**. It can add or change activity states, assistance conditions and actions, and the links between states. The model's weights are not retrained; what changes is the external memory the model reads. The paper does not present a separate training objective for optimizing the rules; the VLM updates the memory by following the instructions in the published prompts.
+The output is not a written reflection but **the whole revised habit memory**. It can add or change activity states, assistance conditions and actions, and the links between states. The model's weights are not retrained; what changes is the external memory the model reads. The paper does not present a separate training objective for optimizing the rules; the VLM updates the memory by following the instructions in the published prompts.
 
 ### The next day: read the revised memory again
 
-PAM stays fixed during the day, and the new memory made after the day ends is used from the next day on. Reading new photos works the same way, but the memory consulted is different.
+The habit memory stays fixed during the day, and the new memory made after the day ends is used from the next day on. Reading new photos works the same way, but the memory consulted is different.
 
 An example of memory change from the authors' public materials:
 
@@ -191,7 +191,7 @@ All numbers in this section are taken from the paper itself.
 
 **Cutting false alarms is left open.** On p. 7 the authors note that FSM memory's readiness to act lowers how often it correctly waits, and they describe reducing such false alarms further, without losing proactiveness, as an open direction for future work.
 
-**There is no way to check with the user when things are unclear.** The authors say that in such cases asking the user may be better than acting, but that asking for clarification is outside the current framework. PAM should therefore not be read as removing all ambiguity.
+**There is no way to check with the user when things are unclear.** The authors say that in such cases asking the user may be better than acting, but that asking for clarification is outside the current framework. The method should therefore not be read as removing all ambiguity.
 
 **Generalization to new objects, layouts, and users is barely tested.** The authors say that, because of the limited ability of current open-source VLAs, the evaluation is restricted to scenarios already seen. This does not mean the method will fail in every new situation, but it also does not show that it can be applied directly in varied real homes.
 
@@ -207,7 +207,7 @@ The points below are not the authors' words; they are observations based on the 
 
 ## Checking the evidence
 
-- Paper §3.1–3.3, pp. 4–5: the decision step, PAM, and the end-of-day memory update
+- Paper §3.1–3.3, pp. 4–5: the decision step, the habit memory, and the end-of-day memory update
 - Paper A.1–A.2, pp. 15–16: scope of the evaluation recordings, and input and model settings
 - Paper Appendices E and F, pp. 31–40: the actual prompts for the decision, memory building, and memory updates
 - Paper p. 9, Limitation: the authors' own points on unneeded intervention, the lack of a way to ask the user, and the limited generalization testing
@@ -218,6 +218,6 @@ The points below are not the authors' words; they are observations based on the 
 ## Where our experiments are
 
 - [README.md](README.md): my research overview
-- [notes/02_pam-reproduction.md](notes/02_pam-reproduction.md): how the paper's method was reproduced from the paper and its appendix
+- [notes/02_reflect-fsm-reproduction.md](notes/02_reflect-fsm-reproduction.md): how the paper's method was reproduced from the paper and its appendix
 - [2026-11-04_four-day-routine-videos/](2026-11-04_four-day-routine-videos/): the first run, on real video, of the full loop of deciding during the day, nightly self-reflection, and using the revised memory the next day
 - [notes/08_adoption-test.md](notes/08_adoption-test.md): the adoption test, which accepts a trigger candidate as a rule only if the task follows it often enough and it is unlikely to be chance

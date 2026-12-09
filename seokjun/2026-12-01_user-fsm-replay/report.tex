@@ -23,7 +23,7 @@
 
 \section*{Conclusion}
 \textbf{With paper-style prompts and scene-graph judgment text, the robot gave no wrong help over five days, and the night LLM learned up to 10 of the 12
-arrows of the answer state machine and kept them to the end.} Moving the night prompt to the PAM paper's reflection prompt removed help the person
+arrows of the answer state machine and kept them to the end.} Moving the night prompt to the paper's reflection prompt removed help the person
 never gave: the first prompt got 11--14\% of its arrows right and invented three help actions; after the fix, runs learned all five answer arrows of day 1.
 All numbers come from a scoring script whose criteria were fixed and reviewed before scoring.
 
@@ -57,8 +57,8 @@ match the answer exactly (state, trigger, next state, action).
 \toprule
 Group & Runs & Judgment text & What changed \\
 \midrule
-1. water video as two days & 7 & old World State text & a: first code; b: night prompt from the PAM reflection prompt; c: mark only new lines; d: drop
-``when unsure, add more''; e-1..3: day prompt from the PAM predictor prompt, same setup three times \\
+1. water video as two days & 7 & old World State text & a: first code; b: night prompt from the paper's reflection prompt; c: mark only new lines; d: drop
+``when unsure, add more''; e-1..3: day prompt from the paper's predictor prompt, same setup three times \\
 2. five days & 1 & single-photo fact text & alignment bug fixed \\
 3. five days & 3 & interim scene-graph text & Korean prompt twice (ko-1, ko-2), English once (en-1) \\
 \bottomrule

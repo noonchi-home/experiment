@@ -100,5 +100,5 @@
 
 - 이 저장소에 둔 것: `scores/`(세 조건 `scores_fsm.json`·`scores_list.json`·`scores_nomem.json`, 기억 없음은 A2·B1·B2), `memory/`(FSM·목록 기억의 A1·A2·B1 뒤 원문), `figures/`(FSM 기억 그림 2장과 HTML 원본), `answer-key/`(1초마다 정답, 사용자 최종 확인 전 초안 3판. 평가자 전용이며 모델 입력에 넣지 않음).
 - 공유하지 않은 것: 영상·1초 사진·모델 요청과 응답 전체(`artifacts/`, 로컬 보관). 얼굴이 나오고 크기가 크다.
-- 코드: `pam/vllm_client.py`(vLLM 서버 연결), `pam/routine_experiment.py`(4일 흐름, `--memory-kind fsm|list`, `--no-memory`), `pam/routine_scoring.py`(채점), `pam/video_frames.py`(영상 → 사진), `scenarios/routine/`(행동 목록·지시문 교체), `tests/`의 검사 파일 5개.
+- 코드: `reflect_fsm/vllm_client.py`(vLLM 서버 연결), `reflect_fsm/routine_experiment.py`(4일 흐름, `--memory-kind fsm|list`, `--no-memory`), `reflect_fsm/routine_scoring.py`(채점), `reflect_fsm/video_frames.py`(영상 → 사진), `scenarios/routine/`(행동 목록·지시문 교체), `tests/`의 검사 파일 5개.
 - 역계획 설계 초안은 별도로 검토 중이며 이 저장소에 아직 올리지 않았다.

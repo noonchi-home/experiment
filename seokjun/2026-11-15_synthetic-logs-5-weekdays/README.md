@@ -16,7 +16,7 @@ I rebuilt 5 weekdays of a person living alone as consistent 16-hour logs. The ca
 
 - 5 weekdays of a person living alone. Each day runs 07:00–23:00 with one line every 2 seconds, so 28,800 lines per day.
 - I wrote each day in time order starting at 07:00, having the generator keep track of whether the cup has water in it, whether the person is holding the spoon or the chopsticks, whether the meal is finished, whether the light, desk lamp, and laptop are on, and whether a guest is over. So there are no lines of drinking from a cleared cup or eating again after finishing. I also added a separate check that looks for inconsistent lines once the logs are built.
-- The sentences follow the style of the actual PAM prediction model (the AI that watches the video and describes the scene one sentence at a time). Each sentence covers posture, current activity, and nearby objects, and what was just done keeps being mentioned for a few more lines. Example: `07:00:00 | The person is lying in bed awake and stretching a little under the covers.`
+- The sentences follow the style of the actual self-reflection FSM prediction model (the AI that watches the video and describes the scene one sentence at a time). Each sentence covers posture, current activity, and nearby objects, and what was just done keeps being mentioned for a few more lines. Example: `07:00:00 | The person is lying in bed awake and stretching a little under the covers.`
 - The day's flow: morning prep → breakfast → study → getting ready to go out → out (not visible) → evening rest → dinner → getting ready for bed. The overall order is the same every day; only the times shift by a few minutes.
 
 **Real-world data I referred to**

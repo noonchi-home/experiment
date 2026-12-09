@@ -1,6 +1,6 @@
 {
   "id": "morning",
-  "description": "아침 기상 후 우유 제공과 식사 종료·외출 뒤 남은 컵·접시 정리를 판단하는 PAM 상황. 기존 습관은 수동 초기 기억으로 가정한다.",
+  "description": "아침 기상 후 우유 제공과 식사 종료·외출 뒤 남은 컵·접시 정리를 판단하는 자기반성 FSM 상황. 기존 습관은 수동 초기 기억으로 가정한다.",
   "tasks_file": "tasks.json",
   "memory_files": {
     "fsm": "initial_fsm.json",

@@ -6,7 +6,7 @@ In our team project (a home where the LG CLOiD home robot helps people before th
 
 The same empty bowl is a cue to help with preparation before a meal and something to clear away after it. Whether putting down utensils means the person has finished eating or is just pausing also depends on the situation. Knowing each person's disposition would help, but disposition is too broad and vague. So I decided to look at habits instead. Among the actions a person repeats every day, the robot finds tasks it can do on the person's behalf, and when it sees the action that appears right before that task (the trigger), it helps without asking.
 
-While looking for research on when a robot should help, I read KAIST's PAM paper (CoRL 2026). The robot watches the person during the day, then looks back over the day at night and builds a rule table for each person of the form "after this action, this help." It matched our question exactly, so I started by turning the paper's method into code and reproducing it.
+While looking for research on when a robot should help, I read a KAIST paper (CoRL 2026). The robot watches the person during the day, then looks back over the day at night and builds a rule table for each person of the form "after this action, this help." It matched our question exactly, so I started by turning the paper's method into code and reproducing it.
 
 - Paper: An Agentic Framework for Proactive Robots with Procedural Assistance Memory — [arXiv 2610.21211](https://arxiv.org/abs/2610.21211) · [authors' public materials](https://github.com/DAVIAN-Robotics/PAM)
 - This is not the authors' official code; I rewrote it from the paper and its appendix.
@@ -15,7 +15,7 @@ While looking for research on when a robot should help, I read KAIST's PAM paper
 
 | Term | Meaning |
 |---|---|
-| PAM | The method the paper proposes. The robot reads photos together with its habit memory to decide whether to help, and at the end of each day revises the memory using that day's log |
+| Self-reflection FSM | The method the paper proposes. The robot reads photos together with its habit memory to decide whether to help, and at the end of each day revises the memory using that day's log |
 | Habit memory (FSM) | A rule table that splits the day into stages such as "sits at the table → eating → finished eating" and attaches "when this → this help" rules to each stage |
 | Trigger | The signal for the robot to start helping. An action or appliance signal that appears just before the person does that task |
 | (Nightly) self-reflection | The step after the day ends in which the AI reads that day's log and revises the habit memory |
@@ -27,17 +27,17 @@ While looking for research on when a robot should help, I read KAIST's PAM paper
 
 ## How my thinking developed
 
-### 1. Deciding without asking: decision logic and PAM reproduction (October 23–26)
+### 1. Deciding without asking: decision logic and self-reflection FSM reproduction (October 23–26)
 
 Asking the user for information doesn't fit a robot that helps first. Almost no information should have to come from the user, so the robot has to decide on its own whether to look more or help now. I did not settle the decision structure right away: I got separate opinions from two AIs (Codex and Claude), had them review each other's, and then decided. I narrowed the first situation to "whether to clear the cup."
 
 I ported the paper's method as is, changing only the setting (the breakfast table) and the output (a written decision instead of robot motion). Reproducing it turned up two things to fix. The self-reflection step existed in the code but had never actually run, and my first design, "when the person gets out of bed, bring milk," was too early a signal, so I redesigned it as "when the person sits at the table."
 
-The next question was whether a decision method that estimates the situation with probabilities (POMDP) could be layered on top of PAM.
+The next question was whether a decision method that estimates the situation with probabilities (POMDP) could be layered on top of self-reflection FSM.
 
 ### 2. Does memory actually help? Four days of routine videos I recorded myself (November 3–4)
 
-I filmed two days of an evening studying routine and two days of an evening meal routine myself and ran PAM on them. I did not take the paper's numbers as they were. The shortest signal in our videos lasted 0.5–1 second, so instead of the paper's 2-second interval I used a 1-second interval (9 frames).
+I filmed two days of an evening studying routine and two days of an evening meal routine myself and ran self-reflection FSM on them. I did not take the paper's numbers as they were. The shortest signal in our videos lasted 0.5–1 second, so instead of the paper's 2-second interval I used a 1-second interval (9 frames).
 
 Before running anything I decided what to measure: whether it builds the right rules, whether it corrects them properly after seeing the reaction to its help, and whether triggers actually fire. I also kept information known only to the evaluator out of the model. Even the daily summary was built only from the scene descriptions the robot wrote every second.
 
@@ -49,7 +49,7 @@ Folder: [2026-11-04_four-day-routine-videos](2026-11-04_four-day-routine-videos/
 
 The discomfort caused by wrong help differs by action. Bringing milk that isn't needed and clearing away something still in use carry different weight. No reaction does not mean satisfaction, and a person doing a task themselves does not mean the robot missed a chance to help.
 
-I separated the desire for help (h) from the discomfort a way of helping causes (w), to represent a person who wants help but doesn't like the robot coming close. Piling up per-action rules alone gives no way to judge help the robot has never seen before, so I kept the direction of judging by the person's traits. Since helping first is the core idea, getting feedback from the user is kept to a minimum. A question I left for myself was how this differs from PAM with just an added prompt.
+I separated the desire for help (h) from the discomfort a way of helping causes (w), to represent a person who wants help but doesn't like the robot coming close. Piling up per-action rules alone gives no way to judge help the robot has never seen before, so I kept the direction of judging by the person's traits. Since helping first is the core idea, getting feedback from the user is kept to a minimum. A question I left for myself was how this differs from self-reflection FSM with just an added prompt.
 
 I got as far as the design and a presentation; no experiment was run. See [notes](notes/).
 
@@ -83,13 +83,13 @@ Folder: [2026-11-11_atomic-action-composition](2026-11-11_atomic-action-composit
 
 ### 7. Separating chance from habit: adoption test (November 9–16)
 
-PAM turns even something seen on a single day straight into a rule. In the four-day videos, a rule "when the person sits at the desk, bring the bowl," created from day 3 alone, made the robot choose the bowl action on day 4 even while the person was sitting and looking at their phone (13 seconds).
+Self-reflection FSM turns even something seen on a single day straight into a rule. In the four-day videos, a rule "when the person sits at the desk, bring the bowl," created from day 3 alone, made the robot choose the bowl action on day 4 even while the person was sitting and looking at their phone (13 seconds).
 
 My first criteria were at least 4 times on different days, and the same action in that situation at least 80% of the time. Conditions such as day of the week and weather were added on top, and attaching a condition required a chance probability (p-value) below 0.001. Running this on 50 virtual logs, the number of logs that produced false rules dropped from 20–24 to 1. (The simulation code for this test no longer exists; only the results remain.)
 
 A test with 200 virtual people living for 12 weeks revealed two holes. Rules without conditions skipped the chance test, so false rules remained, and because days when the robot did the task were dropped from the calculation, wrong rules never got corrected. I also found that habits with plenty of evidence, such as one done only on Mondays, Wednesdays, and Fridays, were adopted late.
 
-So I left PAM as is and decided to filter only the trigger candidates produced by self-reflection, using a follow-through rate of at least 80% and a chance probability below 0.1%. Context conditions were dropped from this version. I also fixed how things are counted:
+So I left self-reflection FSM as is and decided to filter only the trigger candidates produced by self-reflection, using a follow-through rate of at least 80% and a chance probability below 0.1%. Context conditions were dropped from this version. I also fixed how things are counted:
 
 - Only the last candidate right before the action counts as "followed by the task," so candidates don't inflate when utensils are put down several times.
 - The synthetic logs differed from real life (putting the spoon down only once a day, for example), so I rebuilt them using real observation logs as a model.

@@ -6,7 +6,7 @@ Without running the AI, I put the answer key in the AI's place and checked that 
 
 ## Why I ran this experiment
 
-- PAM turns something it has seen on just one day straight into a rule. So I decided to filter the signal candidates produced by nightly self-reflection (the AI step that reviews the day's log and creates or updates rules) with an adoption test (a test that accepts a candidate as a rule only if the action follows the signal often enough and is unlikely to be chance).
+- Self-reflection FSM turns something it has seen on just one day straight into a rule. So I decided to filter the signal candidates produced by nightly self-reflection (the AI step that reviews the day's log and creates or updates rules) with an adoption test (a test that accepts a candidate as a rule only if the action follows the signal often enough and is unlikely to be chance).
 - Before running it with a real AI, I wanted to check separately that the calculation code is correct. If the AI and the code are both wrong, I cannot tell which one is to blame.
 - So in place of the nightly AI steps (creating rules and signal candidates, and finding the times when candidates and actions occurred), I plugged in the answers from the answer key. If a result differs from what is expected, the code is at fault.
 

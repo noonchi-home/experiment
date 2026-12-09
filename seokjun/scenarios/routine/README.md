@@ -1,6 +1,6 @@
 # 4일 일과 시나리오 (routine_4day)
 
-공부 일과(A)와 밤 일과(B)를 실제로 찍은 영상 4편(A1 → A2 → B1 → B2)으로 기본 논문 방식(FSM 기억)을 시험한다. 실행은 `python -m pam.routine_experiment`(설명은 같은 파일 첫머리).
+공부 일과(A)와 밤 일과(B)를 실제로 찍은 영상 4편(A1 → A2 → B1 → B2)으로 기본 논문 방식(FSM 기억)을 시험한다. 실행은 `python -m reflect_fsm.routine_experiment`(설명은 같은 파일 첫머리).
 
 - 영상: 프로젝트 밖 로컬 폴더 `일과영상_2026-11-04/` (A1·A2·B1·B2.mp4, 공유 안 함). 하루 = 책상 영상 + 불 끄기 영상 + 침대 영상을 이어 붙인 것. B2의 침대 부분은 B1 것을 복사했다.
 - `tasks.json`: 로봇 행동 10종. 논문 정형 문장 `Pick up <물건> and place it <장소>.`에 식기세척기 목적지와 `Turn off the <물건>.` 꼴을 더했다. `Pick up the bedside lamp ...`(스탠드 치우기)는 정답 장면이 없는 틀린 선택지다.

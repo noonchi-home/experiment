@@ -2,11 +2,11 @@
 
 ## Summary
 
-I added the adoption test to PAM and ran a real AI on 1-hour mornings × 5 days. The test filtered out 10 weakly supported signals, and 3 of 6 robot tasks came out right. Late signals, where the person is already on the way to do the task, were passing; I blocked them by redefining the action time, which raised the result to 4 of 6 plus 1 half right.
+I added the adoption test to self-reflection FSM and ran a real AI on 1-hour mornings × 5 days. The test filtered out 10 weakly supported signals, and 3 of 6 robot tasks came out right. Late signals, where the person is already on the way to do the task, were passing; I blocked them by redefining the action time, which raised the result to 4 of 6 plus 1 half right.
 
 ## Why I ran this experiment
 
-- PAM turns something it has seen on just one day straight into a rule. So I decided to filter the signal candidates the AI produces each night with an adoption test (a test that accepts a candidate as a rule only if the action follows the signal often enough and is unlikely to be chance).
+- Self-reflection FSM turns something it has seen on just one day straight into a rule. So I decided to filter the signal candidates the AI produces each night with an adoption test (a test that accepts a candidate as a rule only if the action follows the signal often enough and is unlikely to be chance).
 - In the previous two experiments I put the answer key in the AI's place and checked only the calculation code. This time I wanted to run it with a real AI and see whether the test actually filters out weakly supported signals.
 - The 16-hour daily logs needed a step not in the paper. I shortened each day to a 1-hour morning to match the paper's method, in which the AI reads the raw log directly.
 

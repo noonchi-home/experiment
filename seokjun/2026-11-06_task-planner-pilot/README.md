@@ -6,7 +6,7 @@ For the nightly self-reflection, I compared two ways of writing the "action" par
 
 ## Why I ran this experiment
 
-- I decided to attach a task planner (the part that breaks a goal such as "bring something to drink" into a sequence of the robot's atomic actions) after the PAM decision step (the part that picks, at each moment, what to help with now). The first version handles only appliance-related help.
+- I decided to attach a task planner (the part that breaks a goal such as "bring something to drink" into a sequence of the robot's atomic actions) after the self-reflection FSM decision step (the part that picks, at each moment, what to help with now). The first version handles only appliance-related help.
 - For that, the nightly reflection (the step that reads the day's log and builds rules for the next day) has to write each rule's action in a form the task planner can accept.
 - There were two options.
   - **Template:** only fill in the blanks of 3 fixed sentence templates (operate an appliance / take something out of an appliance and put it somewhere / take something from somewhere and put it into an appliance).

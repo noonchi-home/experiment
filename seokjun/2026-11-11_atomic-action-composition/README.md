@@ -6,7 +6,7 @@ I designed a comparison of three ways to compose the robot's nine atomic actions
 
 ## Why I ran this experiment
 
-- When the PAM decision outputs a single goal such as "bring something to drink," something has to break that goal down into the sequence of actions the robot actually performs (a task planner).
+- When the self-reflection FSM decision outputs a single goal such as "bring something to drink," something has to break that goal down into the sequence of actions the robot actually performs (a task planner).
 - I decided to define the atomic actions (the smallest basic actions the robot can perform) myself.
 - I wanted to check two things:
   1. Does it combine atomic actions in the correct order?
