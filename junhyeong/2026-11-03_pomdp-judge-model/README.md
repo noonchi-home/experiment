@@ -1,12 +1,12 @@
-# A PAM Decision Model with POMDP — One Coffee Video, Three Days (2026-11-03)
+# A Habit-Memory Decision Model with POMDP — One Coffee Video, Three Days (2026-11-03)
 
 ## Summary
 
-I added a POMDP to the PAM structure (FSM memory + nightly reflection) and tested it on one 22-second video of a man drinking coffee. By day 3 the chosen tasks matched the answer, but the model was judged unsuitable for the final project and was discarded.
+I added a POMDP to the habit-memory structure (FSM memory + nightly reflection) and tested it on one 22-second video of a man drinking coffee. By day 3 the chosen tasks matched the answer, but the model was judged unsuitable for the final project and was discarded.
 
 ## Why I ran this experiment
 
-- In PAM, the VLM decides the trigger and the task in one call, so the same input can give different answers.
+- In the habit-memory method, the VLM decides the trigger and the task in one call, so the same input can give different answers.
 - I wanted to see whether letting the VLM only observe, and letting code decide with probabilities, would give stable and explainable decisions.
 
 ## What I did
