@@ -1,0 +1,55 @@
+#!/bin/bash
+# 사진 읽기 비교 1단계(서버, start.sh가 뒤에서 띄움, 12-09): kw-water2를 Qwen 먼저(Q2 2초·Q1 1초 번갈아 3바퀴), 그다음 YOLO(Y 0.5초 3번).
+# 판정 AI는 셋 다 같은 0.5초 판단 글을 2초마다(live_speed.py). 실행마다 S3 out/에 올린다. 다시 묻기가 남아서 서버는 끄지 않는다.
+B=s3://judge-size-tmp-20261203212755/pilot/yq
+W=/srv/pilot/yq
+OUT=$W/out
+P=$W/exp/photo-yolo-keywords/pilot
+KEY=/root/yq-key.txt UKEY=/home/ubuntu/.yq-key
+log(){ echo "[$(date +%T)] $*"; }
+. /srv/pilot/venv/bin/activate && export HOME=/root PYTHONPATH=$P
+rm -rf $OUT && mkdir -p $OUT
+
+judge(){ (cd /srv/pilot/models && python $P/live_speed.py --videos $W/vids --prompts $W/speed-prompts-10-p0.5.json --key-file $KEY --judge fixed2 --only kw-water2 "$@"); }
+jfail(){ grep -c '"error": "' "$1" 2>/dev/null; }
+up(){ aws s3 cp $OUT/$1 $B/out/$1 --recursive --only-show-errors; }
+
+y(){   # y <이름>
+  log "$1 시작(YOLO 0.5초)"
+  judge --photo-every 0.5 --out $OUT/$1 > $OUT/$1.log 2>&1; rc=$?
+  mv $OUT/$1.log $OUT/$1/run.log 2>/dev/null || true
+  log "$1 끝 rc=$rc 사진 $(wc -l < $OUT/$1/photos.jsonl) 판단 $(wc -l < $OUT/$1/judges.jsonl) 판단 실패 $(jfail $OUT/$1/judges.jsonl)"
+  up $1
+}
+
+q(){   # q <이름> <사진 AI 간격 ms>
+  d=$OUT/$1; mkdir -p $d && chown ubuntu:ubuntu $d
+  log "$1 시작(Qwen ${2}ms)"
+  nvidia-smi --query-gpu=timestamp,memory.used,utilization.gpu --format=csv,noheader,nounits -lms 200 > $d/gpu.csv & smi=$!
+  sudo -u ubuntu -H env PATH=/opt/node22/bin:/usr/bin:/bin CHROME=/usr/bin/google-chrome VLM_BASE_URL=http://127.0.0.1:8001/v1 VLM_MODEL=q35 \
+    VLM_EXTRA_BODY='{"chat_template_kwargs":{"enable_thinking":false}}' VLM_RAW_LOG=$d/raw.jsonl VLM_FRAME_MS=$2 \
+    bash -c "cd $W/app && VLM_API_KEY=\"\$(cat $UKEY)\" exec timeout 300 node --import tsx scripts/keyword-video.ts --clip kw-water2.mp4 --every 2000 --tail 12 --out $d/kw-water2.keywords.md" > $d/run.log 2>&1 &
+  kv=$!
+  for i in $(seq 1 900); do grep -q "재생 시작" $d/run.log && break; kill -0 $kv 2>/dev/null || break; sleep 0.1; done
+  judge --photo-every 0 --out $d/judge > $d/judge.log 2>&1; jr=$?
+  wait $kv; rc=$?
+  kill $smi 2>/dev/null
+  read ok all <<< "$(python3 -c "
+import json,sys
+r=[json.loads(l) for l in open(sys.argv[1]) if l.strip()]
+p=[x for x in r if x.get('kind')=='photo']
+print(sum(x.get('result')=='ok' for x in p), len(p))" $d/raw.jsonl 2>/dev/null || echo '0 0')"
+  log "$1 끝 rc=$rc 판정 rc=$jr 글 $(wc -l < $d/kw-water2.keywords.jsonl 2>/dev/null) 사진 AI 성공 $ok/$all 판단 $(wc -l < $d/judge/judges.jsonl) 판단 실패 $(jfail $d/judge/judges.jsonl)"
+  up $1
+  [ "$rc" = 0 ] && [ $((ok * 2)) -ge "$all" ] && [ "$all" -gt 0 ]
+}
+
+stop=
+for r in 1 2 3; do for c in "q2 2000" "q1 1000"; do
+  set -- $c
+  q $1-r$r $2 || { log "멈춤: $1-r$r 실행기 실패 또는 사진 AI 절반 넘게 실패"; tail -5 $OUT/$1-r$r/run.log; stop=1; break 2; }
+done; done
+[ -n "$stop" ] || for r in 1 2 3; do y y-r$r; done
+log "결과 속 열쇠 $(grep -rlF -f $KEY $OUT | wc -l)개 파일(0이어야)"
+log RUN-DONE
+aws s3 cp $W/run.log $B/run.log --only-show-errors
