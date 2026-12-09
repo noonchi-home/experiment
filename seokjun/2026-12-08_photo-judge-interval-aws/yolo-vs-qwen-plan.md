@@ -53,7 +53,11 @@
 - **늦음:** 신호를 처음 낸 판단 시각 + 그 실행의 판단 한 번 가운데 시간 − 정답 시각. 두 방식에 같은 식.
 - **속도:** 사진 한 장 처리 시간(Y: 사진 AI 세 모델 합, Q: 사진 AI 호출 시간), 사진 늦음(찍은 때 → 결과가 나온 때), 처리 못 한 사진(Y: 0.5초마다 넣지 못하고 버린 사진, Q: 실패·버린 사진), 판단 한 번 시간(가운데·95%), GPU 메모리 최대·사용률 평균(nvidia-smi 0.2초마다).
 - **흔들림:** 실행 3번의 범위가 겹치면 «차이 없음»이라 쓴다.
-- 키워드 줄 채점은 하지 않는다(정확도·속도만).
+- **키워드 점수(먼저 낸다, 12-09 결정):** 정답 키워드 줄 중 잡은 줄·헛줄·시각 차이(`score_keywords.py`, 간격 실험과 같은 채점기). Y는 다시 만든 키워드, Q는 2초마다 글의 start·end·[ongoing] 줄을 모아 사건으로 바꾼 것. Q 낱말 짝(Q 결과를 보기 전에 정함, `pilot/yq.py` Q_MAP):
+  - `{물건}{inside}{가구}` → `placed_on`(정답은 싱크대 안 컵을 `placed_on sink_counter`로 적음), 가구 `table` → `dining_table`, `counter` → `sink_counter`(chair·sink·물건 이름 cup_1 → 컵은 채점기가 이미 맞춤)
+  - `{person}{standing_at}{X}` → 대상 없는 `standing_at`(정답이 대상 없음)
+  - 방·내용물·TV·시연자 들기(`camera_holder`) 줄은 정답 키워드에 없는 종류라 채점하지 않음(Y도 안 냄)
+  - 정답의 carrying·moving_up/down·looking_at은 Q가 쓸 수 없는 관계라서, 전체 잡음과 함께 «두 방식이 다 쓰는 관계(holding·mouth_on·placed_on·sitting_on·standing_at·not_visible)»의 잡음을 따로 낸다.
 
 ## 순서
 
