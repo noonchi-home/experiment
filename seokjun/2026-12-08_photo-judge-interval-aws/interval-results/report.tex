@@ -112,16 +112,126 @@ The two repeats agree closely: 2{,}311 vs.\ 2{,}310 photos, 370 vs.\ 368 judgmen
 1{,}526 vs.\ 1{,}526 photos, 151 vs.\ 151 judgments and 52 vs.\ 51 correct signals (0.2\,s every 2\,s).
 
 \subsection{Photo interval $\times$ judge timing}
-\pending{TABLE main}
+\begin{table}[h]\centering\small
+\caption{Accuracy and load of the 16 main conditions (our keywords; median of three runs). Delay is the median over correct signals.
+Busy time is the sum of both AIs (100\,\% = one AI computing all the time). The last column gives the judge the correct keyword lines
+at the same moments.}
+\label{tab:main}
+\begin{tabular}{llcccccc}
+\toprule
+Photo & Judge timing & Correct & Fake & Delay (s) & Busy sum (\%) & Dropped (\%) & Correct, correct keywords \\
+\midrule
+\multirow{4}{*}{0.1\,s} & back to back & 49/64 & 12 & 3.4 & 197.5 & 24.3 & 63/64 \\
+ & every 2\,s & 54/64 & 11 & 3.9 & 139.3 & 11.4 & 64/64 \\
+ & every 2.5\,s & 55/64 & 15 & 3.8 & 127.1 & 9.3 & 63/64 \\
+ & on a new line & 54/64 & 13 & 3.3 & 151.1 & 15.8 & 61/64 \\
+\midrule
+\multirow{4}{*}{0.2\,s} & back to back & 51/64 & 16 & 2.8 & 165.9 & 0.7 & 64/64 \\
+ & every 2\,s & 52/64 & 16 & 3.8 & 95.4 & 0.0 & 64/64 \\
+ & every 2.5\,s & 52/64 & 16 & 3.4 & 86.0 & 0.0 & 63/64 \\
+ & on a new line & 53/64 & 16 & 2.5 & 110.6 & 0.0 & 63/64 \\
+\midrule
+\multirow{4}{*}{0.5\,s} & back to back & 57/64 & 32 & 2.3 & 127.1 & 0.0 & 64/64 \\
+ & every 2\,s & 57/64 & 32 & 3.3 & 64.0 & 0.0 & 64/64 \\
+ & every 2.5\,s & \textbf{57/64} & \textbf{32} & \textbf{3.5} & \textbf{56.8} & 0.0 & 63/64 \\
+ & on a new line & 58/64 & 32 & 2.2 & 84.0 & 0.0 & 64/64 \\
+\midrule
+\multirow{4}{*}{1.0\,s} & back to back & 46/64 & 17 & 2.4 & 113.7 & 0.0 & 63/64 \\
+ & every 2\,s & 46/64 & 17 & 3.9 & 51.5 & 0.0 & 64/64 \\
+ & every 2.5\,s & 45/64 & 17 & 3.2 & 42.4 & 0.0 & 63/64 \\
+ & on a new line & 47/64 & 17 & 2.1 & 53.7 & 0.0 & 64/64 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{The photo interval, not the judge timing, sets the number of fake signals.} At 0.2, 0.5 and 1.0\,s all four timings have
+the same number of fakes (16, 32, 17).
+\item \textbf{At 0.1\,s, calling the judge more often costs correct signals,} because photos are dropped while the judge holds the GPU
+(back to back: 24.3\,\% dropped, 49 correct; every 2.5\,s: 9.3\,\%, 55 correct).
+\item \textbf{The judge timing sets the delay.} \emph{On a new line} and \emph{back to back} report sooner (2.1--3.4\,s) than
+\emph{every 2\,s} and \emph{every 2.5\,s} (3.2--3.9\,s).
+\item \textbf{Given the correct keyword lines, the judge catches 61--64 of 64 signals with no fake in every condition.} The errors come from
+the photo AI and the keywords, not from the judge.
+\end{itemize}
 
 \subsection{Selection}
-\pending{TABLE selection}
+\begin{table}[h]\centering\small
+\caption{The selection rule fixed before the run, applied to Table~\ref{tab:main} (noise: 1 correct, 1 fake).}
+\label{tab:pick}
+\begin{tabular}{clp{8.2cm}}
+\toprule
+Step & Rule & Conditions left \\
+\midrule
+1 & no judge failure on the GPU & all 16 \\
+2 & correct $\ge 58 - 1$ & the four 0.5\,s conditions \\
+3 & fake $\le 32 + 1$ & the four 0.5\,s conditions \\
+4 & lowest busy-time sum & \textbf{0.5\,s, every 2.5\,s} (56.8\,\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+The rule picks \textbf{photos every 0.5\,s and the judge every 2.5\,s}: 57 of 64 correct, 32 fake, median delay 3.5\,s, both AIs together
+busy 56.8\,\% of the time. Repairing the connection failures did not change the pick.
 
 \subsection{Cross-check with the GPU judge's own answers}
-\pending{TABLE gpu}
+The accuracy above comes from asking the judge again through OpenRouter. As a check, we also scored the answers the GPU judge actually
+gave during the run (Table~\ref{tab:gpu}). These answers were given to prompts prepared in advance from the full photo stream, so they do
+not see dropped photos.
+
+\begin{table}[h]\centering\small
+\caption{Correct / fake signals from the GPU judge's own answers.}
+\label{tab:gpu}
+\begin{tabular}{lcccc}
+\toprule
+Photo & back to back & every 2\,s & every 2.5\,s & on a new line \\
+\midrule
+0.1\,s & 57 / 11 & 57 / 11 & 53 / 12 & 57 / 11 \\
+0.2\,s & 54 / 14 & 53 / 14 & 51 / 14 & 54 / 14 \\
+0.5\,s & 58 / 38 & 57 / 38 & 57 / 35 & 59 / 38 \\
+1.0\,s & 51 / 25 & 49 / 27 & 50 / 24 & 52 / 25 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{The picture is the same:} 0.5\,s catches the most and fakes the most. With this scoring the rule would pick 0.5\,s on a new line
+(59 correct, 38 fake).
+\item \textbf{0.1\,s looks better here} because these prompts ignore dropped photos (0.1\,s back to back: 57 here, 49 when asked again).
+\item \textbf{The two servers agree on only 74\,\% of answers.} Given the same text, the GPU (vLLM) and OpenRouter chose the same signals in
+2{,}020 of 2{,}738 calls (73.8\,\%; first 40 calls per video, 20 conditions) and the same text to the letter in 53.4\,\%. The same model in
+the same FP8 precision answers differently on a different server.
+\end{itemize}
 
 \section{Why 0.5\,s catches the most and also fakes the most}
-\pending{WHY}
+\textbf{Because of the keyword filter.} The filter is set in seconds, so the number of photos it needs depends on the interval
+(Table~\ref{tab:filter}).
+
+\begin{table}[h]\centering\small
+\caption{Photos needed by the keyword filter at each interval.}
+\label{tab:filter}
+\begin{tabular}{lccc}
+\toprule
+Photo interval & Line start (0.5\,s) & End of a \emph{looking at} line (0.5\,s) & End of other lines (1.0\,s) \\
+\midrule
+0.1\,s & 5 & 5 & 10 \\
+0.2\,s & 3 & 3 & 5 \\
+0.5\,s & \textbf{1} & \textbf{1} & 2 \\
+1.0\,s & 1 & 1 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{At 0.5\,s one photo is enough to start a line.} Short events are caught, but a single wrong photo becomes a signal.
+18 of the 32 fakes come from one video: \emph{picked up / put down cup} 12 times and \emph{reading started / stopped} 6 times, each a line
+that broke and restarted.
+\item \textbf{0.5\,s catches 6 correct signals that 0.2\,s misses} (reading started and stopped at 53 and 55\,s, put down cup and cup in
+the sink at 87\,s, left the sofa at 37\,s, put down cup at 46\,s); 0.2\,s catches one that 0.5\,s misses (cup in the sink at 44\,s).
+The lists are the same for every 2\,s, every 2.5\,s and on a new line.
+\item \textbf{1.0\,s catches fewer although it has no filter at all}: with one photo per second, short events pass between photos.
+With the judge every 2\,s, 0.5\,s catches 11 correct signals that 1.0\,s misses (7 cup signals, 3 sitting down or getting up, 1 TV
+watching stopped) and 1.0\,s catches none that 0.5\,s misses.
+\end{itemize}
 
 \section{Post-hoc: changing the keyword filter}
 \pending{SUPP}
