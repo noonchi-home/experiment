@@ -77,32 +77,27 @@ def axes_style(ax, title, ylabel):
 
 
 def lines(ax, data):
-    """판정 방식마다 선 하나. 끝점 [(x, y, 이름)]을 돌려준다(end_labels로 겹치지 않게 이름표)."""
-    ends = []
+    """판정 방식마다 선 하나(이름은 위 범례와 점 모양으로)."""
     for (j, name), c, m in zip(POLICIES, COLORS, MARKERS):
         xs = [i for i, v in enumerate(data[j]) if v is not None]
         ys = [data[j][i] for i in xs]
         if not xs:
             continue
         ax.plot(xs, ys, color=c, linewidth=2, marker=m, markersize=8, markeredgecolor="white", markeredgewidth=1.5, label=name, zorder=3)
-        ends.append((xs[-1], ys[-1], name))
-    ax.set_xlim(-0.3, len(EVERY) - 0.2)
-    return ends
+    ax.set_xlim(-0.3, len(EVERY) - 0.7)
 
 
-def end_labels(ax, ends, gap=11):
-    """끝점 이름표를 화면에서 gap 픽셀 넘게 떨어지게 위아래로 민다(tight_layout 뒤에 부른다)."""
-    pts = sorted(((ax.transData.transform((x, y)), x, y, n) for x, y, n in ends), key=lambda p: p[0][1])
-    placed = []
-    for (px, py), x, y, n in pts:
-        ty = py if not placed else max(py, placed[-1] + gap)
-        placed.append(ty)
-        ax.annotate(n, (x, y), xytext=(8, (ty - py) * 72 / ax.figure.dpi), textcoords="offset points", va="center", fontsize=8, color=INK2)
+def base_lines(ax, bases):
+    """혼자 돌린 기준 값 점선들 [(값, 이름표, 선 모양)]. 이름표는 그 칸 안의 작은 범례로, 점이 적은 자리에 둔다."""
+    hs = [ax.axhline(v, color=INK2, linewidth=1, linestyle=ls, zorder=1, label=t) for v, t, ls in bases if v]
+    if hs:
+        ax.legend(handles=hs, loc="best", fontsize=8, frameon=True, framealpha=0.9, edgecolor="none")
 
 
 def legend_top(fig, ax):
     """범례는 그림 맨 위 한 줄(점을 가리지 않게), 그다음 자리 잡기."""
-    h, l = ax.get_legend_handles_labels()
+    names = [n for _, n in POLICIES]
+    h, l = zip(*[(h, l) for h, l in zip(*ax.get_legend_handles_labels()) if l in names])
     fig.legend(h, l, loc="upper right", ncol=4, fontsize=9, frameon=False, bbox_to_anchor=(0.99, 0.995))
     fig.tight_layout(rect=(0, 0, 1, 0.94))
 
@@ -111,40 +106,31 @@ def figures(speed, eff, out):
     plt.rcParams["font.family"] = ["Malgun Gothic", "NanumGothic", "sans-serif"]
     plt.rcParams["axes.unicode_minus"] = False
     fig, axs = plt.subplots(2, 2, figsize=(11, 7.5), dpi=150)
-    ends = []
     for ax, (key, title, yl) in zip(axs.flat, [("맞힘", "맞힌 신호 수(우리 키워드, 다시 묻기 3번 가운데)", "신호 수"),
                                                ("가짜", "가짜 신호 수", "신호 수"),
                                                ("늦음", "늦음 가운데 값", "초"),
                                                ("바쁜 시간 합(%)", "사진 AI·판정 AI 바쁜 시간 합", "영상 시간 대비 %")]):
-        ends.append(lines(ax, series(speed, eff, key)))
+        lines(ax, series(speed, eff, key))
         axes_style(ax, title, yl)
     fig.suptitle("사진 간격·판정 방식마다 고르는 값", x=0.01, ha="left", fontsize=13, color=INK)
     legend_top(fig, axs.flat[0])
-    for ax, e in zip(axs.flat, ends):
-        end_labels(ax, e)
     fig.savefig(out / "그림-고르는-값.png", facecolor="white")
     plt.close(fig)
 
     fig, axs = plt.subplots(1, 3, figsize=(14, 4.8), dpi=150)
-    ends = [lines(axs[0], series(speed, eff, "사진 1장 중간(ms)"))]
+    lines(axs[0], series(speed, eff, "사진 1장 중간(ms)"))
     base = speed.get("base-photo0.1", {}).get("사진 1장 중간(ms)")
     if base:
-        axs[0].axhline(base, color=INK2, linewidth=1, linestyle="--")
-        axs[0].annotate(f"사진 AI만(0.1초) {base:g}ms", (0, base), xytext=(0, 5), textcoords="offset points", fontsize=8, color=INK2)
+        base_lines(axs[0], [(base, f"사진 AI만(0.1초) {base:g}ms", "--")])
     axes_style(axs[0], "사진 한 장 처리 시간(가운데)", "ms")
-    ends.append(lines(axs[1], series(speed, eff, "판단 95%(초)")))
-    for b, t in (("base-judge-continuous", "판정 AI만 · 끝나자마자"), ("base-judge-fixed2", "판정 AI만 · 2초마다")):
-        v = speed.get(b, {}).get("판단 95%(초)")
-        if v:
-            axs[1].axhline(v, color=INK2, linewidth=1, linestyle="--")
-            axs[1].annotate(f"{t} {v:g}초", (len(EVERY) - 1.3, v), xytext=(0, 5), textcoords="offset points", fontsize=8, color=INK2)
+    lines(axs[1], series(speed, eff, "판단 95%(초)"))
+    base_lines(axs[1], [(v, f"{t} {v:g}초", ls) for b, t, ls in (("base-judge-continuous", "판정 AI만 · 끝나자마자", "--"), ("base-judge-fixed2", "판정 AI만 · 2초마다", ":"))
+                        for v in [speed.get(b, {}).get("판단 95%(초)")]])
     axes_style(axs[1], "판단 한 번 시간(느린 쪽 5%를 뺀 최대)", "초")
-    ends.append(lines(axs[2], series(speed, eff, "버린 사진(%)")))
+    lines(axs[2], series(speed, eff, "버린 사진(%)"))
     axes_style(axs[2], "버린 사진", "%")
     fig.suptitle("같은 GPU에서 서로 얼마나 느리게 만드는가", x=0.01, ha="left", fontsize=13, color=INK)
     legend_top(fig, axs[0])
-    for ax, e in zip(axs, ends):
-        end_labels(ax, e)
     fig.savefig(out / "그림-서로-느려짐.png", facecolor="white")
     plt.close(fig)
 
