@@ -68,6 +68,22 @@ class MemoryTest(unittest.TestCase):
         objs = {o.name: o for o in m.step(make_row(1.0, [det("cup", CUP_A)], left=FAR))}
         self.assertIsNone(objs["cup_1"].held_by)
 
+    def test_regrab_soon_after_letting_go_waits_longer(self):
+        """12-09 보충(다시 시작 거르기): 놓은 지 RECENT_S 안에 다시 잡으면 RESTART_S, 처음 잡음은 START_S(0.5초 간격 1장)."""
+        import objects
+        old = objects.RESTART_S
+        objects.RESTART_S = 1.0
+        try:
+            m = Memory(OBJECTS, FakeWorld(A), step=0.5)
+            seq = [(0.0, None), (0.5, grip_cup()), (1.0, FAR), (1.5, grip_cup()), (2.0, grip_cup())]
+            held = []
+            for t, hand in seq:
+                objs = {o.name: o for o in m.step(make_row(t, [det("cup", CUP_A)], left=hand) if hand is not None else make_row(t, [det("cup", CUP_A)]))}
+                held.append(objs["cup_1"].held_by)
+            self.assertEqual(held, [None, "L", None, None, "L"])
+        finally:
+            objects.RESTART_S = old
+
     def test_box_where_the_hand_took_the_bottle_is_the_bottle_whatever_its_name(self):
         """kw-water2 14.4초: 손에 든 물병을 YOLO가 «컵»이라 불러도 손이 옮긴 물병 예상 자리와 겹치면 그 물병.
         이 상자 바닥 광선은 식탁 위 컵 자리에서 0.36m(집 안 자리로 고르면 컵이 됨)."""

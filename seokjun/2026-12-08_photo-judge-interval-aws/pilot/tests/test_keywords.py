@@ -47,6 +47,19 @@ class DebounceTest(unittest.TestCase):
             ev += d.step(round(1.0 + i / 10, 3), {A}, since={A: 0.6})
         self.assertEqual(ev, [(0.6, "start", A)])
 
+    def test_restart_soon_after_end_waits_longer(self):
+        """12-09 보충(다시 시작 거르기): 끝난 지 recent_s 안에 다시 시작하면 restart_n장, 처음 시작은 start_n장."""
+        d, ev = Debounce(1, 1, restart_n=2, recent_s=2.0), []
+        for i, on in enumerate([1, 1, 0, 1, 0, 1, 1]):
+            ev += d.step(i * 0.5, {A} if on else set())
+        self.assertEqual(ev, [(0.0, "start", A), (1.0, "end", A), (2.5, "start", A)])
+
+    def test_restart_long_after_end_needs_only_start_n(self):
+        d, ev = Debounce(1, 1, restart_n=2, recent_s=2.0), []
+        for i, on in enumerate([1, 0, 0, 0, 0, 0, 1]):
+            ev += d.step(i * 0.5, {A} if on else set())
+        self.assertEqual(ev, [(0.0, "start", A), (0.5, "end", A), (3.0, "start", A)])
+
 
 class SecondsTest(unittest.TestCase):
     """줄 켜고 끄기는 장 수가 아니라 시간(0.5초, 12-08): 사진 간격을 바꿔도 같은 시간을 기다린다(간격 실험)."""
