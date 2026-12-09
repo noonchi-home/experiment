@@ -1,0 +1,220 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{booktabs,tabularx,array,graphicx}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{caption}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black}
+\setlist{itemsep=1pt,topsep=3pt}
+\newcommand{\rel}[1]{\texttt{#1}}
+\captionsetup{font=small,labelfont=bf}
+
+\title{\vspace{-1.2cm}How often should the robot take photos, and how many should the judge read?\newline
+\large Photo interval $\times$ number of photos in the judgment text, Qwen3.5-35B-A3B for both stages on one L40S GPU}
+\author{Seokjun Park \quad (noonchi team)}
+\date{4 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.6cm}
+
+\section*{Conclusion}
+\textbf{We found no setting better than the current one (a photo every 2\,s, 5 photos in the judgment text), but we also cannot show that it is the best.}
+What the data do show:
+\begin{itemize}
+\item \textbf{Intervals of 1\,s or shorter do not work on one L40S with this model.} The photo model answers one photo in 3.9\,s (median) at a 2-second interval and in 6.1\,s or more at 1\,s;
+19.6\,\% of the photos taken every 1\,s and 52.8\,\% of those taken every 0.5\,s timed out (no answer within 10\,s). At 1.5\,s the share is 5.0\,\%, right at our limit (5\,\%).
+\item \textbf{The number of photos (3 to 20) made no clear difference.} Over three runs the mean number of episodes caught (of 12) was 6.7--8.0 for the five cells we repeated, and every run-to-run range overlaps (5--10).
+\item \textbf{A longer text slows the judge only a little.} Alone on the GPU the judge needed 1.42\,s (median) for a text of 6 lines and 1.61\,s for 16.5 lines, about 0.02\,s per extra line.
+\item \textbf{With the photo model running at the same time, the judge needed 2.2--2.4\,s per question, longer than the 2-second call interval,} and 7--14\,\% of the photos timed out instead of 1.2\,\%. One GPU is too small to run both stages at this rate.
+\item \textbf{Forbidding whitespace in the photo model's answers (follow-up, Section~\ref{sec:compact}) made photos 19--25\,\% faster but left the judge at 2.19\,s.}
+\end{itemize}
+With 12 episodes, one person and five videos, a difference of one or two episodes cannot be told from chance. The choice rules we fixed beforehand left no candidate after three runs, so the current setting stays.
+
+\section{Question}
+The robot takes a photo every $T$ seconds. A photo model turns each photo into keywords; code turns the keywords of the last $N$ photos (so the last $N\times T$ seconds) into a judgment text, and the judge reads that text every 2\,s.
+Both $T$ and $N$ were chosen by hand (2\,s and 5 photos). Which values give the most correct answers at a speed the hardware can keep up with? Too long an interval may miss a short act; too short an interval may overload the photo model. Too few photos may drop evidence; too many make the text long.
+
+\section{Setup}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Fixed:} Qwen3.5-35B-A3B (FP8) for the photo model and the judge, served by one vLLM 0.17.0 container (thinking off) on an AWS \texttt{g6e.2xlarge} (L40S 46\,GB, 8 vCPU); YOLO26s-seg and YOLO26n-pose on the CPU; one photo per call; \textbf{no re-ask} when an answer is malformed (the photo is dropped); a photo answer later than 10\,s is dropped; the judge temperature is 0 and the judge is called every 2\,s.
+\item \textbf{Videos:} five home videos of one person (drinking water twice, cup in the sink, TV, leaving and coming back) at \textbf{original speed}. The TV on/off signal from the appliance is written into the judgment text automatically (15\,s on, 34\,s off).
+\item \textbf{Grid:} photo interval 2, 1.5, 1 and 0.5\,s (the real interval is about 0.07\,s longer because YOLO runs continuously, 0.33\,s per frame) $\times$ $N=3,5,8,12,20$ photos, 20 cells. The photo stage ran once per interval and run (3 runs, 5 videos). For each $N$ the judgment text was rebuilt from the same records, so the photo model was not called again.
+\item \textbf{Exam:} 134 decision points (one every 2\,s of the five videos) with 12 episodes: 10 drinking (ongoing or done) and 2 TV. The judge sees its own previous state, as on the robot. After a drinking episode, \emph{unknown} also counts as correct.
+\item \textbf{Scoring:} \emph{episode caught} = the judge names the episode's state at least once between its start and the next episode (a late answer still counts); \emph{false alarm} = an answer other than \emph{unknown} that is wrong; \emph{lateness} = seconds from the episode start to the first correct answer (median over caught episodes). \emph{Correct} counts decision points. Always answering \emph{unknown} gives 117 of 134 correct, so \emph{correct} hardly separates cells; we rank by episodes caught and false alarms.
+\item \textbf{Choice rule (fixed before the run, \texttt{plan.md}):} from the cells within 1 episode of the best and within 2 false alarms of the best, with at most 5\,\% of the photos dropped for \emph{timeout}, drop those more than 4\,s later than the fastest, then take the longest interval, then the fewest photos. If none is left, the current setting wins. Round 1 (one run of all 20 cells) picks cells for runs 2 and 3; the final choice uses the three-run means.
+\item \textbf{One rule was changed after round 1.} The first limit counted all dropped photos (5\,\%). Because malformed answers are no longer re-asked, they alone drop 4.6\,\% of the photos at 2\,s (19 of 417), so all four intervals (5.8, 6.1, 19.6, 52.8\,\%) exceeded the limit and no candidate was left. The limit now counts \emph{timeouts} only (1.2, 5.0, 19.6, 52.8\,\%). The final result is the same under both rules. Round 1 left only two cells that met the rule, so we filled the five repeated cells in order of episodes caught: 2\,s$\times$20, 2\,s$\times$5, 2\,s$\times$8, 1.5\,s$\times$3, 1.5\,s$\times$12.
+\end{itemize}
+
+\section{Results}
+\begin{table}[h]\centering\small
+\caption{Photo stage by interval (5 videos $\times$ 3 runs, photos taken before the video ended). A photo is dropped when its answer is malformed or later than 10\,s. Times of timed-out answers are cut at 10\,s, so the median and 95\% of the shorter intervals are underestimated.}
+\label{tab:photo}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Real interval & Photos & Used & Malformed & Timed out & Timed out (\%) & \multicolumn{3}{c}{Photo model time (s)} \tabularnewline
+\cmidrule(lr){7-9}
+ & & & & & & median & 95\% & max \tabularnewline
+\midrule
+2.07\,s & 417 & 393 & 19 & 5 & 1.2 & 3.91 & 7.30 & 8.84 \tabularnewline
+1.57\,s & 541 & 508 & 6 & 27 & 5.0 & 4.40 & 8.21 & 9.84 \tabularnewline
+1.07\,s & 791 & 636 & 0 & 155 & 19.6 & 6.09 & 9.49 & 9.97 \tabularnewline
+0.57\,s & 1488 & 703 & 0 & 785 & 52.8 & 8.04 & 9.77 & 9.99 \tabularnewline
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.86\linewidth]{figures/fig2-photo-stage.png}
+\caption{Left: photos dropped by interval, by cause; the dashed line is the 5\,\% limit for timeouts. Right: photo model time per answered photo (median and 95th percentile); the dashed line is the 10-second limit.}
+\label{fig:photo}
+\end{figure}
+
+\begin{table}[h]\centering\small
+\caption{All 20 cells: episodes caught (of 12) / false alarms. $^{*}$ = mean of 3 runs (the other cells are 1 run). $^{\dagger}$ = the text covers less time than the median photo-model time of that interval (for reference only; no cell was removed for this). The always-\emph{unknown} answer gives 0 episodes and 0 false alarms.}
+\label{tab:grid}
+\begin{tabular}{lccccc}
+\toprule
+Real interval & $N=3$ & $N=5$ & $N=8$ & $N=12$ & $N=20$ \tabularnewline
+\midrule
+2.07\,s & 6.0 / 11.0 & 7.3 / 14.3$^{*}$ & 8.0 / 13.0$^{*}$ & 8.0 / 14.0 & 8.0 / 14.7$^{*}$ \\
+1.57\,s & 8.0 / 19.3$^{*}$ & 8.0 / 25.0 & 7.0 / 10.0 & 6.7 / 10.0$^{*}$ & 7.0 / 12.0 \\
+1.07\,s & 6.0 / 23.0$^{\dagger}$ & 6.0 / 21.0$^{\dagger}$ & 6.0 / 15.0 & 7.0 / 21.0 & 8.0 / 17.0 \\
+0.57\,s & 5.0 / 12.0$^{\dagger}$ & 7.0 / 11.0$^{\dagger}$ & 6.0 / 9.0$^{\dagger}$ & 6.0 / 11.0$^{\dagger}$ & 8.0 / 14.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{figures/fig1-grid.png}
+\caption{Episodes caught (left) and false alarms (right) for the 20 cells. Cells marked ``3 runs'' show the mean; $\times$ as in Table~\ref{tab:grid}.}
+\label{fig:grid}
+\end{figure}
+
+\begin{table}[h]\centering\small
+\caption{The five repeated cells, three runs (each run uses the photo-stage records of one run). Mean and (min--max) over the three runs. Judge time is measured with one cell at a time on the GPU. Lateness: median seconds from the episode start to the first correct answer.}
+\label{tab:three}
+\setlength{\tabcolsep}{3.2pt}\begin{tabular}{lrccccccc}
+\toprule
+Interval & $N$ & Caught (of 12) & Drinking (of 10) & False alarms & Correct (of 134) & Lines & Judge (s) median / 95\% & Late (s) \tabularnewline
+\midrule
+2.07\,s & 5 & 7.3 (6--9) & 6.7 & 14.3 (11--16) & 108.3 & 7.3 & 1.49 / 1.92 & 3.6 \\
+2.07\,s & 8 & 8.0 (7--9) & 7.0 & 13.0 (10--17) & 110.7 & 9.7 & 1.55 / 2.12 & 5.5 \\
+2.07\,s & 20 & 8.0 (7--10) & 6.7 & 14.7 (11--19) & 109.3 & 16.5 & 1.61 / 2.18 & 5.2 \\
+1.57\,s & 3 & 8.0 (7--9) & 6.7 & 19.3 (17--21) & 104.7 & 6.1 & 1.42 / 1.96 & 3.3 \\
+1.57\,s & 12 & 6.7 (5--8) & 5.0 & 10.0 (9--11) & 113.7 & 11.3 & 1.57 / 2.08 & 5.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.92\linewidth]{figures/fig4-three-runs.png}
+\caption{The five repeated cells over three runs: mean (dot) and range. The ranges overlap, so the cells cannot be ranked.}
+\label{fig:three}
+\end{figure}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.5\linewidth]{figures/fig3-lines-vs-judge-time.png}
+\caption{Judge time against the length of the judgment text. Orange: cells measured alone (5); blue: the other 15 cells, measured with four cells in parallel, so their times are inflated.}
+\label{fig:lines}
+\end{figure}
+
+\begin{table}[h]\centering\small
+\caption{Photo model and judge on the same GPU at the same time (5 videos, 1 run each), against the same cell measured alone. The judge answered its exam question after question without the 2-second wait of the robot, so this loads the GPU more than the robot would.}
+\label{tab:live}
+\begin{tabular}{lcccccc}
+\toprule
+Cell & \multicolumn{2}{c}{Photos timed out (\%)} & \multicolumn{2}{c}{Photo model 95\% (s)} & \multicolumn{2}{c}{Judge median / 95\% (s)} \tabularnewline
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+ & together & alone & together & alone & together & alone \tabularnewline
+\midrule
+2\,s $\times$ 5 & 7.2 & 1.2 & 8.89 & 7.30 & 2.23 / 2.97 & 1.49 / 1.92 \tabularnewline
+2\,s $\times$ 8 & 13.8 & 1.2 & 8.84 & 7.30 & 2.40 / 3.61 & 1.55 / 2.12 \tabularnewline
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{The interval is limited by the photo model, not by the scene.} The photo model needs about 4\,s per photo, so a photo every 1.5\,s or faster queues up on the GPU; the answers get slower with every shorter interval (3.9, 4.4, 6.1 and at least 8.0\,s) and more and more of them miss the 10-second limit. A photo that is dropped is a photo the judge never sees. A faster interval is only useful with a faster or smaller photo model, or a second GPU.
+\item \textbf{Between 2\,s and 1.5\,s and between 3 and 20 photos we see no real difference.} The 20-cell means by interval are 7.5, 7.3, 6.6 and 6.4 episodes (2, 1.5, 1, 0.5\,s) and by $N$ 6.3, 7.1, 6.8, 6.9 and 7.8 ($N=3,5,8,12,20$), but one run has a range of about $\pm2$ episodes (Fig.~\ref{fig:three}). Among the five repeated cells, the most false alarms (1.5\,s, $N=3$: 19.3) and the fewest (1.5\,s, $N=12$: 10.0) both belong to the 1.5-second interval, which shows how large the spread is.
+\item \textbf{``Correct'' mostly measures false alarms.} Over the 20 cells the number of correct decision points (98 to 118 of 134) follows the false alarms (correlation $-0.86$) and not the episodes caught ($-0.09$); episodes caught and false alarms are only weakly related ($+0.23$). The cell with the most correct decision points (1.5\,s, $N=12$: 113.7) is the one with the fewest false alarms (10.0), but it also caught the fewest episodes (6.7). We did not test whether a different prompt gives both.
+\item \textbf{The cost of a longer text is small.} The judge time grew by about 0.02\,s per extra line (alone: 1.42\,s at 6.1 lines, 1.61\,s at 16.5 lines), so the number of photos is a free choice as far as speed goes. The text must still fit the judge's context, which none of our cells approached (at most about 18 lines).
+\item \textbf{The two stages together overload one GPU.} With both running, the judge median rose from 1.5 to 2.2--2.4\,s and the photo model's timeouts from 1.2\,\% to 7--14\,\%. Because our judge did not wait 2\,s between questions, the robot's real load is lower than in this check, but the margin is thin: alone, the judge's 95th percentile (1.9--2.2\,s) is already at the call interval.
+\item \textbf{The always-\emph{unknown} answer is hard to beat on \emph{correct}.} It gets 117 of 134 right (87\,\%); the cells got 98 to 118. The judge is useful because it catches 6--8 of 12 episodes, at the price of 10--25 false alarms.
+\end{enumerate}
+
+\section{Time and cost}
+\begin{table}[!h]\centering\small
+\caption{Time and estimated cost of this study. Times are server clock (UTC, 3 December 2026). Cost is hours $\times$ \$2.7565 per hour (AWS on-demand price list for \texttt{g6e.2xlarge}, Seoul, checked 4 December 2026), not read from the bill; disk and data transfer are not included.}
+\label{tab:cost}
+\begin{tabular}{lrr}
+\toprule
+ & Time & Estimated cost \tabularnewline
+\midrule
+Photo stage: 4 intervals $\times$ 3 runs $\times$ 5 videos (19:56--21:08) & 73 min & \$3.3 \tabularnewline
+Judge, 20 cells, four at a time (21:10--21:42) & 32 min & \$1.5 \tabularnewline
+Judge, 10 cell-runs one at a time (21:44--22:22) & 38 min & \$1.7 \tabularnewline
+Photo model and judge together, 2 cells (22:22--22:35) & 12 min & \$0.6 \tabularnewline
+\midrule
+\textbf{Test run in total} (19:56--22:35, including short gaps) & \textbf{2.65 h} & \textbf{\$7.3} \tabularnewline
+Server on for this study (19:45--22:36) & 2.85 h & \$7.9 \tabularnewline
+\bottomrule
+\end{tabular}
+\end{table}
+The earlier two studies cost \$12.5 (judge size, 4.5\,h) and \$2.0 (photo model size, 0.7\,h) of server time, see their reports. The server had been on for 10.9\,h since its launch at 11:44 (about \$30 in total); the remaining 2.7\,h (\$7.6) were setup and idle time between the studies.
+
+\section{Follow-up: whitespace-free photo answers, judge called every 2\,s}
+\label{sec:compact}
+After the main study we tested one change that does not touch the prompt or the code: the model server was restarted with
+\texttt{--structured-outputs-config '\{"backend":"xgrammar","disable\_any\_whitespace":true\}'}, so the photo model may not write line breaks or indentation inside its JSON answer.
+Counting 40 real answers with the server's tokenizer, the same answers without whitespace would be 161 instead of 280 tokens (median).
+This time the photo model and the judge ran \emph{together} and the judge was called \emph{on a 2-second clock}, as on the robot: one question every 2\,s from the 2\,s, $N=5$ exam, repeated until the photo stage ended.
+A late question is not skipped; the delay is recorded (``lag'') and the next question keeps the original clock.
+Each setting was run once (five videos, original speed). The plan was fixed before the run (\texttt{plan-compact.md}).
+
+\begin{table}[h]\centering\small
+\caption{Photo model and judge on the same GPU, judge every 2\,s. ``Off'' is the default server, ``on'' forbids whitespace. The first ``on'' run at 2\,s is not used: its first video ran right after the restart, and 14 of its first 21 photos timed out while the server warmed up; it was run again (shown). Malformed answers were 0\,\% in every run.}
+\label{tab:compact}
+\begin{tabular}{llrrrrrr}
+\toprule
+Interval & Whitespace & \multicolumn{3}{c}{Photo model} & \multicolumn{3}{c}{Judge (every 2\,s)} \tabularnewline
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+ & & median / 95\% (s) & tokens & timed out & median / 95\% (s) & over 2\,s & lag at end (s) \tabularnewline
+\midrule
+2\,s & off & 5.05 / 8.82 & 252 & 10.0\,\% & 2.19 / 2.92 & 73\,\% & 47 \tabularnewline
+2\,s & on & \textbf{4.07} / 7.22 & 223 & \textbf{5.3\,\%} & 2.19 / 3.14 & 68\,\% & 105 \tabularnewline
+1.5\,s & off & 6.12 / 9.28 & 270 & 16.3\,\% & 2.48 / 4.05 & 74\,\% & 100 \tabularnewline
+1.5\,s & on & \textbf{4.56} / 8.10 & 223 & \textbf{11.9\,\%} & 2.25 / 3.96 & 68\,\% & 114 \tabularnewline
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{The photo stage got faster.} With the judge running alongside, one photo took 19\,\% less time at 2\,s (5.05 to 4.07\,s) and 25\,\% less at 1.5\,s (6.12 to 4.56\,s); timeouts at 2\,s fell from 10.0 to 5.3\,\%.
+\item \textbf{The answers shrank less than expected} (223 instead of about 161 tokens, $-$11 to $-$17\,\%). The model does not write the old answer minus the spaces: with whitespace forbidden it wrote box coordinates with three decimals and sometimes the string \texttt{"null"} instead of \texttt{null} for an unlinked object (the code reads both as ``no link''). We did not check why.
+\item \textbf{The judge did not get faster.} Its median stayed at 2.19\,s, two out of three questions took longer than 2\,s, and by the end of a run the judge was 47 to 114\,s behind the clock. Alone it needs 1.49\,s, so sharing the GPU still costs about 1.5$\times$. A few questions took 31--40\,s in the ``on'' runs (8\,s at most in ``off'' 2\,s); we did not find the cause.
+\item \textbf{Where the time goes.} Fitting the photo model's time against its answer length for the 29 photos that ran with no other request gives about 0.16\,s for reading the photo and prompt plus 1/90\,s per answer token. Almost all of a photo's 3--4\,s is writing the answer, so shorter answers matter more than when the photos are sent.
+\end{enumerate}
+Time: off 00:40--00:53, on 01:15--01:28 and the repeat 03:03--03:09 (UTC, 4 December), 31 minutes of measured runs (\$1.4). A first restart without \texttt{backend} failed and cost 17 minutes. From the first to the last run 2.5\,h (\$6.9), including 1.6\,h of waiting. The server was stopped at 03:12; since its launch it had been on for 15.5\,h (about \$42.6 at the same price). A 1-second interval was started by mistake, stopped after its first video at the author's request and not used.
+
+\section{Limitations}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Few episodes}: 12 (10 drinking), one person, five videos. One run varies by about $\pm2$ episodes, so most differences between cells are within chance.
+\item \textbf{Only five cells were repeated} (all at 2\,s and 1.5\,s). The other 15 cells are single runs and were mixed with the three-run means in Table~\ref{tab:grid} and in the 20-cell averages.
+\item \textbf{The judge read fixed exams} built from the photo-stage records, not texts produced while it ran. The photo stage and the judge shared the GPU only in the two checks of Table~\ref{tab:live}, one run each, with a judge that did not wait between questions.
+\item \textbf{Photo model times are cut at 10\,s,} so they are underestimated at 1\,s and 0.5\,s. The prompts were not tuned for this study (known weak points are in \texttt{plan.md}).
+\item \textbf{One rule was changed after seeing round 1} (see Setup). The decision (keep 2\,s, 5 photos) does not depend on it.
+\item \textbf{Cost is an estimate} from the on-demand price, not from the bill.
+\end{itemize}
+
+\section{Next steps}
+\begin{enumerate}[leftmargin=*]
+\item Make the judge's answer shorter (it writes an observation and a reason, about 480 characters, before the state): Section~\ref{sec:compact} shows that whitespace-free photo answers do not help the judge.
+\item Build the easy keyword lines (visible, posture, in hand, drinking) from YOLO detections, body keypoints and tracking instead of the photo model, and ask the photo model only for the hard ones (contents of a cup, pouring); a plan is kept in the code repository.
+\item Try a faster photo stage (a smaller photo model or a second GPU) before testing intervals below 1.5\,s again.
+\item Record more drinking episodes so that a difference of one or two episodes can be tested.
+\end{enumerate}
+
+\end{document}

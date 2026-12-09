@@ -151,7 +151,7 @@ GPT-5.5 & 91/115 (79\%) & 93/115 (81\%) & 1 & 1 / 0 \\
 \centering
 \begin{tikzpicture}
 \begin{axis}[
-  xbar, width=0.82\linewidth, height=9.2cm, bar width=5pt,
+  xbar, width=0.82\linewidth, height=7.6cm, bar width=5pt,
   xmin=0, xmax=100, xlabel={\small correct answers, all 5 models together (\%), version A},
   symbolic y coords={just\_sitting,watching\_tv,looking\_at\_laptop,using\_laptop,holding\_book,reading,holding\_phone,talking\_on\_phone,holding\_food,eating,pouring,holding\_drink,drinking},
   ytick=data, yticklabel style={font=\small\ttfamily}, xticklabel style={font=\small},
@@ -177,29 +177,6 @@ GPT-5.5 & 91/115 (79\%) & 93/115 (81\%) & 1 & 1 / 0 \\
 \caption{Test 5, version A: share of correct answers per class (5 models $\times$ photos in the class).}
 \end{figure}
 
-\subsection{Per class and per model}
-\begin{center}\small
-\begin{tabular}{lrcc}
-\toprule
-Class & Photos & A: correct (8B / 30B / 235B / 5.4-mini / 5.5) & B: correct (same order) \\
-\midrule
-drinking & 10 & 7 / 7 / 7 / 7 / 7 & 7 / 7 / 7 / 7 / 7 \\
-holding\_drink & 10 & 7 / 5 / 7 / 7 / 8 & 7 / 6 / 7 / 7 / 8 \\
-pouring & 10 & \g{10 / 10 / 10 / 10 / 10} & \g{10 / 10 / 10 / 10 / 10} \\
-eating & 10 & 9 / 9 / 8 / 8 / 7 & 9 / 10 / 8 / 7 / 7 \\
-holding\_food & 7 & 6 / 4 / 5 / 7 / 7 & 6 / 4 / 4 / 6 / 6 \\
-talking\_on\_phone & 10 & 8 / 9 / 9 / 7 / 10 & 8 / 8 / 9 / 7 / 9 \\
-holding\_phone & 6 & 6 / 5 / 5 / 4 / 6 & 6 / 3 / 4 / 5 / 6 \\
-reading & 10 & 8 / 6 / 5 / 8 / 3 & 8 / 7 / 7 / 7 / 7 \\
-holding\_book & 6 & 2 / 3 / 4 / 4 / 3 & 3 / 3 / 3 / 4 / 3 \\
-using\_laptop & 11 & 9 / 9 / 8 / 8 / 8 & 10 / 10 / 9 / 9 / 9 \\
-looking\_at\_laptop & 5 & 3 / 4 / 3 / 2 / 4 & 3 / 3 / 3 / 2 / 2 \\
-watching\_tv & 10 & 8 / 10 / 10 / 9 / 9 & 9 / 10 / 10 / 10 / 10 \\
-just\_sitting & 10 & 8 / 7 / 9 / 10 / 9 & 8 / 6 / 9 / 9 / 9 \\
-\bottomrule
-\end{tabular}
-\end{center}
-
 \subsection{Near-miss pairs: ``only holding'' answered as ``doing''}
 \begin{center}\small
 \begin{tabular}{lrcc}
@@ -215,20 +192,7 @@ looking\_at\_laptop $\rightarrow$ using\_laptop & 5 & 1 / 1 / 1 / 1 / 1 & 1 / 1 
 \bottomrule
 \end{tabular}
 \end{center}
-\noindent The one ``looking at laptop $\rightarrow$ using laptop'' error that every model made is photo 073, where the person's hand does rest on the keyboard (see the examples).
-
-\subsection{Confusion matrices (all five models summed)}
-Rows are the labelled class, columns the answer. Diagonal in bold; false ``drinking'' highlighted.
-Abbreviations: Dr drinking, HDr holding\_drink, Po pouring, Ea eating, HFo holding\_food, Ph talking\_on\_phone, HPh holding\_phone, Re reading, HBk holding\_book, Lap using\_laptop, LkL looking\_at\_laptop, TV watching\_tv, Sit just\_sitting, Oth other, Unk unknown.
-
-\begin{table}[h]\centering\scriptsize\setlength{\tabcolsep}{3.2pt}
-\caption{Test 5, version A (no ``unknown'').}
-\input{confusion-run5-A.tex}
-\end{table}
-\begin{table}[h]\centering\scriptsize\setlength{\tabcolsep}{3.2pt}
-\caption{Test 5, version B (with ``unknown'').}
-\input{confusion-run5-B.tex}
-\end{table}
+\noindent The one ``looking at laptop $\rightarrow$ using laptop'' error that every model made is photo 073, where the person's hand does rest on the keyboard.
 
 \subsection{Errors that were really label problems}
 After the run we looked at every photo on which three or more models agreed on the same wrong answer (scores not changed):
@@ -251,16 +215,6 @@ Photo & Label & What the photo shows & Verdict \\
 \noindent These 8 photos account for 5--8 of each model's 24--27 errors in version A (6--8 of 21--28 in version B).
 
 %==========================================================
-\section{Examples from Test 5}
-For each class we show the photo all models found easiest and the one they found hardest, plus the photos discussed above.
-``Photo'' is a neutral description written by looking at the photo without its label. Answers are given per model in the order
-8B / 30B / 235B / GPT-5.4-mini / GPT-5.5; ``all five'' means every model gave the same answer.
-Photos are not included in this repository: COCO and Stanford 40 images are linked by their public address or file name;
-our own photos and video frames show a team member's face and stay on the team's computer.
-
-\input{examples-run5.tex}
-
-%==========================================================
 \section{Test 4 --- 116 public photos, pick one of 8}
 \textbf{Photos.} V-COCO test split, cropped around the person, 10 per class first (seed 20261202), then 50 more (seed 20261203; person box $>$10\% of the image, at most 3 people). The team removed 4 photos that made no sense; 21 ambiguous photos were set aside \emph{before} the run, so results are reported for all 116 and for the 95 clear ones.
 \textbf{List:} drinking, holding\_cup, eating, using\_laptop, talking\_on\_phone, reading, just\_sitting, other. Same prompt as Test 5 version A.
@@ -281,89 +235,19 @@ GPT-5.5 & 82/95 (86\%) & 7/12 & 8/11 & 13/13 & 14/14 & 14/15 & 13/15 & 13/15 & 0
 \end{center}
 \noindent On all 116 photos: 8B 88 (76\%), 30B 93 (80\%), 235B 90 (78\%), GPT-5.4-mini 87 (75\%), GPT-5.5 90 (78\%) correct; false drinking 6 / 5 / 2 / 4 / 2.
 
-\noindent\textbf{Examples of disagreement with the public label} (95 clear photos; looked at after the run):
-\begin{center}\small
-\begin{tabularx}{\linewidth}{llXl}
-\toprule
-Photo & Label & What the photo shows & Models answered \\
-\midrule
-61 & drinking & mug held out towards the camera, not at the mouth & holding\_cup 5 \\
-72 & drinking & sitting on a swing holding a cup, not at the mouth & holding\_cup 4 \\
-68 & drinking & beer bottle in one hand, eating with the other & eating 3, holding\_cup 2 \\
-75 & drinking & red cup in hand, putting food in the mouth & eating 5 \\
-56 & holding\_cup & several people at a table; someone behind lifts a glass to the mouth & drinking 4 \\
-52, 84 & holding\_cup & holding a cup / bottle while on the phone & talking\_on\_phone 4, 5 \\
-60 & holding\_cup & several beer bottles and food in hand & eating 2, drinking 1 \\
-51 & holding\_cup & dark and small, activity hard to see & using\_laptop 3, other 1 \\
-\bottomrule
-\end{tabularx}
-\end{center}
+\noindent Photos where the models disagreed with the public label (e.g. a mug held out but not at the mouth, a beer bottle in one hand while eating with the other) are listed in \texttt{README.ko.md}.
 \noindent Most missed ``drinking'' answers are photos where the cup is not at the mouth: the models read ``drinking'' narrowly as ``cup at the mouth''. For us this is the safer direction.
 The one false drinking on photo 56 came from a second person in the photo who was drinking.
 
 %==========================================================
-\section{Tests 1--3 --- our own photos}
-Four photos taken by a team member at a desk (not published: face visible):
-\begin{center}\small
-\begin{tabularx}{\linewidth}{lX}
-\toprule
-Photo & Scene \\
-\midrule
-12 & sitting by a window holding a cup with a straw, drinking through the straw; edge of a laptop visible; the chair itself is not visible \\
-13 & sitting at a table typing on a laptop and looking at the screen; two cups with straws and a phone on the table, untouched \\
-15 & like 12, a slightly different moment; drinking through the straw \\
-16 & seen from behind, looking at a laptop screen; hands not visible; three cups and glasses on the table, untouched \\
-\bottomrule
-\end{tabularx}
-\end{center}
-
-\subsection{Test 2 --- write every relation as a scene graph}
-\textbf{Prompt} (verbatim): \textit{``Describe only what is visible in this single photo as a scene graph. List every relation between the person and an object that the photo shows, using only these words. Relations: sitting\_on, holding, drinking\_from, typing\_on, looking\_at. Objects: cup, laptop, phone, chair. A straw belongs to its cup. If the person looks at something not in the object list, leave that relation out. Answer with JSON only.''}
-
-\begin{center}\footnotesize
-\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{1.5cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.2cm}}
-\toprule
-Photo & Model & Correct & Wrong & Missed \\
-\midrule
-12 drinking & 8B & cup drinking\_from, cup holding, chair sitting\_on & window looking\_at (not in list) & -- \\
- & 30B & cup drinking\_from, cup holding, chair sitting\_on & -- & -- \\
- & 235B & cup drinking\_from, cup holding & laptop looking\_at & chair \\
- & GPT-5.4-mini & cup drinking\_from, cup holding & cup looking\_at & chair \\
- & GPT-5.5 & cup drinking\_from, cup holding & laptop looking\_at & chair \\
-\midrule
-13 typing & 8B, 30B, GPT-5.5 & laptop looking\_at, chair sitting\_on, laptop typing\_on & -- & -- \\
- & 235B & same three & phone holding & -- \\
- & GPT-5.4-mini & chair sitting\_on, laptop typing\_on & -- & laptop looking\_at \\
-\midrule
-15 drinking & 8B & cup drinking\_from, cup holding, chair sitting\_on & window looking\_at & -- \\
- & 30B & cup drinking\_from, cup holding, chair sitting\_on & laptop looking\_at & -- \\
- & 235B & cup drinking\_from, cup holding & laptop looking\_at & chair \\
- & GPT-5.4-mini, GPT-5.5 & cup drinking\_from, cup holding & -- & chair \\
-\midrule
-16 looking & 8B & laptop looking\_at, chair sitting\_on & \badtxt{cup drinking\_from}, \badtxt{laptop typing\_on} & -- \\
- & 30B & laptop looking\_at, chair sitting\_on & phone holding & -- \\
- & 235B & laptop looking\_at & -- & chair \\
- & GPT-5.4-mini, GPT-5.5 & laptop looking\_at, chair sitting\_on & -- & -- \\
-\bottomrule
-\end{tabularx}
-\end{center}
+\section{Tests 1--3 --- our own photos (summary)}
+Four photos taken by a team member at a desk (not published: face visible): two drinking through a straw, one typing, one looking at a laptop.
 \begin{itemize}[leftmargin=*]
-\item All five models wrote \rel{drinking\_from} on both drinking photos.
-\item \textbf{8B hallucinated on photo 16}: drinking with no cup in hand and typing with the hands out of view. From 30B up there was no such error.
-\item \rel{looking\_at} was unreliable: four models wrote ``looking at the laptop'' or ``at the cup'' on the drinking photos.
-\item ``Missed chair'' is partly our answer key's fault: the chair is not visible in 12 and 15.
+\item \textbf{Test 1} (one photo, three prompt styles): every model wrote either ``drinking'' or ``holding the cup + straw at the mouth''. Longer word lists produced odd lines (``cup pours into straw'', ``standing'' for a sitting person), and some models put the straw rather than the cup at the mouth, so later prompts say ``a straw belongs to its cup''.
+\item \textbf{Test 2} (write every relation as a scene graph, 5 relations $\times$ 4 objects): all five models wrote \rel{drinking\_from} on both drinking photos. The 8B model hallucinated on the looking-only photo (drinking with no cup in hand, typing with hands out of view); 30B and larger did not. \rel{looking\_at} was unreliable (four models wrote ``looking at the laptop'' on drinking photos).
+\item \textbf{Test 3} (pick one of 7): all 20 answers were correct, and the 8B hallucination did not appear. With 4 easy photos this could be chance, which is why Tests 4 and 5 followed.
 \end{itemize}
 
-\subsection{Test 3 --- pick one activity}
-List: drinking, holding\_cup, typing\_on\_laptop, looking\_at\_laptop, looking\_at\_drink, just\_sitting, other. Expected: 12 drinking, 13 typing\_on\_laptop, 15 drinking, 16 looking\_at\_laptop.
-\textbf{All 20 answers were correct}; the 8B hallucination of Test 2 did not appear when the model only had to pick one label. With 4 easy photos this could be chance, which is why Tests 4 and 5 followed.
-
-\subsection{Test 1 --- pilot on photo 12}
-Three prompt styles on one photo: a low-level list (holding, mouth\_on, looking\_at, touching, pouring, sitting, standing), a high-level list (adds drinking, eating, using) and one free sentence.
-Every model wrote either ``drinking'' or ``holding the cup + straw at the mouth''. Longer lists produced more odd lines: the cup as subject (``cup pours into straw''), ``standing'' for a sitting person, ``using the laptop''.
-Several models put the straw rather than the cup at the mouth, so later prompts say ``a straw belongs to its cup''.
-
-%==========================================================
 \section{What we decided and what is still open}
 \begin{itemize}[leftmargin=*]
 \item \textbf{Added to the robot's relation vocabulary} (noonchi PR \#6): \rel{drinking\_from} (``the person is drinking from it''), \rel{looking\_at} for any object including the TV (``the person's face points at it''), and \rel{pouring\_into}; \rel{mouth\_on} now excludes drinking. Posture is also a relation now: \rel{sitting\_on}, \rel{lying\_on}, \rel{standing\_at}.
@@ -382,7 +266,7 @@ Several models put the straw rather than the cup at the mouth, so later prompts 
 
 \section{Files in this folder}
 \begin{itemize}[leftmargin=*]\raggedright
-\item \texttt{report.tex}, \texttt{report.pdf}, generated tables \texttt{confusion-run5-*.tex}, \texttt{examples-run5.tex}.
+\item \texttt{report.tex}, \texttt{report.pdf}, and the tables \texttt{confusion-run5-A/B.tex} (confusion matrices) and \texttt{examples-run5.tex} (per-class photo examples), which are kept in this folder but not included in the PDF.
 \item Scripts: \texttt{run1-three-prompts.py}, \texttt{run2-one-list.py}, \texttt{run3-pick-one.py}, \texttt{run4-vcoco-pick-one.py}, \texttt{run4-retry-connection-errors.py}, \texttt{score4-vcoco.py}, \texttt{run5-build-set.py}, \texttt{run5-pick-one-unknown.py}, \texttt{score5.py}, \texttt{vcoco-pools.py}, \texttt{vcoco-sample.py}, \texttt{vcoco-sample2.py}. The API key is read only from the \texttt{OPENROUTER\_API\_KEY} environment variable; the photo folder is passed on the command line.
 \item Raw answers: \texttt{answers-run1.json} \ldots\ \texttt{answers-run5.json} (no photos).
 \item Photo lists and labels: \texttt{vcoco-set-labels.json} (COCO image ids and addresses), \texttt{run5-set-labels.json}.

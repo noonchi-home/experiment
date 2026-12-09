@@ -1,0 +1,35 @@
+{
+  "experiment": "2026-12-03_judge-model-size-aws",
+  "run": "aws-round-1",
+  "started": "2026-12-03T20:43:52+09:00",
+  "code": {
+    "repo": "noonchi-home/noonchi",
+    "photo_stage": { "branch": "exp/kw-numbered", "commit": "8d7f73e6", "pushed": false },
+    "judge_stage": { "branch": "exp/judge-model-size", "commit": "482970aa", "pushed": false },
+    "note": "Scripts specific to this run are copied into scripts/."
+  },
+  "hardware": "AWS g6e.2xlarge (NVIDIA L40S 46 GB, 8 vCPU), ap-northeast-2",
+  "serving": "vLLM 0.17.0 (docker vllm/vllm-openai:v0.17.0), max-model-len 32768, max-num-seqs 16",
+  "photo_model": { "name": "Qwen/Qwen3.5-9B", "weights": "BF16", "thinking": false, "every_ms": 2000, "runs": 3 },
+  "yolo": { "models": ["yolo26s-seg", "yolo26n-pose"], "device": "cpu" },
+  "judges": [
+    { "name": "Qwen/Qwen3.5-27B-FP8", "weights": "FP8", "temperature": 0, "thinking": false, "runs": 3 },
+    { "name": "Qwen/Qwen3.5-35B-A3B-FP8", "weights": "FP8", "temperature": 0, "thinking": false, "runs": 3 },
+    { "name": "Qwen/Qwen3.5-9B", "weights": "BF16", "temperature": 0, "thinking": false, "runs": 3 },
+    { "name": "Qwen/Qwen3.5-4B", "weights": "BF16", "temperature": 0, "thinking": false, "runs": 3 }
+  ],
+  "judge_timeout_s": 600,
+  "warmup_questions_discarded": 5,
+  "inputs": ["5 home videos slowed 1.5x: water, water2, sink, tv, reenter"],
+  "exam": "runs/judge/exam.json (199 decision points, built from photo-stage run 1)",
+  "cost_usd": "estimated 8.2 for the test run itself (3.0 h), 12.5 for the time the server was on (4.5 h); see time_cost",
+  "time_cost": {
+    "price_usd_per_hour": 2.7565,
+    "price_source": "AWS price list, on-demand Linux g6e.2xlarge, ap-northeast-2, checked 2026-12-04 (estimate, not from the bill; disk and data transfer excluded)",
+    "photo_stage": { "start_utc": "2026-12-03T12:58:24", "end_utc": "2026-12-03T13:36:38", "minutes": 37.7, "estimated_usd": 1.73 },
+    "judge_stage": { "start_utc": "2026-12-03T13:38:37", "end_utc": "2026-12-03T15:57:57", "minutes_on_clock": 139.3, "minutes_answering": 122.2, "estimated_usd_on_clock": 6.4 },
+    "test_run": { "start_utc": "2026-12-03T12:58:24", "end_utc": "2026-12-03T15:57:57", "hours": 2.99, "estimated_usd": 8.24 },
+    "server_on": { "start_utc": "2026-12-03T11:43:52", "end_utc": "2026-12-03T16:16:14", "hours": 4.54, "estimated_usd": 12.51 }
+  },
+  "corrections": "photo-stage table retry column counted 78 calls cut off at the end of a run; fixed total 195 to 117 (see tables/table3-photo-stage-time.csv)"
+}

@@ -1,0 +1,399 @@
+{"at":1796328956477,"kind":"yolo","capturedAtMs":1796328956033,"startedAt":1796328956177,"ms":292.35402399999975,"totalMs":300,"queued":2}
+{"at":1796328956743,"kind":"yolo","capturedAtMs":1796328956133,"startedAt":1796328956486,"ms":256.302181,"totalMs":257,"queued":1}
+{"at":1796328957016,"kind":"yolo","capturedAtMs":1796328956233,"startedAt":1796328956744,"ms":265.9116720000002,"totalMs":272,"queued":1}
+{"at":1796328957347,"kind":"yolo","capturedAtMs":1796328956350,"startedAt":1796328957018,"ms":327.4580900000001,"totalMs":329,"queued":2}
+{"at":1796328957630,"kind":"yolo","capturedAtMs":1796328956533,"startedAt":1796328957348,"ms":279.76892000000043,"totalMs":282,"queued":2}
+{"at":1796328958007,"kind":"yolo","capturedAtMs":1796328956450,"startedAt":1796328957633,"ms":359.28868500000044,"totalMs":374,"queued":4}
+{"at":1796328958308,"kind":"yolo","capturedAtMs":1796328957050,"startedAt":1796328958008,"ms":299.29371900000024,"totalMs":300,"queued":3}
+{"at":1796328958664,"kind":"yolo","capturedAtMs":1796328957583,"startedAt":1796328958311,"ms":350.4114090000003,"totalMs":353,"queued":2}
+{"at":1796328959121,"kind":"yolo","capturedAtMs":1796328957866,"startedAt":1796328958666,"ms":308.6944389999999,"poseMs":136.76254100000006,"totalMs":455,"queued":2}
+{"at":1796328959428,"kind":"yolo","capturedAtMs":1796328957966,"startedAt":1796328959122,"ms":302.99712199999976,"totalMs":306,"queued":4}
+{"at":1796328959705,"kind":"yolo","capturedAtMs":1796328958166,"startedAt":1796328959429,"ms":275.5131369999999,"totalMs":276,"queued":4}
+{"at":1796328960086,"kind":"yolo","capturedAtMs":1796328958683,"startedAt":1796328959708,"ms":267.1493419999997,"poseMs":108.62244499999997,"totalMs":378,"queued":3}
+{"at":1796328960415,"kind":"yolo","capturedAtMs":1796328959183,"startedAt":1796328960089,"ms":324.458568,"totalMs":326,"queued":2}
+{"at":1796328960735,"kind":"yolo","capturedAtMs":1796328959016,"startedAt":1796328960423,"ms":311.28029400000014,"totalMs":312,"queued":2}
+{"at":1796328961191,"kind":"yolo","capturedAtMs":1796328959500,"startedAt":1796328960736,"ms":330.76908599999933,"poseMs":123.34174900000016,"totalMs":455,"queued":3}
+{"at":1796328961515,"kind":"yolo","capturedAtMs":1796328959866,"startedAt":1796328961192,"ms":317.6593649999995,"totalMs":323,"queued":2}
+{"at":1796328961811,"kind":"yolo","capturedAtMs":1796328960000,"startedAt":1796328961517,"ms":293.5595920000005,"totalMs":294,"queued":5}
+{"at":1796328962333,"kind":"yolo","capturedAtMs":1796328960416,"startedAt":1796328961811,"ms":396.686885000001,"poseMs":121.20199799999864,"totalMs":522,"queued":5}
+{"at":1796328962705,"kind":"yolo","capturedAtMs":1796328960933,"startedAt":1796328962335,"ms":365.46403700000155,"totalMs":370,"queued":4}
+{"at":1796328963009,"kind":"yolo","capturedAtMs":1796328961433,"startedAt":1796328962707,"ms":300.6165839999994,"totalMs":302,"queued":3}
+{"at":1796328963505,"kind":"yolo","capturedAtMs":1796328961999,"startedAt":1796328963011,"ms":296.19369800000095,"poseMs":197.00013299999955,"totalMs":494,"queued":3}
+{"at":1796328963818,"kind":"yolo","capturedAtMs":1796328962549,"startedAt":1796328963507,"ms":310.20452699999987,"totalMs":311,"queued":2}
+{"at":1796328964114,"kind":"yolo","capturedAtMs":1796328962716,"startedAt":1796328963820,"ms":291.05754799999886,"totalMs":294,"queued":1}
+{"at":1796328964675,"kind":"yolo","capturedAtMs":1796328962833,"startedAt":1796328964115,"ms":400.8528690000003,"poseMs":158.81590399999914,"totalMs":560,"queued":2}
+{"at":1796328965042,"kind":"yolo","capturedAtMs":1796328963049,"startedAt":1796328964676,"ms":365.84466000000066,"totalMs":366,"queued":3}
+{"at":1796328965381,"kind":"yolo","capturedAtMs":1796328963566,"startedAt":1796328965043,"ms":335.27380600000106,"totalMs":338,"queued":3}
+{"at":1796328965852,"kind":"yolo","capturedAtMs":1796328964083,"startedAt":1796328965383,"ms":327.1553270000004,"poseMs":139.5835709999992,"totalMs":469,"queued":2}
+{"at":1796328966215,"kind":"yolo","capturedAtMs":1796328963966,"startedAt":1796328965854,"ms":359.8093690000005,"totalMs":361,"queued":2}
+{"at":1796328966487,"kind":"call","sentAt":1796328956484,"ms":10003,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328966490,"kind":"photo","capturedAtMs":1796328956033,"result":"timeout"}
+{"at":1796328966550,"kind":"yolo","capturedAtMs":1796328964199,"startedAt":1796328966216,"ms":333.81293500000174,"totalMs":334,"queued":5}
+{"at":1796328966654,"kind":"call","sentAt":1796328957631,"ms":9023,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1632,"completion":334,"cached":0},"text":"{\n\"objects\": [\n{\"id\": \"v1\", \"cls\": \"cup\", \"box\": {\n\"x\": 0.37,\n\"y\": 0.41,\n\"w\": 0.05,\n\"h\": 0.09\n}, \"det\": \"d1\"},\n{\"id\": \"v2\", \"cls\": \"bottle\", \"box\": {\n\"x\": 0.25,\n\"y\": 0.65,\n\"w\": 0.03,\n\"h\": 0.11\n}, \"det\": \"d2\"},\n{\"id\": \"v3\", \"cls\": \"orange\", \"box\": {\n\"x\": 0.0,\n\"y\": 0.85,\n\"w\": 0.05,\n\"h\": 0.07\n}, \"det\": \"d3\"},\n{\"id\": \"v4\", \"cls\": \"orange\", \"box\": {\n\"x\": 0.0,\n\"y\": 0.91,\n\"w\": 0.04,\n\"h\": 0.04\n}, \"det\": \"d4\"}\n],\n\"relations\": [],\n\"states\": [\n{\"id\": \"v1\", \"v\": 2},\n{\"id\": \"v2\", \"v\": 2},\n{\"id\": \"v3\", \"v\": 2},\n{\"id\": \"v4\", \"v\": 2}\n]\n}"}
+{"at":1796328966654,"kind":"photo","capturedAtMs":1796328956533,"result":"ok","observations":4,"objects":4}
+{"at":1796328966965,"kind":"yolo","capturedAtMs":1796328964583,"startedAt":1796328966551,"ms":302.40762899999936,"poseMs":110.80243800000062,"totalMs":414,"queued":4}
+{"at":1796328967347,"kind":"yolo","capturedAtMs":1796328965149,"startedAt":1796328966966,"ms":379.2358179999992,"totalMs":381,"queued":3}
+{"at":1796328967623,"kind":"yolo","capturedAtMs":1796328965666,"startedAt":1796328967349,"ms":272.8577550000009,"totalMs":274,"queued":2}
+{"at":1796328968066,"kind":"yolo","capturedAtMs":1796328965783,"startedAt":1796328967625,"ms":281.6788929999984,"poseMs":159.72143900000083,"totalMs":441,"queued":2}
+{"at":1796328968312,"kind":"call","sentAt":1796328958309,"ms":10003,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328968312,"kind":"photo","capturedAtMs":1796328957050,"result":"timeout"}
+{"at":1796328968403,"kind":"yolo","capturedAtMs":1796328965933,"startedAt":1796328968067,"ms":334.74162199999955,"totalMs":336,"queued":6}
+{"at":1796328968665,"kind":"call","sentAt":1796328958665,"ms":10000,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328968666,"kind":"photo","capturedAtMs":1796328957583,"result":"timeout"}
+{"at":1796328968765,"kind":"yolo","capturedAtMs":1796328966316,"startedAt":1796328968404,"ms":359.0723880000005,"totalMs":361,"queued":5}
+{"at":1796328969178,"kind":"yolo","capturedAtMs":1796328966833,"startedAt":1796328968767,"ms":303.36252499999864,"poseMs":105.76118600000154,"totalMs":411,"queued":5}
+{"at":1796328969476,"kind":"yolo","capturedAtMs":1796328967383,"startedAt":1796328969180,"ms":295.9089249999997,"totalMs":296,"queued":4}
+{"at":1796328969707,"kind":"call","sentAt":1796328959707,"ms":10000,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328969708,"kind":"photo","capturedAtMs":1796328958166,"result":"timeout"}
+{"at":1796328969772,"kind":"yolo","capturedAtMs":1796328967916,"startedAt":1796328969478,"ms":289.6743490000008,"totalMs":294,"queued":3}
+{"at":1796328970088,"kind":"call","sentAt":1796328960088,"ms":10000,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328970089,"kind":"photo","capturedAtMs":1796328958683,"result":"timeout"}
+{"at":1796328970202,"kind":"yolo","capturedAtMs":1796328968432,"startedAt":1796328969774,"ms":276.01310399999784,"poseMs":151.35695300000225,"totalMs":428,"queued":3}
+{"at":1796328970422,"kind":"call","sentAt":1796328960422,"ms":10000,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328970423,"kind":"photo","capturedAtMs":1796328959183,"result":"timeout"}
+{"at":1796328970507,"kind":"yolo","capturedAtMs":1796328969032,"startedAt":1796328970204,"ms":302.53475099999923,"totalMs":303,"queued":2}
+{"at":1796328970770,"kind":"yolo","capturedAtMs":1796328968699,"startedAt":1796328970508,"ms":261.1003720000008,"totalMs":262,"queued":2}
+{"at":1796328971008,"kind":"call","sentAt":1796328962334,"ms":8674,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1557,"completion":237,"cached":0},"text":"{\n  \"objects\": [\n    {\"id\": \"v1\", \"cls\": \"cup\", \"box\": {\"x\": 0.42, \"y\": 0.47, \"w\": 0.08, \"h\": 0.08}, \"det\": null},\n    {\"id\": \"v2\", \"cls\": \"cup\", \"box\": {\"x\": 0.06, \"y\": 0.74, \"w\": 0.19, \"h\": 0.26}, \"det\": null}\n  ],\n  \"relations\": [\n    {\"s\": \"d1\", \"r\": 1, \"o\": \"v1\"}\n  ],\n  \"states\": [\n    {\"id\": \"d1\", \"v\": 24},\n    {\"id\": \"d1\", \"v\": 28},\n    {\"id\": \"v1\", \"v\": 16},\n    {\"id\": \"v2\", \"v\": 12}\n  ]\n}"}
+{"at":1796328971008,"kind":"photo","capturedAtMs":1796328960416,"result":"ok","observations":5,"objects":2}
+{"at":1796328971209,"kind":"yolo","capturedAtMs":1796328968866,"startedAt":1796328970771,"ms":308.4075980000016,"poseMs":127.36652600000161,"totalMs":438,"queued":3}
+{"at":1796328971517,"kind":"call","sentAt":1796328961516,"ms":10001,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328971517,"kind":"photo","capturedAtMs":1796328959866,"result":"timeout"}
+{"at":1796328971573,"kind":"yolo","capturedAtMs":1796328969616,"startedAt":1796328971210,"ms":363.0814419999988,"totalMs":363,"queued":4}
+{"at":1796328971833,"kind":"yolo","capturedAtMs":1796328970166,"startedAt":1796328971574,"ms":257.2147220000006,"totalMs":259,"queued":3}
+{"at":1796328972250,"kind":"yolo","capturedAtMs":1796328970682,"startedAt":1796328971834,"ms":305.1109150000011,"poseMs":109.61607499999809,"totalMs":416,"queued":2}
+{"at":1796328972615,"kind":"yolo","capturedAtMs":1796328970866,"startedAt":1796328972252,"ms":360.7665459999989,"totalMs":363,"queued":3}
+{"at":1796328972707,"kind":"call","sentAt":1796328962706,"ms":10001,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328972707,"kind":"photo","capturedAtMs":1796328960933,"result":"timeout"}
+{"at":1796328972931,"kind":"yolo","capturedAtMs":1796328971282,"startedAt":1796328972615,"ms":315.5831300000027,"totalMs":316,"queued":2}
+{"at":1796328973010,"kind":"call","sentAt":1796328963010,"ms":10000,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328973010,"kind":"photo","capturedAtMs":1796328961433,"result":"timeout"}
+{"at":1796328973350,"kind":"yolo","capturedAtMs":1796328971166,"startedAt":1796328972933,"ms":276.7166929999985,"poseMs":140.43237500000032,"totalMs":417,"queued":4}
+{"at":1796328973507,"kind":"call","sentAt":1796328963506,"ms":10001,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328973508,"kind":"photo","capturedAtMs":1796328961999,"result":"timeout"}
+{"at":1796328973663,"kind":"yolo","capturedAtMs":1796328971832,"startedAt":1796328973351,"ms":308.5877929999988,"totalMs":312,"queued":4}
+{"at":1796328973819,"kind":"call","sentAt":1796328963819,"ms":10000,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328973819,"kind":"photo","capturedAtMs":1796328962549,"result":"timeout"}
+{"at":1796328973910,"kind":"yolo","capturedAtMs":1796328972349,"startedAt":1796328973665,"ms":243.48563499999727,"totalMs":245,"queued":3}
+{"at":1796328974357,"kind":"yolo","capturedAtMs":1796328973116,"startedAt":1796328973912,"ms":341.80291099999886,"poseMs":103.14475200000015,"totalMs":445,"queued":2}
+{"at":1796328974690,"kind":"yolo","capturedAtMs":1796328973349,"startedAt":1796328974358,"ms":330.4594099999995,"totalMs":332,"queued":1}
+{"at":1796328974986,"kind":"yolo","capturedAtMs":1796328973499,"startedAt":1796328974691,"ms":292.12013300000035,"totalMs":295,"queued":1}
+{"at":1796328975043,"kind":"call","sentAt":1796328965043,"ms":10000,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328975043,"kind":"photo","capturedAtMs":1796328963049,"result":"timeout"}
+{"at":1796328975383,"kind":"call","sentAt":1796328965382,"ms":10001,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328975384,"kind":"photo","capturedAtMs":1796328963566,"result":"timeout"}
+{"at":1796328975410,"kind":"yolo","capturedAtMs":1796328973599,"startedAt":1796328974987,"ms":284.3822760000003,"poseMs":137.86838799999896,"totalMs":423,"queued":1}
+{"at":1796328975750,"kind":"yolo","capturedAtMs":1796328973732,"startedAt":1796328975411,"ms":337.969301000001,"totalMs":339,"queued":1}
+{"at":1796328975808,"kind":"call","sentAt":1796328969179,"ms":6629,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1582,"completion":166,"cached":0},"text":"{\n\"objects\": [\n{\"id\": \"v1\", \"cls\": \"cup\", \"box\": {\"x\": 0.30, \"y\": 0.47, \"w\": 0.34, \"h\": 0.51}, \"det\": \"d3\"}\n],\n\"relations\": [\n{\"s\": \"d1\", \"r\": 1, \"o\": \"v1\"}\n],\n\"states\": [\n{\"id\": \"d1\", \"v\": 24},\n{\"id\": \"d1\", \"v\": 30},\n{\"id\": \"v1\", \"v\": 16},\n{\"id\": \"v1\", \"v\": 12}\n]\n}"}
+{"at":1796328975808,"kind":"photo","capturedAtMs":1796328966833,"result":"ok","observations":5,"objects":1}
+{"at":1796328975855,"kind":"call","sentAt":1796328965853,"ms":10002,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328975855,"kind":"photo","capturedAtMs":1796328964083,"result":"timeout"}
+{"at":1796328976030,"kind":"yolo","capturedAtMs":1796328973932,"startedAt":1796328975751,"ms":277.933011000001,"totalMs":279,"queued":5}
+{"at":1796328976161,"kind":"call","sentAt":1796328967348,"ms":8813,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1582,"completion":240,"cached":0},"text":"{\n  \"objects\": [\n    {\n      \"id\": \"v1\",\n      \"cls\": \"cup\",\n      \"box\": {\n        \"x\": 0.32,\n        \"y\": 0.74,\n        \"w\": 0.18,\n        \"h\": 0.23\n      },\n      \"det\": \"d2\"\n    }\n  ],\n  \"relations\": [\n    {\n      \"s\": \"d1\",\n      \"r\": 1,\n      \"o\": \"v1\"\n    }\n  ],\n  \"states\": [\n    {\n      \"id\": \"v1\",\n      \"v\": 14\n    },\n    {\n      \"id\": \"d2\",\n      \"v\": 14\n    },\n    {\n      \"id\": \"d1\",\n      \"v\": 24\n    },\n    {\n      \"id\": \"d1\",\n      \"v\": 29\n    }\n  ]\n}"}
+{"at":1796328976161,"kind":"photo","capturedAtMs":1796328965149,"result":"ok","observations":5,"objects":1}
+{"at":1796328976494,"kind":"yolo","capturedAtMs":1796328974332,"startedAt":1796328976031,"ms":318.4138039999998,"poseMs":144.5708369999993,"totalMs":463,"queued":5}
+{"at":1796328976805,"kind":"yolo","capturedAtMs":1796328974866,"startedAt":1796328976496,"ms":308.01456699999835,"totalMs":309,"queued":4}
+{"at":1796328976821,"kind":"call","sentAt":1796328968766,"ms":8055,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1582,"completion":217,"cached":0},"text":"{\n  \"objects\": [\n    {\n      \"id\": \"v1\",\n      \"cls\": \"cup\",\n      \"box\": {\n        \"x\": 0.29,\n        \"y\": 0.74,\n        \"w\": 0.16,\n        \"h\": 0.22\n      },\n      \"det\": \"d3\"\n    }\n  ],\n  \"relations\": [\n    {\n      \"s\": \"d1\",\n      \"r\": 1,\n      \"o\": \"v1\"\n    }\n  ],\n  \"states\": [\n    {\n      \"id\": \"d1\",\n      \"v\": 24\n    },\n    {\n      \"id\": \"d1\",\n      \"v\": 30\n    },\n    {\n      \"id\": \"v1\",\n      \"v\": 13\n    }\n  ]\n}"}
+{"at":1796328976821,"kind":"photo","capturedAtMs":1796328966316,"result":"ok","observations":4,"objects":1}
+{"at":1796328976967,"kind":"call","sentAt":1796328966965,"ms":10002,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328976967,"kind":"photo","capturedAtMs":1796328964583,"result":"timeout"}
+{"at":1796328977094,"kind":"yolo","capturedAtMs":1796328975399,"startedAt":1796328976807,"ms":283.5563089999996,"totalMs":287,"queued":3}
+{"at":1796328977624,"kind":"call","sentAt":1796328967624,"ms":10000,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328977625,"kind":"photo","capturedAtMs":1796328965666,"result":"timeout"}
+{"at":1796328977631,"kind":"yolo","capturedAtMs":1796328975973,"startedAt":1796328977095,"ms":346.65345100000195,"poseMs":187.81099699999686,"totalMs":536,"queued":3}
+{"at":1796328977970,"kind":"yolo","capturedAtMs":1796328976490,"startedAt":1796328977634,"ms":334.72675999999774,"totalMs":336,"queued":2}
+{"at":1796328978270,"kind":"yolo","capturedAtMs":1796328976390,"startedAt":1796328977972,"ms":295.279262,"totalMs":298,"queued":4}
+{"at":1796328978598,"kind":"call","sentAt":1796328970508,"ms":8090,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1554,"completion":192,"cached":0},"text":"{\n  \"objects\": [\n    {\"id\": \"v1\", \"cls\": \"cup\", \"box\": {\n      \"x\": 0.018,\n      \"y\": 0.807,\n      \"w\": 0.212,\n      \"h\": 0.304\n    }, \"det\": null}\n  ],\n  \"relations\": [\n    {\"s\": \"d1\", \"r\": 1, \"o\": \"v1\"}\n  ],\n  \"states\": [\n    {\"id\": \"v1\", \"v\": 13},\n    {\"id\": \"d1\", \"v\": 24},\n    {\"id\": \"d1\", \"v\": 29},\n    {\"id\": \"d2\", \"v\": 20}\n  ]\n}"}
+{"at":1796328978598,"kind":"photo","capturedAtMs":1796328969032,"result":"ok","observations":3,"objects":0}
+{"at":1796328978680,"kind":"yolo","capturedAtMs":1796328977040,"startedAt":1796328978270,"ms":297.07645400000183,"poseMs":112.00804900000003,"totalMs":410,"queued":4}
+{"at":1796328979078,"kind":"yolo","capturedAtMs":1796328977573,"startedAt":1796328978681,"ms":395.62008100000094,"totalMs":397,"queued":3}
+{"at":1796328979451,"kind":"yolo","capturedAtMs":1796328978140,"startedAt":1796328979080,"ms":370.8630690000027,"totalMs":371,"queued":2}
+{"at":1796328979484,"kind":"call","sentAt":1796328969477,"ms":10007,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328979484,"kind":"photo","capturedAtMs":1796328967383,"result":"timeout"}
+{"at":1796328979775,"kind":"call","sentAt":1796328969773,"ms":10002,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328979775,"kind":"photo","capturedAtMs":1796328967916,"result":"timeout"}
+{"at":1796328979890,"kind":"yolo","capturedAtMs":1796328978390,"startedAt":1796328979453,"ms":303.33450900000025,"poseMs":132.6331109999992,"totalMs":437,"queued":3}
+{"at":1796328980030,"kind":"call","sentAt":1796328972932,"ms":7098,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1556,"completion":165,"cached":0},"text":"{\n  \"objects\": [\n    {\"id\": \"v1\", \"cls\": \"cup\", \"box\": {\"x\": 0.569, \"y\": 0.588, \"w\": 0.11, \"h\": 0.09}, \"det\": \"d2\"}\n  ],\n  \"relations\": [\n    {\"s\": \"d1\", \"r\": 1, \"o\": \"v1\"}\n  ],\n  \"states\": [\n    {\"id\": \"d1\", \"v\": 24},\n    {\"id\": \"d1\", \"v\": 29},\n    {\"id\": \"v1\", \"v\": 16}\n  ]\n}"}
+{"at":1796328980030,"kind":"photo","capturedAtMs":1796328971282,"result":"ok","observations":4,"objects":1}
+{"at":1796328980175,"kind":"yolo","capturedAtMs":1796328978690,"startedAt":1796328979891,"ms":281.8344709999983,"totalMs":284,"queued":2}
+{"at":1796328980203,"kind":"call","sentAt":1796328970203,"ms":10000,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328980204,"kind":"photo","capturedAtMs":1796328968432,"result":"timeout"}
+{"at":1796328980509,"kind":"yolo","capturedAtMs":1796328978823,"startedAt":1796328980176,"ms":331.0742640000026,"totalMs":333,"queued":2}
+{"at":1796328980985,"kind":"yolo","capturedAtMs":1796328978923,"startedAt":1796328980510,"ms":366.0728429999981,"poseMs":109.0006620000022,"totalMs":475,"queued":5}
+{"at":1796328981271,"kind":"call","sentAt":1796328971834,"ms":9437,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1556,"completion":221,"cached":0},"text":"{\n  \"objects\": [\n    {\n      \"id\": \"v1\",\n      \"cls\": \"cup\",\n      \"box\": {\n        \"x\": 0.398,\n        \"y\": 0.408,\n        \"w\": 0.106,\n        \"h\": 0.312\n      },\n      \"det\": \"d2\"\n    }\n  ],\n  \"relations\": [\n    {\n      \"s\": \"d1\",\n      \"r\": 1,\n      \"o\": \"v1\"\n    }\n  ],\n  \"states\": [\n    {\n      \"id\": \"v1\",\n      \"v\": 16\n    },\n    {\n      \"id\": \"v1\",\n      \"v\": 12\n    },\n    {\n      \"id\": \"d1\",\n      \"v\": 24\n    }\n  ]\n}"}
+{"at":1796328981271,"kind":"photo","capturedAtMs":1796328970166,"result":"ok","observations":4,"objects":1}
+{"at":1796328981331,"kind":"yolo","capturedAtMs":1796328979290,"startedAt":1796328980986,"ms":344.0294499999982,"totalMs":345,"queued":4}
+{"at":1796328981575,"kind":"call","sentAt":1796328971574,"ms":10001,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328981575,"kind":"photo","capturedAtMs":1796328969616,"result":"timeout"}
+{"at":1796328981610,"kind":"yolo","capturedAtMs":1796328979889,"startedAt":1796328981332,"ms":276.639353999999,"totalMs":278,"queued":3}
+{"at":1796328982043,"kind":"yolo","capturedAtMs":1796328980406,"startedAt":1796328981612,"ms":306.282432,"poseMs":122.18176600000152,"totalMs":431,"queued":3}
+{"at":1796328982251,"kind":"call","sentAt":1796328972251,"ms":10000,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328982251,"kind":"photo","capturedAtMs":1796328970682,"result":"timeout"}
+{"at":1796328982405,"kind":"yolo","capturedAtMs":1796328981023,"startedAt":1796328982044,"ms":360.4549540000007,"totalMs":361,"queued":2}
+{"at":1796328982733,"kind":"yolo","capturedAtMs":1796328981223,"startedAt":1796328982406,"ms":324.6469219999999,"totalMs":327,"queued":2}
+{"at":1796328983189,"kind":"yolo","capturedAtMs":1796328981339,"startedAt":1796328982734,"ms":346.11666900000273,"poseMs":107.55042200000025,"totalMs":455,"queued":5}
+{"at":1796328983373,"kind":"call","sentAt":1796328976495,"ms":6878,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1582,"completion":190,"cached":0},"text":"{\n  \"objects\": [\n    {\"id\": \"v1\", \"cls\": \"cup\", \"box\": {\n      \"x\": 359.0,\n      \"y\": 0.8769,\n      \"w\": 0.0804,\n      \"h\": 0.0923\n    }, \"det\": \"d2\"}\n  ],\n  \"relations\": [\n    {\n      \"s\": \"d1\",\n      \"r\": 9,\n      \"o\": \"v1\"\n    }\n  ],\n  \"states\": [\n    {\"id\": \"d1\", \"v\": 24},\n    {\"id\": \"d1\", \"v\": 27},\n    {\"id\": \"v1\", \"v\": 1}\n  ]\n}"}
+{"at":1796328983373,"kind":"photo","capturedAtMs":1796328974332,"result":"ok","observations":2,"objects":0}
+{"at":1796328983593,"kind":"yolo","capturedAtMs":1796328981623,"startedAt":1796328983189,"ms":401.5881279999994,"totalMs":404,"queued":5}
+{"at":1796328983664,"kind":"call","sentAt":1796328973664,"ms":10000,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328983664,"kind":"photo","capturedAtMs":1796328971832,"result":"timeout"}
+{"at":1796328983888,"kind":"yolo","capturedAtMs":1796328982123,"startedAt":1796328983595,"ms":289.5901300000005,"totalMs":293,"queued":4}
+{"at":1796328983911,"kind":"call","sentAt":1796328973911,"ms":10000,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328983911,"kind":"photo","capturedAtMs":1796328972349,"result":"timeout"}
+{"at":1796328984311,"kind":"yolo","capturedAtMs":1796328982656,"startedAt":1796328983890,"ms":332.87672400000156,"poseMs":87.40750299999854,"totalMs":421,"queued":3}
+{"at":1796328984359,"kind":"call","sentAt":1796328974358,"ms":10001,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328984359,"kind":"photo","capturedAtMs":1796328973116,"result":"timeout"}
+{"at":1796328984632,"kind":"yolo","capturedAtMs":1796328983223,"startedAt":1796328984312,"ms":318.41891600000235,"totalMs":320,"queued":2}
+{"at":1796328984978,"kind":"yolo","capturedAtMs":1796328983539,"startedAt":1796328984634,"ms":343.2306669999998,"totalMs":344,"queued":2}
+{"at":1796328985049,"kind":"call","sentAt":1796328979079,"ms":5970,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1557,"completion":143,"cached":0},"text":"{\n\"objects\": [\n{\"id\": \"v1\", \"cls\": \"cup\", \"box\": {\n\"x\": 0.253, \n\"y\": 0.731, \n\"w\": 0.078, \n\"h\": 0.116\n}, \"det\": null}\n],\n\"relations\": [\n{\"s\":  \"d1\", \"r\": 4, \"o\": \"v1\"}\n],\n\"states\": [\n{\"id\": \"v1\", \"v\": 12},\n{\"id\": \"d1\", \"v\": 25}\n]\n}"}
+{"at":1796328985049,"kind":"photo","capturedAtMs":1796328977573,"result":"ok","observations":3,"objects":1}
+{"at":1796328985391,"kind":"yolo","capturedAtMs":1796328983806,"startedAt":1796328984978,"ms":298.1732129999982,"poseMs":113.1823710000026,"totalMs":413,"queued":2}
+{"at":1796328985501,"kind":"call","sentAt":1796328977095,"ms":8406,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1582,"completion":232,"cached":0},"text":"{\n  \"objects\": [\n    {\"id\": \"v1\", \"cls\": \"cup\", \"box\": {\"x\": 0.168, \"y\": 0.243, \"w\": 0.036, \"h\": 0.036}, \"det\": \"d2\"},\n    {\"id\": \"v2\", \"cls\": \"cup\", \"box\": {\"x\": 0.088, \"y\": 0.186, \"w\": 0.039, \"h\": 0.078}, \"det\": \"d3\"}\n  ],\n  \"relations\": [\n    {\"s\": \"d1\", \"r\": 12, \"o\": \"v1\"}\n  ],\n  \"states\": [\n    {\"id\": \"d1\", \"v\": 27},\n    {\"id\": \"v1\", \"v\": 1},\n    {\"id\": \"v2\", \"v\": 1}\n  ]\n}"}
+{"at":1796328985501,"kind":"photo","capturedAtMs":1796328975399,"result":"ok","observations":4,"objects":2}
+{"at":1796328985751,"kind":"call","sentAt":1796328975751,"ms":10000,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328985751,"kind":"photo","capturedAtMs":1796328973732,"result":"timeout"}
+{"at":1796328985812,"kind":"yolo","capturedAtMs":1796328984106,"startedAt":1796328985393,"ms":416.2991440000005,"totalMs":419,"queued":3}
+{"at":1796328985995,"kind":"call","sentAt":1796328979452,"ms":6543,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1557,"completion":164,"cached":0},"text":"{\n  \"objects\": [\n    {\"id\": \"v1\", \"cls\": \"cup\", \"box\": {\"x\": 0.085, \"y\": 0.634, \"w\": 0.092, \"h\": 0.125}, \"det\": null}\n  ],\n  \"relations\": [\n    {\"s\": \"d1\", \"r\": 12, \"o\": \"v1\"}\n  ],\n  \"states\": [\n    {\"id\": \"v1\", \"v\": 16},\n    {\"id\": \"v1\", \"v\": 14},\n    {\"id\": \"v1\", \"v\": 1}\n  ]\n}"}
+{"at":1796328986005,"kind":"photo","capturedAtMs":1796328978140,"result":"ok","observations":4,"objects":1}
+{"at":1796328986118,"kind":"yolo","capturedAtMs":1796328984456,"startedAt":1796328985813,"ms":304.256265,"totalMs":305,"queued":2}
+{"at":1796328986522,"kind":"yolo","capturedAtMs":1796328984689,"startedAt":1796328986120,"ms":289.70564300000115,"poseMs":111.32470900000044,"totalMs":402,"queued":4}
+{"at":1796328986806,"kind":"call","sentAt":1796328976806,"ms":10000,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328986806,"kind":"photo","capturedAtMs":1796328974866,"result":"timeout"}
+{"at":1796328986832,"kind":"yolo","capturedAtMs":1796328985056,"startedAt":1796328986523,"ms":306.9168310000023,"totalMs":309,"queued":3}
+{"at":1796328987111,"kind":"yolo","capturedAtMs":1796328985656,"startedAt":1796328986834,"ms":273.9153870000009,"totalMs":277,"queued":3}
+{"at":1796328987567,"kind":"yolo","capturedAtMs":1796328986156,"startedAt":1796328987113,"ms":354.68935199999396,"poseMs":98.54746700000396,"totalMs":454,"queued":2}
+{"at":1796328987634,"kind":"call","sentAt":1796328977632,"ms":10002,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328987635,"kind":"photo","capturedAtMs":1796328975973,"result":"timeout"}
+{"at":1796328987827,"kind":"yolo","capturedAtMs":1796328986406,"startedAt":1796328987569,"ms":253.61649300000136,"totalMs":258,"queued":1}
+{"at":1796328987833,"kind":"call","sentAt":1796328978680,"ms":9153,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1557,"completion":221,"cached":0},"text":"{\n\"objects\": [\n{\"id\": \"v1\", \"cls\": \"cup\", \"box\": {\"x\": 0.31, \"y\": 0.78, \"w\": 0.08, \"h\": 0.1}, \"det\": \"d2\"},\n{\"id\": \"v2\", \"cls\": \"bottle\", \"box\": {\"x\": 0.2, \"y\": 0.45, \"w\": 0.08, \"h\": 0.18}, \"det\": null}\n],\n\"relations\": [\n{\"s\": \"d1\", \"r\": 1, \"o\": \"v2\"}\n],\n\"states\": [\n{\"id\": \"d1\", \"v\": 25},\n{\"id\": \"d1\", \"v\": 7},\n{\"id\": \"v1\", \"v\": 1},\n{\"id\": \"v2\", \"v\": 13}\n]\n}"}
+{"at":1796328987833,"kind":"photo","capturedAtMs":1796328977040,"result":"ok","observations":5,"objects":2}
+{"at":1796328987971,"kind":"call","sentAt":1796328977971,"ms":10000,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328987971,"kind":"photo","capturedAtMs":1796328976490,"result":"timeout"}
+{"at":1796328988089,"kind":"yolo","capturedAtMs":1796328986589,"startedAt":1796328987827,"ms":259.43822799999907,"totalMs":262,"queued":1}
+{"at":1796328988556,"kind":"yolo","capturedAtMs":1796328986756,"startedAt":1796328988090,"ms":343.92001799999707,"poseMs":119.425857000002,"totalMs":466,"queued":4}
+{"at":1796328988894,"kind":"yolo","capturedAtMs":1796328987339,"startedAt":1796328988557,"ms":333.6241350000055,"totalMs":337,"queued":3}
+{"at":1796328988925,"kind":"call","sentAt":1796328980176,"ms":8749,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1557,"completion":244,"cached":0},"text":"{\n  \"objects\": [\n    {\"id\": \"v1\", \"cls\": \"cup\", \"box\": {\"x\": 0.237, \"y\": 0.739, \"w\": 0.067, \"h\": 0.089}, \"det\": null},\n    {\"id\": \"v2\", \"cls\": \"cup\", \"box\": {\"x\": 0.390, \"y\": 0.496, \"w\": 0.051, \"h\": 0.097}, \"det\": null}\n  ],\n  \"relations\": [\n    {\"s\": \"d1\", \"r\": 1, \"o\": \"v2\"}\n  ],\n  \"states\": [\n    {\"id\": \"v1\", \"v\": 13},\n    {\"id\": \"v2\", \"v\": 13},\n    {\"id\": \"d1\", \"v\": 25},\n    {\"id\": \"d1\", \"v\": 7}\n  ]\n}"}
+{"at":1796328988925,"kind":"photo","capturedAtMs":1796328978690,"result":"ok","observations":5,"objects":2}
+{"at":1796328989139,"kind":"call","sentAt":1796328981611,"ms":7528,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1557,"completion":203,"cached":0},"text":"{\n\"objects\": [\n{\"id\":\"v1\",\"cls\":\"cell_phone\",\"box\":{\n\"x\":0.29,\n\"y\":0.51,\n\"w\":0.08,\n\"h\":0.11\n}\n,\"det\":\"d3\"},\n{\"id\":\"v2\",\"cls\":\"cup\",\"box\":{\n\"x\":0.32,\n\"y\":0.71,\n\"w\":0.06,\n\"h\":0.11\n}\n,\"det\":\"d2\"}\n],\n\"relations\": [\n{\"s\":\"d1\",\"r\":4,\"o\":\"v2\"}\n],\n\"states\": [\n{\"id\":\"d1\",\"v\":25},\n{\"id\":\"d1\",\"v\":7},\n{\"id\":\"d1\",\"v\":27},\n{\"id\":\"v2\",\"v\":13}\n]\n}"}
+{"at":1796328989140,"kind":"photo","capturedAtMs":1796328979889,"result":"ok","observations":5,"objects":2}
+{"at":1796328989200,"kind":"yolo","capturedAtMs":1796328987989,"startedAt":1796328988896,"ms":303.95710600000166,"totalMs":304,"queued":2}
+{"at":1796328989634,"kind":"yolo","capturedAtMs":1796328988289,"startedAt":1796328989202,"ms":305.30092400000285,"poseMs":124.54862300000241,"totalMs":432,"queued":2}
+{"at":1796328989941,"kind":"yolo","capturedAtMs":1796328988656,"startedAt":1796328989635,"ms":305.2951049999974,"totalMs":306,"queued":2}
+{"at":1796328990238,"kind":"yolo","capturedAtMs":1796328988406,"startedAt":1796328989942,"ms":294.8540589999975,"totalMs":296,"queued":2}
+{"at":1796328990629,"kind":"yolo","capturedAtMs":1796328988789,"startedAt":1796328990238,"ms":292.36603900000046,"poseMs":98.04528299999947,"totalMs":391,"queued":2}
+{"at":1796328990924,"kind":"yolo","capturedAtMs":1796328988939,"startedAt":1796328990629,"ms":293.62884000000486,"totalMs":295,"queued":4}
+{"at":1796328991253,"kind":"yolo","capturedAtMs":1796328989206,"startedAt":1796328990925,"ms":327.65570599999774,"totalMs":328,"queued":4}
+{"at":1796328991284,"kind":"call","sentAt":1796328981332,"ms":9952,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1557,"completion":277,"cached":0},"text":"{\n  \"objects\": [\n    {\"id\": \"v1\", \"cls\": \"cup\", \"box\": {\n      \"x\": 0.29,\n      \"y\": 0.57,\n      \"w\": 0.14,\n      \"h\": 0.12\n    }, \"det\": \"d2\"},\n    {\"id\": \"v2\", \"cls\": \"cup\", \"box\": {\n      \"x\": 0.30,\n      \"y\": 0.46,\n      \"w\": 0.08,\n      \"h\": 0.10\n    }, \"det\": null}\n  ],\n  \"relations\": [\n    {\"s\": \"v1\", \"r\": 1, \"o\": \"v2\"}\n  ],\n  \"states\": [\n    {\"id\": \"v1\", \"v\": 13},\n    {\"id\": \"v2\", \"v\": 14},\n    {\"id\": \"v1\", \"v\": 16},\n    {\"id\": \"v2\", \"v\": 15},\n    {\"id\": \"v2\", \"v\": 32}\n  ]\n}"}
+{"at":1796328991284,"kind":"photo","capturedAtMs":1796328979290,"result":"ok","observations":6,"objects":2}
+{"at":1796328991486,"kind":"call","sentAt":1796328982406,"ms":9080,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1583,"completion":222,"cached":0},"text":"{\n  \"objects\": [\n    {\"id\": \"v1\", \"cls\": \"bottle\", \"box\": {\"x\": 0.29, \"y\": 0.49, \"w\": 0.09, \"h\": 0.12}, \"det\": null},\n    {\"id\": \"v2\", \"cls\": \"cup\", \"box\": {\"x\": 0.3, \"y\": 0.71, \"w\": 0.06, \"h\": 0.07}, \"det\": null}\n  ],\n  \"relations\": [\n    {\"s\":  \"d1\", \"r\": 4, \"o\": \"v2\"}\n  ],\n  \"states\": [\n    {\"id\": \"v1\", \"v\": 13},\n    {\"id\": \"v2\", \"v\": 13},\n    {\"id\": \"d1\", \"v\": 25}\n  ]\n}"}
+{"at":1796328991486,"kind":"photo","capturedAtMs":1796328981023,"result":"ok","observations":4,"objects":2}
+{"at":1796328991682,"kind":"yolo","capturedAtMs":1796328989739,"startedAt":1796328991254,"ms":324.4422210000048,"poseMs":101.72262999999657,"totalMs":428,"queued":3}
+{"at":1796328992045,"kind":"call","sentAt":1796328982044,"ms":10001,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328992045,"kind":"photo","capturedAtMs":1796328980406,"result":"timeout"}
+{"at":1796328992057,"kind":"yolo","capturedAtMs":1796328990372,"startedAt":1796328991684,"ms":368.5896619999985,"totalMs":373,"queued":2}
+{"at":1796328992339,"kind":"yolo","capturedAtMs":1796328990539,"startedAt":1796328992058,"ms":280.18775900000037,"totalMs":281,"queued":2}
+{"at":1796328992374,"kind":"call","sentAt":1796328984633,"ms":7741,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1557,"completion":203,"cached":0},"text":"{\n\"objects\": [\n{\"id\": \"v1\", \"cls\": \"cup\", \"box\": {\"x\": 0.206, \"y\": 0.725, \"w\": 0.113, \"h\": 0.132}, \"det\": null},\n{\"id\": \"v2\", \"cls\": \"bottle\", \"box\": {\"x\": 0.457, \"y\": 0.521, \"w\": 0.054, \"h\": 0.089}, \"det\": null}\n],\n\"relations\": [\n{\"s\": \"d1\", \"r\": 1, \"o\": \"v2\"}\n],\n\"states\": [\n{\"id\": \"v1\", \"v\": 13},\n{\"id\": \"d1\", \"v\": 25}\n]\n}"}
+{"at":1796328992374,"kind":"photo","capturedAtMs":1796328983223,"result":"ok","observations":3,"objects":2}
+{"at":1796328992629,"kind":"call","sentAt":1796328983889,"ms":8740,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1557,"completion":243,"cached":0},"text":"{\n  \"objects\": [\n    {\"id\": \"v1\", \"cls\": \"cup\", \"box\": {\"x\": 0.30, \"y\": 0.68, \"w\": 0.12, \"h\": 0.15}, \"det\": \"d2\"},\n    {\"id\": \"v2\", \"cls\": \"cup\", \"box\": {\"x\": 0.29, \"y\": 0.49, \"w\": 0.06, \"h\": 0.09}, \"det\": null}\n  ],\n  \"relations\": [\n    {\"s\": \"d1\", \"r\": 4, \"o\": \"v1\"},\n    {\"s\": \"d1\", \"r\": 1, \"o\": \"v2\"}\n  ],\n  \"states\": [\n    {\"id\": \"v1\", \"v\": 13},\n    {\"id\": \"v2\", \"v\": 15},\n    {\"id\": \"d1\", \"v\": 27}\n  ]\n}"}
+{"at":1796328992629,"kind":"photo","capturedAtMs":1796328982123,"result":"ok","observations":5,"objects":2}
+{"at":1796328992681,"kind":"call","sentAt":1796328983594,"ms":9087,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1557,"completion":250,"cached":0},"text":"{\n  \"objects\": [\n    {\"id\": \"v1\", \"cls\": \"cup\", \"box\": {\"x\": 0.319, \"y\": 0.642, \"w\": 0.069, \"h\": 0.104}, \"det\": \"d2\"},\n    {\"id\": \"v2\", \"cls\": \"cup\", \"box\": {\"x\": 0.290, \"y\": 0.481, \"w\": 0.045, \"h\": 0.108}, \"det\": null}\n  ],\n  \"relations\": [\n    {\"s\": \"d1\", \"r\": 1, \"o\": \"v2\"},\n    {\"s\": \"d1\", \"r\": 4, \"o\": \"v1\"}\n  ],\n  \"states\": [\n    {\"id\": \"v1\", \"v\": 13},\n    {\"id\": \"d1\", \"v\": 25},\n    {\"id\": \"d1\", \"v\": 7}\n  ]\n}"}
+{"at":1796328992681,"kind":"photo","capturedAtMs":1796328981623,"result":"ok","observations":5,"objects":2}
+{"at":1796328992842,"kind":"yolo","capturedAtMs":1796328990989,"startedAt":1796328992340,"ms":345.56928199999675,"poseMs":155.4825900000069,"totalMs":502,"queued":4}
+{"at":1796328993160,"kind":"yolo","capturedAtMs":1796328991556,"startedAt":1796328992844,"ms":313.11980700000277,"totalMs":316,"queued":4}
+{"at":1796328993449,"kind":"yolo","capturedAtMs":1796328992139,"startedAt":1796328993162,"ms":287.10161899999366,"totalMs":287,"queued":3}
+{"at":1796328993761,"kind":"call","sentAt":1796328986119,"ms":7642,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1611,"completion":208,"cached":0},"text":"{\"objects\": [{\"id\": \"v1\", \"cls\": \"bottle\", \"box\": { \"x\": 0.08, \"y\": 0.16, \"w\": 0.11, \"h\": 0.59 }, \"det\": \"d3\"}, {\"id\": \"v2\", \"cls\": \"cup\", \"box\": { \"x\": 0.32, \"y\": 0.75, \"w\": 0.12, \"h\": 0.18 }, \"det\": null}], \"relations\": [{\"s\": \"d1\", \"r\": 1, \"o\": \"v1\"}], \"states\": [{\"id\": \"v1\", \"v\": 13}, {\"id\": \"v2\", \"v\": 14}, {\"id\": \"d1\", \"v\": 25}, {\"id\": \"d1\", \"v\": 7}]}"}
+{"at":1796328993761,"kind":"photo","capturedAtMs":1796328984456,"result":"ok","observations":5,"objects":2}
+{"at":1796328993829,"kind":"call","sentAt":1796328984312,"ms":9517,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1557,"completion":261,"cached":0},"text":"{\n  \"objects\": [\n    {\"id\": \"v1\", \"cls\": \"bottle\", \"box\": {\"x\": 0.39, \"y\": 0.26, \"w\": 0.14, \"h\": 0.16}, \"det\": null},\n    {\"id\": \"v2\", \"cls\": \"cup\", \"box\": {\"x\": 0.29, \"y\": 0.61, \"w\": 0.06, \"h\": 0.07}, \"det\": \"d2\"}\n  ],\n  \"relations\": [\n    {\"s\": \"d1\", \"r\": 1, \"o\": \"v1\"},\n    {\"s\": \"d1\", \"r\": 4, \"o\": \"v2\"}\n  ],\n  \"states\": [\n    {\"id\": \"v1\", \"v\": 13},\n    {\"id\": \"v2\", \"v\": 14},\n    {\"id\": \"d1\", \"v\": 25},\n    {\"id\": \"d1\", \"v\": 7}\n  ]\n}"}
+{"at":1796328993829,"kind":"photo","capturedAtMs":1796328982656,"result":"ok","observations":6,"objects":2}
+{"at":1796328993935,"kind":"yolo","capturedAtMs":1796328992739,"startedAt":1796328993450,"ms":373.77039700000023,"poseMs":109.57264399999985,"totalMs":485,"queued":2}
+{"at":1796328994416,"kind":"yolo","capturedAtMs":1796328992922,"startedAt":1796328993936,"ms":478.15367599999445,"totalMs":480,"queued":2}
+{"at":1796328994680,"kind":"yolo","capturedAtMs":1796328993089,"startedAt":1796328994417,"ms":262.2941229999997,"totalMs":263,"queued":2}
+{"at":1796328995093,"kind":"yolo","capturedAtMs":1796328993306,"startedAt":1796328994680,"ms":292.383597,"poseMs":119.53322399999888,"totalMs":413,"queued":2}
+{"at":1796328995392,"kind":"call","sentAt":1796328985392,"ms":10000,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328995392,"kind":"photo","capturedAtMs":1796328983806,"result":"timeout"}
+{"at":1796328995403,"kind":"yolo","capturedAtMs":1796328993189,"startedAt":1796328995095,"ms":307.75818699999945,"totalMs":308,"queued":2}
+{"at":1796328995711,"kind":"yolo","capturedAtMs":1796328993472,"startedAt":1796328995403,"ms":305.5267190000013,"totalMs":308,"queued":4}
+{"at":1796328996122,"kind":"yolo","capturedAtMs":1796328993806,"startedAt":1796328995712,"ms":285.6158410000062,"poseMs":123.5440879999951,"totalMs":410,"queued":3}
+{"at":1796328996441,"kind":"yolo","capturedAtMs":1796328994372,"startedAt":1796328996124,"ms":315.9822520000016,"totalMs":317,"queued":2}
+{"at":1796328996706,"kind":"yolo","capturedAtMs":1796328994489,"startedAt":1796328996443,"ms":262.299583,"totalMs":263,"queued":4}
+{"at":1796328996833,"kind":"call","sentAt":1796328986833,"ms":10000,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328996833,"kind":"photo","capturedAtMs":1796328985056,"result":"timeout"}
+{"at":1796328997092,"kind":"call","sentAt":1796328988557,"ms":8535,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1638,"completion":241,"cached":0},"text":"{\n  \"objects\": [\n    {\"id\": \"v1\", \"cls\": \"cup\", \"box\": {\"x\": 0.41, \"y\": 0.44, \"w\": 0.09, \"h\": 0.12}, \"det\": \"d2\"},\n    {\"id\": \"v2\", \"cls\": \"bottle\", \"box\": {\"x\": 0.08, \"y\": 0.45, \"w\": 0.08, \"h\": 0.29}, \"det\": \"d3\"}\n  ],\n  \"relations\": [\n    {\"s\": \"d1\", \"r\": 2, \"o\": \"v1\"}\n  ],\n  \"states\": [\n    {\"id\": \"d1\", \"v\": 25},\n    {\"id\": \"d1\", \"v\": 7},\n    {\"id\": \"v1\", \"v\": 16},\n    {\"id\": \"v2\", \"v\": 15}\n  ]\n}"}
+{"at":1796328997092,"kind":"photo","capturedAtMs":1796328986756,"result":"ok","observations":5,"objects":2}
+{"at":1796328997112,"kind":"call","sentAt":1796328987112,"ms":10000,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328997112,"kind":"photo","capturedAtMs":1796328985656,"result":"timeout"}
+{"at":1796328997157,"kind":"yolo","capturedAtMs":1796328994939,"startedAt":1796328996707,"ms":328.17639000000054,"poseMs":121.21418699999776,"totalMs":450,"queued":4}
+{"at":1796328997568,"kind":"call","sentAt":1796328987567,"ms":10001,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328997568,"kind":"photo","capturedAtMs":1796328986156,"result":"timeout"}
+{"at":1796328997595,"kind":"yolo","capturedAtMs":1796328995689,"startedAt":1796328997159,"ms":435.2306679999965,"totalMs":436,"queued":3}
+{"at":1796328997873,"kind":"yolo","capturedAtMs":1796328996189,"startedAt":1796328997596,"ms":276.3505890000015,"totalMs":277,"queued":2}
+{"at":1796328998264,"kind":"yolo","capturedAtMs":1796328996289,"startedAt":1796328997874,"ms":279.91572299999825,"poseMs":108.16128700000263,"totalMs":390,"queued":1}
+{"at":1796328998563,"kind":"yolo","capturedAtMs":1796328996439,"startedAt":1796328998265,"ms":295.9477709999992,"totalMs":298,"queued":5}
+{"at":1796328998747,"kind":"call","sentAt":1796328988895,"ms":9852,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1583,"completion":278,"cached":0},"text":"{\n\"objects\": [\n{\"id\": \"v1\", \"cls\": \"cup\", \"box\": {\n\"x\": 0.42, \n\"y\": 0.23, \n\"w\": 0.10, \n\"h\": 0.13\n}, \"det\": \"d2\"}, {\"id\": \"v2\", \"cls\": \"bottle\", \"box\": {\n\"x\": 0.10, \n\"y\": 0.53, \n\"w\": 0.08, \n\"h\": 0.27\n}, \"det\": \"d3\"}\n],\n\"relations\": [\n{\"s\": \"d1\", \"r\": 1, \"o\": \"v1\"}, {\"s\": \"d1\", \"r\": 2, \"o\": \"v1\"}\n],\n\"states\": [\n{\"id\": \"v1\", \"v\": 16}, {\"id\": \"v1\", \"v\": 13}, {\"id\": \"v2\", \"v\": 15}, {\"id\": \"v2\", \"v\": 13}, {\"id\": \"d1\", \"v\": 25}, {\"id\": \"d1\", \"v\": 7}\n]\n}"}
+{"at":1796328998747,"kind":"photo","capturedAtMs":1796328987339,"result":"ok","observations":8,"objects":2}
+{"at":1796328998845,"kind":"yolo","capturedAtMs":1796328996721,"startedAt":1796328998564,"ms":279.1229880000028,"totalMs":281,"queued":4}
+{"at":1796328999203,"kind":"call","sentAt":1796328989201,"ms":10002,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796328999203,"kind":"photo","capturedAtMs":1796328987989,"result":"timeout"}
+{"at":1796328999252,"kind":"yolo","capturedAtMs":1796328997338,"startedAt":1796328998847,"ms":265.9243170000045,"poseMs":137.98964899999555,"totalMs":405,"queued":3}
+{"at":1796328999521,"kind":"call","sentAt":1796328989941,"ms":9580,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1583,"completion":269,"cached":0},"text":"{\n  \"objects\": [\n    {\"id\": \"v1\", \"cls\": \"cup\", \"box\": {\"x\": 0.37, \"y\": 0.23, \"w\": 0.11, \"h\": 0.11}, \"det\": \"d2\"},\n    {\"id\": \"v2\", \"cls\": \"bottle\", \"box\": {\"x\": 0.05, \"y\": 0.47, \"w\": 0.07, \"h\": 0.21}, \"det\": \"d3\"}\n  ],\n  \"relations\": [\n    {\"s\":  \"d1\", \"r\":  1, \"o\": \"v1\"},\n    {\"s\":  \"d1\", \"r\":  2, \"o\": \"v1\"}\n  ],\n  \"states\": [\n    {\"id\": \"d1\", \"v\": 25},\n    {\"id\": \"d1\", \"v\":  7},\n    {\"id\": \"v1\", \"v\": 16},\n    {\"id\": \"v2\", \"v\": 15}\n  ]\n}"}
+{"at":1796328999521,"kind":"photo","capturedAtMs":1796328988656,"result":"ok","observations":6,"objects":2}
+{"at":1796328999585,"kind":"yolo","capturedAtMs":1796328997838,"startedAt":1796328999253,"ms":317.16500099999394,"totalMs":332,"queued":3}
+{"at":1796328999874,"kind":"yolo","capturedAtMs":1796328998555,"startedAt":1796328999590,"ms":283.9351549999992,"totalMs":284,"queued":2}
+{"at":1796328999957,"kind":"call","sentAt":1796328991684,"ms":8273,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1583,"completion":225,"cached":0},"text":"{\n  \"objects\": [\n    {\"id\": \"v1\", \"cls\": \"cup\", \"box\": {\"x\": 0.46, \"y\": 0.34, \"w\": 0.15, \"h\": 0.14}, \"det\": \"d2\"},\n    {\"id\": \"v2\", \"cls\": \"bottle\", \"box\": {\"x\": 0.10, \"y\": 0.45, \"w\": 0.07, \"h\": 0.23}, \"det\": \"d3\"}\n  ],\n  \"relations\": [\n    {\"s\": \"d1\", \"r\": 2, \"o\": \"v1\"}\n  ],\n  \"states\": [\n    {\"id\": \"v2\", \"v\": 15},\n    {\"id\": \"d1\", \"v\": 25},\n    {\"id\": \"d1\", \"v\": 7}\n  ]\n}"}
+{"at":1796328999957,"kind":"photo","capturedAtMs":1796328989739,"result":"ok","observations":4,"objects":2}
+{"at":1796329000245,"kind":"yolo","capturedAtMs":1796328998738,"startedAt":1796328999876,"ms":252.90625,"poseMs":115.0849739999976,"totalMs":369,"queued":2}
+{"at":1796329000576,"kind":"yolo","capturedAtMs":1796328999055,"startedAt":1796329000245,"ms":330.744792999998,"totalMs":331,"queued":2}
+{"at":1796329000874,"kind":"yolo","capturedAtMs":1796328998888,"startedAt":1796329000579,"ms":293.7383499999996,"totalMs":295,"queued":1}
+{"at":1796329001010,"kind":"call","sentAt":1796328991254,"ms":9756,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1583,"completion":270,"cached":0},"text":"{\n  \"objects\": [\n    {\"id\": \"v1\", \"cls\": \"cup\", \"box\": {\"x\": 0.50, \"y\": 0.36, \"w\": 0.13, \"h\": 0.09}, \"det\": \"d2\"},\n    {\"id\": \"v2\", \"cls\": \"bottle\", \"box\": {\"x\": 0.11, \"y\": 0.53, \"w\": 0.06, \"h\": 0.27}, \"det\": \"d3\"}\n  ],\n  \"relations\": [\n    {\"s\": \"d1\", \"r\": 2, \"o\": \"v1\"}\n  ],\n  \"states\": [\n    {\"id\": \"v1\", \"v\": 16},\n    {\"id\": \"v2\", \"v\": 15},\n    {\"id\": \"v2\", \"v\": 13},\n    {\"id\": \"v2\", \"v\": 1},\n    {\"id\": \"d1\", \"v\": 25},\n    {\"id\": \"d1\", \"v\": 7}\n  ]\n}"}
+{"at":1796329001010,"kind":"photo","capturedAtMs":1796328989206,"result":"ok","observations":7,"objects":2}
+{"at":1796329001301,"kind":"yolo","capturedAtMs":1796328999255,"startedAt":1796329000874,"ms":304.2880179999993,"poseMs":122.77568100000644,"totalMs":427,"queued":4}
+{"at":1796329001597,"kind":"yolo","capturedAtMs":1796328999622,"startedAt":1796329001302,"ms":292.90606700000353,"totalMs":295,"queued":3}
+{"at":1796329001959,"kind":"yolo","capturedAtMs":1796329000172,"startedAt":1796329001598,"ms":357.81378699999914,"totalMs":361,"queued":2}
+{"at":1796329002059,"kind":"call","sentAt":1796328992057,"ms":10002,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796329002059,"kind":"photo","capturedAtMs":1796328990372,"result":"timeout"}
+{"at":1796329002411,"kind":"yolo","capturedAtMs":1796329000305,"startedAt":1796329001961,"ms":324.48516799999925,"poseMs":124.28248299999541,"totalMs":450,"queued":1}
+{"at":1796329002702,"kind":"yolo","capturedAtMs":1796329000405,"startedAt":1796329002412,"ms":288.7564409999977,"totalMs":290,"queued":1}
+{"at":1796329002843,"kind":"call","sentAt":1796328992843,"ms":10000,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796329002844,"kind":"photo","capturedAtMs":1796328990989,"result":"timeout"}
+{"at":1796329002982,"kind":"yolo","capturedAtMs":1796329000522,"startedAt":1796329002703,"ms":278.652826000005,"totalMs":279,"queued":1}
+{"at":1796329003161,"kind":"call","sentAt":1796328993161,"ms":10000,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796329003162,"kind":"photo","capturedAtMs":1796328991556,"result":"timeout"}
+{"at":1796329003435,"kind":"yolo","capturedAtMs":1796329000655,"startedAt":1796329002982,"ms":329.78448700000445,"poseMs":120.50352699999348,"totalMs":453,"queued":7}
+{"at":1796329003451,"kind":"call","sentAt":1796328993450,"ms":10001,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796329003451,"kind":"photo","capturedAtMs":1796328992139,"result":"timeout"}
+{"at":1796329003733,"kind":"yolo","capturedAtMs":1796329000772,"startedAt":1796329003436,"ms":294.4094299999997,"totalMs":297,"queued":6}
+{"at":1796329003940,"kind":"call","sentAt":1796328993936,"ms":10004,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796329003940,"kind":"photo","capturedAtMs":1796328992739,"result":"timeout"}
+{"at":1796329003999,"kind":"yolo","capturedAtMs":1796329001338,"startedAt":1796329003735,"ms":262.6175030000013,"totalMs":264,"queued":5}
+{"at":1796329004352,"kind":"call","sentAt":1796328995094,"ms":9258,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1612,"completion":261,"cached":0},"text":"{\n  \"objects\": [\n    {\"id\": \"v1\", \"cls\": \"cup\", \"box\": {\"x\": 0.257, \"y\": 0.746, \"w\": 0.077, \"h\": 0.093}, \"det\": null},\n    {\"id\": \"v2\", \"cls\": \"bottle\", \"box\": {\"x\": 0.112, \"y\": 0.489, \"w\": 0.116, \"h\": 0.422}, \"det\": \"d3\"}\n  ],\n  \"relations\": [\n    {\"s\": \"d1\", \"r\": 12, \"o\": \"v1\"}\n  ],\n  \"states\": [\n    {\"id\": \"v1\", \"v\": 1},\n    {\"id\": \"v2\", \"v\": 1},\n    {\"id\": \"v2\", \"v\": 12},\n    {\"id\": \"d1\", \"v\": 24},\n    {\"id\": \"d1\", \"v\": 27}\n  ]\n}"}
+{"at":1796329004352,"kind":"photo","capturedAtMs":1796328993306,"result":"ok","observations":6,"objects":2}
+{"at":1796329004388,"kind":"yolo","capturedAtMs":1796329001905,"startedAt":1796329004000,"ms":266.26330600000074,"poseMs":120.86383699999715,"totalMs":388,"queued":4}
+{"at":1796329004674,"kind":"yolo","capturedAtMs":1796329002472,"startedAt":1796329004389,"ms":284.566992,"totalMs":285,"queued":4}
+{"at":1796329004923,"kind":"yolo","capturedAtMs":1796329003072,"startedAt":1796329004675,"ms":247.12673699999868,"totalMs":248,"queued":3}
+{"at":1796329005214,"kind":"call","sentAt":1796328997158,"ms":8056,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1582,"completion":222,"cached":0},"text":"{\n  \"objects\": [\n    {\"id\": \"v1\", \"cls\": \"cup\", \"box\": {\"x\": 0.24, \"y\": 0.81, \"w\": 0.09, \"h\": 0.12}, \"det\": \"d2\"},\n    {\"id\": \"v2\", \"cls\": \"bottle\", \"box\": {\"x\": 0.08, \"y\": 0.52, \"w\": 0.08, \"h\": 0.32}, \"det\": \"d3\"}\n  ],\n  \"relations\": [\n    {\"s\": \"d1\", \"r\": 9, \"o\": \"v1\"}\n  ],\n  \"states\": [\n    {\"id\": \"d1\", \"v\": 24},\n    {\"id\": \"v1\", \"v\": 1},\n    {\"id\": \"v2\", \"v\": 1}\n  ]\n}"}
+{"at":1796329005214,"kind":"photo","capturedAtMs":1796328994939,"result":"ok","observations":4,"objects":2}
+{"at":1796329005313,"kind":"yolo","capturedAtMs":1796329003572,"startedAt":1796329004925,"ms":291.8520569999964,"poseMs":95.99808699999994,"totalMs":388,"queued":2}
+{"at":1796329005657,"kind":"yolo","capturedAtMs":1796329003472,"startedAt":1796329005314,"ms":342.3652709999951,"totalMs":343,"queued":3}
+{"at":1796329005936,"kind":"yolo","capturedAtMs":1796329004172,"startedAt":1796329005658,"ms":277.5055729999949,"totalMs":278,"queued":2}
+{"at":1796329006124,"kind":"call","sentAt":1796328996123,"ms":10001,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796329006124,"kind":"photo","capturedAtMs":1796328993806,"result":"timeout"}
+{"at":1796329006364,"kind":"yolo","capturedAtMs":1796329004038,"startedAt":1796329005937,"ms":320.5659069999965,"poseMs":105.34385900000052,"totalMs":427,"queued":2}
+{"at":1796329006442,"kind":"call","sentAt":1796328996442,"ms":10000,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796329006442,"kind":"photo","capturedAtMs":1796328994372,"result":"timeout"}
+{"at":1796329006677,"kind":"yolo","capturedAtMs":1796329004355,"startedAt":1796329006365,"ms":311.02734800000326,"totalMs":312,"queued":5}
+{"at":1796329006980,"kind":"yolo","capturedAtMs":1796329004672,"startedAt":1796329006677,"ms":302.35591399999976,"totalMs":303,"queued":4}
+{"at":1796329007137,"kind":"call","sentAt":1796328999253,"ms":7884,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1582,"completion":223,"cached":0},"text":"{\n  \"objects\": [\n    {\"id\": \"v1\", \"cls\": \"cup\", \"box\": {\n      \"x\": 0.26,\n      \"y\": 0.78,\n      \"w\": 0.06,\n      \"h\": 0.04\n    }, \"det\": \"d2\"},\n    {\"id\": \"v2\", \"cls\": \"bottle\", \"box\": {\n      \"x\": 0.06,\n      \"y\": 0.66,\n      \"w\": 0.1,\n      \"h\": 0.18\n    }, \"det\": \"d3\"}\n  ],\n  \"relations\": [\n    {\"s\":  \"d1\", \"r\": 1, \"o\": \"v1\"}\n  ],\n  \"states\": [\n    {\n      \"id\": \"d1\",\n      \"v\": 24\n    }\n  ]\n}"}
+{"at":1796329007137,"kind":"photo","capturedAtMs":1796328997338,"result":"ok","observations":2,"objects":2}
+{"at":1796329007406,"kind":"yolo","capturedAtMs":1796329005338,"startedAt":1796329006981,"ms":308.01739200000156,"poseMs":115.19870500000252,"totalMs":425,"queued":4}
+{"at":1796329007444,"kind":"call","sentAt":1796328998846,"ms":8598,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1556,"completion":239,"cached":0},"text":"{\n  \"objects\": [\n    {\n      \"id\": \"v1\",\n      \"cls\": \"bottle\",\n      \"box\": {\n        \"x\": 0.08,\n        \"y\": 0.68,\n        \"w\": 0.11,\n        \"h\": 0.3\n      },\n      \"det\": \"d2\"\n    }\n  ],\n  \"relations\": [\n    {\n      \"s\": \"d1\",\n      \"r\": 9,\n      \"o\": \"d2\"\n    }\n  ],\n  \"states\": [\n    {\n      \"id\": \"d1\",\n      \"v\": 24\n    },\n    {\n      \"id\": \"d1\",\n      \"v\": 31\n    },\n    {\n      \"id\": \"v1\",\n      \"v\": 8\n    },\n    {\n      \"id\": \"v1\",\n      \"v\": 13\n    }\n  ]\n}"}
+{"at":1796329007444,"kind":"photo","capturedAtMs":1796328996721,"result":"ok","observations":5,"objects":1}
+{"at":1796329007596,"kind":"call","sentAt":1796328997595,"ms":10001,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796329007597,"kind":"photo","capturedAtMs":1796328995689,"result":"timeout"}
+{"at":1796329007692,"kind":"yolo","capturedAtMs":1796329005938,"startedAt":1796329007407,"ms":280.2577969999984,"totalMs":285,"queued":3}
+{"at":1796329007874,"kind":"call","sentAt":1796328997873,"ms":10001,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796329007874,"kind":"photo","capturedAtMs":1796328996189,"result":"timeout"}
+{"at":1796329007997,"kind":"yolo","capturedAtMs":1796329006538,"startedAt":1796329007693,"ms":302.2646820000009,"totalMs":304,"queued":2}
+{"at":1796329008217,"kind":"call","sentAt":1796328999589,"ms":8628,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1583,"completion":236,"cached":0},"text":"{\n\"objects\": [\n{\"id\": \"v1\", \"cls\": \"cup\", \"box\": {\"x\": 0.221, \"y\": 0.385, \"w\": 0.112, \"h\": 0.119}, \"det\": \"d2\"},\n{\"id\": \"v2\", \"cls\": \"bottle\", \"box\": {\"x\": 0.027, \"y\": 0.246, \"w\": 0.074, \"h\": 0.212}, \"det\": \"d3\"}\n],\n\"relations\": [\n{\"s\": \"d1\", \"r\": 1, \"o\": \"v1\"}\n],\n\"states\": [\n{\"id\": \"d1\", \"v\": 24},\n{\"id\": \"d1\", \"v\": 27},\n{\"id\": \"v1\", \"v\": 14},\n{\"id\": \"v2\", \"v\": 8}\n]\n}"}
+{"at":1796329008217,"kind":"photo","capturedAtMs":1796328997838,"result":"ok","observations":5,"objects":2}
+{"at":1796329008295,"kind":"call","sentAt":1796329000578,"ms":7717,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1555,"completion":198,"cached":0},"text":"{\n  \"objects\": [\n    {\n      \"id\": \"v1\",\n      \"cls\": \"cup\",\n      \"box\": {\n        \"x\": 0.368,\n        \"y\": 0.635,\n        \"w\": 0.178,\n        \"h\": 0.172\n      },\n      \"det\": \"d2\"\n    }\n  ],\n  \"relations\": [\n    {\n      \"s\": \"d1\",\n      \"r\": 1,\n      \"o\": \"v1\"\n    }\n  ],\n  \"states\": [\n    {\n      \"id\": \"v1\",\n      \"v\": 14\n    },\n    {\n      \"id\": \"d1\",\n      \"v\": 24\n    }\n  ]\n}"}
+{"at":1796329008296,"kind":"photo","capturedAtMs":1796328999055,"result":"ok","observations":3,"objects":1}
+{"at":1796329008454,"kind":"yolo","capturedAtMs":1796329006721,"startedAt":1796329007998,"ms":349.7664650000006,"poseMs":101.96789300000091,"totalMs":456,"queued":3}
+{"at":1796329008775,"kind":"yolo","capturedAtMs":1796329007121,"startedAt":1796329008455,"ms":317.6123099999968,"totalMs":320,"queued":2}
+{"at":1796329009024,"kind":"yolo","capturedAtMs":1796329007238,"startedAt":1796329008776,"ms":247.31870999999956,"totalMs":248,"queued":4}
+{"at":1796329009067,"kind":"call","sentAt":1796329001960,"ms":7107,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1609,"completion":163,"cached":0},"text":"{\n  \"objects\": [\n    {\"id\": \"v1\", \"cls\": \"cup\", \"box\": {\"x\": 0.44, \"y\": 0.75, \"w\": 0.16, \"h\": 0.14}, \"det\": \"d2\"}\n  ],\n  \"relations\": [\n    {\"s\": \"d1\", \"r\": 1, \"o\": \"v1\"}\n  ],\n  \"states\": [\n    {\"id\": \"d1\", \"v\": 24},\n    {\"id\": \"d1\", \"v\": 29},\n    {\"id\": \"v1\", \"v\": 16}\n  ]\n}"}
+{"at":1796329009067,"kind":"photo","capturedAtMs":1796329000172,"result":"ok","observations":4,"objects":1}
+{"at":1796329009120,"kind":"call","sentAt":1796328999875,"ms":9245,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1581,"completion":257,"cached":0},"text":"{\n  \"objects\": [\n    {\"id\": \"v1\", \"cls\": \"cup\", \"box\": {\"x\": 0.34, \"y\": 0.66, \"w\": 0.14, \"h\": 0.15}, \"det\": \"d2\"},\n    {\"id\": \"v2\", \"cls\": \"bottle\", \"box\": {\"x\": 0.0, \"y\": 0.86, \"w\": 0.07, \"h\": 0.15}, \"det\": \"d3\"}\n  ],\n  \"relations\": [\n    {\"s\": \"d1\", \"r\": 1, \"o\": \"v1\"}\n  ],\n  \"states\": [\n    {\"id\": \"v1\", \"v\": 16},\n    {\"id\": \"v1\", \"v\": 14},\n    {\"id\": \"v2\", \"v\": 16},\n    {\"id\": \"d1\", \"v\": 24},\n    {\"id\": \"d1\", \"v\": 27}\n  ]\n}"}
+{"at":1796329009120,"kind":"photo","capturedAtMs":1796328998555,"result":"ok","observations":5,"objects":1}
+{"at":1796329009315,"kind":"yolo","capturedAtMs":1796329007638,"startedAt":1796329009025,"ms":289.06714099999954,"totalMs":290,"queued":4}
+{"at":1796329009617,"kind":"yolo","capturedAtMs":1796329008171,"startedAt":1796329009316,"ms":299.6956429999991,"totalMs":301,"queued":4}
+{"at":1796329009982,"kind":"yolo","capturedAtMs":1796329008738,"startedAt":1796329009618,"ms":362.2981990000044,"totalMs":364,"queued":3}
+{"at":1796329010268,"kind":"yolo","capturedAtMs":1796329009362,"startedAt":1796329009984,"ms":283.8412210000024,"totalMs":284,"queued":3}
+{"at":1796329010300,"kind":"call","sentAt":1796329003999,"ms":6301,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1583,"completion":161,"cached":0},"text":"{\n  \"objects\": [\n    {\"id\": \"v1\", \"cls\": \"orange\", \"box\": {\n\"x\": 0.77,\n\"y\": 0.52,\n\"w\": 0.05,\n\"h\": 0.02\n}, \"det\": null}\n  ],\n  \"relations\": [],\n  \"states\": [\n    {\n      \"id\": \"v1\",\n      \"v\": 1\n    },\n    {\n      \"id\": \"d1\",\n      \"v\": 24\n    },\n    {\n      \"id\": \"d1\",\n      \"v\": 29\n    }\n  ]\n}"}
+{"at":1796329010300,"kind":"photo","capturedAtMs":1796329001338,"result":"ok","observations":3,"objects":1}
+{"at":1796329010564,"kind":"yolo","capturedAtMs":1796329009936,"startedAt":1796329010270,"ms":293.64882199999556,"totalMs":294,"queued":2}
+{"at":1796329010870,"kind":"yolo","capturedAtMs":1796329008655,"startedAt":1796329010565,"ms":304.02788899999723,"totalMs":305,"queued":2}
+{"at":1796329011122,"kind":"yolo","capturedAtMs":1796329010454,"startedAt":1796329010872,"ms":249.3724050000019,"totalMs":250,"queued":1}
+{"at":1796329011415,"kind":"yolo","capturedAtMs":1796329009055,"startedAt":1796329011123,"ms":289.59350399999676,"totalMs":292,"queued":1}
+{"at":1796329011598,"kind":"call","sentAt":1796329001597,"ms":10001,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796329011598,"kind":"photo","capturedAtMs":1796328999622,"result":"timeout"}
+{"at":1796329011707,"kind":"yolo","capturedAtMs":1796329011004,"startedAt":1796329011416,"ms":290.81179699999484,"totalMs":291,"queued":1}
+{"at":1796329011978,"kind":"yolo","capturedAtMs":1796329011577,"startedAt":1796329011708,"ms":268.1766149999967,"totalMs":270,"queued":0}
+{"at":1796329012070,"kind":"call","sentAt":1796329004675,"ms":7395,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1581,"completion":203,"cached":0},"text":"{\n  \"objects\": [\n    {\n      \"id\": \"v1\",\n      \"cls\": \"pot\",\n      \"box\": {\n        \"x\": 162.0,\n        \"y\": 313.0,\n        \"w\": 53.0,\n        \"h\": 69.0\n      },\n      \"det\": null\n    }\n  ],\n  \"relations\": [],\n  \"states\": [\n    {\n      \"id\": \"d1\",\n      \"v\": 24\n    },\n    {\n      \"id\": \"d1\",\n      \"v\": 30\n    },\n    {\n      \"id\": \"v1\",\n      \"v\": 2\n    },\n    {\n      \"id\": \"v1\",\n      \"v\": 13\n    }\n  ]\n}"}
+{"at":1796329012070,"kind":"photo","capturedAtMs":1796329002472,"result":"ok","observations":2,"objects":0}
+{"at":1796329012514,"kind":"yolo","capturedAtMs":1796329012151,"startedAt":1796329012205,"ms":304.9064720000024,"totalMs":309,"queued":0}
+{"at":1796329012595,"kind":"call","sentAt":1796329003734,"ms":8861,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1611,"completion":239,"cached":0},"text":"{\n  \"objects\": [\n    {\n      \"id\": \"v1\",\n      \"cls\": \"cup\",\n      \"box\": {\n        \"x\": 0.68,\n        \"y\": 0.71,\n        \"w\": 0.12,\n        \"h\": 0.11\n      },\n      \"det\": \"d2\"\n    }\n  ],\n  \"relations\": [\n    {\n      \"s\": \"d1\",\n      \"r\": 1,\n      \"o\": \"v1\"\n    }\n  ],\n  \"states\": [\n    {\n      \"id\": \"d1\",\n      \"v\": 24\n    },\n    {\n      \"id\": \"d1\",\n      \"v\": 30\n    },\n    {\n      \"id\": \"v1\",\n      \"v\": 14\n    },\n    {\n      \"id\": \"d3\",\n      \"v\": 23\n    }\n  ]\n}"}
+{"at":1796329012595,"kind":"photo","capturedAtMs":1796329000772,"result":"ok","observations":5,"objects":1}
+{"at":1796329012727,"kind":"call","sentAt":1796329004388,"ms":8339,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1555,"completion":226,"cached":0},"text":"{\n  \"objects\": [\n    {\"id\": \"v1\", \"cls\": \"pot\", \"box\": {\"x\": 0.16, \"y\": 0.56, \"w\": 0.19, \"h\": 0.18}, \"det\": null},\n    {\"id\": \"v2\", \"cls\": \"apple\", \"box\": {\"x\": 0.76, \"y\": 0.52, \"w\": 0.02, \"h\": 0.02}, \"det\": null}\n  ],\n  \"relations\": [],\n  \"states\": [\n    {\"id\": \"v1\", \"v\": 12},\n    {\"id\": \"v2\", \"v\": 13},\n    {\"id\": \"d1\", \"v\": 24},\n    {\"id\": \"d1\", \"v\": 30},\n    {\"id\": \"d2\", \"v\": 17}\n  ]\n}"}
+{"at":1796329012727,"kind":"photo","capturedAtMs":1796329001905,"result":"ok","observations":5,"objects":2}
+{"at":1796329013034,"kind":"yolo","capturedAtMs":1796329012684,"startedAt":1796329012739,"ms":294.1554069999984,"totalMs":295,"queued":0}
+{"at":1796329013295,"kind":"call","sentAt":1796329005314,"ms":7981,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1580,"completion":194,"cached":0},"text":"{\n  \"objects\": [\n    {\"id\": \"v1\", \"cls\": \"orange\", \"box\": {\"x\": 0.32, \"y\": 0.73, \"w\": 0.12, \"h\": 0.12}, \"det\": null}\n  ],\n  \"relations\": [\n    {\"s\": \"d1\", \"r\": 12, \"o\": \"v1\"}\n  ],\n  \"states\": [\n    {\"id\": \"v1\", \"v\": 13},\n    {\"id\": \"d1\", \"v\": 24},\n    {\"id\": \"d1\", \"v\": 29},\n    {\"id\": \"d3\", \"v\": 20},\n    {\"id\": \"d3\", \"v\": 23}\n  ]\n}"}
+{"at":1796329013295,"kind":"photo","capturedAtMs":1796329003572,"result":"ok","observations":6,"objects":1}
+{"at":1796329013296,"kind":"call","sentAt":1796329004924,"ms":8372,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1555,"completion":224,"cached":0},"text":"{\n  \"objects\": [\n    {\"id\": \"v1\", \"cls\": \"cup\", \"box\": {\n      \"x\": 0.65,\n      \"y\": 0.58,\n      \"w\": 0.05,\n      \"h\": 0.05\n    },\n    \"det\": \"d1\"},\n    {\"id\": \"v2\", \"cls\": \"cup\", \"box\": {\n      \"x\": 0.77,\n      \"y\": 0.68,\n      \"w\": 0.03,\n      \"h\": 0.03\n    },\n    \"det\": null}\n  ],\n  \"relations\": [],\n  \"states\": [\n    {\"id\": \"v1\", \"v\": 17},\n    {\"id\": \"v2\", \"v\": 17},\n    {\"id\": \"d1\", \"v\": 29}\n  ]\n}"}
+{"at":1796329013296,"kind":"photo","capturedAtMs":1796329003072,"result":"ok","observations":3,"objects":2}
+{"at":1796329013520,"kind":"yolo","capturedAtMs":1796329013217,"startedAt":1796329013234,"ms":285.36492200000066,"totalMs":286,"queued":0}
+{"at":1796329014042,"kind":"yolo","capturedAtMs":1796329013750,"startedAt":1796329013768,"ms":273.8380860000034,"totalMs":274,"queued":0}
+{"at":1796329014598,"kind":"yolo","capturedAtMs":1796329014324,"startedAt":1796329014341,"ms":256.3399300000019,"totalMs":257,"queued":0}
+{"at":1796329015167,"kind":"yolo","capturedAtMs":1796329014901,"startedAt":1796329014919,"ms":247.9283959999957,"totalMs":248,"queued":0}
+{"at":1796329015248,"kind":"call","sentAt":1796329007407,"ms":7841,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1556,"completion":225,"cached":0},"text":"{\n\"objects\": [\n{\"id\": \"v1\", \"cls\": \"pot\", \"box\": {\"x\": 0.29, \"y\": 0.6, \"w\": 0.19, \"h\": 0.17}, \"det\": null},\n{\"id\": \"v2\", \"cls\": \"cup\", \"box\": {\"x\": 0.31, \"y\": 0.69, \"w\": 0.04, \"h\": 0.07}, \"det\": null}\n],\n\"relations\": [\n{\"s\":  \"d1\", \"r\":  12, \"o\": \"v1\"}\n],\n\"states\": [\n{\"id\": \"d1\", \"v\": 24},\n{\"id\": \"d1\", \"v\": 28},\n{\"id\": \"v1\", \"v\": 9},\n{\"id\": \"v1\", \"v\": 13}\n]\n}"}
+{"at":1796329015248,"kind":"photo","capturedAtMs":1796329005338,"result":"ok","observations":5,"objects":2}
+{"at":1796329015798,"kind":"yolo","capturedAtMs":1796329015473,"startedAt":1796329015490,"ms":305.17763900000136,"totalMs":308,"queued":0}
+{"at":1796329015937,"kind":"call","sentAt":1796329005936,"ms":10001,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796329015937,"kind":"photo","capturedAtMs":1796329004172,"result":"timeout"}
+{"at":1796329016397,"kind":"yolo","capturedAtMs":1796329016011,"startedAt":1796329016033,"ms":363.31074600000284,"totalMs":364,"queued":0}
+{"at":1796329016852,"kind":"yolo","capturedAtMs":1796329016578,"startedAt":1796329016633,"ms":218.16122400000313,"totalMs":219,"queued":0}
+{"at":1796329016981,"kind":"call","sentAt":1796329006981,"ms":10000,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796329016981,"kind":"photo","capturedAtMs":1796329004672,"result":"timeout"}
+{"at":1796329017336,"kind":"call","sentAt":1796329009316,"ms":8020,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1554,"completion":240,"cached":0},"text":"{\n  \"objects\": [\n    {\n      \"id\": \"v1\",\n      \"cls\": \"cup\",\n      \"box\": {\n        \"x\": 225.7,\n        \"y\": 660.2,\n        \"w\": 94.1,\n        \"h\": 20.0\n      },\n      \"det\": null\n    },\n    {\n      \"id\": \"v2\",\n      \"cls\": \"orange\",\n      \"box\": {\n        \"x\": 0.0,\n        \"y\": 709.4,\n        \"w\": 30.6,\n        \"h\": 233.3\n      },\n      \"det\": \"d2\"\n    }\n  ],\n  \"relations\": [],\n  \"states\": [\n    {\n      \"id\": \"v1\",\n      \"v\": 9\n    },\n    {\n      \"id\": \"v2\",\n      \"v\": 2\n    }\n  ]\n}"}
+{"at":1796329017336,"kind":"photo","capturedAtMs":1796329007638,"result":"ok","observations":0,"objects":0}
+{"at":1796329017465,"kind":"yolo","capturedAtMs":1796329017152,"startedAt":1796329017207,"ms":258.0338449999981,"totalMs":258,"queued":0}
+{"at":1796329017694,"kind":"call","sentAt":1796329007693,"ms":10001,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796329017694,"kind":"photo","capturedAtMs":1796329005938,"result":"timeout"}
+{"at":1796329017998,"kind":"call","sentAt":1796329007998,"ms":10000,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796329017998,"kind":"photo","capturedAtMs":1796329006538,"result":"timeout"}
+{"at":1796329018001,"kind":"yolo","capturedAtMs":1796329017685,"startedAt":1796329017739,"ms":261.6145200000028,"totalMs":262,"queued":0}
+{"at":1796329018638,"kind":"yolo","capturedAtMs":1796329018259,"startedAt":1796329018319,"ms":318.265578999999,"totalMs":319,"queued":0}
+{"at":1796329018776,"kind":"call","sentAt":1796329008776,"ms":10000,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796329018777,"kind":"photo","capturedAtMs":1796329007121,"result":"timeout"}
+{"at":1796329019199,"kind":"yolo","capturedAtMs":1796329018792,"startedAt":1796329018856,"ms":341.7284329999966,"totalMs":343,"queued":0}
+{"at":1796329019608,"kind":"yolo","capturedAtMs":1796329019325,"startedAt":1796329019344,"ms":263.3596289999987,"totalMs":264,"queued":0}
+{"at":1796329019618,"kind":"call","sentAt":1796329009618,"ms":10000,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796329019618,"kind":"photo","capturedAtMs":1796329008171,"result":"timeout"}
+{"at":1796329019983,"kind":"call","sentAt":1796329009983,"ms":10000,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796329019984,"kind":"photo","capturedAtMs":1796329008738,"result":"timeout"}
+{"at":1796329020185,"kind":"yolo","capturedAtMs":1796329019858,"startedAt":1796329019876,"ms":306.5910240000085,"totalMs":309,"queued":0}
+{"at":1796329020269,"kind":"call","sentAt":1796329010269,"ms":10000,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796329020269,"kind":"photo","capturedAtMs":1796329009362,"result":"timeout"}
+{"at":1796329020565,"kind":"call","sentAt":1796329010564,"ms":10001,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796329020566,"kind":"photo","capturedAtMs":1796329009936,"result":"timeout"}
+{"at":1796329020684,"kind":"yolo","capturedAtMs":1796329020391,"startedAt":1796329020409,"ms":274.2393829999928,"totalMs":275,"queued":0}
+{"at":1796329021066,"kind":"call","sentAt":1796329012515,"ms":8551,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1556,"completion":237,"cached":0},"text":"{\n  \"objects\": [\n    {\n      \"id\": \"v1\",\n      \"cls\": \"cup\",\n      \"box\": {\n        \"x\": 0.38,\n        \"y\": 0.67,\n        \"w\": 0.12,\n        \"h\": 0.16\n      },\n      \"det\": null\n    },\n    {\n      \"id\": \"v2\",\n      \"cls\": \"bottle\",\n      \"box\": {\n        \"x\": 0.15,\n        \"y\": 0.48,\n        \"w\": 0.06,\n        \"h\": 0.19\n      },\n      \"det\": null\n    }\n  ],\n  \"relations\": [],\n  \"states\": [\n    {\n      \"id\": \"v1\",\n      \"v\": 9\n    },\n    {\n      \"id\": \"v2\",\n      \"v\": 2\n    }\n  ]\n}"}
+{"at":1796329021066,"kind":"photo","capturedAtMs":1796329012151,"result":"ok","observations":2,"objects":2}
+{"at":1796329021126,"kind":"call","sentAt":1796329011123,"ms":10003,"attempt":1,"ok":false,"why":"호출 오류: 시간 초과","images":1}
+{"at":1796329021126,"kind":"photo","capturedAtMs":1796329010454,"result":"timeout"}
+{"at":1796329021260,"kind":"yolo","capturedAtMs":1796329021006,"startedAt":1796329021024,"ms":233.87633699999424,"totalMs":236,"queued":0}
+{"at":1796329021635,"kind":"call","sentAt":1796329011708,"ms":9927,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1556,"completion":268,"cached":0},"text":"{\n  \"objects\": [\n    {\"id\": \"v1\", \"cls\": \"cup\", \"box\": {\"x\": 0.0, \"y\": 0.31, \"w\": 0.23, \"h\": 0.68}, \"det\": null},\n    {\"id\": \"v2\", \"cls\": \"bottle\", \"box\": {\"x\": 0.17, \"y\": 0.34, \"w\": 0.11, \"h\": 0.24}, \"det\": null},\n    {\"id\": \"v3\", \"cls\": \"cup\", \"box\": {\"x\": 0.44, \"y\": 0.6, \"w\": 0.15, \"h\": 0.16}, \"det\": null}\n  ],\n  \"relations\": [],\n  \"states\": [\n    {\"id\": \"v1\", \"v\": 2},\n    {\"id\": \"v2\", \"v\": 2},\n    {\"id\": \"v3\", \"v\": 9},\n    {\"id\": \"v3\", \"v\": 13}\n  ]\n}"}
+{"at":1796329021635,"kind":"photo","capturedAtMs":1796329011004,"result":"ok","observations":4,"objects":3}
+{"at":1796329021814,"kind":"call","sentAt":1796329011979,"ms":9835,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1556,"completion":269,"cached":0},"text":"{\n  \"objects\": [\n    {\"id\": \"v1\", \"cls\": \"cup\", \"box\": {\"x\": 0.415, \"y\": 0.592, \"w\": 0.188, \"h\": 0.366}, \"det\": null},\n    {\"id\": \"v2\", \"cls\": \"bottle\", \"box\": {\"x\": 0.125, \"y\": 0.408, \"w\": 0.044, \"h\": 0.179}, \"det\": null},\n    {\"id\": \"v3\", \"cls\": \"pot\", \"box\": {\"x\": 0.465, \"y\": 0.325, \"w\": 0.479, \"h\": 0.417}, \"det\": \"d2\"}\n  ],\n  \"relations\": [],\n  \"states\": [\n    {\"id\": \"v1\", \"v\": 9},\n    {\"id\": \"v2\", \"v\": 2},\n    {\"id\": \"v3\", \"v\": 12}\n  ]\n}"}
+{"at":1796329021814,"kind":"photo","capturedAtMs":1796329011577,"result":"ok","observations":3,"objects":3}
+{"at":1796329021840,"kind":"yolo","capturedAtMs":1796329021539,"startedAt":1796329021557,"ms":283.0249770000082,"totalMs":283,"queued":0}
+{"at":1796329022026,"kind":"call","sentAt":1796329013035,"ms":8991,"attempt":1,"ok":true,"images":1,"usage":{"prompt":1556,"completion":256,"cached":0},"text":"{\n  \"objects\": [\n    {\n      \"id\": \"v1\",\n      \"cls\": \"cup\",\n      \"box\": {\n        \"x\": 0.0,\n        \"y\": 0.35,\n        \"w\": 0.15,\n        \"h\": 0.75\n      },\n      \"det\": null\n    },\n    {\n      \"id\": \"v2\",\n      \"cls\": \"cup\",\n      \"box\": {\n        \"x\": 0.43,\n        \"y\": 0.66,\n        \"w\": 0.13,\n        \"h\": 0.17\n      },\n      \"det\": null\n    }\n  ],\n  \"relations\": [],\n  \"states\": [\n    {\n      \"id\": \"v1\",\n      \"v\": 2\n    },\n    {\n      \"id\": \"v2\",\n      \"v\": 9\n    },\n    {\n      \"id\": \"v2\",\n      \"v\": 16\n    }\n  ]\n}"}
+{"at":1796329022027,"kind":"photo","capturedAtMs":1796329012684,"result":"ok","observations":2,"objects":1}
+{"at":1796329022530,"kind":"yolo","capturedAtMs":1796329022163,"startedAt":1796329022182,"ms":346.69972200000484,"totalMs":348,"queued":0}
+{"at":1796329023134,"kind":"yolo","capturedAtMs":1796329022728,"startedAt":1796329022784,"ms":347.4402420000115,"totalMs":350,"queued":0}
+{"at":1796329023366,"kind":"call","sentAt":1796329013521,"ms":9845,"attempt":1,"ok":false,"why":"호출 오류: 멈춤","images":1}
+{"at":1796329023366,"kind":"call","sentAt":1796329014043,"ms":9323,"attempt":1,"ok":false,"why":"호출 오류: 멈춤","images":1}
+{"at":1796329023366,"kind":"call","sentAt":1796329014598,"ms":8768,"attempt":1,"ok":false,"why":"호출 오류: 멈춤","images":1}
+{"at":1796329023366,"kind":"call","sentAt":1796329015168,"ms":8198,"attempt":1,"ok":false,"why":"호출 오류: 멈춤","images":1}
+{"at":1796329023366,"kind":"call","sentAt":1796329015799,"ms":7567,"attempt":1,"ok":false,"why":"호출 오류: 멈춤","images":1}
+{"at":1796329023366,"kind":"call","sentAt":1796329016398,"ms":6968,"attempt":1,"ok":false,"why":"호출 오류: 멈춤","images":1}
+{"at":1796329023366,"kind":"call","sentAt":1796329016853,"ms":6513,"attempt":1,"ok":false,"why":"호출 오류: 멈춤","images":1}
+{"at":1796329023366,"kind":"call","sentAt":1796329017467,"ms":5899,"attempt":1,"ok":false,"why":"호출 오류: 멈춤","images":1}
+{"at":1796329023366,"kind":"call","sentAt":1796329018002,"ms":5364,"attempt":1,"ok":false,"why":"호출 오류: 멈춤","images":1}
+{"at":1796329023366,"kind":"call","sentAt":1796329018639,"ms":4727,"attempt":1,"ok":false,"why":"호출 오류: 멈춤","images":1}
+{"at":1796329023366,"kind":"call","sentAt":1796329019200,"ms":4166,"attempt":1,"ok":false,"why":"호출 오류: 멈춤","images":1}
+{"at":1796329023366,"kind":"call","sentAt":1796329019609,"ms":3757,"attempt":1,"ok":false,"why":"호출 오류: 멈춤","images":1}
+{"at":1796329023366,"kind":"call","sentAt":1796329020186,"ms":3180,"attempt":1,"ok":false,"why":"호출 오류: 멈춤","images":1}
+{"at":1796329023366,"kind":"call","sentAt":1796329020685,"ms":2681,"attempt":1,"ok":false,"why":"호출 오류: 멈춤","images":1}
+{"at":1796329023366,"kind":"call","sentAt":1796329021261,"ms":2105,"attempt":1,"ok":false,"why":"호출 오류: 멈춤","images":1}
+{"at":1796329023366,"kind":"call","sentAt":1796329021841,"ms":1525,"attempt":1,"ok":false,"why":"호출 오류: 멈춤","images":1}
+{"at":1796329023366,"kind":"call","sentAt":1796329022531,"ms":835,"attempt":1,"ok":false,"why":"호출 오류: 멈춤","images":1}
+{"at":1796329023366,"kind":"call","sentAt":1796329023135,"ms":231,"attempt":1,"ok":false,"why":"호출 오류: 멈춤","images":1}

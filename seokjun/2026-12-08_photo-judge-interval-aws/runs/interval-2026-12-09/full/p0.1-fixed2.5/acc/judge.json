@@ -1,0 +1,2260 @@
+{
+ "answer-1": {
+  "앱이 낸 신호": {
+   "맞음": "63/64",
+   "가짜": 0,
+   "영상마다": {
+    "kw-water2": {
+     "맞음": "13/13",
+     "가짜": 0,
+     "가짜 신호": []
+    },
+    "kw-tv": {
+     "맞음": "7/8",
+     "가짜": 0,
+     "가짜 신호": []
+    },
+    "kw-reenter": {
+     "맞음": "27/27",
+     "가짜": 0,
+     "가짜 신호": []
+    },
+    "kw-s3": {
+     "맞음": "16/16",
+     "가짜": 0,
+     "가짜 신호": []
+    }
+   }
+  },
+  "판정 AI가 고른 신호": {
+   "맞음": "62/64",
+   "가짜": 0
+  },
+  "형식 실패": 0,
+  "판단 수": 120,
+  "늦음": {
+   "가운데": 2.89,
+   "90%": 3.9,
+   "최대": 4.59,
+   "정답 신호마다": {
+    "kw-water2": [
+     [
+      1,
+      "person appeared",
+      2.29
+     ],
+     [
+      1,
+      "picked up cup",
+      2.29
+     ],
+     [
+      7,
+      "put down cup",
+      1.39
+     ],
+     [
+      11,
+      "sat down(chair)",
+      2.4
+     ],
+     [
+      12,
+      "picked up cup",
+      3.9
+     ],
+     [
+      21,
+      "picked up cup",
+      2.44
+     ],
+     [
+      21,
+      "put down cup",
+      2.44
+     ],
+     [
+      23,
+      "drinking started",
+      3.88
+     ],
+     [
+      27,
+      "drinking stopped",
+      4.46
+     ],
+     [
+      31,
+      "left seat(chair)",
+      3.46
+     ],
+     [
+      44,
+      "put cup in sink",
+      1.39
+     ],
+     [
+      46,
+      "put down cup",
+      3.14
+     ],
+     [
+      47,
+      "person disappeared",
+      2.14
+     ]
+    ],
+    "kw-tv": [
+     [
+      1,
+      "person appeared",
+      2.75
+     ],
+     [
+      11,
+      "sat down(sofa)",
+      3.44
+     ],
+     [
+      11,
+      "watching_tv started",
+      3.44
+     ],
+     [
+      23,
+      "watching_tv stopped",
+      2.33
+     ],
+     [
+      24,
+      "watching_tv started",
+      1.33
+     ],
+     [
+      37,
+      "left seat(sofa)",
+      1.36
+     ],
+     [
+      37,
+      "watching_tv stopped",
+      1.36
+     ]
+    ],
+    "kw-reenter": [
+     [
+      1,
+      "person appeared",
+      2.75
+     ],
+     [
+      1,
+      "picked up cup",
+      2.75
+     ],
+     [
+      7,
+      "put down cup",
+      0.85
+     ],
+     [
+      10,
+      "sat down(chair)",
+      4.59
+     ],
+     [
+      10,
+      "picked up cup",
+      4.59
+     ],
+     [
+      20,
+      "put down cup",
+      3.38
+     ],
+     [
+      21,
+      "picked up cup",
+      2.38
+     ],
+     [
+      22,
+      "drinking started",
+      1.38
+     ],
+     [
+      25,
+      "drinking stopped",
+      3.95
+     ],
+     [
+      27,
+      "put down cup",
+      4.4
+     ],
+     [
+      28,
+      "left seat(chair)",
+      3.4
+     ],
+     [
+      35,
+      "person disappeared",
+      3.18
+     ],
+     [
+      50,
+      "person appeared",
+      3.84
+     ],
+     [
+      53,
+      "reading started",
+      2.89
+     ],
+     [
+      55,
+      "reading stopped",
+      3.37
+     ],
+     [
+      59,
+      "sat down(chair)",
+      2.44
+     ],
+     [
+      59,
+      "picked up cup",
+      2.44
+     ],
+     [
+      67,
+      "picked up cup",
+      1.46
+     ],
+     [
+      67,
+      "put down cup",
+      1.46
+     ],
+     [
+      69,
+      "drinking started",
+      2.54
+     ],
+     [
+      71,
+      "drinking stopped",
+      2.95
+     ],
+     [
+      72,
+      "put down cup",
+      1.95
+     ],
+     [
+      76,
+      "left seat(chair)",
+      3.02
+     ],
+     [
+      76,
+      "picked up cup",
+      3.02
+     ],
+     [
+      87,
+      "put cup in sink",
+      0.87
+     ],
+     [
+      87,
+      "put down cup",
+      0.87
+     ],
+     [
+      88,
+      "person disappeared",
+      3.61
+     ]
+    ],
+    "kw-s3": [
+     [
+      0,
+      "person appeared",
+      3.31
+     ],
+     [
+      0,
+      "picked up cup",
+      3.31
+     ],
+     [
+      7,
+      "put down cup",
+      3.45
+     ],
+     [
+      11,
+      "sat down(chair)",
+      2.93
+     ],
+     [
+      11,
+      "picked up cup",
+      2.93
+     ],
+     [
+      18,
+      "put down cup",
+      2.9
+     ],
+     [
+      19,
+      "picked up cup",
+      4.41
+     ],
+     [
+      19,
+      "drinking started",
+      1.9
+     ],
+     [
+      23,
+      "drinking stopped",
+      2.89
+     ],
+     [
+      24,
+      "put down cup",
+      1.89
+     ],
+     [
+      25,
+      "left seat(chair)",
+      3.9
+     ],
+     [
+      37,
+      "sat down(sofa)",
+      1.37
+     ],
+     [
+      87,
+      "watching_tv started",
+      0.87
+     ],
+     [
+      98,
+      "left seat(sofa)",
+      3.36
+     ],
+     [
+      98,
+      "watching_tv stopped",
+      3.36
+     ],
+     [
+      105,
+      "person disappeared",
+      3.2
+     ]
+    ]
+   }
+  }
+ },
+ "answer-2": {
+  "앱이 낸 신호": {
+   "맞음": "63/64",
+   "가짜": 0,
+   "영상마다": {
+    "kw-water2": {
+     "맞음": "13/13",
+     "가짜": 0,
+     "가짜 신호": []
+    },
+    "kw-tv": {
+     "맞음": "7/8",
+     "가짜": 0,
+     "가짜 신호": []
+    },
+    "kw-reenter": {
+     "맞음": "27/27",
+     "가짜": 0,
+     "가짜 신호": []
+    },
+    "kw-s3": {
+     "맞음": "16/16",
+     "가짜": 0,
+     "가짜 신호": []
+    }
+   }
+  },
+  "판정 AI가 고른 신호": {
+   "맞음": "62/64",
+   "가짜": 0
+  },
+  "형식 실패": 0,
+  "판단 수": 120,
+  "늦음": {
+   "가운데": 2.89,
+   "90%": 3.9,
+   "최대": 4.59,
+   "정답 신호마다": {
+    "kw-water2": [
+     [
+      1,
+      "person appeared",
+      2.29
+     ],
+     [
+      1,
+      "picked up cup",
+      2.29
+     ],
+     [
+      7,
+      "put down cup",
+      1.39
+     ],
+     [
+      11,
+      "sat down(chair)",
+      2.4
+     ],
+     [
+      12,
+      "picked up cup",
+      3.9
+     ],
+     [
+      21,
+      "picked up cup",
+      2.44
+     ],
+     [
+      21,
+      "put down cup",
+      2.44
+     ],
+     [
+      23,
+      "drinking started",
+      3.88
+     ],
+     [
+      27,
+      "drinking stopped",
+      4.46
+     ],
+     [
+      31,
+      "left seat(chair)",
+      3.46
+     ],
+     [
+      44,
+      "put cup in sink",
+      1.39
+     ],
+     [
+      46,
+      "put down cup",
+      3.14
+     ],
+     [
+      47,
+      "person disappeared",
+      2.14
+     ]
+    ],
+    "kw-tv": [
+     [
+      1,
+      "person appeared",
+      2.75
+     ],
+     [
+      11,
+      "sat down(sofa)",
+      3.44
+     ],
+     [
+      11,
+      "watching_tv started",
+      3.44
+     ],
+     [
+      23,
+      "watching_tv stopped",
+      2.33
+     ],
+     [
+      24,
+      "watching_tv started",
+      1.33
+     ],
+     [
+      37,
+      "left seat(sofa)",
+      1.36
+     ],
+     [
+      37,
+      "watching_tv stopped",
+      4.37
+     ]
+    ],
+    "kw-reenter": [
+     [
+      1,
+      "person appeared",
+      2.75
+     ],
+     [
+      1,
+      "picked up cup",
+      2.75
+     ],
+     [
+      7,
+      "put down cup",
+      0.85
+     ],
+     [
+      10,
+      "sat down(chair)",
+      4.59
+     ],
+     [
+      10,
+      "picked up cup",
+      4.59
+     ],
+     [
+      20,
+      "put down cup",
+      3.38
+     ],
+     [
+      21,
+      "picked up cup",
+      2.38
+     ],
+     [
+      22,
+      "drinking started",
+      1.38
+     ],
+     [
+      25,
+      "drinking stopped",
+      3.95
+     ],
+     [
+      27,
+      "put down cup",
+      4.4
+     ],
+     [
+      28,
+      "left seat(chair)",
+      3.4
+     ],
+     [
+      35,
+      "person disappeared",
+      3.18
+     ],
+     [
+      50,
+      "person appeared",
+      3.84
+     ],
+     [
+      53,
+      "reading started",
+      2.89
+     ],
+     [
+      55,
+      "reading stopped",
+      3.37
+     ],
+     [
+      59,
+      "sat down(chair)",
+      2.44
+     ],
+     [
+      59,
+      "picked up cup",
+      2.44
+     ],
+     [
+      67,
+      "picked up cup",
+      1.46
+     ],
+     [
+      67,
+      "put down cup",
+      1.46
+     ],
+     [
+      69,
+      "drinking started",
+      2.54
+     ],
+     [
+      71,
+      "drinking stopped",
+      2.95
+     ],
+     [
+      72,
+      "put down cup",
+      1.95
+     ],
+     [
+      76,
+      "left seat(chair)",
+      3.02
+     ],
+     [
+      76,
+      "picked up cup",
+      3.02
+     ],
+     [
+      87,
+      "put cup in sink",
+      0.87
+     ],
+     [
+      87,
+      "put down cup",
+      0.87
+     ],
+     [
+      88,
+      "person disappeared",
+      3.61
+     ]
+    ],
+    "kw-s3": [
+     [
+      0,
+      "person appeared",
+      3.31
+     ],
+     [
+      0,
+      "picked up cup",
+      3.31
+     ],
+     [
+      7,
+      "put down cup",
+      3.45
+     ],
+     [
+      11,
+      "sat down(chair)",
+      2.93
+     ],
+     [
+      11,
+      "picked up cup",
+      2.93
+     ],
+     [
+      18,
+      "put down cup",
+      2.9
+     ],
+     [
+      19,
+      "picked up cup",
+      1.9
+     ],
+     [
+      19,
+      "drinking started",
+      1.9
+     ],
+     [
+      23,
+      "drinking stopped",
+      2.89
+     ],
+     [
+      24,
+      "put down cup",
+      1.89
+     ],
+     [
+      25,
+      "left seat(chair)",
+      3.9
+     ],
+     [
+      37,
+      "sat down(sofa)",
+      1.37
+     ],
+     [
+      87,
+      "watching_tv started",
+      0.87
+     ],
+     [
+      98,
+      "left seat(sofa)",
+      3.36
+     ],
+     [
+      98,
+      "watching_tv stopped",
+      3.36
+     ],
+     [
+      105,
+      "person disappeared",
+      3.2
+     ]
+    ]
+   }
+  }
+ },
+ "answer-3": {
+  "앱이 낸 신호": {
+   "맞음": "63/64",
+   "가짜": 0,
+   "영상마다": {
+    "kw-water2": {
+     "맞음": "13/13",
+     "가짜": 0,
+     "가짜 신호": []
+    },
+    "kw-tv": {
+     "맞음": "7/8",
+     "가짜": 0,
+     "가짜 신호": []
+    },
+    "kw-reenter": {
+     "맞음": "27/27",
+     "가짜": 0,
+     "가짜 신호": []
+    },
+    "kw-s3": {
+     "맞음": "16/16",
+     "가짜": 0,
+     "가짜 신호": []
+    }
+   }
+  },
+  "판정 AI가 고른 신호": {
+   "맞음": "63/64",
+   "가짜": 0
+  },
+  "형식 실패": 0,
+  "판단 수": 120,
+  "늦음": {
+   "가운데": 2.89,
+   "90%": 3.9,
+   "최대": 4.59,
+   "정답 신호마다": {
+    "kw-water2": [
+     [
+      1,
+      "person appeared",
+      2.29
+     ],
+     [
+      1,
+      "picked up cup",
+      2.29
+     ],
+     [
+      7,
+      "put down cup",
+      1.39
+     ],
+     [
+      11,
+      "sat down(chair)",
+      2.4
+     ],
+     [
+      12,
+      "picked up cup",
+      3.9
+     ],
+     [
+      21,
+      "picked up cup",
+      2.44
+     ],
+     [
+      21,
+      "put down cup",
+      2.44
+     ],
+     [
+      23,
+      "drinking started",
+      3.88
+     ],
+     [
+      27,
+      "drinking stopped",
+      4.46
+     ],
+     [
+      31,
+      "left seat(chair)",
+      3.46
+     ],
+     [
+      44,
+      "put cup in sink",
+      1.39
+     ],
+     [
+      46,
+      "put down cup",
+      3.14
+     ],
+     [
+      47,
+      "person disappeared",
+      2.14
+     ]
+    ],
+    "kw-tv": [
+     [
+      1,
+      "person appeared",
+      2.75
+     ],
+     [
+      11,
+      "sat down(sofa)",
+      3.44
+     ],
+     [
+      11,
+      "watching_tv started",
+      3.44
+     ],
+     [
+      23,
+      "watching_tv stopped",
+      2.33
+     ],
+     [
+      24,
+      "watching_tv started",
+      1.33
+     ],
+     [
+      37,
+      "left seat(sofa)",
+      1.36
+     ],
+     [
+      37,
+      "watching_tv stopped",
+      1.36
+     ]
+    ],
+    "kw-reenter": [
+     [
+      1,
+      "person appeared",
+      2.75
+     ],
+     [
+      1,
+      "picked up cup",
+      2.75
+     ],
+     [
+      7,
+      "put down cup",
+      0.85
+     ],
+     [
+      10,
+      "sat down(chair)",
+      4.59
+     ],
+     [
+      10,
+      "picked up cup",
+      4.59
+     ],
+     [
+      20,
+      "put down cup",
+      3.38
+     ],
+     [
+      21,
+      "picked up cup",
+      2.38
+     ],
+     [
+      22,
+      "drinking started",
+      1.38
+     ],
+     [
+      25,
+      "drinking stopped",
+      3.95
+     ],
+     [
+      27,
+      "put down cup",
+      4.4
+     ],
+     [
+      28,
+      "left seat(chair)",
+      3.4
+     ],
+     [
+      35,
+      "person disappeared",
+      3.18
+     ],
+     [
+      50,
+      "person appeared",
+      3.84
+     ],
+     [
+      53,
+      "reading started",
+      2.89
+     ],
+     [
+      55,
+      "reading stopped",
+      3.37
+     ],
+     [
+      59,
+      "sat down(chair)",
+      2.44
+     ],
+     [
+      59,
+      "picked up cup",
+      2.44
+     ],
+     [
+      67,
+      "picked up cup",
+      1.46
+     ],
+     [
+      67,
+      "put down cup",
+      1.46
+     ],
+     [
+      69,
+      "drinking started",
+      2.54
+     ],
+     [
+      71,
+      "drinking stopped",
+      2.95
+     ],
+     [
+      72,
+      "put down cup",
+      1.95
+     ],
+     [
+      76,
+      "left seat(chair)",
+      3.02
+     ],
+     [
+      76,
+      "picked up cup",
+      3.02
+     ],
+     [
+      87,
+      "put cup in sink",
+      0.87
+     ],
+     [
+      87,
+      "put down cup",
+      0.87
+     ],
+     [
+      88,
+      "person disappeared",
+      3.61
+     ]
+    ],
+    "kw-s3": [
+     [
+      0,
+      "person appeared",
+      3.31
+     ],
+     [
+      0,
+      "picked up cup",
+      3.31
+     ],
+     [
+      7,
+      "put down cup",
+      3.45
+     ],
+     [
+      11,
+      "sat down(chair)",
+      2.93
+     ],
+     [
+      11,
+      "picked up cup",
+      2.93
+     ],
+     [
+      18,
+      "put down cup",
+      2.9
+     ],
+     [
+      19,
+      "picked up cup",
+      1.9
+     ],
+     [
+      19,
+      "drinking started",
+      1.9
+     ],
+     [
+      23,
+      "drinking stopped",
+      2.89
+     ],
+     [
+      24,
+      "put down cup",
+      1.89
+     ],
+     [
+      25,
+      "left seat(chair)",
+      3.9
+     ],
+     [
+      37,
+      "sat down(sofa)",
+      1.37
+     ],
+     [
+      87,
+      "watching_tv started",
+      0.87
+     ],
+     [
+      98,
+      "left seat(sofa)",
+      3.36
+     ],
+     [
+      98,
+      "watching_tv stopped",
+      3.36
+     ],
+     [
+      105,
+      "person disappeared",
+      3.2
+     ]
+    ]
+   }
+  }
+ },
+ "ours-1": {
+  "앱이 낸 신호": {
+   "맞음": "56/64",
+   "가짜": 15,
+   "영상마다": {
+    "kw-water2": {
+     "맞음": "12/13",
+     "가짜": 0,
+     "가짜 신호": []
+    },
+    "kw-tv": {
+     "맞음": "4/8",
+     "가짜": 5,
+     "가짜 신호": [
+      [
+       8,
+       "watching_tv started"
+      ],
+      [
+       9,
+       "watching_tv stopped"
+      ],
+      [
+       37,
+       "watching_tv started"
+      ],
+      [
+       39,
+       "watching_tv stopped"
+      ],
+      [
+       40,
+       "left seat(sofa)"
+      ]
+     ]
+    },
+    "kw-reenter": {
+     "맞음": "26/27",
+     "가짜": 5,
+     "가짜 신호": [
+      [
+       6,
+       "picked up cup"
+      ],
+      [
+       13,
+       "left seat(chair)"
+      ],
+      [
+       15,
+       "sat down(chair)"
+      ],
+      [
+       52,
+       "reading stopped"
+      ],
+      [
+       53,
+       "reading started"
+      ]
+     ]
+    },
+    "kw-s3": {
+     "맞음": "14/16",
+     "가짜": 5,
+     "가짜 신호": [
+      [
+       6,
+       "picked up cup"
+      ],
+      [
+       45,
+       "sat down(sofa)"
+      ],
+      [
+       88,
+       "watching_tv stopped"
+      ],
+      [
+       94,
+       "sat down(sofa)"
+      ],
+      [
+       94,
+       "watching_tv started"
+      ]
+     ]
+    }
+   }
+  },
+  "판정 AI가 고른 신호": {
+   "맞음": "55/64",
+   "가짜": 15
+  },
+  "형식 실패": 0,
+  "판단 수": 120,
+  "늦음": {
+   "가운데": 3.72,
+   "90%": 5.25,
+   "최대": 6.42,
+   "정답 신호마다": {
+    "kw-water2": [
+     [
+      1,
+      "person appeared",
+      2.29
+     ],
+     [
+      1,
+      "picked up cup",
+      5.39
+     ],
+     [
+      7,
+      "put down cup",
+      3.88
+     ],
+     [
+      11,
+      "sat down(chair)",
+      2.4
+     ],
+     [
+      12,
+      "picked up cup",
+      3.9
+     ],
+     [
+      21,
+      "picked up cup",
+      2.44
+     ],
+     [
+      21,
+      "put down cup",
+      5.88
+     ],
+     [
+      23,
+      "drinking started",
+      3.88
+     ],
+     [
+      27,
+      "drinking stopped",
+      4.46
+     ],
+     [
+      31,
+      "left seat(chair)",
+      3.46
+     ],
+     [
+      44,
+      "put cup in sink",
+      5.14
+     ],
+     [
+      47,
+      "person disappeared",
+      2.14
+     ]
+    ],
+    "kw-tv": [
+     [
+      1,
+      "person appeared",
+      2.75
+     ],
+     [
+      11,
+      "sat down(sofa)",
+      3.44
+     ],
+     [
+      11,
+      "watching_tv started",
+      3.44
+     ],
+     [
+      37,
+      "watching_tv stopped",
+      1.36
+     ]
+    ],
+    "kw-reenter": [
+     [
+      1,
+      "person appeared",
+      2.75
+     ],
+     [
+      7,
+      "put down cup",
+      4.39
+     ],
+     [
+      10,
+      "sat down(chair)",
+      4.59
+     ],
+     [
+      10,
+      "picked up cup",
+      4.59
+     ],
+     [
+      20,
+      "put down cup",
+      5.89
+     ],
+     [
+      21,
+      "picked up cup",
+      2.38
+     ],
+     [
+      22,
+      "drinking started",
+      3.89
+     ],
+     [
+      25,
+      "drinking stopped",
+      3.95
+     ],
+     [
+      27,
+      "put down cup",
+      4.4
+     ],
+     [
+      28,
+      "left seat(chair)",
+      3.4
+     ],
+     [
+      35,
+      "person disappeared",
+      3.18
+     ],
+     [
+      50,
+      "person appeared",
+      3.84
+     ],
+     [
+      53,
+      "reading started",
+      0.84
+     ],
+     [
+      55,
+      "reading stopped",
+      3.37
+     ],
+     [
+      59,
+      "sat down(chair)",
+      2.44
+     ],
+     [
+      59,
+      "picked up cup",
+      2.44
+     ],
+     [
+      67,
+      "picked up cup",
+      4.54
+     ],
+     [
+      67,
+      "put down cup",
+      4.54
+     ],
+     [
+      69,
+      "drinking started",
+      2.54
+     ],
+     [
+      71,
+      "drinking stopped",
+      2.95
+     ],
+     [
+      72,
+      "put down cup",
+      4.41
+     ],
+     [
+      76,
+      "left seat(chair)",
+      3.02
+     ],
+     [
+      76,
+      "picked up cup",
+      6.42
+     ],
+     [
+      87,
+      "put cup in sink",
+      4.61
+     ],
+     [
+      87,
+      "put down cup",
+      4.61
+     ],
+     [
+      88,
+      "person disappeared",
+      3.61
+     ]
+    ],
+    "kw-s3": [
+     [
+      0,
+      "person appeared",
+      3.31
+     ],
+     [
+      7,
+      "put down cup",
+      4.86
+     ],
+     [
+      11,
+      "sat down(chair)",
+      2.93
+     ],
+     [
+      11,
+      "picked up cup",
+      2.93
+     ],
+     [
+      18,
+      "put down cup",
+      5.41
+     ],
+     [
+      19,
+      "picked up cup",
+      1.9
+     ],
+     [
+      19,
+      "drinking started",
+      4.41
+     ],
+     [
+      23,
+      "drinking stopped",
+      2.89
+     ],
+     [
+      24,
+      "put down cup",
+      4.9
+     ],
+     [
+      25,
+      "left seat(chair)",
+      3.9
+     ],
+     [
+      87,
+      "watching_tv started",
+      4.22
+     ],
+     [
+      98,
+      "left seat(sofa)",
+      5.37
+     ],
+     [
+      98,
+      "watching_tv stopped",
+      3.36
+     ],
+     [
+      105,
+      "person disappeared",
+      3.2
+     ]
+    ]
+   }
+  }
+ },
+ "ours-2": {
+  "앱이 낸 신호": {
+   "맞음": "55/64",
+   "가짜": 15,
+   "영상마다": {
+    "kw-water2": {
+     "맞음": "11/13",
+     "가짜": 0,
+     "가짜 신호": []
+    },
+    "kw-tv": {
+     "맞음": "4/8",
+     "가짜": 5,
+     "가짜 신호": [
+      [
+       8,
+       "watching_tv started"
+      ],
+      [
+       9,
+       "watching_tv stopped"
+      ],
+      [
+       37,
+       "watching_tv started"
+      ],
+      [
+       39,
+       "watching_tv stopped"
+      ],
+      [
+       40,
+       "left seat(sofa)"
+      ]
+     ]
+    },
+    "kw-reenter": {
+     "맞음": "26/27",
+     "가짜": 5,
+     "가짜 신호": [
+      [
+       6,
+       "picked up cup"
+      ],
+      [
+       13,
+       "left seat(chair)"
+      ],
+      [
+       15,
+       "sat down(chair)"
+      ],
+      [
+       53,
+       "reading started"
+      ],
+      [
+       55,
+       "reading stopped"
+      ]
+     ]
+    },
+    "kw-s3": {
+     "맞음": "14/16",
+     "가짜": 5,
+     "가짜 신호": [
+      [
+       6,
+       "picked up cup"
+      ],
+      [
+       45,
+       "sat down(sofa)"
+      ],
+      [
+       88,
+       "watching_tv stopped"
+      ],
+      [
+       94,
+       "sat down(sofa)"
+      ],
+      [
+       94,
+       "watching_tv started"
+      ]
+     ]
+    }
+   }
+  },
+  "판정 AI가 고른 신호": {
+   "맞음": "54/64",
+   "가짜": 15
+  },
+  "형식 실패": 0,
+  "판단 수": 120,
+  "늦음": {
+   "가운데": 3.84,
+   "90%": 5.28,
+   "최대": 6.42,
+   "정답 신호마다": {
+    "kw-water2": [
+     [
+      1,
+      "person appeared",
+      2.29
+     ],
+     [
+      1,
+      "picked up cup",
+      5.39
+     ],
+     [
+      7,
+      "put down cup",
+      3.88
+     ],
+     [
+      11,
+      "sat down(chair)",
+      2.4
+     ],
+     [
+      12,
+      "picked up cup",
+      3.9
+     ],
+     [
+      21,
+      "picked up cup",
+      2.44
+     ],
+     [
+      21,
+      "put down cup",
+      5.88
+     ],
+     [
+      23,
+      "drinking started",
+      3.88
+     ],
+     [
+      27,
+      "drinking stopped",
+      4.46
+     ],
+     [
+      31,
+      "left seat(chair)",
+      3.46
+     ],
+     [
+      44,
+      "put cup in sink",
+      5.14
+     ]
+    ],
+    "kw-tv": [
+     [
+      1,
+      "person appeared",
+      2.75
+     ],
+     [
+      11,
+      "sat down(sofa)",
+      3.44
+     ],
+     [
+      11,
+      "watching_tv started",
+      3.44
+     ],
+     [
+      37,
+      "watching_tv stopped",
+      1.36
+     ]
+    ],
+    "kw-reenter": [
+     [
+      1,
+      "person appeared",
+      2.75
+     ],
+     [
+      7,
+      "put down cup",
+      4.39
+     ],
+     [
+      10,
+      "sat down(chair)",
+      4.59
+     ],
+     [
+      10,
+      "picked up cup",
+      4.59
+     ],
+     [
+      20,
+      "put down cup",
+      5.89
+     ],
+     [
+      21,
+      "picked up cup",
+      2.38
+     ],
+     [
+      22,
+      "drinking started",
+      3.89
+     ],
+     [
+      25,
+      "drinking stopped",
+      3.95
+     ],
+     [
+      27,
+      "put down cup",
+      4.4
+     ],
+     [
+      28,
+      "left seat(chair)",
+      3.4
+     ],
+     [
+      35,
+      "person disappeared",
+      3.18
+     ],
+     [
+      50,
+      "person appeared",
+      3.84
+     ],
+     [
+      53,
+      "reading started",
+      0.84
+     ],
+     [
+      55,
+      "reading stopped",
+      3.37
+     ],
+     [
+      59,
+      "sat down(chair)",
+      2.44
+     ],
+     [
+      59,
+      "picked up cup",
+      2.44
+     ],
+     [
+      67,
+      "picked up cup",
+      4.54
+     ],
+     [
+      67,
+      "put down cup",
+      4.54
+     ],
+     [
+      69,
+      "drinking started",
+      2.54
+     ],
+     [
+      71,
+      "drinking stopped",
+      2.95
+     ],
+     [
+      72,
+      "put down cup",
+      4.41
+     ],
+     [
+      76,
+      "left seat(chair)",
+      3.02
+     ],
+     [
+      76,
+      "picked up cup",
+      6.42
+     ],
+     [
+      87,
+      "put cup in sink",
+      4.61
+     ],
+     [
+      87,
+      "put down cup",
+      4.61
+     ],
+     [
+      88,
+      "person disappeared",
+      3.61
+     ]
+    ],
+    "kw-s3": [
+     [
+      0,
+      "person appeared",
+      3.31
+     ],
+     [
+      7,
+      "put down cup",
+      4.86
+     ],
+     [
+      11,
+      "sat down(chair)",
+      2.93
+     ],
+     [
+      11,
+      "picked up cup",
+      2.93
+     ],
+     [
+      18,
+      "put down cup",
+      5.41
+     ],
+     [
+      19,
+      "picked up cup",
+      1.9
+     ],
+     [
+      19,
+      "drinking started",
+      4.41
+     ],
+     [
+      23,
+      "drinking stopped",
+      2.89
+     ],
+     [
+      24,
+      "put down cup",
+      4.9
+     ],
+     [
+      25,
+      "left seat(chair)",
+      3.9
+     ],
+     [
+      87,
+      "watching_tv started",
+      4.22
+     ],
+     [
+      98,
+      "left seat(sofa)",
+      5.37
+     ],
+     [
+      98,
+      "watching_tv stopped",
+      3.36
+     ],
+     [
+      105,
+      "person disappeared",
+      3.2
+     ]
+    ]
+   }
+  }
+ },
+ "ours-3": {
+  "앱이 낸 신호": {
+   "맞음": "55/64",
+   "가짜": 15,
+   "영상마다": {
+    "kw-water2": {
+     "맞음": "11/13",
+     "가짜": 0,
+     "가짜 신호": []
+    },
+    "kw-tv": {
+     "맞음": "4/8",
+     "가짜": 5,
+     "가짜 신호": [
+      [
+       8,
+       "watching_tv started"
+      ],
+      [
+       9,
+       "watching_tv stopped"
+      ],
+      [
+       37,
+       "watching_tv started"
+      ],
+      [
+       39,
+       "watching_tv stopped"
+      ],
+      [
+       40,
+       "left seat(sofa)"
+      ]
+     ]
+    },
+    "kw-reenter": {
+     "맞음": "26/27",
+     "가짜": 5,
+     "가짜 신호": [
+      [
+       6,
+       "picked up cup"
+      ],
+      [
+       13,
+       "left seat(chair)"
+      ],
+      [
+       15,
+       "sat down(chair)"
+      ],
+      [
+       52,
+       "reading stopped"
+      ],
+      [
+       53,
+       "reading started"
+      ]
+     ]
+    },
+    "kw-s3": {
+     "맞음": "14/16",
+     "가짜": 5,
+     "가짜 신호": [
+      [
+       6,
+       "picked up cup"
+      ],
+      [
+       45,
+       "sat down(sofa)"
+      ],
+      [
+       88,
+       "watching_tv stopped"
+      ],
+      [
+       94,
+       "sat down(sofa)"
+      ],
+      [
+       94,
+       "watching_tv started"
+      ]
+     ]
+    }
+   }
+  },
+  "판정 AI가 고른 신호": {
+   "맞음": "54/64",
+   "가짜": 15
+  },
+  "형식 실패": 0,
+  "판단 수": 120,
+  "늦음": {
+   "가운데": 3.84,
+   "90%": 5.28,
+   "최대": 6.42,
+   "정답 신호마다": {
+    "kw-water2": [
+     [
+      1,
+      "person appeared",
+      2.29
+     ],
+     [
+      1,
+      "picked up cup",
+      5.39
+     ],
+     [
+      7,
+      "put down cup",
+      3.88
+     ],
+     [
+      11,
+      "sat down(chair)",
+      2.4
+     ],
+     [
+      12,
+      "picked up cup",
+      3.9
+     ],
+     [
+      21,
+      "picked up cup",
+      2.44
+     ],
+     [
+      21,
+      "put down cup",
+      5.88
+     ],
+     [
+      23,
+      "drinking started",
+      3.88
+     ],
+     [
+      27,
+      "drinking stopped",
+      4.46
+     ],
+     [
+      31,
+      "left seat(chair)",
+      3.46
+     ],
+     [
+      44,
+      "put cup in sink",
+      5.14
+     ]
+    ],
+    "kw-tv": [
+     [
+      1,
+      "person appeared",
+      2.75
+     ],
+     [
+      11,
+      "sat down(sofa)",
+      3.44
+     ],
+     [
+      11,
+      "watching_tv started",
+      3.44
+     ],
+     [
+      37,
+      "watching_tv stopped",
+      1.36
+     ]
+    ],
+    "kw-reenter": [
+     [
+      1,
+      "person appeared",
+      2.75
+     ],
+     [
+      7,
+      "put down cup",
+      4.39
+     ],
+     [
+      10,
+      "sat down(chair)",
+      4.59
+     ],
+     [
+      10,
+      "picked up cup",
+      4.59
+     ],
+     [
+      20,
+      "put down cup",
+      5.89
+     ],
+     [
+      21,
+      "picked up cup",
+      2.38
+     ],
+     [
+      22,
+      "drinking started",
+      3.89
+     ],
+     [
+      25,
+      "drinking stopped",
+      3.95
+     ],
+     [
+      27,
+      "put down cup",
+      4.4
+     ],
+     [
+      28,
+      "left seat(chair)",
+      3.4
+     ],
+     [
+      35,
+      "person disappeared",
+      3.18
+     ],
+     [
+      50,
+      "person appeared",
+      3.84
+     ],
+     [
+      53,
+      "reading started",
+      0.84
+     ],
+     [
+      55,
+      "reading stopped",
+      3.37
+     ],
+     [
+      59,
+      "sat down(chair)",
+      2.44
+     ],
+     [
+      59,
+      "picked up cup",
+      2.44
+     ],
+     [
+      67,
+      "picked up cup",
+      4.54
+     ],
+     [
+      67,
+      "put down cup",
+      4.54
+     ],
+     [
+      69,
+      "drinking started",
+      2.54
+     ],
+     [
+      71,
+      "drinking stopped",
+      2.95
+     ],
+     [
+      72,
+      "put down cup",
+      4.41
+     ],
+     [
+      76,
+      "left seat(chair)",
+      3.02
+     ],
+     [
+      76,
+      "picked up cup",
+      6.42
+     ],
+     [
+      87,
+      "put cup in sink",
+      4.61
+     ],
+     [
+      87,
+      "put down cup",
+      4.61
+     ],
+     [
+      88,
+      "person disappeared",
+      3.61
+     ]
+    ],
+    "kw-s3": [
+     [
+      0,
+      "person appeared",
+      3.31
+     ],
+     [
+      7,
+      "put down cup",
+      4.86
+     ],
+     [
+      11,
+      "sat down(chair)",
+      2.93
+     ],
+     [
+      11,
+      "picked up cup",
+      2.93
+     ],
+     [
+      18,
+      "put down cup",
+      5.41
+     ],
+     [
+      19,
+      "picked up cup",
+      1.9
+     ],
+     [
+      19,
+      "drinking started",
+      4.41
+     ],
+     [
+      23,
+      "drinking stopped",
+      2.89
+     ],
+     [
+      24,
+      "put down cup",
+      4.9
+     ],
+     [
+      25,
+      "left seat(chair)",
+      3.9
+     ],
+     [
+      87,
+      "watching_tv started",
+      4.22
+     ],
+     [
+      98,
+      "left seat(sofa)",
+      5.37
+     ],
+     [
+      98,
+      "watching_tv stopped",
+      3.36
+     ],
+     [
+      105,
+      "person disappeared",
+      3.2
+     ]
+    ]
+   }
+  }
+ }
+}

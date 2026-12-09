@@ -1,0 +1,2230 @@
+[
+ {
+  "day": 1,
+  "clip": "kw-water",
+  "fsm": null,
+  "i": 0,
+  "at": 1796328478495,
+  "sec": 2.3026,
+  "orig": 2.3,
+  "text": "05:07:56 start {tv_living}{screen_off}{living}\n05:07:56 start {person}{not_visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:07:56 (2s)\n[ongoing] {person}{not_visible}{unknown} since 05:07:56 (2s)",
+  "prevText": "",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 1,
+  "clip": "kw-water",
+  "fsm": null,
+  "i": 1,
+  "at": 1796328480522,
+  "sec": 4.3302,
+  "orig": 4.33,
+  "text": "05:07:56 start {tv_living}{screen_off}{living}\n05:07:56 start {person}{not_visible}{unknown}\n05:07:56 start {person}{unknown}\n05:07:58 end {person}{not_visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:07:56 (4s)\n[ongoing] {person}{unknown} since 05:07:56 (4s)",
+  "prevText": "05:07:56 start {tv_living}{screen_off}{living}\n05:07:56 start {person}{not_visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:07:56 (2s)\n[ongoing] {person}{not_visible}{unknown} since 05:07:56 (2s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 1,
+  "clip": "kw-water",
+  "fsm": null,
+  "i": 2,
+  "at": 1796328482646,
+  "sec": 6.4443,
+  "orig": 6.44,
+  "text": "05:07:56 start {tv_living}{screen_off}{living}\n05:07:56 start {person}{not_visible}{unknown}\n05:07:56 start {person}{standing_at}{fridge}\n05:07:56 start {cup_1}{contents_unknown}{unknown}\n05:07:56 start {person}{unknown}\n05:07:57 start {person}{holding}{cup_1}\n05:07:58 end {person}{not_visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:07:56 (6s)\n[ongoing] {person}{standing_at}{fridge} since 05:07:56 (6s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:07:56 (6s)\n[ongoing] {person}{unknown} since 05:07:56 (6s)\n[ongoing] {person}{holding}{cup_1} since 05:07:57 (5s)",
+  "prevText": "05:07:56 start {tv_living}{screen_off}{living}\n05:07:56 start {person}{not_visible}{unknown}\n05:07:56 start {person}{unknown}\n05:07:58 end {person}{not_visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:07:56 (4s)\n[ongoing] {person}{unknown} since 05:07:56 (4s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 1,
+  "clip": "kw-water",
+  "fsm": null,
+  "i": 3,
+  "at": 1796328484749,
+  "sec": 8.5492,
+  "orig": 8.55,
+  "text": "05:07:56 start {tv_living}{screen_off}{living}\n05:07:56 start {person}{not_visible}{unknown}\n05:07:56 start {person}{standing_at}{fridge}\n05:07:56 start {cup_1}{contents_unknown}{unknown}\n05:07:56 start {person}{unknown}\n05:07:57 start {person}{holding}{cup_1}\n05:07:58 end {person}{not_visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:07:56 (9s)\n[ongoing] {person}{standing_at}{fridge} since 05:07:56 (9s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:07:56 (9s)\n[ongoing] {person}{unknown} since 05:07:56 (8s)\n[ongoing] {person}{holding}{cup_1} since 05:07:57 (7s)",
+  "prevText": "05:07:56 start {tv_living}{screen_off}{living}\n05:07:56 start {person}{not_visible}{unknown}\n05:07:56 start {person}{standing_at}{fridge}\n05:07:56 start {cup_1}{contents_unknown}{unknown}\n05:07:56 start {person}{unknown}\n05:07:57 start {person}{holding}{cup_1}\n05:07:58 end {person}{not_visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:07:56 (6s)\n[ongoing] {person}{standing_at}{fridge} since 05:07:56 (6s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:07:56 (6s)\n[ongoing] {person}{unknown} since 05:07:56 (6s)\n[ongoing] {person}{holding}{cup_1} since 05:07:57 (5s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "drinking ongoing",
+   "unknown"
+  ]
+ },
+ {
+  "day": 1,
+  "clip": "kw-water",
+  "fsm": null,
+  "i": 4,
+  "at": 1796328486898,
+  "sec": 10.7109,
+  "orig": 10.71,
+  "text": "05:07:56 start {tv_living}{screen_off}{living}\n05:07:56 start {person}{not_visible}{unknown}\n05:07:56 start {person}{standing_at}{fridge}\n05:07:56 start {cup_1}{contents_unknown}{unknown}\n05:07:56 start {person}{unknown}\n05:07:57 start {person}{holding}{cup_1}\n05:07:58 end {person}{not_visible}{unknown}\n05:08:04 end {person}{standing_at}{fridge}\n[ongoing] {tv_living}{screen_off}{living} since 05:07:56 (11s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:07:56 (11s)\n[ongoing] {person}{unknown} since 05:07:56 (10s)\n[ongoing] {person}{holding}{cup_1} since 05:07:57 (10s)",
+  "prevText": "05:07:56 start {tv_living}{screen_off}{living}\n05:07:56 start {person}{not_visible}{unknown}\n05:07:56 start {person}{standing_at}{fridge}\n05:07:56 start {cup_1}{contents_unknown}{unknown}\n05:07:56 start {person}{unknown}\n05:07:57 start {person}{holding}{cup_1}\n05:07:58 end {person}{not_visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:07:56 (9s)\n[ongoing] {person}{standing_at}{fridge} since 05:07:56 (9s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:07:56 (9s)\n[ongoing] {person}{unknown} since 05:07:56 (8s)\n[ongoing] {person}{holding}{cup_1} since 05:07:57 (7s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "drinking ongoing",
+   "unknown"
+  ]
+ },
+ {
+  "day": 1,
+  "clip": "kw-water",
+  "fsm": null,
+  "i": 5,
+  "at": 1796328488989,
+  "sec": 12.7983,
+  "orig": 12.8,
+  "text": "05:07:56 start {tv_living}{screen_off}{living}\n05:07:56 start {person}{not_visible}{unknown}\n05:07:56 start {person}{standing_at}{fridge}\n05:07:56 start {cup_1}{contents_unknown}{unknown}\n05:07:56 start {person}{unknown}\n05:07:57 start {person}{holding}{cup_1}\n05:07:58 end {person}{not_visible}{unknown}\n05:07:59 start {bottle_1}{contents_unknown}{unknown}\n05:08:04 end {person}{standing_at}{fridge}\n[ongoing] {tv_living}{screen_off}{living} since 05:07:56 (13s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:07:56 (13s)\n[ongoing] {person}{unknown} since 05:07:56 (12s)\n[ongoing] {person}{holding}{cup_1} since 05:07:57 (12s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:07:59 (10s)",
+  "prevText": "05:07:56 start {tv_living}{screen_off}{living}\n05:07:56 start {person}{not_visible}{unknown}\n05:07:56 start {person}{standing_at}{fridge}\n05:07:56 start {cup_1}{contents_unknown}{unknown}\n05:07:56 start {person}{unknown}\n05:07:57 start {person}{holding}{cup_1}\n05:07:58 end {person}{not_visible}{unknown}\n05:08:04 end {person}{standing_at}{fridge}\n[ongoing] {tv_living}{screen_off}{living} since 05:07:56 (11s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:07:56 (11s)\n[ongoing] {person}{unknown} since 05:07:56 (10s)\n[ongoing] {person}{holding}{cup_1} since 05:07:57 (10s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 1,
+  "clip": "kw-water",
+  "fsm": null,
+  "i": 6,
+  "at": 1796328491031,
+  "sec": 14.8449,
+  "orig": 14.84,
+  "text": "05:07:56 start {tv_living}{screen_off}{living}\n05:07:56 start {person}{not_visible}{unknown}\n05:07:56 start {person}{standing_at}{fridge}\n05:07:56 start {cup_1}{contents_unknown}{unknown}\n05:07:56 start {person}{unknown}\n05:07:57 start {person}{holding}{cup_1}\n05:07:58 end {person}{not_visible}{unknown}\n05:07:59 start {bottle_1}{contents_unknown}{unknown}\n05:08:04 end {person}{standing_at}{fridge}\n[ongoing] {tv_living}{screen_off}{living} since 05:07:56 (15s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:07:56 (15s)\n[ongoing] {person}{unknown} since 05:07:56 (14s)\n[ongoing] {person}{holding}{cup_1} since 05:07:57 (14s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:07:59 (12s)",
+  "prevText": "05:07:56 start {tv_living}{screen_off}{living}\n05:07:56 start {person}{not_visible}{unknown}\n05:07:56 start {person}{standing_at}{fridge}\n05:07:56 start {cup_1}{contents_unknown}{unknown}\n05:07:56 start {person}{unknown}\n05:07:57 start {person}{holding}{cup_1}\n05:07:58 end {person}{not_visible}{unknown}\n05:07:59 start {bottle_1}{contents_unknown}{unknown}\n05:08:04 end {person}{standing_at}{fridge}\n[ongoing] {tv_living}{screen_off}{living} since 05:07:56 (13s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:07:56 (13s)\n[ongoing] {person}{unknown} since 05:07:56 (12s)\n[ongoing] {person}{holding}{cup_1} since 05:07:57 (12s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:07:59 (10s)",
+  "current": "idle",
+  "primary": "drinking ongoing",
+  "accepted": [
+   "drinking ongoing",
+   "unknown"
+  ]
+ },
+ {
+  "day": 1,
+  "clip": "kw-water",
+  "fsm": null,
+  "i": 7,
+  "at": 1796328493078,
+  "sec": 16.8892,
+  "orig": 16.89,
+  "text": "05:07:56 start {tv_living}{screen_off}{living}\n05:07:56 start {person}{not_visible}{unknown}\n05:07:56 start {person}{standing_at}{fridge}\n05:07:56 start {cup_1}{contents_unknown}{unknown}\n05:07:56 start {person}{unknown}\n05:07:57 start {person}{holding}{cup_1}\n05:07:58 end {person}{not_visible}{unknown}\n05:07:59 start {bottle_1}{contents_unknown}{unknown}\n05:08:04 end {person}{standing_at}{fridge}\n[ongoing] {tv_living}{screen_off}{living} since 05:07:56 (17s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:07:56 (17s)\n[ongoing] {person}{unknown} since 05:07:56 (16s)\n[ongoing] {person}{holding}{cup_1} since 05:07:57 (16s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:07:59 (14s)",
+  "prevText": "05:07:56 start {tv_living}{screen_off}{living}\n05:07:56 start {person}{not_visible}{unknown}\n05:07:56 start {person}{standing_at}{fridge}\n05:07:56 start {cup_1}{contents_unknown}{unknown}\n05:07:56 start {person}{unknown}\n05:07:57 start {person}{holding}{cup_1}\n05:07:58 end {person}{not_visible}{unknown}\n05:07:59 start {bottle_1}{contents_unknown}{unknown}\n05:08:04 end {person}{standing_at}{fridge}\n[ongoing] {tv_living}{screen_off}{living} since 05:07:56 (15s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:07:56 (15s)\n[ongoing] {person}{unknown} since 05:07:56 (14s)\n[ongoing] {person}{holding}{cup_1} since 05:07:57 (14s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:07:59 (12s)",
+  "current": "drinking ongoing",
+  "primary": "drinking ongoing",
+  "accepted": [
+   "drinking ongoing",
+   "unknown"
+  ]
+ },
+ {
+  "day": 1,
+  "clip": "kw-water",
+  "fsm": null,
+  "i": 8,
+  "at": 1796328495145,
+  "sec": 18.9534,
+  "orig": 18.95,
+  "text": "05:07:56 start {tv_living}{screen_off}{living}\n05:07:56 start {person}{not_visible}{unknown}\n05:07:56 start {person}{standing_at}{fridge}\n05:07:56 start {cup_1}{contents_unknown}{unknown}\n05:07:56 start {person}{unknown}\n05:07:57 start {person}{holding}{cup_1}\n05:07:58 end {person}{not_visible}{unknown}\n05:07:59 start {bottle_1}{contents_unknown}{unknown}\n05:08:02 start {person}{sitting_on}{chair}\n05:08:02 start {person}{pouring_into}{cup_1}\n05:08:04 end {person}{standing_at}{fridge}\n[ongoing] {tv_living}{screen_off}{living} since 05:07:56 (19s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:07:56 (19s)\n[ongoing] {person}{unknown} since 05:07:56 (18s)\n[ongoing] {person}{holding}{cup_1} since 05:07:57 (18s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:07:59 (16s)\n[ongoing] {person}{sitting_on}{chair} since 05:08:02 (13s)\n[ongoing] {person}{pouring_into}{cup_1} since 05:08:02 (13s)",
+  "prevText": "05:07:56 start {tv_living}{screen_off}{living}\n05:07:56 start {person}{not_visible}{unknown}\n05:07:56 start {person}{standing_at}{fridge}\n05:07:56 start {cup_1}{contents_unknown}{unknown}\n05:07:56 start {person}{unknown}\n05:07:57 start {person}{holding}{cup_1}\n05:07:58 end {person}{not_visible}{unknown}\n05:07:59 start {bottle_1}{contents_unknown}{unknown}\n05:08:04 end {person}{standing_at}{fridge}\n[ongoing] {tv_living}{screen_off}{living} since 05:07:56 (17s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:07:56 (17s)\n[ongoing] {person}{unknown} since 05:07:56 (16s)\n[ongoing] {person}{holding}{cup_1} since 05:07:57 (16s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:07:59 (14s)",
+  "current": "drinking ongoing",
+  "primary": "drinking ongoing",
+  "accepted": [
+   "drinking ongoing"
+  ]
+ },
+ {
+  "day": 1,
+  "clip": "kw-water",
+  "fsm": null,
+  "i": 9,
+  "at": 1796328497312,
+  "sec": 21.1261,
+  "orig": 21.13,
+  "text": "05:07:56 start {tv_living}{screen_off}{living}\n05:07:56 start {person}{not_visible}{unknown}\n05:07:56 start {person}{standing_at}{fridge}\n05:07:56 start {cup_1}{contents_unknown}{unknown}\n05:07:56 start {person}{unknown}\n05:07:57 start {person}{holding}{cup_1}\n05:07:58 end {person}{not_visible}{unknown}\n05:07:59 start {bottle_1}{contents_unknown}{unknown}\n05:08:02 start {person}{sitting_on}{chair}\n05:08:02 start {person}{pouring_into}{cup_1}\n05:08:04 end {person}{standing_at}{fridge}\n05:08:06 start {person}{holding}{bottle_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:07:56 (21s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:07:56 (21s)\n[ongoing] {person}{unknown} since 05:07:56 (20s)\n[ongoing] {person}{holding}{cup_1} since 05:07:57 (20s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:07:59 (18s)\n[ongoing] {person}{sitting_on}{chair} since 05:08:02 (15s)\n[ongoing] {person}{pouring_into}{cup_1} since 05:08:02 (15s)\n[ongoing] {person}{holding}{bottle_1} since 05:08:06 (10s)",
+  "prevText": "05:07:56 start {tv_living}{screen_off}{living}\n05:07:56 start {person}{not_visible}{unknown}\n05:07:56 start {person}{standing_at}{fridge}\n05:07:56 start {cup_1}{contents_unknown}{unknown}\n05:07:56 start {person}{unknown}\n05:07:57 start {person}{holding}{cup_1}\n05:07:58 end {person}{not_visible}{unknown}\n05:07:59 start {bottle_1}{contents_unknown}{unknown}\n05:08:02 start {person}{sitting_on}{chair}\n05:08:02 start {person}{pouring_into}{cup_1}\n05:08:04 end {person}{standing_at}{fridge}\n[ongoing] {tv_living}{screen_off}{living} since 05:07:56 (19s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:07:56 (19s)\n[ongoing] {person}{unknown} since 05:07:56 (18s)\n[ongoing] {person}{holding}{cup_1} since 05:07:57 (18s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:07:59 (16s)\n[ongoing] {person}{sitting_on}{chair} since 05:08:02 (13s)\n[ongoing] {person}{pouring_into}{cup_1} since 05:08:02 (13s)",
+  "current": "drinking ongoing",
+  "primary": "drinking done",
+  "accepted": [
+   "drinking done",
+   "drinking ongoing",
+   "unknown"
+  ]
+ },
+ {
+  "day": 1,
+  "clip": "kw-water",
+  "fsm": null,
+  "i": 10,
+  "at": 1796328499357,
+  "sec": 23.1607,
+  "orig": 23.16,
+  "text": "05:07:58 end {person}{not_visible}{unknown}\n05:07:59 start {bottle_1}{contents_unknown}{unknown}\n05:08:02 start {person}{sitting_on}{chair}\n05:08:02 start {person}{pouring_into}{cup_1}\n05:08:02 start {person}{sitting_on}{unknown}\n05:08:04 end {person}{standing_at}{fridge}\n05:08:06 start {person}{holding}{bottle_1}\n05:08:17 end {person}{sitting_on}{chair}\n05:08:17 end {person}{pouring_into}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:07:56 (23s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:07:56 (23s)\n[ongoing] {person}{unknown} since 05:07:56 (23s)\n[ongoing] {person}{holding}{cup_1} since 05:07:57 (22s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:07:59 (20s)\n[ongoing] {person}{sitting_on}{unknown} since 05:08:02 (17s)\n[ongoing] {person}{holding}{bottle_1} since 05:08:06 (12s)",
+  "prevText": "05:07:56 start {tv_living}{screen_off}{living}\n05:07:56 start {person}{not_visible}{unknown}\n05:07:56 start {person}{standing_at}{fridge}\n05:07:56 start {cup_1}{contents_unknown}{unknown}\n05:07:56 start {person}{unknown}\n05:07:57 start {person}{holding}{cup_1}\n05:07:58 end {person}{not_visible}{unknown}\n05:07:59 start {bottle_1}{contents_unknown}{unknown}\n05:08:02 start {person}{sitting_on}{chair}\n05:08:02 start {person}{pouring_into}{cup_1}\n05:08:04 end {person}{standing_at}{fridge}\n05:08:06 start {person}{holding}{bottle_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:07:56 (21s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:07:56 (21s)\n[ongoing] {person}{unknown} since 05:07:56 (20s)\n[ongoing] {person}{holding}{cup_1} since 05:07:57 (20s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:07:59 (18s)\n[ongoing] {person}{sitting_on}{chair} since 05:08:02 (15s)\n[ongoing] {person}{pouring_into}{cup_1} since 05:08:02 (15s)\n[ongoing] {person}{holding}{bottle_1} since 05:08:06 (10s)",
+  "current": "drinking done",
+  "primary": "drinking done",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 1,
+  "clip": "kw-water",
+  "fsm": null,
+  "i": 11,
+  "at": 1796328501441,
+  "sec": 25.2475,
+  "orig": 25.25,
+  "text": "05:08:02 start {person}{sitting_on}{chair}\n05:08:02 start {person}{pouring_into}{cup_1}\n05:08:02 start {person}{sitting_on}{unknown}\n05:08:04 end {person}{standing_at}{fridge}\n05:08:06 start {person}{holding}{bottle_1}\n05:08:17 end {person}{sitting_on}{chair}\n05:08:17 end {person}{pouring_into}{cup_1}\n05:08:19 end {person}{sitting_on}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:07:56 (25s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:07:56 (25s)\n[ongoing] {person}{unknown} since 05:07:56 (25s)\n[ongoing] {person}{holding}{cup_1} since 05:07:57 (24s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:07:59 (22s)\n[ongoing] {person}{holding}{bottle_1} since 05:08:13 (8s)",
+  "prevText": "05:07:58 end {person}{not_visible}{unknown}\n05:07:59 start {bottle_1}{contents_unknown}{unknown}\n05:08:02 start {person}{sitting_on}{chair}\n05:08:02 start {person}{pouring_into}{cup_1}\n05:08:02 start {person}{sitting_on}{unknown}\n05:08:04 end {person}{standing_at}{fridge}\n05:08:06 start {person}{holding}{bottle_1}\n05:08:17 end {person}{sitting_on}{chair}\n05:08:17 end {person}{pouring_into}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:07:56 (23s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:07:56 (23s)\n[ongoing] {person}{unknown} since 05:07:56 (23s)\n[ongoing] {person}{holding}{cup_1} since 05:07:57 (22s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:07:59 (20s)\n[ongoing] {person}{sitting_on}{unknown} since 05:08:02 (17s)\n[ongoing] {person}{holding}{bottle_1} since 05:08:06 (12s)",
+  "current": "drinking done",
+  "primary": "drinking done",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 1,
+  "clip": "kw-water",
+  "fsm": null,
+  "i": 12,
+  "at": 1796328503488,
+  "sec": 27.3008,
+  "orig": 27.3,
+  "text": "05:08:02 start {person}{sitting_on}{chair}\n05:08:02 start {person}{pouring_into}{cup_1}\n05:08:02 start {person}{sitting_on}{unknown}\n05:08:04 end {person}{standing_at}{fridge}\n05:08:06 start {person}{holding}{bottle_1}\n05:08:17 end {person}{sitting_on}{chair}\n05:08:17 end {person}{pouring_into}{cup_1}\n05:08:19 end {person}{sitting_on}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:07:56 (27s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:07:56 (27s)\n[ongoing] {person}{unknown} since 05:07:56 (27s)\n[ongoing] {person}{holding}{cup_1} since 05:07:57 (26s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:07:59 (24s)\n[ongoing] {person}{holding}{bottle_1} since 05:08:13 (10s)",
+  "prevText": "05:08:02 start {person}{sitting_on}{chair}\n05:08:02 start {person}{pouring_into}{cup_1}\n05:08:02 start {person}{sitting_on}{unknown}\n05:08:04 end {person}{standing_at}{fridge}\n05:08:06 start {person}{holding}{bottle_1}\n05:08:17 end {person}{sitting_on}{chair}\n05:08:17 end {person}{pouring_into}{cup_1}\n05:08:19 end {person}{sitting_on}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:07:56 (25s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:07:56 (25s)\n[ongoing] {person}{unknown} since 05:07:56 (25s)\n[ongoing] {person}{holding}{cup_1} since 05:07:57 (24s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:07:59 (22s)\n[ongoing] {person}{holding}{bottle_1} since 05:08:13 (8s)",
+  "current": "drinking done",
+  "primary": "drinking done",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 1,
+  "clip": "kw-water",
+  "fsm": null,
+  "i": 13,
+  "at": 1796328505589,
+  "sec": 29.4025,
+  "orig": 29.4,
+  "text": "05:08:04 end {person}{standing_at}{fridge}\n05:08:06 start {person}{holding}{bottle_1}\n05:08:17 end {person}{sitting_on}{chair}\n05:08:17 end {person}{pouring_into}{cup_1}\n05:08:17 start {person}{standing_at}{table}\n05:08:19 end {person}{sitting_on}{unknown}\n05:08:23 end {bottle_1}{contents_unknown}{unknown}\n05:08:23 end {person}{holding}{bottle_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:07:56 (29s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:07:56 (29s)\n[ongoing] {person}{unknown} since 05:07:56 (29s)\n[ongoing] {person}{holding}{cup_1} since 05:07:57 (28s)\n[ongoing] {person}{standing_at}{table} since 05:08:17 (8s)",
+  "prevText": "05:08:02 start {person}{sitting_on}{chair}\n05:08:02 start {person}{pouring_into}{cup_1}\n05:08:02 start {person}{sitting_on}{unknown}\n05:08:04 end {person}{standing_at}{fridge}\n05:08:06 start {person}{holding}{bottle_1}\n05:08:17 end {person}{sitting_on}{chair}\n05:08:17 end {person}{pouring_into}{cup_1}\n05:08:19 end {person}{sitting_on}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:07:56 (27s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:07:56 (27s)\n[ongoing] {person}{unknown} since 05:07:56 (27s)\n[ongoing] {person}{holding}{cup_1} since 05:07:57 (26s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:07:59 (24s)\n[ongoing] {person}{holding}{bottle_1} since 05:08:13 (10s)",
+  "current": "drinking done",
+  "primary": "drinking done",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 1,
+  "clip": "kw-water",
+  "fsm": null,
+  "i": 14,
+  "at": 1796328507608,
+  "sec": 31.4239,
+  "orig": 31.42,
+  "text": "05:08:06 start {person}{holding}{bottle_1}\n05:08:17 end {person}{sitting_on}{chair}\n05:08:17 end {person}{pouring_into}{cup_1}\n05:08:17 start {person}{standing_at}{table}\n05:08:19 end {person}{sitting_on}{unknown}\n05:08:23 end {bottle_1}{contents_unknown}{unknown}\n05:08:23 end {person}{holding}{bottle_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:07:56 (31s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:07:56 (31s)\n[ongoing] {person}{unknown} since 05:07:56 (31s)\n[ongoing] {person}{holding}{cup_1} since 05:07:57 (30s)\n[ongoing] {person}{standing_at}{table} since 05:08:17 (10s)",
+  "prevText": "05:08:04 end {person}{standing_at}{fridge}\n05:08:06 start {person}{holding}{bottle_1}\n05:08:17 end {person}{sitting_on}{chair}\n05:08:17 end {person}{pouring_into}{cup_1}\n05:08:17 start {person}{standing_at}{table}\n05:08:19 end {person}{sitting_on}{unknown}\n05:08:23 end {bottle_1}{contents_unknown}{unknown}\n05:08:23 end {person}{holding}{bottle_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:07:56 (29s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:07:56 (29s)\n[ongoing] {person}{unknown} since 05:07:56 (29s)\n[ongoing] {person}{holding}{cup_1} since 05:07:57 (28s)\n[ongoing] {person}{standing_at}{table} since 05:08:17 (8s)",
+  "current": "drinking done",
+  "primary": "unknown",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 1,
+  "clip": "kw-water",
+  "fsm": null,
+  "i": 15,
+  "at": 1796328509637,
+  "sec": 31.933333,
+  "orig": 31.93,
+  "text": "05:08:17 end {person}{sitting_on}{chair}\n05:08:17 end {person}{pouring_into}{cup_1}\n05:08:17 start {person}{standing_at}{table}\n05:08:19 end {person}{sitting_on}{unknown}\n05:08:23 end {bottle_1}{contents_unknown}{unknown}\n05:08:23 end {person}{holding}{bottle_1}\n05:08:27 end {person}{standing_at}{table}\n[ongoing] {tv_living}{screen_off}{living} since 05:07:56 (33s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:07:56 (33s)\n[ongoing] {person}{unknown} since 05:07:56 (33s)\n[ongoing] {person}{holding}{cup_1} since 05:07:57 (32s)",
+  "prevText": "05:08:06 start {person}{holding}{bottle_1}\n05:08:17 end {person}{sitting_on}{chair}\n05:08:17 end {person}{pouring_into}{cup_1}\n05:08:17 start {person}{standing_at}{table}\n05:08:19 end {person}{sitting_on}{unknown}\n05:08:23 end {bottle_1}{contents_unknown}{unknown}\n05:08:23 end {person}{holding}{bottle_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:07:56 (31s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:07:56 (31s)\n[ongoing] {person}{unknown} since 05:07:56 (31s)\n[ongoing] {person}{holding}{cup_1} since 05:07:57 (30s)\n[ongoing] {person}{standing_at}{table} since 05:08:17 (10s)",
+  "current": "drinking done",
+  "primary": "unknown",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 0,
+  "at": 1796328731052,
+  "sec": 2.4193,
+  "orig": 2.42,
+  "text": "05:12:08 start {person}{not_visible}{unknown}\n05:12:08 start {tv_living}{screen_off}{living}\n[ongoing] {person}{not_visible}{unknown} since 05:12:08 (2s)\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (2s)",
+  "prevText": "",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 1,
+  "at": 1796328733116,
+  "sec": 4.4863,
+  "orig": 4.49,
+  "text": "05:12:08 start {person}{not_visible}{unknown}\n05:12:08 start {tv_living}{screen_off}{living}\n05:12:10 start {person}{unknown}\n05:12:10 end {person}{not_visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (4s)\n[ongoing] {person}{unknown} since 05:12:10 (2s)",
+  "prevText": "05:12:08 start {person}{not_visible}{unknown}\n05:12:08 start {tv_living}{screen_off}{living}\n[ongoing] {person}{not_visible}{unknown} since 05:12:08 (2s)\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (2s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 2,
+  "at": 1796328735204,
+  "sec": 6.5832,
+  "orig": 6.58,
+  "text": "05:12:08 start {person}{not_visible}{unknown}\n05:12:08 start {tv_living}{screen_off}{living}\n05:12:10 start {person}{unknown}\n05:12:10 end {person}{not_visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (7s)\n[ongoing] {person}{unknown} since 05:12:10 (4s)",
+  "prevText": "05:12:08 start {person}{not_visible}{unknown}\n05:12:08 start {tv_living}{screen_off}{living}\n05:12:10 start {person}{unknown}\n05:12:10 end {person}{not_visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (4s)\n[ongoing] {person}{unknown} since 05:12:10 (2s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 3,
+  "at": 1796328737213,
+  "sec": 8.596,
+  "orig": 8.6,
+  "text": "05:12:08 start {person}{not_visible}{unknown}\n05:12:08 start {tv_living}{screen_off}{living}\n05:12:09 start {cup_1}{contents_unknown}{unknown}\n05:12:10 start {person}{unknown}\n05:12:10 end {person}{not_visible}{unknown}\n05:12:11 start {person}{holding}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (9s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:09 (7s)\n[ongoing] {person}{unknown} since 05:12:10 (6s)\n[ongoing] {person}{holding}{cup_1} since 05:12:11 (5s)",
+  "prevText": "05:12:08 start {person}{not_visible}{unknown}\n05:12:08 start {tv_living}{screen_off}{living}\n05:12:10 start {person}{unknown}\n05:12:10 end {person}{not_visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (7s)\n[ongoing] {person}{unknown} since 05:12:10 (4s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 4,
+  "at": 1796328739217,
+  "sec": 10.5995,
+  "orig": 10.6,
+  "text": "05:12:08 start {person}{not_visible}{unknown}\n05:12:08 start {tv_living}{screen_off}{living}\n05:12:09 start {cup_1}{contents_unknown}{unknown}\n05:12:10 start {person}{unknown}\n05:12:10 end {person}{not_visible}{unknown}\n05:12:11 start {person}{holding}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (11s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:09 (9s)\n[ongoing] {person}{unknown} since 05:12:10 (8s)\n[ongoing] {person}{holding}{cup_1} since 05:12:11 (7s)",
+  "prevText": "05:12:08 start {person}{not_visible}{unknown}\n05:12:08 start {tv_living}{screen_off}{living}\n05:12:09 start {cup_1}{contents_unknown}{unknown}\n05:12:10 start {person}{unknown}\n05:12:10 end {person}{not_visible}{unknown}\n05:12:11 start {person}{holding}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (9s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:09 (7s)\n[ongoing] {person}{unknown} since 05:12:10 (6s)\n[ongoing] {person}{holding}{cup_1} since 05:12:11 (5s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 5,
+  "at": 1796328741251,
+  "sec": 12.6292,
+  "orig": 12.63,
+  "text": "05:12:08 start {person}{not_visible}{unknown}\n05:12:08 start {tv_living}{screen_off}{living}\n05:12:09 start {cup_1}{contents_unknown}{unknown}\n05:12:10 start {person}{unknown}\n05:12:10 end {person}{not_visible}{unknown}\n05:12:11 start {person}{holding}{cup_1}\n05:12:11 start {person}{standing_at}{table}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (13s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:09 (12s)\n[ongoing] {person}{unknown} since 05:12:10 (10s)\n[ongoing] {person}{standing_at}{table} since 05:12:11 (9s)\n[ongoing] {person}{holding}{cup_1} since 05:12:11 (9s)",
+  "prevText": "05:12:08 start {person}{not_visible}{unknown}\n05:12:08 start {tv_living}{screen_off}{living}\n05:12:09 start {cup_1}{contents_unknown}{unknown}\n05:12:10 start {person}{unknown}\n05:12:10 end {person}{not_visible}{unknown}\n05:12:11 start {person}{holding}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (11s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:09 (9s)\n[ongoing] {person}{unknown} since 05:12:10 (8s)\n[ongoing] {person}{holding}{cup_1} since 05:12:11 (7s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 6,
+  "at": 1796328743299,
+  "sec": 14.6684,
+  "orig": 14.67,
+  "text": "05:12:08 start {person}{not_visible}{unknown}\n05:12:08 start {tv_living}{screen_off}{living}\n05:12:09 start {cup_1}{contents_unknown}{unknown}\n05:12:10 start {person}{unknown}\n05:12:10 end {person}{not_visible}{unknown}\n05:12:11 start {person}{holding}{cup_1}\n05:12:11 start {person}{standing_at}{table}\n05:12:12 start {cup_2}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (15s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:09 (14s)\n[ongoing] {person}{unknown} since 05:12:10 (13s)\n[ongoing] {person}{standing_at}{table} since 05:12:11 (11s)\n[ongoing] {person}{holding}{cup_1} since 05:12:11 (11s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (10s)",
+  "prevText": "05:12:08 start {person}{not_visible}{unknown}\n05:12:08 start {tv_living}{screen_off}{living}\n05:12:09 start {cup_1}{contents_unknown}{unknown}\n05:12:10 start {person}{unknown}\n05:12:10 end {person}{not_visible}{unknown}\n05:12:11 start {person}{holding}{cup_1}\n05:12:11 start {person}{standing_at}{table}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (13s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:09 (12s)\n[ongoing] {person}{unknown} since 05:12:10 (10s)\n[ongoing] {person}{standing_at}{table} since 05:12:11 (9s)\n[ongoing] {person}{holding}{cup_1} since 05:12:11 (9s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "drinking ongoing",
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 7,
+  "at": 1796328745332,
+  "sec": 16.7047,
+  "orig": 16.7,
+  "text": "05:12:08 start {person}{not_visible}{unknown}\n05:12:08 start {tv_living}{screen_off}{living}\n05:12:09 start {cup_1}{contents_unknown}{unknown}\n05:12:10 start {person}{unknown}\n05:12:10 end {person}{not_visible}{unknown}\n05:12:11 start {person}{holding}{cup_1}\n05:12:11 start {person}{standing_at}{table}\n05:12:12 start {cup_2}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (17s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:09 (16s)\n[ongoing] {person}{unknown} since 05:12:10 (15s)\n[ongoing] {person}{standing_at}{table} since 05:12:11 (13s)\n[ongoing] {person}{holding}{cup_1} since 05:12:11 (13s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (12s)",
+  "prevText": "05:12:08 start {person}{not_visible}{unknown}\n05:12:08 start {tv_living}{screen_off}{living}\n05:12:09 start {cup_1}{contents_unknown}{unknown}\n05:12:10 start {person}{unknown}\n05:12:10 end {person}{not_visible}{unknown}\n05:12:11 start {person}{holding}{cup_1}\n05:12:11 start {person}{standing_at}{table}\n05:12:12 start {cup_2}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (15s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:09 (14s)\n[ongoing] {person}{unknown} since 05:12:10 (13s)\n[ongoing] {person}{standing_at}{table} since 05:12:11 (11s)\n[ongoing] {person}{holding}{cup_1} since 05:12:11 (11s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (10s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "drinking ongoing",
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 8,
+  "at": 1796328747414,
+  "sec": 18.795,
+  "orig": 18.8,
+  "text": "05:12:08 start {person}{not_visible}{unknown}\n05:12:08 start {tv_living}{screen_off}{living}\n05:12:09 start {cup_1}{contents_unknown}{unknown}\n05:12:10 start {person}{unknown}\n05:12:10 end {person}{not_visible}{unknown}\n05:12:11 start {person}{holding}{cup_1}\n05:12:11 start {person}{standing_at}{table}\n05:12:12 start {cup_2}{contents_unknown}{unknown}\n05:12:25 end {person}{standing_at}{table}\n05:12:25 end {person}{holding}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (19s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:09 (18s)\n[ongoing] {person}{unknown} since 05:12:10 (17s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (14s)",
+  "prevText": "05:12:08 start {person}{not_visible}{unknown}\n05:12:08 start {tv_living}{screen_off}{living}\n05:12:09 start {cup_1}{contents_unknown}{unknown}\n05:12:10 start {person}{unknown}\n05:12:10 end {person}{not_visible}{unknown}\n05:12:11 start {person}{holding}{cup_1}\n05:12:11 start {person}{standing_at}{table}\n05:12:12 start {cup_2}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (17s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:09 (16s)\n[ongoing] {person}{unknown} since 05:12:10 (15s)\n[ongoing] {person}{standing_at}{table} since 05:12:11 (13s)\n[ongoing] {person}{holding}{cup_1} since 05:12:11 (13s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (12s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 9,
+  "at": 1796328749574,
+  "sec": 20.9503,
+  "orig": 20.95,
+  "text": "05:12:08 start {person}{not_visible}{unknown}\n05:12:08 start {tv_living}{screen_off}{living}\n05:12:09 start {cup_1}{contents_unknown}{unknown}\n05:12:10 start {person}{unknown}\n05:12:10 end {person}{not_visible}{unknown}\n05:12:11 start {person}{holding}{cup_1}\n05:12:11 start {person}{standing_at}{table}\n05:12:12 start {cup_2}{contents_unknown}{unknown}\n05:12:25 end {person}{standing_at}{table}\n05:12:25 end {person}{holding}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (21s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:09 (20s)\n[ongoing] {person}{unknown} since 05:12:10 (19s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (17s)",
+  "prevText": "05:12:08 start {person}{not_visible}{unknown}\n05:12:08 start {tv_living}{screen_off}{living}\n05:12:09 start {cup_1}{contents_unknown}{unknown}\n05:12:10 start {person}{unknown}\n05:12:10 end {person}{not_visible}{unknown}\n05:12:11 start {person}{holding}{cup_1}\n05:12:11 start {person}{standing_at}{table}\n05:12:12 start {cup_2}{contents_unknown}{unknown}\n05:12:25 end {person}{standing_at}{table}\n05:12:25 end {person}{holding}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (19s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:09 (18s)\n[ongoing] {person}{unknown} since 05:12:10 (17s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (14s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 10,
+  "at": 1796328751677,
+  "sec": 23.0592,
+  "orig": 23.06,
+  "text": "05:12:10 start {person}{unknown}\n05:12:10 end {person}{not_visible}{unknown}\n05:12:11 start {person}{holding}{cup_1}\n05:12:11 start {person}{standing_at}{table}\n05:12:12 start {cup_2}{contents_unknown}{unknown}\n05:12:22 start {person}{pouring_into}{cup_2}\n05:12:25 end {person}{standing_at}{table}\n05:12:25 end {person}{holding}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (23s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:09 (22s)\n[ongoing] {person}{unknown} since 05:12:10 (21s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (19s)\n[ongoing] {person}{pouring_into}{cup_2} since 05:12:22 (9s)",
+  "prevText": "05:12:08 start {person}{not_visible}{unknown}\n05:12:08 start {tv_living}{screen_off}{living}\n05:12:09 start {cup_1}{contents_unknown}{unknown}\n05:12:10 start {person}{unknown}\n05:12:10 end {person}{not_visible}{unknown}\n05:12:11 start {person}{holding}{cup_1}\n05:12:11 start {person}{standing_at}{table}\n05:12:12 start {cup_2}{contents_unknown}{unknown}\n05:12:25 end {person}{standing_at}{table}\n05:12:25 end {person}{holding}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (21s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:09 (20s)\n[ongoing] {person}{unknown} since 05:12:10 (19s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (17s)",
+  "current": "idle",
+  "primary": "drinking ongoing",
+  "accepted": [
+   "drinking ongoing",
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 11,
+  "at": 1796328753720,
+  "sec": 25.0952,
+  "orig": 25.1,
+  "text": "05:12:12 start {cup_2}{contents_unknown}{unknown}\n05:12:22 start {person}{pouring_into}{cup_2}\n05:12:22 start {person}{standing_at}{table}\n05:12:23 start {person}{pouring_into}{cup_1}\n05:12:25 end {person}{standing_at}{table}\n05:12:25 end {person}{holding}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (25s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:09 (24s)\n[ongoing] {person}{unknown} since 05:12:10 (23s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (21s)\n[ongoing] {person}{standing_at}{table} since 05:12:22 (11s)\n[ongoing] {person}{pouring_into}{cup_2} since 05:12:22 (11s)\n[ongoing] {person}{pouring_into}{cup_1} since 05:12:23 (10s)",
+  "prevText": "05:12:10 start {person}{unknown}\n05:12:10 end {person}{not_visible}{unknown}\n05:12:11 start {person}{holding}{cup_1}\n05:12:11 start {person}{standing_at}{table}\n05:12:12 start {cup_2}{contents_unknown}{unknown}\n05:12:22 start {person}{pouring_into}{cup_2}\n05:12:25 end {person}{standing_at}{table}\n05:12:25 end {person}{holding}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (23s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:09 (22s)\n[ongoing] {person}{unknown} since 05:12:10 (21s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (19s)\n[ongoing] {person}{pouring_into}{cup_2} since 05:12:22 (9s)",
+  "current": "drinking ongoing",
+  "primary": "drinking ongoing",
+  "accepted": [
+   "drinking ongoing",
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 12,
+  "at": 1796328755813,
+  "sec": 27.1969,
+  "orig": 27.2,
+  "text": "05:12:22 start {person}{pouring_into}{cup_2}\n05:12:22 start {person}{standing_at}{table}\n05:12:23 start {person}{pouring_into}{cup_1}\n05:12:23 start {cup_6}{contents_unknown}{unknown}\n05:12:25 end {person}{standing_at}{table}\n05:12:25 end {person}{holding}{cup_1}\n05:12:33 end {person}{pouring_into}{cup_2}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (27s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:09 (26s)\n[ongoing] {person}{unknown} since 05:12:10 (25s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (23s)\n[ongoing] {person}{standing_at}{table} since 05:12:22 (13s)\n[ongoing] {person}{pouring_into}{cup_1} since 05:12:23 (12s)\n[ongoing] {cup_6}{contents_unknown}{unknown} since 05:12:23 (12s)",
+  "prevText": "05:12:12 start {cup_2}{contents_unknown}{unknown}\n05:12:22 start {person}{pouring_into}{cup_2}\n05:12:22 start {person}{standing_at}{table}\n05:12:23 start {person}{pouring_into}{cup_1}\n05:12:25 end {person}{standing_at}{table}\n05:12:25 end {person}{holding}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (25s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:09 (24s)\n[ongoing] {person}{unknown} since 05:12:10 (23s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (21s)\n[ongoing] {person}{standing_at}{table} since 05:12:22 (11s)\n[ongoing] {person}{pouring_into}{cup_2} since 05:12:22 (11s)\n[ongoing] {person}{pouring_into}{cup_1} since 05:12:23 (10s)",
+  "current": "drinking ongoing",
+  "primary": "drinking done",
+  "accepted": [
+   "drinking done",
+   "drinking ongoing",
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 13,
+  "at": 1796328757917,
+  "sec": 29.2982,
+  "orig": 29.3,
+  "text": "05:12:22 start {person}{pouring_into}{cup_2}\n05:12:22 start {person}{standing_at}{table}\n05:12:23 start {person}{pouring_into}{cup_1}\n05:12:23 start {cup_6}{contents_unknown}{unknown}\n05:12:25 end {person}{standing_at}{table}\n05:12:25 end {person}{holding}{cup_1}\n05:12:27 start {person}{sitting_on}{unknown}\n05:12:33 end {person}{pouring_into}{cup_2}\n05:12:35 end {person}{standing_at}{table}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (29s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:09 (28s)\n[ongoing] {person}{unknown} since 05:12:10 (27s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (25s)\n[ongoing] {person}{pouring_into}{cup_1} since 05:12:23 (14s)\n[ongoing] {cup_6}{contents_unknown}{unknown} since 05:12:23 (14s)\n[ongoing] {person}{sitting_on}{unknown} since 05:12:27 (11s)",
+  "prevText": "05:12:22 start {person}{pouring_into}{cup_2}\n05:12:22 start {person}{standing_at}{table}\n05:12:23 start {person}{pouring_into}{cup_1}\n05:12:23 start {cup_6}{contents_unknown}{unknown}\n05:12:25 end {person}{standing_at}{table}\n05:12:25 end {person}{holding}{cup_1}\n05:12:33 end {person}{pouring_into}{cup_2}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (27s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:09 (26s)\n[ongoing] {person}{unknown} since 05:12:10 (25s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (23s)\n[ongoing] {person}{standing_at}{table} since 05:12:22 (13s)\n[ongoing] {person}{pouring_into}{cup_1} since 05:12:23 (12s)\n[ongoing] {cup_6}{contents_unknown}{unknown} since 05:12:23 (12s)",
+  "current": "drinking done",
+  "primary": "drinking done",
+  "accepted": [
+   "drinking done",
+   "drinking ongoing",
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 14,
+  "at": 1796328759978,
+  "sec": 31.3616,
+  "orig": 31.36,
+  "text": "05:12:22 start {person}{pouring_into}{cup_2}\n05:12:22 start {person}{standing_at}{table}\n05:12:23 start {person}{pouring_into}{cup_1}\n05:12:23 start {cup_6}{contents_unknown}{unknown}\n05:12:25 end {person}{standing_at}{table}\n05:12:25 end {person}{holding}{cup_1}\n05:12:27 start {person}{sitting_on}{unknown}\n05:12:28 start {person}{sitting_on}{chair}\n05:12:33 end {person}{pouring_into}{cup_2}\n05:12:35 end {person}{standing_at}{table}\n05:12:37 end {person}{sitting_on}{unknown}\n05:12:37 end {person}{pouring_into}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (31s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:09 (30s)\n[ongoing] {person}{unknown} since 05:12:10 (29s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (27s)\n[ongoing] {cup_6}{contents_unknown}{unknown} since 05:12:23 (16s)\n[ongoing] {person}{sitting_on}{chair} since 05:12:28 (12s)",
+  "prevText": "05:12:22 start {person}{pouring_into}{cup_2}\n05:12:22 start {person}{standing_at}{table}\n05:12:23 start {person}{pouring_into}{cup_1}\n05:12:23 start {cup_6}{contents_unknown}{unknown}\n05:12:25 end {person}{standing_at}{table}\n05:12:25 end {person}{holding}{cup_1}\n05:12:27 start {person}{sitting_on}{unknown}\n05:12:33 end {person}{pouring_into}{cup_2}\n05:12:35 end {person}{standing_at}{table}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (29s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:09 (28s)\n[ongoing] {person}{unknown} since 05:12:10 (27s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (25s)\n[ongoing] {person}{pouring_into}{cup_1} since 05:12:23 (14s)\n[ongoing] {cup_6}{contents_unknown}{unknown} since 05:12:23 (14s)\n[ongoing] {person}{sitting_on}{unknown} since 05:12:27 (11s)",
+  "current": "drinking done",
+  "primary": "drinking done",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 15,
+  "at": 1796328762036,
+  "sec": 33.4163,
+  "orig": 33.42,
+  "text": "05:12:22 start {person}{pouring_into}{cup_2}\n05:12:22 start {person}{standing_at}{table}\n05:12:23 start {person}{pouring_into}{cup_1}\n05:12:23 start {cup_6}{contents_unknown}{unknown}\n05:12:25 end {person}{standing_at}{table}\n05:12:25 end {person}{holding}{cup_1}\n05:12:27 start {person}{sitting_on}{unknown}\n05:12:28 start {person}{sitting_on}{chair}\n05:12:31 start {person}{drinking_from}{cup_1}\n05:12:33 end {person}{pouring_into}{cup_2}\n05:12:35 end {person}{standing_at}{table}\n05:12:37 end {person}{sitting_on}{unknown}\n05:12:37 end {person}{pouring_into}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (33s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:09 (32s)\n[ongoing] {person}{unknown} since 05:12:10 (31s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (29s)\n[ongoing] {cup_6}{contents_unknown}{unknown} since 05:12:23 (18s)\n[ongoing] {person}{sitting_on}{chair} since 05:12:28 (14s)\n[ongoing] {person}{drinking_from}{cup_1} since 05:12:31 (11s)",
+  "prevText": "05:12:22 start {person}{pouring_into}{cup_2}\n05:12:22 start {person}{standing_at}{table}\n05:12:23 start {person}{pouring_into}{cup_1}\n05:12:23 start {cup_6}{contents_unknown}{unknown}\n05:12:25 end {person}{standing_at}{table}\n05:12:25 end {person}{holding}{cup_1}\n05:12:27 start {person}{sitting_on}{unknown}\n05:12:28 start {person}{sitting_on}{chair}\n05:12:33 end {person}{pouring_into}{cup_2}\n05:12:35 end {person}{standing_at}{table}\n05:12:37 end {person}{sitting_on}{unknown}\n05:12:37 end {person}{pouring_into}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (31s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:09 (30s)\n[ongoing] {person}{unknown} since 05:12:10 (29s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (27s)\n[ongoing] {cup_6}{contents_unknown}{unknown} since 05:12:23 (16s)\n[ongoing] {person}{sitting_on}{chair} since 05:12:28 (12s)",
+  "current": "drinking done",
+  "primary": "drinking done",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 16,
+  "at": 1796328764051,
+  "sec": 35.4331,
+  "orig": 35.43,
+  "text": "05:12:23 start {person}{pouring_into}{cup_1}\n05:12:23 start {cup_6}{contents_unknown}{unknown}\n05:12:25 end {person}{standing_at}{table}\n05:12:25 end {person}{holding}{cup_1}\n05:12:27 start {person}{sitting_on}{unknown}\n05:12:28 start {person}{sitting_on}{chair}\n05:12:31 start {person}{drinking_from}{cup_1}\n05:12:33 end {person}{pouring_into}{cup_2}\n05:12:35 end {person}{standing_at}{table}\n05:12:37 end {person}{sitting_on}{unknown}\n05:12:37 end {person}{pouring_into}{cup_1}\n05:12:41 end {person}{sitting_on}{chair}\n05:12:41 end {cup_6}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (35s)\n[ongoing] {person}{unknown} since 05:12:10 (33s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (31s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (13s)\n[ongoing] {person}{drinking_from}{cup_1} since 05:12:31 (13s)",
+  "prevText": "05:12:22 start {person}{pouring_into}{cup_2}\n05:12:22 start {person}{standing_at}{table}\n05:12:23 start {person}{pouring_into}{cup_1}\n05:12:23 start {cup_6}{contents_unknown}{unknown}\n05:12:25 end {person}{standing_at}{table}\n05:12:25 end {person}{holding}{cup_1}\n05:12:27 start {person}{sitting_on}{unknown}\n05:12:28 start {person}{sitting_on}{chair}\n05:12:31 start {person}{drinking_from}{cup_1}\n05:12:33 end {person}{pouring_into}{cup_2}\n05:12:35 end {person}{standing_at}{table}\n05:12:37 end {person}{sitting_on}{unknown}\n05:12:37 end {person}{pouring_into}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (33s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:09 (32s)\n[ongoing] {person}{unknown} since 05:12:10 (31s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (29s)\n[ongoing] {cup_6}{contents_unknown}{unknown} since 05:12:23 (18s)\n[ongoing] {person}{sitting_on}{chair} since 05:12:28 (14s)\n[ongoing] {person}{drinking_from}{cup_1} since 05:12:31 (11s)",
+  "current": "drinking done",
+  "primary": "unknown",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 17,
+  "at": 1796328766101,
+  "sec": 37.479,
+  "orig": 37.48,
+  "text": "05:12:25 end {person}{standing_at}{table}\n05:12:25 end {person}{holding}{cup_1}\n05:12:27 start {person}{sitting_on}{unknown}\n05:12:28 start {person}{sitting_on}{chair}\n05:12:31 start {person}{drinking_from}{cup_1}\n05:12:33 end {person}{pouring_into}{cup_2}\n05:12:35 end {person}{standing_at}{table}\n05:12:36 start {person}{looking_at}{cup_1}\n05:12:37 end {person}{sitting_on}{unknown}\n05:12:37 end {person}{pouring_into}{cup_1}\n05:12:40 start {person}{standing_at}{table}\n05:12:41 end {person}{sitting_on}{chair}\n05:12:41 end {cup_6}{contents_unknown}{unknown}\n05:12:43 end {person}{drinking_from}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (37s)\n[ongoing] {person}{unknown} since 05:12:10 (35s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (33s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (15s)\n[ongoing] {person}{looking_at}{cup_1} since 05:12:36 (9s)\n[ongoing] {person}{standing_at}{table} since 05:12:40 (6s)",
+  "prevText": "05:12:23 start {person}{pouring_into}{cup_1}\n05:12:23 start {cup_6}{contents_unknown}{unknown}\n05:12:25 end {person}{standing_at}{table}\n05:12:25 end {person}{holding}{cup_1}\n05:12:27 start {person}{sitting_on}{unknown}\n05:12:28 start {person}{sitting_on}{chair}\n05:12:31 start {person}{drinking_from}{cup_1}\n05:12:33 end {person}{pouring_into}{cup_2}\n05:12:35 end {person}{standing_at}{table}\n05:12:37 end {person}{sitting_on}{unknown}\n05:12:37 end {person}{pouring_into}{cup_1}\n05:12:41 end {person}{sitting_on}{chair}\n05:12:41 end {cup_6}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (35s)\n[ongoing] {person}{unknown} since 05:12:10 (33s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (31s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (13s)\n[ongoing] {person}{drinking_from}{cup_1} since 05:12:31 (13s)",
+  "current": "drinking done",
+  "primary": "unknown",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 18,
+  "at": 1796328768172,
+  "sec": 39.5538,
+  "orig": 39.55,
+  "text": "05:12:27 start {person}{sitting_on}{unknown}\n05:12:28 start {person}{sitting_on}{chair}\n05:12:31 start {person}{drinking_from}{cup_1}\n05:12:33 end {person}{pouring_into}{cup_2}\n05:12:35 end {person}{standing_at}{table}\n05:12:36 start {person}{looking_at}{cup_1}\n05:12:37 end {person}{sitting_on}{unknown}\n05:12:37 end {person}{pouring_into}{cup_1}\n05:12:40 start {person}{standing_at}{table}\n05:12:41 end {person}{sitting_on}{chair}\n05:12:41 end {cup_6}{contents_unknown}{unknown}\n05:12:43 end {person}{drinking_from}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (40s)\n[ongoing] {person}{unknown} since 05:12:10 (37s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (35s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (17s)\n[ongoing] {person}{looking_at}{cup_1} since 05:12:36 (11s)\n[ongoing] {person}{standing_at}{table} since 05:12:40 (8s)",
+  "prevText": "05:12:25 end {person}{standing_at}{table}\n05:12:25 end {person}{holding}{cup_1}\n05:12:27 start {person}{sitting_on}{unknown}\n05:12:28 start {person}{sitting_on}{chair}\n05:12:31 start {person}{drinking_from}{cup_1}\n05:12:33 end {person}{pouring_into}{cup_2}\n05:12:35 end {person}{standing_at}{table}\n05:12:36 start {person}{looking_at}{cup_1}\n05:12:37 end {person}{sitting_on}{unknown}\n05:12:37 end {person}{pouring_into}{cup_1}\n05:12:40 start {person}{standing_at}{table}\n05:12:41 end {person}{sitting_on}{chair}\n05:12:41 end {cup_6}{contents_unknown}{unknown}\n05:12:43 end {person}{drinking_from}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (37s)\n[ongoing] {person}{unknown} since 05:12:10 (35s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (33s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (15s)\n[ongoing] {person}{looking_at}{cup_1} since 05:12:36 (9s)\n[ongoing] {person}{standing_at}{table} since 05:12:40 (6s)",
+  "current": "drinking done",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 19,
+  "at": 1796328770208,
+  "sec": 41.5846,
+  "orig": 41.58,
+  "text": "05:12:31 start {person}{drinking_from}{cup_1}\n05:12:33 end {person}{pouring_into}{cup_2}\n05:12:35 end {person}{standing_at}{table}\n05:12:36 start {person}{looking_at}{cup_1}\n05:12:37 end {person}{sitting_on}{unknown}\n05:12:37 end {person}{pouring_into}{cup_1}\n05:12:40 start {person}{standing_at}{table}\n05:12:41 end {person}{sitting_on}{chair}\n05:12:41 end {cup_6}{contents_unknown}{unknown}\n05:12:43 end {person}{drinking_from}{cup_1}\n05:12:47 start {person}{not_visible}{unknown}\n05:12:48 end {person}{unknown}\n05:12:48 end {person}{standing_at}{table}\n05:12:48 end {person}{looking_at}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (42s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (37s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (19s)\n[ongoing] {person}{not_visible}{unknown} since 05:12:47 (3s)",
+  "prevText": "05:12:27 start {person}{sitting_on}{unknown}\n05:12:28 start {person}{sitting_on}{chair}\n05:12:31 start {person}{drinking_from}{cup_1}\n05:12:33 end {person}{pouring_into}{cup_2}\n05:12:35 end {person}{standing_at}{table}\n05:12:36 start {person}{looking_at}{cup_1}\n05:12:37 end {person}{sitting_on}{unknown}\n05:12:37 end {person}{pouring_into}{cup_1}\n05:12:40 start {person}{standing_at}{table}\n05:12:41 end {person}{sitting_on}{chair}\n05:12:41 end {cup_6}{contents_unknown}{unknown}\n05:12:43 end {person}{drinking_from}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (40s)\n[ongoing] {person}{unknown} since 05:12:10 (37s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (35s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (17s)\n[ongoing] {person}{looking_at}{cup_1} since 05:12:36 (11s)\n[ongoing] {person}{standing_at}{table} since 05:12:40 (8s)",
+  "current": "drinking done",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 20,
+  "at": 1796328772299,
+  "sec": 43.6757,
+  "orig": 43.68,
+  "text": "05:12:31 start {person}{drinking_from}{cup_1}\n05:12:33 end {person}{pouring_into}{cup_2}\n05:12:35 end {person}{standing_at}{table}\n05:12:36 start {person}{looking_at}{cup_1}\n05:12:37 end {person}{sitting_on}{unknown}\n05:12:37 end {person}{pouring_into}{cup_1}\n05:12:40 start {person}{standing_at}{table}\n05:12:41 end {person}{sitting_on}{chair}\n05:12:41 end {cup_6}{contents_unknown}{unknown}\n05:12:43 end {person}{drinking_from}{cup_1}\n05:12:47 start {person}{not_visible}{unknown}\n05:12:48 end {person}{unknown}\n05:12:48 end {person}{standing_at}{table}\n05:12:48 end {person}{looking_at}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (44s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (39s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (21s)\n[ongoing] {person}{not_visible}{unknown} since 05:12:47 (5s)",
+  "prevText": "05:12:31 start {person}{drinking_from}{cup_1}\n05:12:33 end {person}{pouring_into}{cup_2}\n05:12:35 end {person}{standing_at}{table}\n05:12:36 start {person}{looking_at}{cup_1}\n05:12:37 end {person}{sitting_on}{unknown}\n05:12:37 end {person}{pouring_into}{cup_1}\n05:12:40 start {person}{standing_at}{table}\n05:12:41 end {person}{sitting_on}{chair}\n05:12:41 end {cup_6}{contents_unknown}{unknown}\n05:12:43 end {person}{drinking_from}{cup_1}\n05:12:47 start {person}{not_visible}{unknown}\n05:12:48 end {person}{unknown}\n05:12:48 end {person}{standing_at}{table}\n05:12:48 end {person}{looking_at}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (42s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (37s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (19s)\n[ongoing] {person}{not_visible}{unknown} since 05:12:47 (3s)",
+  "current": "drinking done",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 21,
+  "at": 1796328774430,
+  "sec": 45.8137,
+  "orig": 45.81,
+  "text": "05:12:33 end {person}{pouring_into}{cup_2}\n05:12:35 end {person}{standing_at}{table}\n05:12:36 start {person}{looking_at}{cup_1}\n05:12:37 end {person}{sitting_on}{unknown}\n05:12:37 end {person}{pouring_into}{cup_1}\n05:12:40 start {person}{standing_at}{table}\n05:12:41 end {person}{sitting_on}{chair}\n05:12:41 end {cup_6}{contents_unknown}{unknown}\n05:12:43 end {person}{drinking_from}{cup_1}\n05:12:47 start {person}{not_visible}{unknown}\n05:12:48 end {person}{unknown}\n05:12:48 end {person}{standing_at}{table}\n05:12:48 end {person}{looking_at}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (46s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (41s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (23s)\n[ongoing] {person}{not_visible}{unknown} since 05:12:47 (7s)",
+  "prevText": "05:12:31 start {person}{drinking_from}{cup_1}\n05:12:33 end {person}{pouring_into}{cup_2}\n05:12:35 end {person}{standing_at}{table}\n05:12:36 start {person}{looking_at}{cup_1}\n05:12:37 end {person}{sitting_on}{unknown}\n05:12:37 end {person}{pouring_into}{cup_1}\n05:12:40 start {person}{standing_at}{table}\n05:12:41 end {person}{sitting_on}{chair}\n05:12:41 end {cup_6}{contents_unknown}{unknown}\n05:12:43 end {person}{drinking_from}{cup_1}\n05:12:47 start {person}{not_visible}{unknown}\n05:12:48 end {person}{unknown}\n05:12:48 end {person}{standing_at}{table}\n05:12:48 end {person}{looking_at}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (44s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (39s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (21s)\n[ongoing] {person}{not_visible}{unknown} since 05:12:47 (5s)",
+  "current": "drinking done",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 22,
+  "at": 1796328776494,
+  "sec": 47.8767,
+  "orig": 47.88,
+  "text": "05:12:35 end {person}{standing_at}{table}\n05:12:36 start {person}{looking_at}{cup_1}\n05:12:37 end {person}{sitting_on}{unknown}\n05:12:37 end {person}{pouring_into}{cup_1}\n05:12:40 start {person}{standing_at}{table}\n05:12:41 end {person}{sitting_on}{chair}\n05:12:41 end {cup_6}{contents_unknown}{unknown}\n05:12:43 end {person}{drinking_from}{cup_1}\n05:12:47 start {person}{not_visible}{unknown}\n05:12:48 end {person}{unknown}\n05:12:48 end {person}{standing_at}{table}\n05:12:48 end {person}{looking_at}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (48s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (44s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (25s)\n[ongoing] {person}{not_visible}{unknown} since 05:12:47 (9s)",
+  "prevText": "05:12:33 end {person}{pouring_into}{cup_2}\n05:12:35 end {person}{standing_at}{table}\n05:12:36 start {person}{looking_at}{cup_1}\n05:12:37 end {person}{sitting_on}{unknown}\n05:12:37 end {person}{pouring_into}{cup_1}\n05:12:40 start {person}{standing_at}{table}\n05:12:41 end {person}{sitting_on}{chair}\n05:12:41 end {cup_6}{contents_unknown}{unknown}\n05:12:43 end {person}{drinking_from}{cup_1}\n05:12:47 start {person}{not_visible}{unknown}\n05:12:48 end {person}{unknown}\n05:12:48 end {person}{standing_at}{table}\n05:12:48 end {person}{looking_at}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (46s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (41s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (23s)\n[ongoing] {person}{not_visible}{unknown} since 05:12:47 (7s)",
+  "current": "drinking done",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 23,
+  "at": 1796328778616,
+  "sec": 49.9968,
+  "orig": 50.0,
+  "text": "05:12:37 end {person}{sitting_on}{unknown}\n05:12:37 end {person}{pouring_into}{cup_1}\n05:12:40 start {person}{standing_at}{table}\n05:12:41 end {person}{sitting_on}{chair}\n05:12:41 end {cup_6}{contents_unknown}{unknown}\n05:12:43 end {person}{drinking_from}{cup_1}\n05:12:47 start {person}{not_visible}{unknown}\n05:12:48 end {person}{unknown}\n05:12:48 end {person}{standing_at}{table}\n05:12:48 end {person}{looking_at}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (50s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (46s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (27s)\n[ongoing] {person}{not_visible}{unknown} since 05:12:47 (11s)",
+  "prevText": "05:12:35 end {person}{standing_at}{table}\n05:12:36 start {person}{looking_at}{cup_1}\n05:12:37 end {person}{sitting_on}{unknown}\n05:12:37 end {person}{pouring_into}{cup_1}\n05:12:40 start {person}{standing_at}{table}\n05:12:41 end {person}{sitting_on}{chair}\n05:12:41 end {cup_6}{contents_unknown}{unknown}\n05:12:43 end {person}{drinking_from}{cup_1}\n05:12:47 start {person}{not_visible}{unknown}\n05:12:48 end {person}{unknown}\n05:12:48 end {person}{standing_at}{table}\n05:12:48 end {person}{looking_at}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (48s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (44s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (25s)\n[ongoing] {person}{not_visible}{unknown} since 05:12:47 (9s)",
+  "current": "drinking done",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 24,
+  "at": 1796328780630,
+  "sec": 52.0145,
+  "orig": 52.01,
+  "text": "05:12:40 start {person}{standing_at}{table}\n05:12:41 end {person}{sitting_on}{chair}\n05:12:41 end {cup_6}{contents_unknown}{unknown}\n05:12:43 end {person}{drinking_from}{cup_1}\n05:12:47 start {person}{not_visible}{unknown}\n05:12:48 end {person}{unknown}\n05:12:48 end {person}{standing_at}{table}\n05:12:48 end {person}{looking_at}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (52s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (48s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (29s)\n[ongoing] {person}{not_visible}{unknown} since 05:12:47 (13s)",
+  "prevText": "05:12:37 end {person}{sitting_on}{unknown}\n05:12:37 end {person}{pouring_into}{cup_1}\n05:12:40 start {person}{standing_at}{table}\n05:12:41 end {person}{sitting_on}{chair}\n05:12:41 end {cup_6}{contents_unknown}{unknown}\n05:12:43 end {person}{drinking_from}{cup_1}\n05:12:47 start {person}{not_visible}{unknown}\n05:12:48 end {person}{unknown}\n05:12:48 end {person}{standing_at}{table}\n05:12:48 end {person}{looking_at}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (50s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (46s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (27s)\n[ongoing] {person}{not_visible}{unknown} since 05:12:47 (11s)",
+  "current": "drinking done",
+  "primary": "unknown",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 25,
+  "at": 1796328782702,
+  "sec": 54.083,
+  "orig": 54.08,
+  "text": "05:12:41 end {person}{sitting_on}{chair}\n05:12:41 end {cup_6}{contents_unknown}{unknown}\n05:12:43 end {person}{drinking_from}{cup_1}\n05:12:47 start {person}{not_visible}{unknown}\n05:12:48 end {person}{unknown}\n05:12:48 end {person}{standing_at}{table}\n05:12:48 end {person}{looking_at}{cup_1}\n05:12:59 start {person}{unknown}\n05:13:00 end {person}{not_visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (54s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (50s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (31s)\n[ongoing] {person}{unknown} since 05:12:59 (3s)",
+  "prevText": "05:12:40 start {person}{standing_at}{table}\n05:12:41 end {person}{sitting_on}{chair}\n05:12:41 end {cup_6}{contents_unknown}{unknown}\n05:12:43 end {person}{drinking_from}{cup_1}\n05:12:47 start {person}{not_visible}{unknown}\n05:12:48 end {person}{unknown}\n05:12:48 end {person}{standing_at}{table}\n05:12:48 end {person}{looking_at}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (52s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (48s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (29s)\n[ongoing] {person}{not_visible}{unknown} since 05:12:47 (13s)",
+  "current": "drinking done",
+  "primary": "unknown",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 26,
+  "at": 1796328784720,
+  "sec": 56.102,
+  "orig": 56.1,
+  "text": "05:12:43 end {person}{drinking_from}{cup_1}\n05:12:47 start {person}{not_visible}{unknown}\n05:12:48 end {person}{unknown}\n05:12:48 end {person}{standing_at}{table}\n05:12:48 end {person}{looking_at}{cup_1}\n05:12:59 start {person}{unknown}\n05:13:00 end {person}{not_visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (56s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (52s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (33s)\n[ongoing] {person}{unknown} since 05:12:59 (5s)",
+  "prevText": "05:12:41 end {person}{sitting_on}{chair}\n05:12:41 end {cup_6}{contents_unknown}{unknown}\n05:12:43 end {person}{drinking_from}{cup_1}\n05:12:47 start {person}{not_visible}{unknown}\n05:12:48 end {person}{unknown}\n05:12:48 end {person}{standing_at}{table}\n05:12:48 end {person}{looking_at}{cup_1}\n05:12:59 start {person}{unknown}\n05:13:00 end {person}{not_visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (54s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (50s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (31s)\n[ongoing] {person}{unknown} since 05:12:59 (3s)",
+  "current": "drinking done",
+  "primary": "unknown",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 27,
+  "at": 1796328786787,
+  "sec": 58.1697,
+  "orig": 58.17,
+  "text": "05:12:47 start {person}{not_visible}{unknown}\n05:12:48 end {person}{unknown}\n05:12:48 end {person}{standing_at}{table}\n05:12:48 end {person}{looking_at}{cup_1}\n05:12:59 start {person}{unknown}\n05:13:00 end {person}{not_visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (58s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (54s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (35s)\n[ongoing] {person}{unknown} since 05:12:59 (7s)",
+  "prevText": "05:12:43 end {person}{drinking_from}{cup_1}\n05:12:47 start {person}{not_visible}{unknown}\n05:12:48 end {person}{unknown}\n05:12:48 end {person}{standing_at}{table}\n05:12:48 end {person}{looking_at}{cup_1}\n05:12:59 start {person}{unknown}\n05:13:00 end {person}{not_visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (56s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (52s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (33s)\n[ongoing] {person}{unknown} since 05:12:59 (5s)",
+  "current": "drinking done",
+  "primary": "unknown",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 28,
+  "at": 1796328788969,
+  "sec": 60.3058,
+  "orig": 60.31,
+  "text": "05:12:48 end {person}{unknown}\n05:12:48 end {person}{standing_at}{table}\n05:12:48 end {person}{looking_at}{cup_1}\n05:12:59 start {person}{unknown}\n05:13:00 end {person}{not_visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (60s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (56s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (38s)\n[ongoing] {person}{unknown} since 05:12:59 (9s)",
+  "prevText": "05:12:47 start {person}{not_visible}{unknown}\n05:12:48 end {person}{unknown}\n05:12:48 end {person}{standing_at}{table}\n05:12:48 end {person}{looking_at}{cup_1}\n05:12:59 start {person}{unknown}\n05:13:00 end {person}{not_visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (58s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (54s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (35s)\n[ongoing] {person}{unknown} since 05:12:59 (7s)",
+  "current": "drinking done",
+  "primary": "unknown",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 29,
+  "at": 1796328791031,
+  "sec": 62.3635,
+  "orig": 62.36,
+  "text": "05:12:59 start {person}{unknown}\n05:13:00 end {person}{not_visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (62s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (58s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (40s)\n[ongoing] {person}{unknown} since 05:12:59 (12s)",
+  "prevText": "05:12:48 end {person}{unknown}\n05:12:48 end {person}{standing_at}{table}\n05:12:48 end {person}{looking_at}{cup_1}\n05:12:59 start {person}{unknown}\n05:13:00 end {person}{not_visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (60s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (56s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (38s)\n[ongoing] {person}{unknown} since 05:12:59 (9s)",
+  "current": "drinking done",
+  "primary": "unknown",
+  "accepted": [
+   "drinking done",
+   "drinking ongoing",
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 30,
+  "at": 1796328793091,
+  "sec": 64.4685,
+  "orig": 64.47,
+  "text": "05:12:59 start {person}{unknown}\n05:13:00 end {person}{not_visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (64s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (60s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (42s)\n[ongoing] {person}{unknown} since 05:12:59 (14s)",
+  "prevText": "05:12:59 start {person}{unknown}\n05:13:00 end {person}{not_visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (62s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (58s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (40s)\n[ongoing] {person}{unknown} since 05:12:59 (12s)",
+  "current": "drinking done",
+  "primary": "unknown",
+  "accepted": [
+   "drinking done",
+   "drinking ongoing",
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 31,
+  "at": 1796328795231,
+  "sec": 66.6104,
+  "orig": 66.61,
+  "text": "05:12:59 start {person}{unknown}\n05:12:59 start {cup_2}{has_contents}{unknown}\n05:13:00 end {person}{not_visible}{unknown}\n05:13:03 start {book_1}{visible}{unknown}\n05:13:12 end {cup_2}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (67s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (44s)\n[ongoing] {person}{unknown} since 05:12:59 (16s)\n[ongoing] {cup_2}{has_contents}{unknown} since 05:12:59 (16s)\n[ongoing] {book_1}{visible}{unknown} since 05:13:03 (12s)",
+  "prevText": "05:12:59 start {person}{unknown}\n05:13:00 end {person}{not_visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (64s)\n[ongoing] {cup_2}{contents_unknown}{unknown} since 05:12:12 (60s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (42s)\n[ongoing] {person}{unknown} since 05:12:59 (14s)",
+  "current": "drinking done",
+  "primary": "unknown",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 32,
+  "at": 1796328797395,
+  "sec": 68.7767,
+  "orig": 68.78,
+  "text": "05:12:59 start {person}{unknown}\n05:12:59 start {cup_2}{has_contents}{unknown}\n05:13:00 end {person}{not_visible}{unknown}\n05:13:03 start {book_1}{visible}{unknown}\n05:13:12 end {cup_2}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (69s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (46s)\n[ongoing] {person}{unknown} since 05:12:59 (18s)\n[ongoing] {cup_2}{has_contents}{unknown} since 05:12:59 (18s)\n[ongoing] {book_1}{visible}{unknown} since 05:13:03 (14s)",
+  "prevText": "05:12:59 start {person}{unknown}\n05:12:59 start {cup_2}{has_contents}{unknown}\n05:13:00 end {person}{not_visible}{unknown}\n05:13:03 start {book_1}{visible}{unknown}\n05:13:12 end {cup_2}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (67s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (44s)\n[ongoing] {person}{unknown} since 05:12:59 (16s)\n[ongoing] {cup_2}{has_contents}{unknown} since 05:12:59 (16s)\n[ongoing] {book_1}{visible}{unknown} since 05:13:03 (12s)",
+  "current": "drinking done",
+  "primary": "drinking ongoing",
+  "accepted": [
+   "drinking ongoing",
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 33,
+  "at": 1796328799448,
+  "sec": 70.8308,
+  "orig": 70.83,
+  "text": "05:12:59 start {person}{unknown}\n05:12:59 start {cup_2}{has_contents}{unknown}\n05:13:00 end {person}{not_visible}{unknown}\n05:13:03 start {book_1}{visible}{unknown}\n05:13:12 end {cup_2}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (71s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (48s)\n[ongoing] {person}{unknown} since 05:12:59 (20s)\n[ongoing] {cup_2}{has_contents}{unknown} since 05:12:59 (20s)\n[ongoing] {book_1}{visible}{unknown} since 05:13:03 (16s)",
+  "prevText": "05:12:59 start {person}{unknown}\n05:12:59 start {cup_2}{has_contents}{unknown}\n05:13:00 end {person}{not_visible}{unknown}\n05:13:03 start {book_1}{visible}{unknown}\n05:13:12 end {cup_2}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (69s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (46s)\n[ongoing] {person}{unknown} since 05:12:59 (18s)\n[ongoing] {cup_2}{has_contents}{unknown} since 05:12:59 (18s)\n[ongoing] {book_1}{visible}{unknown} since 05:13:03 (14s)",
+  "current": "drinking ongoing",
+  "primary": "drinking ongoing",
+  "accepted": [
+   "drinking ongoing",
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 34,
+  "at": 1796328801586,
+  "sec": 72.967,
+  "orig": 72.97,
+  "text": "05:13:00 end {person}{not_visible}{unknown}\n05:13:03 start {book_1}{visible}{unknown}\n05:13:12 end {cup_2}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (73s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (50s)\n[ongoing] {person}{unknown} since 05:12:59 (22s)\n[ongoing] {cup_2}{has_contents}{unknown} since 05:12:59 (22s)\n[ongoing] {book_1}{visible}{unknown} since 05:13:03 (18s)",
+  "prevText": "05:12:59 start {person}{unknown}\n05:12:59 start {cup_2}{has_contents}{unknown}\n05:13:00 end {person}{not_visible}{unknown}\n05:13:03 start {book_1}{visible}{unknown}\n05:13:12 end {cup_2}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (71s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (48s)\n[ongoing] {person}{unknown} since 05:12:59 (20s)\n[ongoing] {cup_2}{has_contents}{unknown} since 05:12:59 (20s)\n[ongoing] {book_1}{visible}{unknown} since 05:13:03 (16s)",
+  "current": "drinking ongoing",
+  "primary": "drinking ongoing",
+  "accepted": [
+   "drinking ongoing"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 35,
+  "at": 1796328803639,
+  "sec": 75.0147,
+  "orig": 75.01,
+  "text": "05:13:03 start {book_1}{visible}{unknown}\n05:13:12 end {cup_2}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (75s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (52s)\n[ongoing] {person}{unknown} since 05:12:59 (24s)\n[ongoing] {cup_2}{has_contents}{unknown} since 05:12:59 (24s)\n[ongoing] {book_1}{visible}{unknown} since 05:13:03 (20s)",
+  "prevText": "05:13:00 end {person}{not_visible}{unknown}\n05:13:03 start {book_1}{visible}{unknown}\n05:13:12 end {cup_2}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (73s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (50s)\n[ongoing] {person}{unknown} since 05:12:59 (22s)\n[ongoing] {cup_2}{has_contents}{unknown} since 05:12:59 (22s)\n[ongoing] {book_1}{visible}{unknown} since 05:13:03 (18s)",
+  "current": "drinking ongoing",
+  "primary": "drinking ongoing",
+  "accepted": [
+   "drinking ongoing"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 36,
+  "at": 1796328805717,
+  "sec": 77.0902,
+  "orig": 77.09,
+  "text": "05:13:12 end {cup_2}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (77s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (54s)\n[ongoing] {person}{unknown} since 05:12:59 (26s)\n[ongoing] {cup_2}{has_contents}{unknown} since 05:12:59 (26s)\n[ongoing] {book_1}{visible}{unknown} since 05:13:03 (22s)",
+  "prevText": "05:13:03 start {book_1}{visible}{unknown}\n05:13:12 end {cup_2}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (75s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (52s)\n[ongoing] {person}{unknown} since 05:12:59 (24s)\n[ongoing] {cup_2}{has_contents}{unknown} since 05:12:59 (24s)\n[ongoing] {book_1}{visible}{unknown} since 05:13:03 (20s)",
+  "current": "drinking ongoing",
+  "primary": "drinking done",
+  "accepted": [
+   "drinking done",
+   "drinking ongoing",
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 37,
+  "at": 1796328807769,
+  "sec": 79.1427,
+  "orig": 79.14,
+  "text": "05:13:12 end {cup_2}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (79s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (56s)\n[ongoing] {person}{unknown} since 05:12:59 (28s)\n[ongoing] {cup_2}{has_contents}{unknown} since 05:12:59 (28s)\n[ongoing] {book_1}{visible}{unknown} since 05:13:03 (24s)",
+  "prevText": "05:13:12 end {cup_2}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (77s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (54s)\n[ongoing] {person}{unknown} since 05:12:59 (26s)\n[ongoing] {cup_2}{has_contents}{unknown} since 05:12:59 (26s)\n[ongoing] {book_1}{visible}{unknown} since 05:13:03 (22s)",
+  "current": "drinking done",
+  "primary": "drinking done",
+  "accepted": [
+   "drinking done",
+   "drinking ongoing",
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 38,
+  "at": 1796328809885,
+  "sec": 81.2651,
+  "orig": 81.27,
+  "text": "05:13:12 end {cup_2}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (81s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (58s)\n[ongoing] {person}{unknown} since 05:12:59 (30s)\n[ongoing] {cup_2}{has_contents}{unknown} since 05:12:59 (30s)\n[ongoing] {book_1}{visible}{unknown} since 05:13:03 (26s)",
+  "prevText": "05:13:12 end {cup_2}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (79s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (56s)\n[ongoing] {person}{unknown} since 05:12:59 (28s)\n[ongoing] {cup_2}{has_contents}{unknown} since 05:12:59 (28s)\n[ongoing] {book_1}{visible}{unknown} since 05:13:03 (24s)",
+  "current": "drinking done",
+  "primary": "drinking done",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 39,
+  "at": 1796328811949,
+  "sec": 83.3248,
+  "orig": 83.32,
+  "text": "05:13:12 end {cup_2}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (83s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (61s)\n[ongoing] {person}{unknown} since 05:12:59 (32s)\n[ongoing] {cup_2}{has_contents}{unknown} since 05:12:59 (32s)\n[ongoing] {book_1}{visible}{unknown} since 05:13:03 (28s)",
+  "prevText": "05:13:12 end {cup_2}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (81s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (58s)\n[ongoing] {person}{unknown} since 05:12:59 (30s)\n[ongoing] {cup_2}{has_contents}{unknown} since 05:12:59 (30s)\n[ongoing] {book_1}{visible}{unknown} since 05:13:03 (26s)",
+  "current": "drinking done",
+  "primary": "drinking done",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 40,
+  "at": 1796328814023,
+  "sec": 85.4028,
+  "orig": 85.4,
+  "text": "05:13:12 end {cup_2}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (85s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (63s)\n[ongoing] {person}{unknown} since 05:12:59 (35s)\n[ongoing] {cup_2}{has_contents}{unknown} since 05:12:59 (35s)\n[ongoing] {book_1}{visible}{unknown} since 05:13:03 (30s)",
+  "prevText": "05:13:12 end {cup_2}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (83s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (61s)\n[ongoing] {person}{unknown} since 05:12:59 (32s)\n[ongoing] {cup_2}{has_contents}{unknown} since 05:12:59 (32s)\n[ongoing] {book_1}{visible}{unknown} since 05:13:03 (28s)",
+  "current": "drinking done",
+  "primary": "drinking done",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 41,
+  "at": 1796328816136,
+  "sec": 87.5134,
+  "orig": 87.51,
+  "text": "[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (88s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (65s)\n[ongoing] {person}{unknown} since 05:12:59 (37s)\n[ongoing] {cup_2}{has_contents}{unknown} since 05:12:59 (37s)\n[ongoing] {book_1}{visible}{unknown} since 05:13:03 (32s)",
+  "prevText": "05:13:12 end {cup_2}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (85s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (63s)\n[ongoing] {person}{unknown} since 05:12:59 (35s)\n[ongoing] {cup_2}{has_contents}{unknown} since 05:12:59 (35s)\n[ongoing] {book_1}{visible}{unknown} since 05:13:03 (30s)",
+  "current": "drinking done",
+  "primary": "drinking done",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 42,
+  "at": 1796328818183,
+  "sec": 89.5623,
+  "orig": 89.56,
+  "text": "05:13:35 end {cup_2}{has_contents}{unknown}\n05:13:35 end {book_1}{visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (90s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (67s)\n[ongoing] {person}{unknown} since 05:12:59 (39s)",
+  "prevText": "[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (88s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (65s)\n[ongoing] {person}{unknown} since 05:12:59 (37s)\n[ongoing] {cup_2}{has_contents}{unknown} since 05:12:59 (37s)\n[ongoing] {book_1}{visible}{unknown} since 05:13:03 (32s)",
+  "current": "drinking done",
+  "primary": "unknown",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 43,
+  "at": 1796328820230,
+  "sec": 91.609,
+  "orig": 91.61,
+  "text": "05:13:35 end {cup_2}{has_contents}{unknown}\n05:13:35 end {book_1}{visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (92s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (69s)\n[ongoing] {person}{unknown} since 05:12:59 (41s)",
+  "prevText": "05:13:35 end {cup_2}{has_contents}{unknown}\n05:13:35 end {book_1}{visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (90s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (67s)\n[ongoing] {person}{unknown} since 05:12:59 (39s)",
+  "current": "drinking done",
+  "primary": "unknown",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 2,
+  "clip": "kw-reenter",
+  "fsm": "fsm1",
+  "i": 44,
+  "at": 1796328822300,
+  "sec": 92.933333,
+  "orig": 92.93,
+  "text": "05:13:30 start {bowl_3}{contents_unknown}{unknown}\n05:13:35 end {cup_2}{has_contents}{unknown}\n05:13:35 end {book_1}{visible}{unknown}\n05:13:40 end {person}{unknown}\n05:13:40 start {person}{not_visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (94s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (71s)\n[ongoing] {bowl_3}{contents_unknown}{unknown} since 05:13:30 (12s)\n[ongoing] {person}{not_visible}{unknown} since 05:13:40 (1s)",
+  "prevText": "05:13:35 end {cup_2}{has_contents}{unknown}\n05:13:35 end {book_1}{visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:12:08 (92s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:12:31 (69s)\n[ongoing] {person}{unknown} since 05:12:59 (41s)",
+  "current": "drinking done",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 3,
+  "clip": "kw-tv",
+  "fsm": "fsm2",
+  "i": 0,
+  "at": 1796328666298,
+  "sec": 2.2375,
+  "orig": 2.24,
+  "text": "05:11:04 start {person}{not_visible}{unknown}\n05:11:04 start {tv_living}{screen_off}{living}\n[ongoing] {person}{not_visible}{unknown} since 05:11:04 (2s)\n[ongoing] {tv_living}{screen_off}{living} since 05:11:04 (2s)",
+  "prevText": "",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 3,
+  "clip": "kw-tv",
+  "fsm": "fsm2",
+  "i": 1,
+  "at": 1796328668322,
+  "sec": 4.2737,
+  "orig": 4.27,
+  "text": "05:11:04 start {person}{not_visible}{unknown}\n05:11:04 start {tv_living}{screen_off}{living}\n[ongoing] {person}{not_visible}{unknown} since 05:11:04 (4s)\n[ongoing] {tv_living}{screen_off}{living} since 05:11:04 (4s)",
+  "prevText": "05:11:04 start {person}{not_visible}{unknown}\n05:11:04 start {tv_living}{screen_off}{living}\n[ongoing] {person}{not_visible}{unknown} since 05:11:04 (2s)\n[ongoing] {tv_living}{screen_off}{living} since 05:11:04 (2s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 3,
+  "clip": "kw-tv",
+  "fsm": "fsm2",
+  "i": 2,
+  "at": 1796328670407,
+  "sec": 6.3533,
+  "orig": 6.35,
+  "text": "05:11:04 start {person}{not_visible}{unknown}\n05:11:04 start {book_1}{visible}{unknown}\n05:11:04 start {tv_living}{screen_off}{living}\n05:11:07 start {person}{unknown}\n05:11:08 end {person}{not_visible}{unknown}\n[ongoing] {book_1}{visible}{unknown} since 05:11:04 (6s)\n[ongoing] {tv_living}{screen_off}{living} since 05:11:04 (6s)\n[ongoing] {person}{unknown} since 05:11:07 (3s)",
+  "prevText": "05:11:04 start {person}{not_visible}{unknown}\n05:11:04 start {tv_living}{screen_off}{living}\n[ongoing] {person}{not_visible}{unknown} since 05:11:04 (4s)\n[ongoing] {tv_living}{screen_off}{living} since 05:11:04 (4s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 3,
+  "clip": "kw-tv",
+  "fsm": "fsm2",
+  "i": 3,
+  "at": 1796328672505,
+  "sec": 8.4568,
+  "orig": 8.46,
+  "text": "05:11:04 start {person}{not_visible}{unknown}\n05:11:04 start {book_1}{visible}{unknown}\n05:11:04 start {tv_living}{screen_off}{living}\n05:11:07 start {person}{unknown}\n05:11:08 end {person}{not_visible}{unknown}\n[ongoing] {book_1}{visible}{unknown} since 05:11:04 (8s)\n[ongoing] {tv_living}{screen_off}{living} since 05:11:04 (8s)\n[ongoing] {person}{unknown} since 05:11:07 (5s)",
+  "prevText": "05:11:04 start {person}{not_visible}{unknown}\n05:11:04 start {book_1}{visible}{unknown}\n05:11:04 start {tv_living}{screen_off}{living}\n05:11:07 start {person}{unknown}\n05:11:08 end {person}{not_visible}{unknown}\n[ongoing] {book_1}{visible}{unknown} since 05:11:04 (6s)\n[ongoing] {tv_living}{screen_off}{living} since 05:11:04 (6s)\n[ongoing] {person}{unknown} since 05:11:07 (3s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 3,
+  "clip": "kw-tv",
+  "fsm": "fsm2",
+  "i": 4,
+  "at": 1796328674567,
+  "sec": 10.5177,
+  "orig": 10.52,
+  "text": "05:11:04 start {person}{not_visible}{unknown}\n05:11:04 start {book_1}{visible}{unknown}\n05:11:04 start {tv_living}{screen_off}{living}\n05:11:07 start {person}{unknown}\n05:11:07 start {cup_1}{contents_unknown}{unknown}\n05:11:08 end {person}{not_visible}{unknown}\n[ongoing] {book_1}{visible}{unknown} since 05:11:04 (11s)\n[ongoing] {tv_living}{screen_off}{living} since 05:11:04 (11s)\n[ongoing] {person}{unknown} since 05:11:07 (7s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:11:07 (7s)",
+  "prevText": "05:11:04 start {person}{not_visible}{unknown}\n05:11:04 start {book_1}{visible}{unknown}\n05:11:04 start {tv_living}{screen_off}{living}\n05:11:07 start {person}{unknown}\n05:11:08 end {person}{not_visible}{unknown}\n[ongoing] {book_1}{visible}{unknown} since 05:11:04 (8s)\n[ongoing] {tv_living}{screen_off}{living} since 05:11:04 (8s)\n[ongoing] {person}{unknown} since 05:11:07 (5s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 3,
+  "clip": "kw-tv",
+  "fsm": "fsm2",
+  "i": 5,
+  "at": 1796328676625,
+  "sec": 12.5833,
+  "orig": 12.58,
+  "text": "05:11:04 start {person}{not_visible}{unknown}\n05:11:04 start {book_1}{visible}{unknown}\n05:11:04 start {tv_living}{screen_off}{living}\n05:11:07 start {person}{unknown}\n05:11:07 start {cup_1}{contents_unknown}{unknown}\n05:11:08 end {person}{not_visible}{unknown}\n05:11:14 end {book_1}{visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:11:04 (13s)\n[ongoing] {person}{unknown} since 05:11:07 (9s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:11:07 (9s)",
+  "prevText": "05:11:04 start {person}{not_visible}{unknown}\n05:11:04 start {book_1}{visible}{unknown}\n05:11:04 start {tv_living}{screen_off}{living}\n05:11:07 start {person}{unknown}\n05:11:07 start {cup_1}{contents_unknown}{unknown}\n05:11:08 end {person}{not_visible}{unknown}\n[ongoing] {book_1}{visible}{unknown} since 05:11:04 (11s)\n[ongoing] {tv_living}{screen_off}{living} since 05:11:04 (11s)\n[ongoing] {person}{unknown} since 05:11:07 (7s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:11:07 (7s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 3,
+  "clip": "kw-tv",
+  "fsm": "fsm2",
+  "i": 6,
+  "at": 1796328678711,
+  "sec": 14.6616,
+  "orig": 14.66,
+  "text": "05:11:04 start {person}{not_visible}{unknown}\n05:11:04 start {book_1}{visible}{unknown}\n05:11:04 start {tv_living}{screen_off}{living}\n05:11:07 start {person}{unknown}\n05:11:07 start {cup_1}{contents_unknown}{unknown}\n05:11:08 end {person}{not_visible}{unknown}\n05:11:09 start {person}{standing_at}{tv}\n05:11:14 end {book_1}{visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:11:04 (15s)\n[ongoing] {person}{unknown} since 05:11:07 (12s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:11:07 (12s)\n[ongoing] {person}{standing_at}{tv} since 05:11:09 (10s)",
+  "prevText": "05:11:04 start {person}{not_visible}{unknown}\n05:11:04 start {book_1}{visible}{unknown}\n05:11:04 start {tv_living}{screen_off}{living}\n05:11:07 start {person}{unknown}\n05:11:07 start {cup_1}{contents_unknown}{unknown}\n05:11:08 end {person}{not_visible}{unknown}\n05:11:14 end {book_1}{visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:11:04 (13s)\n[ongoing] {person}{unknown} since 05:11:07 (9s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:11:07 (9s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 3,
+  "clip": "kw-tv",
+  "fsm": "fsm2",
+  "i": 7,
+  "at": 1796328680773,
+  "sec": 16.7256,
+  "orig": 16.73,
+  "text": "05:11:04 start {person}{not_visible}{unknown}\n05:11:04 start {book_1}{visible}{unknown}\n05:11:04 start {tv_living}{screen_off}{living}\n05:11:07 start {person}{unknown}\n05:11:07 start {cup_1}{contents_unknown}{unknown}\n05:11:08 end {person}{not_visible}{unknown}\n05:11:09 start {person}{standing_at}{tv}\n05:11:12 start {remote_1}{visible}{unknown}\n05:11:14 end {book_1}{visible}{unknown}\n05:11:18 end {cup_1}{contents_unknown}{unknown}\n05:11:18 end {tv_living}{screen_off}{living}\n05:11:19 start {tv_living}{screen_on}{living}\n[ongoing] {person}{unknown} since 05:11:07 (14s)\n[ongoing] {person}{standing_at}{tv} since 05:11:09 (12s)\n[ongoing] {remote_1}{visible}{unknown} since 05:11:12 (8s)\n[ongoing] {tv_living}{screen_on}{living} since 05:11:19 (2s)",
+  "prevText": "05:11:04 start {person}{not_visible}{unknown}\n05:11:04 start {book_1}{visible}{unknown}\n05:11:04 start {tv_living}{screen_off}{living}\n05:11:07 start {person}{unknown}\n05:11:07 start {cup_1}{contents_unknown}{unknown}\n05:11:08 end {person}{not_visible}{unknown}\n05:11:09 start {person}{standing_at}{tv}\n05:11:14 end {book_1}{visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:11:04 (15s)\n[ongoing] {person}{unknown} since 05:11:07 (12s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:11:07 (12s)\n[ongoing] {person}{standing_at}{tv} since 05:11:09 (10s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown",
+   "watching_tv ongoing"
+  ]
+ },
+ {
+  "day": 3,
+  "clip": "kw-tv",
+  "fsm": "fsm2",
+  "i": 8,
+  "at": 1796328682849,
+  "sec": 18.7906,
+  "orig": 18.79,
+  "text": "05:11:04 start {person}{not_visible}{unknown}\n05:11:04 start {book_1}{visible}{unknown}\n05:11:04 start {tv_living}{screen_off}{living}\n05:11:07 start {person}{unknown}\n05:11:07 start {cup_1}{contents_unknown}{unknown}\n05:11:08 end {person}{not_visible}{unknown}\n05:11:09 start {person}{standing_at}{tv}\n05:11:12 start {remote_1}{visible}{unknown}\n05:11:14 end {book_1}{visible}{unknown}\n05:11:18 end {cup_1}{contents_unknown}{unknown}\n05:11:18 end {tv_living}{screen_off}{living}\n05:11:19 start {tv_living}{screen_on}{living}\n05:11:20 end {person}{standing_at}{tv}\n[ongoing] {person}{unknown} since 05:11:07 (16s)\n[ongoing] {remote_1}{visible}{unknown} since 05:11:12 (10s)\n[ongoing] {tv_living}{screen_on}{living} since 05:11:19 (4s)",
+  "prevText": "05:11:04 start {person}{not_visible}{unknown}\n05:11:04 start {book_1}{visible}{unknown}\n05:11:04 start {tv_living}{screen_off}{living}\n05:11:07 start {person}{unknown}\n05:11:07 start {cup_1}{contents_unknown}{unknown}\n05:11:08 end {person}{not_visible}{unknown}\n05:11:09 start {person}{standing_at}{tv}\n05:11:12 start {remote_1}{visible}{unknown}\n05:11:14 end {book_1}{visible}{unknown}\n05:11:18 end {cup_1}{contents_unknown}{unknown}\n05:11:18 end {tv_living}{screen_off}{living}\n05:11:19 start {tv_living}{screen_on}{living}\n[ongoing] {person}{unknown} since 05:11:07 (14s)\n[ongoing] {person}{standing_at}{tv} since 05:11:09 (12s)\n[ongoing] {remote_1}{visible}{unknown} since 05:11:12 (8s)\n[ongoing] {tv_living}{screen_on}{living} since 05:11:19 (2s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown",
+   "watching_tv ongoing"
+  ]
+ },
+ {
+  "day": 3,
+  "clip": "kw-tv",
+  "fsm": "fsm2",
+  "i": 9,
+  "at": 1796328684923,
+  "sec": 20.8786,
+  "orig": 20.88,
+  "text": "05:11:04 start {person}{not_visible}{unknown}\n05:11:04 start {book_1}{visible}{unknown}\n05:11:04 start {tv_living}{screen_off}{living}\n05:11:07 start {person}{unknown}\n05:11:07 start {cup_1}{contents_unknown}{unknown}\n05:11:08 end {person}{not_visible}{unknown}\n05:11:09 start {person}{standing_at}{tv}\n05:11:12 start {remote_1}{visible}{unknown}\n05:11:13 start {cell_phone_2}{visible}{unknown}\n05:11:14 end {book_1}{visible}{unknown}\n05:11:15 start {person}{sitting_on}{unknown}\n05:11:18 end {cup_1}{contents_unknown}{unknown}\n05:11:18 end {tv_living}{screen_off}{living}\n05:11:19 start {tv_living}{screen_on}{living}\n05:11:20 end {person}{standing_at}{tv}\n[ongoing] {person}{unknown} since 05:11:07 (18s)\n[ongoing] {remote_1}{visible}{unknown} since 05:11:12 (13s)\n[ongoing] {cell_phone_2}{visible}{unknown} since 05:11:13 (11s)\n[ongoing] {person}{sitting_on}{unknown} since 05:11:15 (9s)\n[ongoing] {tv_living}{screen_on}{living} since 05:11:19 (6s)",
+  "prevText": "05:11:04 start {person}{not_visible}{unknown}\n05:11:04 start {book_1}{visible}{unknown}\n05:11:04 start {tv_living}{screen_off}{living}\n05:11:07 start {person}{unknown}\n05:11:07 start {cup_1}{contents_unknown}{unknown}\n05:11:08 end {person}{not_visible}{unknown}\n05:11:09 start {person}{standing_at}{tv}\n05:11:12 start {remote_1}{visible}{unknown}\n05:11:14 end {book_1}{visible}{unknown}\n05:11:18 end {cup_1}{contents_unknown}{unknown}\n05:11:18 end {tv_living}{screen_off}{living}\n05:11:19 start {tv_living}{screen_on}{living}\n05:11:20 end {person}{standing_at}{tv}\n[ongoing] {person}{unknown} since 05:11:07 (16s)\n[ongoing] {remote_1}{visible}{unknown} since 05:11:12 (10s)\n[ongoing] {tv_living}{screen_on}{living} since 05:11:19 (4s)",
+  "current": "idle",
+  "primary": "watching_tv ongoing",
+  "accepted": [
+   "unknown",
+   "watching_tv ongoing"
+  ]
+ },
+ {
+  "day": 3,
+  "clip": "kw-tv",
+  "fsm": "fsm2",
+  "i": 10,
+  "at": 1796328687040,
+  "sec": 22.9961,
+  "orig": 23.0,
+  "text": "05:11:07 start {person}{unknown}\n05:11:07 start {cup_1}{contents_unknown}{unknown}\n05:11:08 end {person}{not_visible}{unknown}\n05:11:09 start {person}{standing_at}{tv}\n05:11:12 start {remote_1}{visible}{unknown}\n05:11:13 start {cell_phone_2}{visible}{unknown}\n05:11:14 end {book_1}{visible}{unknown}\n05:11:15 start {person}{sitting_on}{unknown}\n05:11:18 end {cup_1}{contents_unknown}{unknown}\n05:11:18 end {tv_living}{screen_off}{living}\n05:11:18 start {person}{holding}{cell_phone_2}\n05:11:19 start {tv_living}{screen_on}{living}\n05:11:20 end {person}{standing_at}{tv}\n[ongoing] {person}{unknown} since 05:11:07 (20s)\n[ongoing] {remote_1}{visible}{unknown} since 05:11:12 (15s)\n[ongoing] {cell_phone_2}{visible}{unknown} since 05:11:13 (14s)\n[ongoing] {person}{sitting_on}{unknown} since 05:11:15 (11s)\n[ongoing] {person}{holding}{cell_phone_2} since 05:11:18 (8s)\n[ongoing] {tv_living}{screen_on}{living} since 05:11:19 (8s)",
+  "prevText": "05:11:04 start {person}{not_visible}{unknown}\n05:11:04 start {book_1}{visible}{unknown}\n05:11:04 start {tv_living}{screen_off}{living}\n05:11:07 start {person}{unknown}\n05:11:07 start {cup_1}{contents_unknown}{unknown}\n05:11:08 end {person}{not_visible}{unknown}\n05:11:09 start {person}{standing_at}{tv}\n05:11:12 start {remote_1}{visible}{unknown}\n05:11:13 start {cell_phone_2}{visible}{unknown}\n05:11:14 end {book_1}{visible}{unknown}\n05:11:15 start {person}{sitting_on}{unknown}\n05:11:18 end {cup_1}{contents_unknown}{unknown}\n05:11:18 end {tv_living}{screen_off}{living}\n05:11:19 start {tv_living}{screen_on}{living}\n05:11:20 end {person}{standing_at}{tv}\n[ongoing] {person}{unknown} since 05:11:07 (18s)\n[ongoing] {remote_1}{visible}{unknown} since 05:11:12 (13s)\n[ongoing] {cell_phone_2}{visible}{unknown} since 05:11:13 (11s)\n[ongoing] {person}{sitting_on}{unknown} since 05:11:15 (9s)\n[ongoing] {tv_living}{screen_on}{living} since 05:11:19 (6s)",
+  "current": "watching_tv ongoing",
+  "primary": "watching_tv ongoing",
+  "accepted": [
+   "unknown",
+   "watching_tv ongoing"
+  ]
+ },
+ {
+  "day": 3,
+  "clip": "kw-tv",
+  "fsm": "fsm2",
+  "i": 11,
+  "at": 1796328689195,
+  "sec": 25.1529,
+  "orig": 25.15,
+  "text": "05:11:08 end {person}{not_visible}{unknown}\n05:11:09 start {person}{standing_at}{tv}\n05:11:12 start {remote_1}{visible}{unknown}\n05:11:13 start {cell_phone_2}{visible}{unknown}\n05:11:14 end {book_1}{visible}{unknown}\n05:11:15 start {person}{sitting_on}{unknown}\n05:11:18 end {cup_1}{contents_unknown}{unknown}\n05:11:18 end {tv_living}{screen_off}{living}\n05:11:18 start {person}{holding}{cell_phone_2}\n05:11:19 start {tv_living}{screen_on}{living}\n05:11:20 end {person}{standing_at}{tv}\n[ongoing] {person}{unknown} since 05:11:07 (22s)\n[ongoing] {remote_1}{visible}{unknown} since 05:11:12 (17s)\n[ongoing] {cell_phone_2}{visible}{unknown} since 05:11:13 (16s)\n[ongoing] {person}{sitting_on}{unknown} since 05:11:15 (14s)\n[ongoing] {person}{holding}{cell_phone_2} since 05:11:17 (11s)\n[ongoing] {tv_living}{screen_on}{living} since 05:11:19 (10s)",
+  "prevText": "05:11:07 start {person}{unknown}\n05:11:07 start {cup_1}{contents_unknown}{unknown}\n05:11:08 end {person}{not_visible}{unknown}\n05:11:09 start {person}{standing_at}{tv}\n05:11:12 start {remote_1}{visible}{unknown}\n05:11:13 start {cell_phone_2}{visible}{unknown}\n05:11:14 end {book_1}{visible}{unknown}\n05:11:15 start {person}{sitting_on}{unknown}\n05:11:18 end {cup_1}{contents_unknown}{unknown}\n05:11:18 end {tv_living}{screen_off}{living}\n05:11:18 start {person}{holding}{cell_phone_2}\n05:11:19 start {tv_living}{screen_on}{living}\n05:11:20 end {person}{standing_at}{tv}\n[ongoing] {person}{unknown} since 05:11:07 (20s)\n[ongoing] {remote_1}{visible}{unknown} since 05:11:12 (15s)\n[ongoing] {cell_phone_2}{visible}{unknown} since 05:11:13 (14s)\n[ongoing] {person}{sitting_on}{unknown} since 05:11:15 (11s)\n[ongoing] {person}{holding}{cell_phone_2} since 05:11:18 (8s)\n[ongoing] {tv_living}{screen_on}{living} since 05:11:19 (8s)",
+  "current": "watching_tv ongoing",
+  "primary": "watching_tv ongoing",
+  "accepted": [
+   "watching_tv ongoing"
+  ]
+ },
+ {
+  "day": 3,
+  "clip": "kw-tv",
+  "fsm": "fsm2",
+  "i": 12,
+  "at": 1796328691274,
+  "sec": 27.2062,
+  "orig": 27.21,
+  "text": "05:11:12 start {remote_1}{visible}{unknown}\n05:11:13 start {cell_phone_2}{visible}{unknown}\n05:11:14 end {book_1}{visible}{unknown}\n05:11:15 start {person}{sitting_on}{unknown}\n05:11:18 end {cup_1}{contents_unknown}{unknown}\n05:11:18 end {tv_living}{screen_off}{living}\n05:11:18 start {person}{holding}{cell_phone_2}\n05:11:19 start {tv_living}{screen_on}{living}\n05:11:20 end {person}{standing_at}{tv}\n[ongoing] {person}{unknown} since 05:11:07 (24s)\n[ongoing] {remote_1}{visible}{unknown} since 05:11:12 (19s)\n[ongoing] {cell_phone_2}{visible}{unknown} since 05:11:13 (18s)\n[ongoing] {person}{sitting_on}{unknown} since 05:11:15 (16s)\n[ongoing] {person}{holding}{cell_phone_2} since 05:11:17 (13s)\n[ongoing] {tv_living}{screen_on}{living} since 05:11:19 (12s)",
+  "prevText": "05:11:08 end {person}{not_visible}{unknown}\n05:11:09 start {person}{standing_at}{tv}\n05:11:12 start {remote_1}{visible}{unknown}\n05:11:13 start {cell_phone_2}{visible}{unknown}\n05:11:14 end {book_1}{visible}{unknown}\n05:11:15 start {person}{sitting_on}{unknown}\n05:11:18 end {cup_1}{contents_unknown}{unknown}\n05:11:18 end {tv_living}{screen_off}{living}\n05:11:18 start {person}{holding}{cell_phone_2}\n05:11:19 start {tv_living}{screen_on}{living}\n05:11:20 end {person}{standing_at}{tv}\n[ongoing] {person}{unknown} since 05:11:07 (22s)\n[ongoing] {remote_1}{visible}{unknown} since 05:11:12 (17s)\n[ongoing] {cell_phone_2}{visible}{unknown} since 05:11:13 (16s)\n[ongoing] {person}{sitting_on}{unknown} since 05:11:15 (14s)\n[ongoing] {person}{holding}{cell_phone_2} since 05:11:17 (11s)\n[ongoing] {tv_living}{screen_on}{living} since 05:11:19 (10s)",
+  "current": "watching_tv ongoing",
+  "primary": "watching_tv ongoing",
+  "accepted": [
+   "watching_tv ongoing"
+  ]
+ },
+ {
+  "day": 3,
+  "clip": "kw-tv",
+  "fsm": "fsm2",
+  "i": 13,
+  "at": 1796328693399,
+  "sec": 29.3572,
+  "orig": 29.36,
+  "text": "05:11:12 start {remote_1}{visible}{unknown}\n05:11:13 start {cell_phone_2}{visible}{unknown}\n05:11:14 end {book_1}{visible}{unknown}\n05:11:15 start {person}{sitting_on}{unknown}\n05:11:18 end {cup_1}{contents_unknown}{unknown}\n05:11:18 end {tv_living}{screen_off}{living}\n05:11:18 start {person}{holding}{cell_phone_2}\n05:11:19 start {tv_living}{screen_on}{living}\n05:11:20 end {person}{standing_at}{tv}\n[ongoing] {person}{unknown} since 05:11:07 (26s)\n[ongoing] {remote_1}{visible}{unknown} since 05:11:12 (21s)\n[ongoing] {cell_phone_2}{visible}{unknown} since 05:11:13 (20s)\n[ongoing] {person}{sitting_on}{unknown} since 05:11:15 (18s)\n[ongoing] {person}{holding}{cell_phone_2} since 05:11:17 (16s)\n[ongoing] {tv_living}{screen_on}{living} since 05:11:19 (14s)",
+  "prevText": "05:11:12 start {remote_1}{visible}{unknown}\n05:11:13 start {cell_phone_2}{visible}{unknown}\n05:11:14 end {book_1}{visible}{unknown}\n05:11:15 start {person}{sitting_on}{unknown}\n05:11:18 end {cup_1}{contents_unknown}{unknown}\n05:11:18 end {tv_living}{screen_off}{living}\n05:11:18 start {person}{holding}{cell_phone_2}\n05:11:19 start {tv_living}{screen_on}{living}\n05:11:20 end {person}{standing_at}{tv}\n[ongoing] {person}{unknown} since 05:11:07 (24s)\n[ongoing] {remote_1}{visible}{unknown} since 05:11:12 (19s)\n[ongoing] {cell_phone_2}{visible}{unknown} since 05:11:13 (18s)\n[ongoing] {person}{sitting_on}{unknown} since 05:11:15 (16s)\n[ongoing] {person}{holding}{cell_phone_2} since 05:11:17 (13s)\n[ongoing] {tv_living}{screen_on}{living} since 05:11:19 (12s)",
+  "current": "watching_tv ongoing",
+  "primary": "watching_tv ongoing",
+  "accepted": [
+   "watching_tv ongoing"
+  ]
+ },
+ {
+  "day": 3,
+  "clip": "kw-tv",
+  "fsm": "fsm2",
+  "i": 14,
+  "at": 1796328695496,
+  "sec": 31.432,
+  "orig": 31.43,
+  "text": "05:11:14 end {book_1}{visible}{unknown}\n05:11:15 start {person}{sitting_on}{unknown}\n05:11:18 end {cup_1}{contents_unknown}{unknown}\n05:11:18 end {tv_living}{screen_off}{living}\n05:11:18 start {person}{holding}{cell_phone_2}\n05:11:19 start {tv_living}{screen_on}{living}\n05:11:20 end {person}{standing_at}{tv}\n05:11:23 start {cup_7}{contents_unknown}{unknown}\n05:11:33 end {cell_phone_2}{visible}{unknown}\n05:11:33 end {person}{holding}{cell_phone_2}\n[ongoing] {person}{unknown} since 05:11:07 (28s)\n[ongoing] {remote_1}{visible}{unknown} since 05:11:12 (23s)\n[ongoing] {person}{sitting_on}{unknown} since 05:11:15 (20s)\n[ongoing] {tv_living}{screen_on}{living} since 05:11:19 (16s)\n[ongoing] {cup_7}{contents_unknown}{unknown} since 05:11:23 (12s)",
+  "prevText": "05:11:12 start {remote_1}{visible}{unknown}\n05:11:13 start {cell_phone_2}{visible}{unknown}\n05:11:14 end {book_1}{visible}{unknown}\n05:11:15 start {person}{sitting_on}{unknown}\n05:11:18 end {cup_1}{contents_unknown}{unknown}\n05:11:18 end {tv_living}{screen_off}{living}\n05:11:18 start {person}{holding}{cell_phone_2}\n05:11:19 start {tv_living}{screen_on}{living}\n05:11:20 end {person}{standing_at}{tv}\n[ongoing] {person}{unknown} since 05:11:07 (26s)\n[ongoing] {remote_1}{visible}{unknown} since 05:11:12 (21s)\n[ongoing] {cell_phone_2}{visible}{unknown} since 05:11:13 (20s)\n[ongoing] {person}{sitting_on}{unknown} since 05:11:15 (18s)\n[ongoing] {person}{holding}{cell_phone_2} since 05:11:17 (16s)\n[ongoing] {tv_living}{screen_on}{living} since 05:11:19 (14s)",
+  "current": "watching_tv ongoing",
+  "primary": "watching_tv ongoing",
+  "accepted": [
+   "watching_tv ongoing"
+  ]
+ },
+ {
+  "day": 3,
+  "clip": "kw-tv",
+  "fsm": "fsm2",
+  "i": 15,
+  "at": 1796328697694,
+  "sec": 33.6486,
+  "orig": 33.65,
+  "text": "05:11:18 end {cup_1}{contents_unknown}{unknown}\n05:11:18 end {tv_living}{screen_off}{living}\n05:11:18 start {person}{holding}{cell_phone_2}\n05:11:19 start {tv_living}{screen_on}{living}\n05:11:20 end {person}{standing_at}{tv}\n05:11:23 start {cup_7}{contents_unknown}{unknown}\n05:11:33 end {cell_phone_2}{visible}{unknown}\n05:11:33 end {person}{holding}{cell_phone_2}\n05:11:35 end {cup_7}{contents_unknown}{unknown}\n[ongoing] {person}{unknown} since 05:11:07 (31s)\n[ongoing] {remote_1}{visible}{unknown} since 05:11:12 (25s)\n[ongoing] {person}{sitting_on}{unknown} since 05:11:15 (22s)\n[ongoing] {tv_living}{screen_on}{living} since 05:11:19 (19s)",
+  "prevText": "05:11:14 end {book_1}{visible}{unknown}\n05:11:15 start {person}{sitting_on}{unknown}\n05:11:18 end {cup_1}{contents_unknown}{unknown}\n05:11:18 end {tv_living}{screen_off}{living}\n05:11:18 start {person}{holding}{cell_phone_2}\n05:11:19 start {tv_living}{screen_on}{living}\n05:11:20 end {person}{standing_at}{tv}\n05:11:23 start {cup_7}{contents_unknown}{unknown}\n05:11:33 end {cell_phone_2}{visible}{unknown}\n05:11:33 end {person}{holding}{cell_phone_2}\n[ongoing] {person}{unknown} since 05:11:07 (28s)\n[ongoing] {remote_1}{visible}{unknown} since 05:11:12 (23s)\n[ongoing] {person}{sitting_on}{unknown} since 05:11:15 (20s)\n[ongoing] {tv_living}{screen_on}{living} since 05:11:19 (16s)\n[ongoing] {cup_7}{contents_unknown}{unknown} since 05:11:23 (12s)",
+  "current": "watching_tv ongoing",
+  "primary": "watching_tv ongoing",
+  "accepted": [
+   "watching_tv ongoing"
+  ]
+ },
+ {
+  "day": 3,
+  "clip": "kw-tv",
+  "fsm": "fsm2",
+  "i": 16,
+  "at": 1796328699807,
+  "sec": 35.7619,
+  "orig": 35.76,
+  "text": "05:11:18 end {cup_1}{contents_unknown}{unknown}\n05:11:18 end {tv_living}{screen_off}{living}\n05:11:18 start {person}{holding}{cell_phone_2}\n05:11:19 start {tv_living}{screen_on}{living}\n05:11:20 end {person}{standing_at}{tv}\n05:11:23 start {cup_7}{contents_unknown}{unknown}\n05:11:33 end {cell_phone_2}{visible}{unknown}\n05:11:33 end {person}{holding}{cell_phone_2}\n05:11:34 start {cell_phone_3}{visible}{unknown}\n05:11:35 end {cup_7}{contents_unknown}{unknown}\n05:11:37 end {tv_living}{screen_on}{living}\n05:11:38 start {tv_living}{screen_off}{living}\n[ongoing] {person}{unknown} since 05:11:07 (33s)\n[ongoing] {remote_1}{visible}{unknown} since 05:11:12 (27s)\n[ongoing] {person}{sitting_on}{unknown} since 05:11:15 (24s)\n[ongoing] {cell_phone_3}{visible}{unknown} since 05:11:34 (5s)\n[ongoing] {tv_living}{screen_off}{living} since 05:11:38 (2s)",
+  "prevText": "05:11:18 end {cup_1}{contents_unknown}{unknown}\n05:11:18 end {tv_living}{screen_off}{living}\n05:11:18 start {person}{holding}{cell_phone_2}\n05:11:19 start {tv_living}{screen_on}{living}\n05:11:20 end {person}{standing_at}{tv}\n05:11:23 start {cup_7}{contents_unknown}{unknown}\n05:11:33 end {cell_phone_2}{visible}{unknown}\n05:11:33 end {person}{holding}{cell_phone_2}\n05:11:35 end {cup_7}{contents_unknown}{unknown}\n[ongoing] {person}{unknown} since 05:11:07 (31s)\n[ongoing] {remote_1}{visible}{unknown} since 05:11:12 (25s)\n[ongoing] {person}{sitting_on}{unknown} since 05:11:15 (22s)\n[ongoing] {tv_living}{screen_on}{living} since 05:11:19 (19s)",
+  "current": "watching_tv ongoing",
+  "primary": "watching_tv done",
+  "accepted": [
+   "watching_tv done",
+   "watching_tv ongoing"
+  ]
+ },
+ {
+  "day": 3,
+  "clip": "kw-tv",
+  "fsm": "fsm2",
+  "i": 17,
+  "at": 1796328701838,
+  "sec": 37.795,
+  "orig": 37.8,
+  "text": "05:11:20 end {person}{standing_at}{tv}\n05:11:23 start {cup_7}{contents_unknown}{unknown}\n05:11:33 end {cell_phone_2}{visible}{unknown}\n05:11:33 end {person}{holding}{cell_phone_2}\n05:11:34 start {cell_phone_3}{visible}{unknown}\n05:11:35 end {cup_7}{contents_unknown}{unknown}\n05:11:37 end {tv_living}{screen_on}{living}\n05:11:38 start {tv_living}{screen_off}{living}\n[ongoing] {person}{unknown} since 05:11:07 (35s)\n[ongoing] {remote_1}{visible}{unknown} since 05:11:12 (29s)\n[ongoing] {person}{sitting_on}{unknown} since 05:11:15 (26s)\n[ongoing] {cell_phone_3}{visible}{unknown} since 05:11:34 (7s)\n[ongoing] {tv_living}{screen_off}{living} since 05:11:38 (4s)",
+  "prevText": "05:11:18 end {cup_1}{contents_unknown}{unknown}\n05:11:18 end {tv_living}{screen_off}{living}\n05:11:18 start {person}{holding}{cell_phone_2}\n05:11:19 start {tv_living}{screen_on}{living}\n05:11:20 end {person}{standing_at}{tv}\n05:11:23 start {cup_7}{contents_unknown}{unknown}\n05:11:33 end {cell_phone_2}{visible}{unknown}\n05:11:33 end {person}{holding}{cell_phone_2}\n05:11:34 start {cell_phone_3}{visible}{unknown}\n05:11:35 end {cup_7}{contents_unknown}{unknown}\n05:11:37 end {tv_living}{screen_on}{living}\n05:11:38 start {tv_living}{screen_off}{living}\n[ongoing] {person}{unknown} since 05:11:07 (33s)\n[ongoing] {remote_1}{visible}{unknown} since 05:11:12 (27s)\n[ongoing] {person}{sitting_on}{unknown} since 05:11:15 (24s)\n[ongoing] {cell_phone_3}{visible}{unknown} since 05:11:34 (5s)\n[ongoing] {tv_living}{screen_off}{living} since 05:11:38 (2s)",
+  "current": "watching_tv done",
+  "primary": "watching_tv done",
+  "accepted": [
+   "watching_tv done",
+   "watching_tv ongoing"
+  ]
+ },
+ {
+  "day": 3,
+  "clip": "kw-tv",
+  "fsm": "fsm2",
+  "i": 18,
+  "at": 1796328703950,
+  "sec": 39.9043,
+  "orig": 39.9,
+  "text": "05:11:23 start {cup_7}{contents_unknown}{unknown}\n05:11:33 end {cell_phone_2}{visible}{unknown}\n05:11:33 end {person}{holding}{cell_phone_2}\n05:11:34 start {cell_phone_3}{visible}{unknown}\n05:11:35 end {cup_7}{contents_unknown}{unknown}\n05:11:37 end {tv_living}{screen_on}{living}\n05:11:38 start {tv_living}{screen_off}{living}\n[ongoing] {person}{unknown} since 05:11:07 (37s)\n[ongoing] {remote_1}{visible}{unknown} since 05:11:12 (32s)\n[ongoing] {person}{sitting_on}{unknown} since 05:11:15 (28s)\n[ongoing] {cell_phone_3}{visible}{unknown} since 05:11:34 (9s)\n[ongoing] {tv_living}{screen_off}{living} since 05:11:38 (6s)",
+  "prevText": "05:11:20 end {person}{standing_at}{tv}\n05:11:23 start {cup_7}{contents_unknown}{unknown}\n05:11:33 end {cell_phone_2}{visible}{unknown}\n05:11:33 end {person}{holding}{cell_phone_2}\n05:11:34 start {cell_phone_3}{visible}{unknown}\n05:11:35 end {cup_7}{contents_unknown}{unknown}\n05:11:37 end {tv_living}{screen_on}{living}\n05:11:38 start {tv_living}{screen_off}{living}\n[ongoing] {person}{unknown} since 05:11:07 (35s)\n[ongoing] {remote_1}{visible}{unknown} since 05:11:12 (29s)\n[ongoing] {person}{sitting_on}{unknown} since 05:11:15 (26s)\n[ongoing] {cell_phone_3}{visible}{unknown} since 05:11:34 (7s)\n[ongoing] {tv_living}{screen_off}{living} since 05:11:38 (4s)",
+  "current": "watching_tv done",
+  "primary": "watching_tv done",
+  "accepted": [
+   "watching_tv done"
+  ]
+ },
+ {
+  "day": 3,
+  "clip": "kw-tv",
+  "fsm": "fsm2",
+  "i": 19,
+  "at": 1796328706090,
+  "sec": 42.0435,
+  "orig": 42.04,
+  "text": "05:11:33 end {cell_phone_2}{visible}{unknown}\n05:11:33 end {person}{holding}{cell_phone_2}\n05:11:34 start {cell_phone_3}{visible}{unknown}\n05:11:35 end {cup_7}{contents_unknown}{unknown}\n05:11:37 end {tv_living}{screen_on}{living}\n05:11:38 start {tv_living}{screen_off}{living}\n05:11:38 start {person}{touching}{remote_1}\n[ongoing] {person}{unknown} since 05:11:07 (39s)\n[ongoing] {remote_1}{visible}{unknown} since 05:11:12 (34s)\n[ongoing] {person}{sitting_on}{unknown} since 05:11:15 (30s)\n[ongoing] {cell_phone_3}{visible}{unknown} since 05:11:34 (11s)\n[ongoing] {tv_living}{screen_off}{living} since 05:11:38 (8s)\n[ongoing] {person}{touching}{remote_1} since 05:11:38 (7s)",
+  "prevText": "05:11:23 start {cup_7}{contents_unknown}{unknown}\n05:11:33 end {cell_phone_2}{visible}{unknown}\n05:11:33 end {person}{holding}{cell_phone_2}\n05:11:34 start {cell_phone_3}{visible}{unknown}\n05:11:35 end {cup_7}{contents_unknown}{unknown}\n05:11:37 end {tv_living}{screen_on}{living}\n05:11:38 start {tv_living}{screen_off}{living}\n[ongoing] {person}{unknown} since 05:11:07 (37s)\n[ongoing] {remote_1}{visible}{unknown} since 05:11:12 (32s)\n[ongoing] {person}{sitting_on}{unknown} since 05:11:15 (28s)\n[ongoing] {cell_phone_3}{visible}{unknown} since 05:11:34 (9s)\n[ongoing] {tv_living}{screen_off}{living} since 05:11:38 (6s)",
+  "current": "watching_tv done",
+  "primary": "watching_tv done",
+  "accepted": [
+   "watching_tv done"
+  ]
+ },
+ {
+  "day": 3,
+  "clip": "kw-tv",
+  "fsm": "fsm2",
+  "i": 20,
+  "at": 1796328708125,
+  "sec": 44.0789,
+  "orig": 44.08,
+  "text": "05:11:33 end {cell_phone_2}{visible}{unknown}\n05:11:33 end {person}{holding}{cell_phone_2}\n05:11:34 start {cell_phone_3}{visible}{unknown}\n05:11:35 end {cup_7}{contents_unknown}{unknown}\n05:11:37 end {tv_living}{screen_on}{living}\n05:11:38 start {tv_living}{screen_off}{living}\n05:11:38 start {person}{touching}{remote_1}\n[ongoing] {person}{unknown} since 05:11:07 (41s)\n[ongoing] {remote_1}{visible}{unknown} since 05:11:12 (36s)\n[ongoing] {person}{sitting_on}{unknown} since 05:11:15 (32s)\n[ongoing] {cell_phone_3}{visible}{unknown} since 05:11:34 (13s)\n[ongoing] {tv_living}{screen_off}{living} since 05:11:38 (10s)\n[ongoing] {person}{touching}{remote_1} since 05:11:38 (9s)",
+  "prevText": "05:11:33 end {cell_phone_2}{visible}{unknown}\n05:11:33 end {person}{holding}{cell_phone_2}\n05:11:34 start {cell_phone_3}{visible}{unknown}\n05:11:35 end {cup_7}{contents_unknown}{unknown}\n05:11:37 end {tv_living}{screen_on}{living}\n05:11:38 start {tv_living}{screen_off}{living}\n05:11:38 start {person}{touching}{remote_1}\n[ongoing] {person}{unknown} since 05:11:07 (39s)\n[ongoing] {remote_1}{visible}{unknown} since 05:11:12 (34s)\n[ongoing] {person}{sitting_on}{unknown} since 05:11:15 (30s)\n[ongoing] {cell_phone_3}{visible}{unknown} since 05:11:34 (11s)\n[ongoing] {tv_living}{screen_off}{living} since 05:11:38 (8s)\n[ongoing] {person}{touching}{remote_1} since 05:11:38 (7s)",
+  "current": "watching_tv done",
+  "primary": "watching_tv done",
+  "accepted": [
+   "watching_tv done"
+  ]
+ },
+ {
+  "day": 3,
+  "clip": "kw-tv",
+  "fsm": "fsm2",
+  "i": 21,
+  "at": 1796328710189,
+  "sec": 46.1447,
+  "orig": 46.14,
+  "text": "05:11:33 end {cell_phone_2}{visible}{unknown}\n05:11:33 end {person}{holding}{cell_phone_2}\n05:11:34 start {cell_phone_3}{visible}{unknown}\n05:11:35 end {cup_7}{contents_unknown}{unknown}\n05:11:37 end {tv_living}{screen_on}{living}\n05:11:38 start {tv_living}{screen_off}{living}\n05:11:38 start {person}{touching}{remote_1}\n05:11:47 end {person}{sitting_on}{unknown}\n[ongoing] {person}{unknown} since 05:11:07 (43s)\n[ongoing] {remote_1}{visible}{unknown} since 05:11:12 (38s)\n[ongoing] {cell_phone_3}{visible}{unknown} since 05:11:34 (15s)\n[ongoing] {tv_living}{screen_off}{living} since 05:11:38 (12s)\n[ongoing] {person}{touching}{remote_1} since 05:11:38 (11s)",
+  "prevText": "05:11:33 end {cell_phone_2}{visible}{unknown}\n05:11:33 end {person}{holding}{cell_phone_2}\n05:11:34 start {cell_phone_3}{visible}{unknown}\n05:11:35 end {cup_7}{contents_unknown}{unknown}\n05:11:37 end {tv_living}{screen_on}{living}\n05:11:38 start {tv_living}{screen_off}{living}\n05:11:38 start {person}{touching}{remote_1}\n[ongoing] {person}{unknown} since 05:11:07 (41s)\n[ongoing] {remote_1}{visible}{unknown} since 05:11:12 (36s)\n[ongoing] {person}{sitting_on}{unknown} since 05:11:15 (32s)\n[ongoing] {cell_phone_3}{visible}{unknown} since 05:11:34 (13s)\n[ongoing] {tv_living}{screen_off}{living} since 05:11:38 (10s)\n[ongoing] {person}{touching}{remote_1} since 05:11:38 (9s)",
+  "current": "watching_tv done",
+  "primary": "unknown",
+  "accepted": [
+   "unknown",
+   "watching_tv done"
+  ]
+ },
+ {
+  "day": 3,
+  "clip": "kw-tv",
+  "fsm": "fsm2",
+  "i": 22,
+  "at": 1796328712256,
+  "sec": 46.6,
+  "orig": 46.6,
+  "text": "05:11:33 end {cell_phone_2}{visible}{unknown}\n05:11:33 end {person}{holding}{cell_phone_2}\n05:11:34 start {cell_phone_3}{visible}{unknown}\n05:11:35 end {cup_7}{contents_unknown}{unknown}\n05:11:37 end {tv_living}{screen_on}{living}\n05:11:38 start {tv_living}{screen_off}{living}\n05:11:38 start {person}{touching}{remote_1}\n05:11:47 end {person}{sitting_on}{unknown}\n05:11:49 end {person}{touching}{remote_1}\n[ongoing] {person}{unknown} since 05:11:07 (45s)\n[ongoing] {remote_1}{visible}{unknown} since 05:11:12 (40s)\n[ongoing] {cell_phone_3}{visible}{unknown} since 05:11:34 (17s)\n[ongoing] {tv_living}{screen_off}{living} since 05:11:38 (14s)",
+  "prevText": "05:11:33 end {cell_phone_2}{visible}{unknown}\n05:11:33 end {person}{holding}{cell_phone_2}\n05:11:34 start {cell_phone_3}{visible}{unknown}\n05:11:35 end {cup_7}{contents_unknown}{unknown}\n05:11:37 end {tv_living}{screen_on}{living}\n05:11:38 start {tv_living}{screen_off}{living}\n05:11:38 start {person}{touching}{remote_1}\n05:11:47 end {person}{sitting_on}{unknown}\n[ongoing] {person}{unknown} since 05:11:07 (43s)\n[ongoing] {remote_1}{visible}{unknown} since 05:11:12 (38s)\n[ongoing] {cell_phone_3}{visible}{unknown} since 05:11:34 (15s)\n[ongoing] {tv_living}{screen_off}{living} since 05:11:38 (12s)\n[ongoing] {person}{touching}{remote_1} since 05:11:38 (11s)",
+  "current": "watching_tv done",
+  "primary": "unknown",
+  "accepted": [
+   "unknown",
+   "watching_tv done"
+  ]
+ },
+ {
+  "day": 4,
+  "clip": "kw-water2",
+  "fsm": "fsm3",
+  "i": 0,
+  "at": 1796328528143,
+  "sec": 2.3011,
+  "orig": 2.3,
+  "text": "05:08:45 start {tv_living}{screen_off}{living}\n05:08:45 start {person}{not_visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (2s)\n[ongoing] {person}{not_visible}{unknown} since 05:08:45 (2s)",
+  "prevText": "",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 4,
+  "clip": "kw-water2",
+  "fsm": "fsm3",
+  "i": 1,
+  "at": 1796328530186,
+  "sec": 4.3416,
+  "orig": 4.34,
+  "text": "05:08:45 start {tv_living}{screen_off}{living}\n05:08:45 start {person}{not_visible}{unknown}\n05:08:47 end {person}{not_visible}{unknown}\n05:08:48 start {person}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (4s)\n[ongoing] {person}{unknown} since 05:08:48 (2s)",
+  "prevText": "05:08:45 start {tv_living}{screen_off}{living}\n05:08:45 start {person}{not_visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (2s)\n[ongoing] {person}{not_visible}{unknown} since 05:08:45 (2s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 4,
+  "clip": "kw-water2",
+  "fsm": "fsm3",
+  "i": 2,
+  "at": 1796328532308,
+  "sec": 6.4615,
+  "orig": 6.46,
+  "text": "05:08:45 start {tv_living}{screen_off}{living}\n05:08:45 start {person}{not_visible}{unknown}\n05:08:47 end {person}{not_visible}{unknown}\n05:08:48 start {person}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (6s)\n[ongoing] {person}{unknown} since 05:08:48 (4s)",
+  "prevText": "05:08:45 start {tv_living}{screen_off}{living}\n05:08:45 start {person}{not_visible}{unknown}\n05:08:47 end {person}{not_visible}{unknown}\n05:08:48 start {person}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (4s)\n[ongoing] {person}{unknown} since 05:08:48 (2s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 4,
+  "clip": "kw-water2",
+  "fsm": "fsm3",
+  "i": 3,
+  "at": 1796328534438,
+  "sec": 8.5991,
+  "orig": 8.6,
+  "text": "05:08:45 start {tv_living}{screen_off}{living}\n05:08:45 start {person}{not_visible}{unknown}\n05:08:47 end {person}{not_visible}{unknown}\n05:08:48 start {person}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (9s)\n[ongoing] {person}{unknown} since 05:08:48 (6s)",
+  "prevText": "05:08:45 start {tv_living}{screen_off}{living}\n05:08:45 start {person}{not_visible}{unknown}\n05:08:47 end {person}{not_visible}{unknown}\n05:08:48 start {person}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (6s)\n[ongoing] {person}{unknown} since 05:08:48 (4s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 4,
+  "clip": "kw-water2",
+  "fsm": "fsm3",
+  "i": 4,
+  "at": 1796328536515,
+  "sec": 10.6681,
+  "orig": 10.67,
+  "text": "05:08:45 start {tv_living}{screen_off}{living}\n05:08:45 start {person}{not_visible}{unknown}\n05:08:47 end {person}{not_visible}{unknown}\n05:08:48 start {person}{unknown}\n05:08:48 start {cup_1}{contents_unknown}{unknown}\n05:08:49 start {person}{standing_at}{counter}\n05:08:49 start {person}{holding}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (11s)\n[ongoing] {person}{unknown} since 05:08:48 (8s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:08:48 (8s)\n[ongoing] {person}{standing_at}{counter} since 05:08:49 (7s)\n[ongoing] {person}{holding}{cup_1} since 05:08:49 (7s)",
+  "prevText": "05:08:45 start {tv_living}{screen_off}{living}\n05:08:45 start {person}{not_visible}{unknown}\n05:08:47 end {person}{not_visible}{unknown}\n05:08:48 start {person}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (9s)\n[ongoing] {person}{unknown} since 05:08:48 (6s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 4,
+  "clip": "kw-water2",
+  "fsm": "fsm3",
+  "i": 5,
+  "at": 1796328538642,
+  "sec": 12.8019,
+  "orig": 12.8,
+  "text": "05:08:45 start {tv_living}{screen_off}{living}\n05:08:45 start {person}{not_visible}{unknown}\n05:08:47 end {person}{not_visible}{unknown}\n05:08:48 start {person}{unknown}\n05:08:48 start {cup_1}{contents_unknown}{unknown}\n05:08:49 start {person}{standing_at}{counter}\n05:08:49 start {person}{holding}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (13s)\n[ongoing] {person}{unknown} since 05:08:48 (11s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:08:48 (11s)\n[ongoing] {person}{standing_at}{counter} since 05:08:49 (10s)\n[ongoing] {person}{holding}{cup_1} since 05:08:49 (10s)",
+  "prevText": "05:08:45 start {tv_living}{screen_off}{living}\n05:08:45 start {person}{not_visible}{unknown}\n05:08:47 end {person}{not_visible}{unknown}\n05:08:48 start {person}{unknown}\n05:08:48 start {cup_1}{contents_unknown}{unknown}\n05:08:49 start {person}{standing_at}{counter}\n05:08:49 start {person}{holding}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (11s)\n[ongoing] {person}{unknown} since 05:08:48 (8s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:08:48 (8s)\n[ongoing] {person}{standing_at}{counter} since 05:08:49 (7s)\n[ongoing] {person}{holding}{cup_1} since 05:08:49 (7s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 4,
+  "clip": "kw-water2",
+  "fsm": "fsm3",
+  "i": 6,
+  "at": 1796328540717,
+  "sec": 14.8748,
+  "orig": 14.87,
+  "text": "05:08:45 start {tv_living}{screen_off}{living}\n05:08:45 start {person}{not_visible}{unknown}\n05:08:47 end {person}{not_visible}{unknown}\n05:08:48 start {person}{unknown}\n05:08:48 start {cup_1}{contents_unknown}{unknown}\n05:08:49 start {person}{standing_at}{counter}\n05:08:49 start {person}{holding}{cup_1}\n05:08:52 start {person}{standing_at}{table}\n05:08:52 start {bottle_1}{contents_unknown}{unknown}\n05:08:58 end {person}{standing_at}{counter}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (15s)\n[ongoing] {person}{unknown} since 05:08:48 (13s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:08:48 (13s)\n[ongoing] {person}{holding}{cup_1} since 05:08:49 (12s)\n[ongoing] {person}{standing_at}{table} since 05:08:52 (9s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:08:52 (9s)",
+  "prevText": "05:08:45 start {tv_living}{screen_off}{living}\n05:08:45 start {person}{not_visible}{unknown}\n05:08:47 end {person}{not_visible}{unknown}\n05:08:48 start {person}{unknown}\n05:08:48 start {cup_1}{contents_unknown}{unknown}\n05:08:49 start {person}{standing_at}{counter}\n05:08:49 start {person}{holding}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (13s)\n[ongoing] {person}{unknown} since 05:08:48 (11s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:08:48 (11s)\n[ongoing] {person}{standing_at}{counter} since 05:08:49 (10s)\n[ongoing] {person}{holding}{cup_1} since 05:08:49 (10s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 4,
+  "clip": "kw-water2",
+  "fsm": "fsm3",
+  "i": 7,
+  "at": 1796328542836,
+  "sec": 16.9979,
+  "orig": 17.0,
+  "text": "05:08:45 start {tv_living}{screen_off}{living}\n05:08:45 start {person}{not_visible}{unknown}\n05:08:47 end {person}{not_visible}{unknown}\n05:08:48 start {person}{unknown}\n05:08:48 start {cup_1}{contents_unknown}{unknown}\n05:08:49 start {person}{standing_at}{counter}\n05:08:49 start {person}{holding}{cup_1}\n05:08:52 start {person}{standing_at}{table}\n05:08:52 start {bottle_1}{contents_unknown}{unknown}\n05:08:58 end {person}{standing_at}{counter}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (17s)\n[ongoing] {person}{unknown} since 05:08:48 (15s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:08:48 (15s)\n[ongoing] {person}{holding}{cup_1} since 05:08:49 (14s)\n[ongoing] {person}{standing_at}{table} since 05:08:52 (11s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:08:52 (11s)",
+  "prevText": "05:08:45 start {tv_living}{screen_off}{living}\n05:08:45 start {person}{not_visible}{unknown}\n05:08:47 end {person}{not_visible}{unknown}\n05:08:48 start {person}{unknown}\n05:08:48 start {cup_1}{contents_unknown}{unknown}\n05:08:49 start {person}{standing_at}{counter}\n05:08:49 start {person}{holding}{cup_1}\n05:08:52 start {person}{standing_at}{table}\n05:08:52 start {bottle_1}{contents_unknown}{unknown}\n05:08:58 end {person}{standing_at}{counter}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (15s)\n[ongoing] {person}{unknown} since 05:08:48 (13s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:08:48 (13s)\n[ongoing] {person}{holding}{cup_1} since 05:08:49 (12s)\n[ongoing] {person}{standing_at}{table} since 05:08:52 (9s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:08:52 (9s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "drinking ongoing",
+   "unknown"
+  ]
+ },
+ {
+  "day": 4,
+  "clip": "kw-water2",
+  "fsm": "fsm3",
+  "i": 8,
+  "at": 1796328545007,
+  "sec": 19.1659,
+  "orig": 19.17,
+  "text": "05:08:45 start {tv_living}{screen_off}{living}\n05:08:45 start {person}{not_visible}{unknown}\n05:08:47 end {person}{not_visible}{unknown}\n05:08:48 start {person}{unknown}\n05:08:48 start {cup_1}{contents_unknown}{unknown}\n05:08:49 start {person}{standing_at}{counter}\n05:08:49 start {person}{holding}{cup_1}\n05:08:52 start {person}{standing_at}{table}\n05:08:52 start {bottle_1}{contents_unknown}{unknown}\n05:08:58 end {person}{standing_at}{counter}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (19s)\n[ongoing] {person}{unknown} since 05:08:48 (17s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:08:48 (17s)\n[ongoing] {person}{holding}{cup_1} since 05:08:49 (16s)\n[ongoing] {person}{standing_at}{table} since 05:08:52 (13s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:08:52 (13s)",
+  "prevText": "05:08:45 start {tv_living}{screen_off}{living}\n05:08:45 start {person}{not_visible}{unknown}\n05:08:47 end {person}{not_visible}{unknown}\n05:08:48 start {person}{unknown}\n05:08:48 start {cup_1}{contents_unknown}{unknown}\n05:08:49 start {person}{standing_at}{counter}\n05:08:49 start {person}{holding}{cup_1}\n05:08:52 start {person}{standing_at}{table}\n05:08:52 start {bottle_1}{contents_unknown}{unknown}\n05:08:58 end {person}{standing_at}{counter}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (17s)\n[ongoing] {person}{unknown} since 05:08:48 (15s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:08:48 (15s)\n[ongoing] {person}{holding}{cup_1} since 05:08:49 (14s)\n[ongoing] {person}{standing_at}{table} since 05:08:52 (11s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:08:52 (11s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 4,
+  "clip": "kw-water2",
+  "fsm": "fsm3",
+  "i": 9,
+  "at": 1796328547114,
+  "sec": 21.2725,
+  "orig": 21.27,
+  "text": "05:08:45 start {tv_living}{screen_off}{living}\n05:08:45 start {person}{not_visible}{unknown}\n05:08:47 end {person}{not_visible}{unknown}\n05:08:48 start {person}{unknown}\n05:08:48 start {cup_1}{contents_unknown}{unknown}\n05:08:49 start {person}{standing_at}{counter}\n05:08:49 start {person}{holding}{cup_1}\n05:08:52 start {person}{standing_at}{table}\n05:08:52 start {bottle_1}{contents_unknown}{unknown}\n05:08:57 start {person}{sitting_on}{chair}\n05:08:58 end {person}{standing_at}{counter}\n05:09:04 end {person}{standing_at}{table}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (21s)\n[ongoing] {person}{unknown} since 05:08:48 (19s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:08:48 (19s)\n[ongoing] {person}{holding}{cup_1} since 05:08:49 (18s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:08:52 (15s)\n[ongoing] {person}{sitting_on}{chair} since 05:08:57 (10s)",
+  "prevText": "05:08:45 start {tv_living}{screen_off}{living}\n05:08:45 start {person}{not_visible}{unknown}\n05:08:47 end {person}{not_visible}{unknown}\n05:08:48 start {person}{unknown}\n05:08:48 start {cup_1}{contents_unknown}{unknown}\n05:08:49 start {person}{standing_at}{counter}\n05:08:49 start {person}{holding}{cup_1}\n05:08:52 start {person}{standing_at}{table}\n05:08:52 start {bottle_1}{contents_unknown}{unknown}\n05:08:58 end {person}{standing_at}{counter}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (19s)\n[ongoing] {person}{unknown} since 05:08:48 (17s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:08:48 (17s)\n[ongoing] {person}{holding}{cup_1} since 05:08:49 (16s)\n[ongoing] {person}{standing_at}{table} since 05:08:52 (13s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:08:52 (13s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 4,
+  "clip": "kw-water2",
+  "fsm": "fsm3",
+  "i": 10,
+  "at": 1796328549140,
+  "sec": 23.3002,
+  "orig": 23.3,
+  "text": "05:08:47 end {person}{not_visible}{unknown}\n05:08:48 start {person}{unknown}\n05:08:48 start {cup_1}{contents_unknown}{unknown}\n05:08:49 start {person}{standing_at}{counter}\n05:08:49 start {person}{holding}{cup_1}\n05:08:52 start {person}{standing_at}{table}\n05:08:52 start {bottle_1}{contents_unknown}{unknown}\n05:08:57 start {person}{sitting_on}{chair}\n05:08:58 end {person}{standing_at}{counter}\n05:09:04 end {person}{standing_at}{table}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (23s)\n[ongoing] {person}{unknown} since 05:08:48 (21s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:08:48 (21s)\n[ongoing] {person}{holding}{cup_1} since 05:08:49 (20s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:08:52 (17s)\n[ongoing] {person}{sitting_on}{chair} since 05:08:57 (12s)",
+  "prevText": "05:08:45 start {tv_living}{screen_off}{living}\n05:08:45 start {person}{not_visible}{unknown}\n05:08:47 end {person}{not_visible}{unknown}\n05:08:48 start {person}{unknown}\n05:08:48 start {cup_1}{contents_unknown}{unknown}\n05:08:49 start {person}{standing_at}{counter}\n05:08:49 start {person}{holding}{cup_1}\n05:08:52 start {person}{standing_at}{table}\n05:08:52 start {bottle_1}{contents_unknown}{unknown}\n05:08:57 start {person}{sitting_on}{chair}\n05:08:58 end {person}{standing_at}{counter}\n05:09:04 end {person}{standing_at}{table}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (21s)\n[ongoing] {person}{unknown} since 05:08:48 (19s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:08:48 (19s)\n[ongoing] {person}{holding}{cup_1} since 05:08:49 (18s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:08:52 (15s)\n[ongoing] {person}{sitting_on}{chair} since 05:08:57 (10s)",
+  "current": "idle",
+  "primary": "drinking ongoing",
+  "accepted": [
+   "drinking ongoing",
+   "unknown"
+  ]
+ },
+ {
+  "day": 4,
+  "clip": "kw-water2",
+  "fsm": "fsm3",
+  "i": 11,
+  "at": 1796328551193,
+  "sec": 25.3546,
+  "orig": 25.35,
+  "text": "05:08:52 start {person}{standing_at}{table}\n05:08:52 start {bottle_1}{contents_unknown}{unknown}\n05:08:57 start {person}{sitting_on}{chair}\n05:08:58 end {person}{standing_at}{counter}\n05:09:03 start {person}{pouring_into}{cup_1}\n05:09:04 end {person}{standing_at}{table}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (25s)\n[ongoing] {person}{unknown} since 05:08:48 (23s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:08:48 (23s)\n[ongoing] {person}{holding}{cup_1} since 05:08:49 (22s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:08:52 (19s)\n[ongoing] {person}{sitting_on}{chair} since 05:08:57 (14s)\n[ongoing] {person}{pouring_into}{cup_1} since 05:09:03 (8s)",
+  "prevText": "05:08:47 end {person}{not_visible}{unknown}\n05:08:48 start {person}{unknown}\n05:08:48 start {cup_1}{contents_unknown}{unknown}\n05:08:49 start {person}{standing_at}{counter}\n05:08:49 start {person}{holding}{cup_1}\n05:08:52 start {person}{standing_at}{table}\n05:08:52 start {bottle_1}{contents_unknown}{unknown}\n05:08:57 start {person}{sitting_on}{chair}\n05:08:58 end {person}{standing_at}{counter}\n05:09:04 end {person}{standing_at}{table}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (23s)\n[ongoing] {person}{unknown} since 05:08:48 (21s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:08:48 (21s)\n[ongoing] {person}{holding}{cup_1} since 05:08:49 (20s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:08:52 (17s)\n[ongoing] {person}{sitting_on}{chair} since 05:08:57 (12s)",
+  "current": "drinking ongoing",
+  "primary": "drinking ongoing",
+  "accepted": [
+   "drinking ongoing",
+   "unknown"
+  ]
+ },
+ {
+  "day": 4,
+  "clip": "kw-water2",
+  "fsm": "fsm3",
+  "i": 12,
+  "at": 1796328553389,
+  "sec": 27.5507,
+  "orig": 27.55,
+  "text": "05:08:52 start {person}{standing_at}{table}\n05:08:52 start {bottle_1}{contents_unknown}{unknown}\n05:08:57 start {person}{sitting_on}{chair}\n05:08:58 end {person}{standing_at}{counter}\n05:09:03 start {person}{pouring_into}{cup_1}\n05:09:04 end {person}{standing_at}{table}\n05:09:11 end {person}{sitting_on}{chair}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (28s)\n[ongoing] {person}{unknown} since 05:08:48 (25s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:08:48 (25s)\n[ongoing] {person}{holding}{cup_1} since 05:08:49 (24s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:08:52 (21s)\n[ongoing] {person}{pouring_into}{cup_1} since 05:09:03 (10s)",
+  "prevText": "05:08:52 start {person}{standing_at}{table}\n05:08:52 start {bottle_1}{contents_unknown}{unknown}\n05:08:57 start {person}{sitting_on}{chair}\n05:08:58 end {person}{standing_at}{counter}\n05:09:03 start {person}{pouring_into}{cup_1}\n05:09:04 end {person}{standing_at}{table}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (25s)\n[ongoing] {person}{unknown} since 05:08:48 (23s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:08:48 (23s)\n[ongoing] {person}{holding}{cup_1} since 05:08:49 (22s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:08:52 (19s)\n[ongoing] {person}{sitting_on}{chair} since 05:08:57 (14s)\n[ongoing] {person}{pouring_into}{cup_1} since 05:09:03 (8s)",
+  "current": "drinking ongoing",
+  "primary": "drinking ongoing",
+  "accepted": [
+   "drinking ongoing"
+  ]
+ },
+ {
+  "day": 4,
+  "clip": "kw-water2",
+  "fsm": "fsm3",
+  "i": 13,
+  "at": 1796328555470,
+  "sec": 29.6299,
+  "orig": 29.63,
+  "text": "05:08:57 start {person}{sitting_on}{chair}\n05:08:58 end {person}{standing_at}{counter}\n05:09:03 start {person}{pouring_into}{cup_1}\n05:09:04 end {person}{standing_at}{table}\n05:09:11 end {person}{sitting_on}{chair}\n05:09:13 end {person}{holding}{cup_1}\n05:09:13 end {person}{pouring_into}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (30s)\n[ongoing] {person}{unknown} since 05:08:48 (27s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:08:48 (27s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:08:52 (23s)",
+  "prevText": "05:08:52 start {person}{standing_at}{table}\n05:08:52 start {bottle_1}{contents_unknown}{unknown}\n05:08:57 start {person}{sitting_on}{chair}\n05:08:58 end {person}{standing_at}{counter}\n05:09:03 start {person}{pouring_into}{cup_1}\n05:09:04 end {person}{standing_at}{table}\n05:09:11 end {person}{sitting_on}{chair}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (28s)\n[ongoing] {person}{unknown} since 05:08:48 (25s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:08:48 (25s)\n[ongoing] {person}{holding}{cup_1} since 05:08:49 (24s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:08:52 (21s)\n[ongoing] {person}{pouring_into}{cup_1} since 05:09:03 (10s)",
+  "current": "drinking ongoing",
+  "primary": "drinking ongoing",
+  "accepted": [
+   "drinking ongoing"
+  ]
+ },
+ {
+  "day": 4,
+  "clip": "kw-water2",
+  "fsm": "fsm3",
+  "i": 14,
+  "at": 1796328557550,
+  "sec": 31.7048,
+  "orig": 31.7,
+  "text": "05:08:57 start {person}{sitting_on}{chair}\n05:08:58 end {person}{standing_at}{counter}\n05:09:03 start {person}{pouring_into}{cup_1}\n05:09:04 end {person}{standing_at}{table}\n05:09:11 end {person}{sitting_on}{chair}\n05:09:13 end {person}{holding}{cup_1}\n05:09:13 end {person}{pouring_into}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (32s)\n[ongoing] {person}{unknown} since 05:08:48 (30s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:08:48 (30s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:08:52 (25s)",
+  "prevText": "05:08:57 start {person}{sitting_on}{chair}\n05:08:58 end {person}{standing_at}{counter}\n05:09:03 start {person}{pouring_into}{cup_1}\n05:09:04 end {person}{standing_at}{table}\n05:09:11 end {person}{sitting_on}{chair}\n05:09:13 end {person}{holding}{cup_1}\n05:09:13 end {person}{pouring_into}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (30s)\n[ongoing] {person}{unknown} since 05:08:48 (27s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:08:48 (27s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:08:52 (23s)",
+  "current": "drinking ongoing",
+  "primary": "drinking done",
+  "accepted": [
+   "drinking done",
+   "drinking ongoing",
+   "unknown"
+  ]
+ },
+ {
+  "day": 4,
+  "clip": "kw-water2",
+  "fsm": "fsm3",
+  "i": 15,
+  "at": 1796328559641,
+  "sec": 33.7974,
+  "orig": 33.8,
+  "text": "05:08:58 end {person}{standing_at}{counter}\n05:09:03 start {person}{pouring_into}{cup_1}\n05:09:04 end {person}{standing_at}{table}\n05:09:09 start {person}{drinking_from}{cup_1}\n05:09:11 end {person}{sitting_on}{chair}\n05:09:13 end {person}{holding}{cup_1}\n05:09:13 end {person}{pouring_into}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (34s)\n[ongoing] {person}{unknown} since 05:08:48 (32s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:08:48 (32s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:08:52 (28s)\n[ongoing] {person}{drinking_from}{cup_1} since 05:09:09 (10s)",
+  "prevText": "05:08:57 start {person}{sitting_on}{chair}\n05:08:58 end {person}{standing_at}{counter}\n05:09:03 start {person}{pouring_into}{cup_1}\n05:09:04 end {person}{standing_at}{table}\n05:09:11 end {person}{sitting_on}{chair}\n05:09:13 end {person}{holding}{cup_1}\n05:09:13 end {person}{pouring_into}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (32s)\n[ongoing] {person}{unknown} since 05:08:48 (30s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:08:48 (30s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:08:52 (25s)",
+  "current": "drinking done",
+  "primary": "drinking done",
+  "accepted": [
+   "drinking done",
+   "drinking ongoing",
+   "unknown"
+  ]
+ },
+ {
+  "day": 4,
+  "clip": "kw-water2",
+  "fsm": "fsm3",
+  "i": 16,
+  "at": 1796328561662,
+  "sec": 35.8185,
+  "orig": 35.82,
+  "text": "05:09:03 start {person}{pouring_into}{cup_1}\n05:09:04 end {person}{standing_at}{table}\n05:09:07 start {bottle_1}{has_contents}{unknown}\n05:09:09 start {person}{drinking_from}{cup_1}\n05:09:11 end {person}{sitting_on}{chair}\n05:09:11 start {person}{standing_at}{table}\n05:09:13 start {person}{holding}{cup_1}\n05:09:13 end {person}{holding}{cup_1}\n05:09:13 end {person}{pouring_into}{cup_1}\n05:09:19 end {bottle_1}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (36s)\n[ongoing] {person}{unknown} since 05:08:48 (34s)\n[ongoing] {bottle_1}{has_contents}{unknown} since 05:09:07 (14s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:09:09 (12s)\n[ongoing] {person}{drinking_from}{cup_1} since 05:09:09 (12s)\n[ongoing] {person}{standing_at}{table} since 05:09:11 (10s)\n[ongoing] {person}{holding}{cup_1} since 05:09:13 (9s)",
+  "prevText": "05:08:58 end {person}{standing_at}{counter}\n05:09:03 start {person}{pouring_into}{cup_1}\n05:09:04 end {person}{standing_at}{table}\n05:09:09 start {person}{drinking_from}{cup_1}\n05:09:11 end {person}{sitting_on}{chair}\n05:09:13 end {person}{holding}{cup_1}\n05:09:13 end {person}{pouring_into}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (34s)\n[ongoing] {person}{unknown} since 05:08:48 (32s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:08:48 (32s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:08:52 (28s)\n[ongoing] {person}{drinking_from}{cup_1} since 05:09:09 (10s)",
+  "current": "drinking done",
+  "primary": "drinking done",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 4,
+  "clip": "kw-water2",
+  "fsm": "fsm3",
+  "i": 17,
+  "at": 1796328563745,
+  "sec": 37.9075,
+  "orig": 37.91,
+  "text": "05:09:03 start {person}{pouring_into}{cup_1}\n05:09:04 end {person}{standing_at}{table}\n05:09:07 start {bottle_1}{has_contents}{unknown}\n05:09:09 start {person}{drinking_from}{cup_1}\n05:09:11 end {person}{sitting_on}{chair}\n05:09:11 start {person}{standing_at}{table}\n05:09:13 start {person}{holding}{cup_1}\n05:09:13 end {person}{holding}{cup_1}\n05:09:13 end {person}{pouring_into}{cup_1}\n05:09:19 end {bottle_1}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (38s)\n[ongoing] {person}{unknown} since 05:08:48 (36s)\n[ongoing] {bottle_1}{has_contents}{unknown} since 05:09:07 (16s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:09:09 (14s)\n[ongoing] {person}{drinking_from}{cup_1} since 05:09:09 (14s)\n[ongoing] {person}{standing_at}{table} since 05:09:11 (12s)\n[ongoing] {person}{holding}{cup_1} since 05:09:13 (11s)",
+  "prevText": "05:09:03 start {person}{pouring_into}{cup_1}\n05:09:04 end {person}{standing_at}{table}\n05:09:07 start {bottle_1}{has_contents}{unknown}\n05:09:09 start {person}{drinking_from}{cup_1}\n05:09:11 end {person}{sitting_on}{chair}\n05:09:11 start {person}{standing_at}{table}\n05:09:13 start {person}{holding}{cup_1}\n05:09:13 end {person}{holding}{cup_1}\n05:09:13 end {person}{pouring_into}{cup_1}\n05:09:19 end {bottle_1}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (36s)\n[ongoing] {person}{unknown} since 05:08:48 (34s)\n[ongoing] {bottle_1}{has_contents}{unknown} since 05:09:07 (14s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:09:09 (12s)\n[ongoing] {person}{drinking_from}{cup_1} since 05:09:09 (12s)\n[ongoing] {person}{standing_at}{table} since 05:09:11 (10s)\n[ongoing] {person}{holding}{cup_1} since 05:09:13 (9s)",
+  "current": "drinking done",
+  "primary": "drinking done",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 4,
+  "clip": "kw-water2",
+  "fsm": "fsm3",
+  "i": 18,
+  "at": 1796328565767,
+  "sec": 39.9193,
+  "orig": 39.92,
+  "text": "05:09:04 end {person}{standing_at}{table}\n05:09:07 start {bottle_1}{has_contents}{unknown}\n05:09:09 start {person}{drinking_from}{cup_1}\n05:09:11 end {person}{sitting_on}{chair}\n05:09:11 start {person}{standing_at}{table}\n05:09:13 start {person}{holding}{cup_1}\n05:09:13 end {person}{holding}{cup_1}\n05:09:13 end {person}{pouring_into}{cup_1}\n05:09:19 end {bottle_1}{contents_unknown}{unknown}\n05:09:23 end {person}{standing_at}{table}\n05:09:23 end {person}{drinking_from}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (40s)\n[ongoing] {person}{unknown} since 05:08:48 (38s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:08:48 (38s)\n[ongoing] {bottle_1}{has_contents}{unknown} since 05:09:07 (18s)\n[ongoing] {person}{holding}{cup_1} since 05:09:13 (13s)",
+  "prevText": "05:09:03 start {person}{pouring_into}{cup_1}\n05:09:04 end {person}{standing_at}{table}\n05:09:07 start {bottle_1}{has_contents}{unknown}\n05:09:09 start {person}{drinking_from}{cup_1}\n05:09:11 end {person}{sitting_on}{chair}\n05:09:11 start {person}{standing_at}{table}\n05:09:13 start {person}{holding}{cup_1}\n05:09:13 end {person}{holding}{cup_1}\n05:09:13 end {person}{pouring_into}{cup_1}\n05:09:19 end {bottle_1}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (38s)\n[ongoing] {person}{unknown} since 05:08:48 (36s)\n[ongoing] {bottle_1}{has_contents}{unknown} since 05:09:07 (16s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:09:09 (14s)\n[ongoing] {person}{drinking_from}{cup_1} since 05:09:09 (14s)\n[ongoing] {person}{standing_at}{table} since 05:09:11 (12s)\n[ongoing] {person}{holding}{cup_1} since 05:09:13 (11s)",
+  "current": "drinking done",
+  "primary": "drinking done",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 4,
+  "clip": "kw-water2",
+  "fsm": "fsm3",
+  "i": 19,
+  "at": 1796328567804,
+  "sec": 41.9653,
+  "orig": 41.97,
+  "text": "05:09:07 start {bottle_1}{has_contents}{unknown}\n05:09:09 start {person}{drinking_from}{cup_1}\n05:09:11 end {person}{sitting_on}{chair}\n05:09:11 start {person}{standing_at}{table}\n05:09:13 start {person}{holding}{cup_1}\n05:09:13 end {person}{holding}{cup_1}\n05:09:13 end {person}{pouring_into}{cup_1}\n05:09:17 start {person}{standing_at}{table}\n05:09:17 start {person}{looking_at}{cup_1}\n05:09:19 end {bottle_1}{contents_unknown}{unknown}\n05:09:23 end {person}{standing_at}{table}\n05:09:23 end {person}{drinking_from}{cup_1}\n05:09:25 end {person}{holding}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (42s)\n[ongoing] {person}{unknown} since 05:08:48 (40s)\n[ongoing] {bottle_1}{has_contents}{unknown} since 05:09:07 (20s)\n[ongoing] {person}{standing_at}{table} since 05:09:17 (11s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:09:17 (11s)\n[ongoing] {person}{looking_at}{cup_1} since 05:09:17 (11s)",
+  "prevText": "05:09:04 end {person}{standing_at}{table}\n05:09:07 start {bottle_1}{has_contents}{unknown}\n05:09:09 start {person}{drinking_from}{cup_1}\n05:09:11 end {person}{sitting_on}{chair}\n05:09:11 start {person}{standing_at}{table}\n05:09:13 start {person}{holding}{cup_1}\n05:09:13 end {person}{holding}{cup_1}\n05:09:13 end {person}{pouring_into}{cup_1}\n05:09:19 end {bottle_1}{contents_unknown}{unknown}\n05:09:23 end {person}{standing_at}{table}\n05:09:23 end {person}{drinking_from}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (40s)\n[ongoing] {person}{unknown} since 05:08:48 (38s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:08:48 (38s)\n[ongoing] {bottle_1}{has_contents}{unknown} since 05:09:07 (18s)\n[ongoing] {person}{holding}{cup_1} since 05:09:13 (13s)",
+  "current": "drinking done",
+  "primary": "drinking done",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 4,
+  "clip": "kw-water2",
+  "fsm": "fsm3",
+  "i": 20,
+  "at": 1796328569845,
+  "sec": 44.0028,
+  "orig": 44.0,
+  "text": "05:09:09 start {person}{drinking_from}{cup_1}\n05:09:11 end {person}{sitting_on}{chair}\n05:09:11 start {person}{standing_at}{table}\n05:09:13 start {person}{holding}{cup_1}\n05:09:13 end {person}{holding}{cup_1}\n05:09:13 end {person}{pouring_into}{cup_1}\n05:09:17 start {person}{standing_at}{table}\n05:09:17 start {person}{looking_at}{cup_1}\n05:09:19 end {bottle_1}{contents_unknown}{unknown}\n05:09:21 start {person}{touching}{bottle_1}\n05:09:22 start {person}{holding}{cup_1}\n05:09:23 end {person}{standing_at}{table}\n05:09:23 end {person}{drinking_from}{cup_1}\n05:09:25 end {person}{holding}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (44s)\n[ongoing] {person}{unknown} since 05:08:48 (42s)\n[ongoing] {bottle_1}{has_contents}{unknown} since 05:09:07 (23s)\n[ongoing] {person}{standing_at}{table} since 05:09:17 (13s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:09:17 (13s)\n[ongoing] {person}{looking_at}{cup_1} since 05:09:17 (13s)\n[ongoing] {person}{touching}{bottle_1} since 05:09:21 (8s)\n[ongoing] {person}{holding}{cup_1} since 05:09:22 (7s)",
+  "prevText": "05:09:07 start {bottle_1}{has_contents}{unknown}\n05:09:09 start {person}{drinking_from}{cup_1}\n05:09:11 end {person}{sitting_on}{chair}\n05:09:11 start {person}{standing_at}{table}\n05:09:13 start {person}{holding}{cup_1}\n05:09:13 end {person}{holding}{cup_1}\n05:09:13 end {person}{pouring_into}{cup_1}\n05:09:17 start {person}{standing_at}{table}\n05:09:17 start {person}{looking_at}{cup_1}\n05:09:19 end {bottle_1}{contents_unknown}{unknown}\n05:09:23 end {person}{standing_at}{table}\n05:09:23 end {person}{drinking_from}{cup_1}\n05:09:25 end {person}{holding}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (42s)\n[ongoing] {person}{unknown} since 05:08:48 (40s)\n[ongoing] {bottle_1}{has_contents}{unknown} since 05:09:07 (20s)\n[ongoing] {person}{standing_at}{table} since 05:09:17 (11s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:09:17 (11s)\n[ongoing] {person}{looking_at}{cup_1} since 05:09:17 (11s)",
+  "current": "drinking done",
+  "primary": "drinking done",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 4,
+  "clip": "kw-water2",
+  "fsm": "fsm3",
+  "i": 21,
+  "at": 1796328572030,
+  "sec": 46.1815,
+  "orig": 46.18,
+  "text": "05:09:11 end {person}{sitting_on}{chair}\n05:09:11 start {person}{standing_at}{table}\n05:09:13 start {person}{holding}{cup_1}\n05:09:13 end {person}{holding}{cup_1}\n05:09:13 end {person}{pouring_into}{cup_1}\n05:09:17 start {person}{standing_at}{table}\n05:09:17 start {person}{looking_at}{cup_1}\n05:09:19 end {bottle_1}{contents_unknown}{unknown}\n05:09:21 start {person}{touching}{bottle_1}\n05:09:22 start {person}{holding}{cup_1}\n05:09:23 end {person}{standing_at}{table}\n05:09:23 end {person}{drinking_from}{cup_1}\n05:09:25 end {person}{holding}{cup_1}\n05:09:29 end {person}{standing_at}{table}\n05:09:29 end {person}{looking_at}{cup_1}\n05:09:29 end {bottle_1}{has_contents}{unknown}\n05:09:29 end {person}{touching}{bottle_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (46s)\n[ongoing] {person}{unknown} since 05:08:48 (44s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:09:17 (15s)\n[ongoing] {person}{holding}{cup_1} since 05:09:22 (10s)",
+  "prevText": "05:09:09 start {person}{drinking_from}{cup_1}\n05:09:11 end {person}{sitting_on}{chair}\n05:09:11 start {person}{standing_at}{table}\n05:09:13 start {person}{holding}{cup_1}\n05:09:13 end {person}{holding}{cup_1}\n05:09:13 end {person}{pouring_into}{cup_1}\n05:09:17 start {person}{standing_at}{table}\n05:09:17 start {person}{looking_at}{cup_1}\n05:09:19 end {bottle_1}{contents_unknown}{unknown}\n05:09:21 start {person}{touching}{bottle_1}\n05:09:22 start {person}{holding}{cup_1}\n05:09:23 end {person}{standing_at}{table}\n05:09:23 end {person}{drinking_from}{cup_1}\n05:09:25 end {person}{holding}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (44s)\n[ongoing] {person}{unknown} since 05:08:48 (42s)\n[ongoing] {bottle_1}{has_contents}{unknown} since 05:09:07 (23s)\n[ongoing] {person}{standing_at}{table} since 05:09:17 (13s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:09:17 (13s)\n[ongoing] {person}{looking_at}{cup_1} since 05:09:17 (13s)\n[ongoing] {person}{touching}{bottle_1} since 05:09:21 (8s)\n[ongoing] {person}{holding}{cup_1} since 05:09:22 (7s)",
+  "current": "drinking done",
+  "primary": "drinking done",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 4,
+  "clip": "kw-water2",
+  "fsm": "fsm3",
+  "i": 22,
+  "at": 1796328574082,
+  "sec": 48.2405,
+  "orig": 48.24,
+  "text": "05:09:13 start {person}{holding}{cup_1}\n05:09:13 end {person}{holding}{cup_1}\n05:09:13 end {person}{pouring_into}{cup_1}\n05:09:17 start {person}{standing_at}{table}\n05:09:17 start {person}{looking_at}{cup_1}\n05:09:19 end {bottle_1}{contents_unknown}{unknown}\n05:09:21 start {person}{touching}{bottle_1}\n05:09:22 start {person}{holding}{cup_1}\n05:09:23 end {person}{standing_at}{table}\n05:09:23 end {person}{drinking_from}{cup_1}\n05:09:25 end {person}{holding}{cup_1}\n05:09:29 end {person}{standing_at}{table}\n05:09:29 end {person}{looking_at}{cup_1}\n05:09:29 end {bottle_1}{has_contents}{unknown}\n05:09:29 end {person}{touching}{bottle_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (48s)\n[ongoing] {person}{unknown} since 05:08:48 (46s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:09:17 (17s)\n[ongoing] {person}{holding}{cup_1} since 05:09:22 (12s)",
+  "prevText": "05:09:11 end {person}{sitting_on}{chair}\n05:09:11 start {person}{standing_at}{table}\n05:09:13 start {person}{holding}{cup_1}\n05:09:13 end {person}{holding}{cup_1}\n05:09:13 end {person}{pouring_into}{cup_1}\n05:09:17 start {person}{standing_at}{table}\n05:09:17 start {person}{looking_at}{cup_1}\n05:09:19 end {bottle_1}{contents_unknown}{unknown}\n05:09:21 start {person}{touching}{bottle_1}\n05:09:22 start {person}{holding}{cup_1}\n05:09:23 end {person}{standing_at}{table}\n05:09:23 end {person}{drinking_from}{cup_1}\n05:09:25 end {person}{holding}{cup_1}\n05:09:29 end {person}{standing_at}{table}\n05:09:29 end {person}{looking_at}{cup_1}\n05:09:29 end {bottle_1}{has_contents}{unknown}\n05:09:29 end {person}{touching}{bottle_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (46s)\n[ongoing] {person}{unknown} since 05:08:48 (44s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:09:17 (15s)\n[ongoing] {person}{holding}{cup_1} since 05:09:22 (10s)",
+  "current": "drinking done",
+  "primary": "unknown",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 4,
+  "clip": "kw-water2",
+  "fsm": "fsm3",
+  "i": 23,
+  "at": 1796328576101,
+  "sec": 48.966667,
+  "orig": 48.97,
+  "text": "05:09:17 start {person}{standing_at}{table}\n05:09:17 start {person}{looking_at}{cup_1}\n05:09:19 end {bottle_1}{contents_unknown}{unknown}\n05:09:21 start {person}{touching}{bottle_1}\n05:09:22 start {person}{holding}{cup_1}\n05:09:23 end {person}{standing_at}{table}\n05:09:23 end {person}{drinking_from}{cup_1}\n05:09:25 end {person}{holding}{cup_1}\n05:09:29 end {person}{standing_at}{table}\n05:09:29 end {person}{looking_at}{cup_1}\n05:09:29 end {bottle_1}{has_contents}{unknown}\n05:09:29 end {person}{touching}{bottle_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (50s)\n[ongoing] {refrigerator_room}{closed}{unknown} since 05:08:46 (49s)\n[ongoing] {person}{unknown} since 05:08:48 (48s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:09:17 (19s)\n[ongoing] {person}{holding}{cup_1} since 05:09:22 (14s)",
+  "prevText": "05:09:13 start {person}{holding}{cup_1}\n05:09:13 end {person}{holding}{cup_1}\n05:09:13 end {person}{pouring_into}{cup_1}\n05:09:17 start {person}{standing_at}{table}\n05:09:17 start {person}{looking_at}{cup_1}\n05:09:19 end {bottle_1}{contents_unknown}{unknown}\n05:09:21 start {person}{touching}{bottle_1}\n05:09:22 start {person}{holding}{cup_1}\n05:09:23 end {person}{standing_at}{table}\n05:09:23 end {person}{drinking_from}{cup_1}\n05:09:25 end {person}{holding}{cup_1}\n05:09:29 end {person}{standing_at}{table}\n05:09:29 end {person}{looking_at}{cup_1}\n05:09:29 end {bottle_1}{has_contents}{unknown}\n05:09:29 end {person}{touching}{bottle_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:08:45 (48s)\n[ongoing] {person}{unknown} since 05:08:48 (46s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:09:17 (17s)\n[ongoing] {person}{holding}{cup_1} since 05:09:22 (12s)",
+  "current": "drinking done",
+  "primary": "unknown",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 5,
+  "clip": "kw-sink",
+  "fsm": "fsm3",
+  "i": 0,
+  "at": 1796328595229,
+  "sec": 2.4005,
+  "orig": 2.4,
+  "text": "05:09:52 start {tv_living}{screen_off}{living}\n05:09:52 start {person}{not_visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (2s)\n[ongoing] {person}{not_visible}{unknown} since 05:09:52 (2s)",
+  "prevText": "",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 5,
+  "clip": "kw-sink",
+  "fsm": "fsm3",
+  "i": 1,
+  "at": 1796328597302,
+  "sec": 4.463,
+  "orig": 4.46,
+  "text": "05:09:52 start {tv_living}{screen_off}{living}\n05:09:52 start {person}{not_visible}{unknown}\n05:09:55 end {person}{not_visible}{unknown}\n05:09:55 start {person}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (4s)\n[ongoing] {person}{unknown} since 05:09:55 (2s)",
+  "prevText": "05:09:52 start {tv_living}{screen_off}{living}\n05:09:52 start {person}{not_visible}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (2s)\n[ongoing] {person}{not_visible}{unknown} since 05:09:52 (2s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 5,
+  "clip": "kw-sink",
+  "fsm": "fsm3",
+  "i": 2,
+  "at": 1796328599429,
+  "sec": 6.6005,
+  "orig": 6.6,
+  "text": "05:09:52 start {tv_living}{screen_off}{living}\n05:09:52 start {person}{not_visible}{unknown}\n05:09:55 end {person}{not_visible}{unknown}\n05:09:55 start {person}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (7s)\n[ongoing] {person}{unknown} since 05:09:55 (4s)",
+  "prevText": "05:09:52 start {tv_living}{screen_off}{living}\n05:09:52 start {person}{not_visible}{unknown}\n05:09:55 end {person}{not_visible}{unknown}\n05:09:55 start {person}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (4s)\n[ongoing] {person}{unknown} since 05:09:55 (2s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 5,
+  "clip": "kw-sink",
+  "fsm": "fsm3",
+  "i": 3,
+  "at": 1796328601491,
+  "sec": 8.6539,
+  "orig": 8.65,
+  "text": "05:09:52 start {tv_living}{screen_off}{living}\n05:09:52 start {person}{not_visible}{unknown}\n05:09:55 end {person}{not_visible}{unknown}\n05:09:55 start {person}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (9s)\n[ongoing] {person}{unknown} since 05:09:55 (6s)",
+  "prevText": "05:09:52 start {tv_living}{screen_off}{living}\n05:09:52 start {person}{not_visible}{unknown}\n05:09:55 end {person}{not_visible}{unknown}\n05:09:55 start {person}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (7s)\n[ongoing] {person}{unknown} since 05:09:55 (4s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 5,
+  "clip": "kw-sink",
+  "fsm": "fsm3",
+  "i": 4,
+  "at": 1796328603649,
+  "sec": 10.8095,
+  "orig": 10.81,
+  "text": "05:09:52 start {tv_living}{screen_off}{living}\n05:09:52 start {person}{not_visible}{unknown}\n05:09:55 end {person}{not_visible}{unknown}\n05:09:55 start {person}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (11s)\n[ongoing] {person}{unknown} since 05:09:55 (8s)",
+  "prevText": "05:09:52 start {tv_living}{screen_off}{living}\n05:09:52 start {person}{not_visible}{unknown}\n05:09:55 end {person}{not_visible}{unknown}\n05:09:55 start {person}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (9s)\n[ongoing] {person}{unknown} since 05:09:55 (6s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 5,
+  "clip": "kw-sink",
+  "fsm": "fsm3",
+  "i": 5,
+  "at": 1796328605685,
+  "sec": 12.8591,
+  "orig": 12.86,
+  "text": "05:09:52 start {tv_living}{screen_off}{living}\n05:09:52 start {person}{not_visible}{unknown}\n05:09:52 start {cup_1}{contents_unknown}{unknown}\n05:09:52 start {bottle_1}{contents_unknown}{unknown}\n05:09:55 end {person}{not_visible}{unknown}\n05:09:55 start {person}{unknown}\n05:09:56 start {person}{standing_at}{sink}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (13s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:09:52 (13s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:09:52 (13s)\n[ongoing] {person}{unknown} since 05:09:55 (10s)\n[ongoing] {person}{standing_at}{sink} since 05:09:56 (9s)",
+  "prevText": "05:09:52 start {tv_living}{screen_off}{living}\n05:09:52 start {person}{not_visible}{unknown}\n05:09:55 end {person}{not_visible}{unknown}\n05:09:55 start {person}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (11s)\n[ongoing] {person}{unknown} since 05:09:55 (8s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 5,
+  "clip": "kw-sink",
+  "fsm": "fsm3",
+  "i": 6,
+  "at": 1796328607776,
+  "sec": 14.9374,
+  "orig": 14.94,
+  "text": "05:09:52 start {tv_living}{screen_off}{living}\n05:09:52 start {person}{not_visible}{unknown}\n05:09:52 start {cup_1}{contents_unknown}{unknown}\n05:09:52 start {bottle_1}{contents_unknown}{unknown}\n05:09:55 end {person}{not_visible}{unknown}\n05:09:55 start {person}{unknown}\n05:09:56 start {person}{standing_at}{sink}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (15s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:09:52 (15s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:09:52 (15s)\n[ongoing] {person}{unknown} since 05:09:55 (12s)\n[ongoing] {person}{standing_at}{sink} since 05:09:56 (12s)",
+  "prevText": "05:09:52 start {tv_living}{screen_off}{living}\n05:09:52 start {person}{not_visible}{unknown}\n05:09:52 start {cup_1}{contents_unknown}{unknown}\n05:09:52 start {bottle_1}{contents_unknown}{unknown}\n05:09:55 end {person}{not_visible}{unknown}\n05:09:55 start {person}{unknown}\n05:09:56 start {person}{standing_at}{sink}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (13s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:09:52 (13s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:09:52 (13s)\n[ongoing] {person}{unknown} since 05:09:55 (10s)\n[ongoing] {person}{standing_at}{sink} since 05:09:56 (9s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 5,
+  "clip": "kw-sink",
+  "fsm": "fsm3",
+  "i": 7,
+  "at": 1796328609902,
+  "sec": 17.0663,
+  "orig": 17.07,
+  "text": "05:09:52 start {tv_living}{screen_off}{living}\n05:09:52 start {person}{not_visible}{unknown}\n05:09:52 start {cup_1}{contents_unknown}{unknown}\n05:09:52 start {bottle_1}{contents_unknown}{unknown}\n05:09:55 end {person}{not_visible}{unknown}\n05:09:55 start {person}{unknown}\n05:09:56 start {person}{standing_at}{sink}\n05:10:02 start {person}{holding}{cup_1}\n05:10:07 end {person}{standing_at}{sink}\n05:10:07 end {bottle_1}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (17s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:09:52 (17s)\n[ongoing] {person}{unknown} since 05:09:55 (14s)\n[ongoing] {person}{holding}{cup_1} since 05:10:02 (7s)",
+  "prevText": "05:09:52 start {tv_living}{screen_off}{living}\n05:09:52 start {person}{not_visible}{unknown}\n05:09:52 start {cup_1}{contents_unknown}{unknown}\n05:09:52 start {bottle_1}{contents_unknown}{unknown}\n05:09:55 end {person}{not_visible}{unknown}\n05:09:55 start {person}{unknown}\n05:09:56 start {person}{standing_at}{sink}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (15s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:09:52 (15s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:09:52 (15s)\n[ongoing] {person}{unknown} since 05:09:55 (12s)\n[ongoing] {person}{standing_at}{sink} since 05:09:56 (12s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 5,
+  "clip": "kw-sink",
+  "fsm": "fsm3",
+  "i": 8,
+  "at": 1796328611915,
+  "sec": 19.0878,
+  "orig": 19.09,
+  "text": "05:09:52 start {tv_living}{screen_off}{living}\n05:09:52 start {person}{not_visible}{unknown}\n05:09:52 start {cup_1}{contents_unknown}{unknown}\n05:09:52 start {bottle_1}{contents_unknown}{unknown}\n05:09:55 end {person}{not_visible}{unknown}\n05:09:55 start {person}{unknown}\n05:09:56 start {person}{standing_at}{sink}\n05:10:02 start {person}{holding}{cup_1}\n05:10:07 end {person}{standing_at}{sink}\n05:10:07 end {bottle_1}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (19s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:09:52 (19s)\n[ongoing] {person}{unknown} since 05:09:55 (17s)\n[ongoing] {person}{holding}{cup_1} since 05:10:02 (9s)",
+  "prevText": "05:09:52 start {tv_living}{screen_off}{living}\n05:09:52 start {person}{not_visible}{unknown}\n05:09:52 start {cup_1}{contents_unknown}{unknown}\n05:09:52 start {bottle_1}{contents_unknown}{unknown}\n05:09:55 end {person}{not_visible}{unknown}\n05:09:55 start {person}{unknown}\n05:09:56 start {person}{standing_at}{sink}\n05:10:02 start {person}{holding}{cup_1}\n05:10:07 end {person}{standing_at}{sink}\n05:10:07 end {bottle_1}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (17s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:09:52 (17s)\n[ongoing] {person}{unknown} since 05:09:55 (14s)\n[ongoing] {person}{holding}{cup_1} since 05:10:02 (7s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 5,
+  "clip": "kw-sink",
+  "fsm": "fsm3",
+  "i": 9,
+  "at": 1796328613942,
+  "sec": 21.1131,
+  "orig": 21.11,
+  "text": "05:09:52 start {tv_living}{screen_off}{living}\n05:09:52 start {person}{not_visible}{unknown}\n05:09:52 start {cup_1}{contents_unknown}{unknown}\n05:09:52 start {bottle_1}{contents_unknown}{unknown}\n05:09:55 end {person}{not_visible}{unknown}\n05:09:55 start {person}{unknown}\n05:09:56 start {person}{standing_at}{sink}\n05:10:02 start {person}{holding}{cup_1}\n05:10:07 end {person}{standing_at}{sink}\n05:10:07 end {bottle_1}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (21s)\n[ongoing] {person}{unknown} since 05:09:55 (19s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (12s)\n[ongoing] {person}{holding}{cup_1} since 05:10:02 (11s)",
+  "prevText": "05:09:52 start {tv_living}{screen_off}{living}\n05:09:52 start {person}{not_visible}{unknown}\n05:09:52 start {cup_1}{contents_unknown}{unknown}\n05:09:52 start {bottle_1}{contents_unknown}{unknown}\n05:09:55 end {person}{not_visible}{unknown}\n05:09:55 start {person}{unknown}\n05:09:56 start {person}{standing_at}{sink}\n05:10:02 start {person}{holding}{cup_1}\n05:10:07 end {person}{standing_at}{sink}\n05:10:07 end {bottle_1}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (19s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:09:52 (19s)\n[ongoing] {person}{unknown} since 05:09:55 (17s)\n[ongoing] {person}{holding}{cup_1} since 05:10:02 (9s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 5,
+  "clip": "kw-sink",
+  "fsm": "fsm3",
+  "i": 10,
+  "at": 1796328616019,
+  "sec": 23.1913,
+  "orig": 23.19,
+  "text": "05:09:55 end {person}{not_visible}{unknown}\n05:09:55 start {person}{unknown}\n05:09:56 start {person}{standing_at}{sink}\n05:10:02 start {person}{holding}{cup_1}\n05:10:07 end {person}{standing_at}{sink}\n05:10:07 end {bottle_1}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (23s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:09:52 (23s)\n[ongoing] {person}{unknown} since 05:09:55 (21s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (15s)\n[ongoing] {person}{holding}{cup_1} since 05:10:02 (14s)",
+  "prevText": "05:09:52 start {tv_living}{screen_off}{living}\n05:09:52 start {person}{not_visible}{unknown}\n05:09:52 start {cup_1}{contents_unknown}{unknown}\n05:09:52 start {bottle_1}{contents_unknown}{unknown}\n05:09:55 end {person}{not_visible}{unknown}\n05:09:55 start {person}{unknown}\n05:09:56 start {person}{standing_at}{sink}\n05:10:02 start {person}{holding}{cup_1}\n05:10:07 end {person}{standing_at}{sink}\n05:10:07 end {bottle_1}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (21s)\n[ongoing] {person}{unknown} since 05:09:55 (19s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (12s)\n[ongoing] {person}{holding}{cup_1} since 05:10:02 (11s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "drinking ongoing",
+   "unknown"
+  ]
+ },
+ {
+  "day": 5,
+  "clip": "kw-sink",
+  "fsm": "fsm3",
+  "i": 11,
+  "at": 1796328618092,
+  "sec": 25.2635,
+  "orig": 25.26,
+  "text": "05:10:02 start {person}{holding}{cup_1}\n05:10:07 end {person}{standing_at}{sink}\n05:10:07 end {bottle_1}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (25s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:09:52 (25s)\n[ongoing] {person}{unknown} since 05:09:55 (23s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (17s)\n[ongoing] {person}{holding}{cup_1} since 05:10:02 (16s)",
+  "prevText": "05:09:55 end {person}{not_visible}{unknown}\n05:09:55 start {person}{unknown}\n05:09:56 start {person}{standing_at}{sink}\n05:10:02 start {person}{holding}{cup_1}\n05:10:07 end {person}{standing_at}{sink}\n05:10:07 end {bottle_1}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (23s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:09:52 (23s)\n[ongoing] {person}{unknown} since 05:09:55 (21s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (15s)\n[ongoing] {person}{holding}{cup_1} since 05:10:02 (14s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "drinking ongoing",
+   "unknown"
+  ]
+ },
+ {
+  "day": 5,
+  "clip": "kw-sink",
+  "fsm": "fsm3",
+  "i": 12,
+  "at": 1796328620205,
+  "sec": 27.3779,
+  "orig": 27.38,
+  "text": "05:10:02 start {person}{holding}{cup_1}\n05:10:07 end {person}{standing_at}{sink}\n05:10:07 end {bottle_1}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (27s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:09:52 (27s)\n[ongoing] {person}{unknown} since 05:09:55 (25s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (19s)\n[ongoing] {person}{holding}{cup_1} since 05:10:02 (18s)",
+  "prevText": "05:10:02 start {person}{holding}{cup_1}\n05:10:07 end {person}{standing_at}{sink}\n05:10:07 end {bottle_1}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (25s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:09:52 (25s)\n[ongoing] {person}{unknown} since 05:09:55 (23s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (17s)\n[ongoing] {person}{holding}{cup_1} since 05:10:02 (16s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 5,
+  "clip": "kw-sink",
+  "fsm": "fsm3",
+  "i": 13,
+  "at": 1796328622285,
+  "sec": 29.4475,
+  "orig": 29.45,
+  "text": "05:10:02 start {person}{holding}{cup_1}\n05:10:07 end {person}{standing_at}{sink}\n05:10:07 end {bottle_1}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (29s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:09:52 (29s)\n[ongoing] {person}{unknown} since 05:09:55 (27s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (21s)\n[ongoing] {person}{holding}{cup_1} since 05:10:02 (20s)",
+  "prevText": "05:10:02 start {person}{holding}{cup_1}\n05:10:07 end {person}{standing_at}{sink}\n05:10:07 end {bottle_1}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (27s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:09:52 (27s)\n[ongoing] {person}{unknown} since 05:09:55 (25s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (19s)\n[ongoing] {person}{holding}{cup_1} since 05:10:02 (18s)",
+  "current": "idle",
+  "primary": "unknown",
+  "accepted": [
+   "unknown"
+  ]
+ },
+ {
+  "day": 5,
+  "clip": "kw-sink",
+  "fsm": "fsm3",
+  "i": 14,
+  "at": 1796328624469,
+  "sec": 31.6386,
+  "orig": 31.64,
+  "text": "05:10:07 end {person}{standing_at}{sink}\n05:10:07 end {bottle_1}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (32s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:09:52 (32s)\n[ongoing] {person}{unknown} since 05:09:55 (29s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (23s)\n[ongoing] {person}{holding}{cup_1} since 05:10:02 (22s)",
+  "prevText": "05:10:02 start {person}{holding}{cup_1}\n05:10:07 end {person}{standing_at}{sink}\n05:10:07 end {bottle_1}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (29s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:09:52 (29s)\n[ongoing] {person}{unknown} since 05:09:55 (27s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (21s)\n[ongoing] {person}{holding}{cup_1} since 05:10:02 (20s)",
+  "current": "idle",
+  "primary": "drinking ongoing",
+  "accepted": [
+   "drinking ongoing",
+   "unknown"
+  ]
+ },
+ {
+  "day": 5,
+  "clip": "kw-sink",
+  "fsm": "fsm3",
+  "i": 15,
+  "at": 1796328626518,
+  "sec": 33.6871,
+  "orig": 33.69,
+  "text": "05:10:07 end {person}{standing_at}{sink}\n05:10:07 end {bottle_1}{contents_unknown}{unknown}\n05:10:14 start {person}{sitting_on}{unknown}\n05:10:16 start {person}{pouring_into}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (34s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:09:52 (34s)\n[ongoing] {person}{unknown} since 05:09:55 (31s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (25s)\n[ongoing] {person}{holding}{cup_1} since 05:10:02 (24s)\n[ongoing] {person}{sitting_on}{unknown} since 05:10:14 (12s)\n[ongoing] {person}{pouring_into}{cup_1} since 05:10:16 (10s)",
+  "prevText": "05:10:07 end {person}{standing_at}{sink}\n05:10:07 end {bottle_1}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (32s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:09:52 (32s)\n[ongoing] {person}{unknown} since 05:09:55 (29s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (23s)\n[ongoing] {person}{holding}{cup_1} since 05:10:02 (22s)",
+  "current": "drinking ongoing",
+  "primary": "drinking ongoing",
+  "accepted": [
+   "drinking ongoing",
+   "unknown"
+  ]
+ },
+ {
+  "day": 5,
+  "clip": "kw-sink",
+  "fsm": "fsm3",
+  "i": 16,
+  "at": 1796328628598,
+  "sec": 35.7697,
+  "orig": 35.77,
+  "text": "05:10:07 end {person}{standing_at}{sink}\n05:10:07 end {bottle_1}{contents_unknown}{unknown}\n05:10:14 start {person}{sitting_on}{unknown}\n05:10:16 start {person}{pouring_into}{cup_1}\n05:10:17 start {person}{sitting_on}{chair}\n05:10:26 end {person}{sitting_on}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (36s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:09:52 (36s)\n[ongoing] {person}{unknown} since 05:09:55 (33s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (27s)\n[ongoing] {person}{holding}{cup_1} since 05:10:02 (26s)\n[ongoing] {person}{pouring_into}{cup_1} since 05:10:16 (12s)\n[ongoing] {person}{sitting_on}{chair} since 05:10:17 (11s)",
+  "prevText": "05:10:07 end {person}{standing_at}{sink}\n05:10:07 end {bottle_1}{contents_unknown}{unknown}\n05:10:14 start {person}{sitting_on}{unknown}\n05:10:16 start {person}{pouring_into}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (34s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:09:52 (34s)\n[ongoing] {person}{unknown} since 05:09:55 (31s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (25s)\n[ongoing] {person}{holding}{cup_1} since 05:10:02 (24s)\n[ongoing] {person}{sitting_on}{unknown} since 05:10:14 (12s)\n[ongoing] {person}{pouring_into}{cup_1} since 05:10:16 (10s)",
+  "current": "drinking ongoing",
+  "primary": "drinking ongoing",
+  "accepted": [
+   "drinking ongoing"
+  ]
+ },
+ {
+  "day": 5,
+  "clip": "kw-sink",
+  "fsm": "fsm3",
+  "i": 17,
+  "at": 1796328630620,
+  "sec": 37.778,
+  "orig": 37.78,
+  "text": "05:10:14 start {person}{sitting_on}{unknown}\n05:10:16 start {person}{pouring_into}{cup_1}\n05:10:17 start {person}{sitting_on}{chair}\n05:10:26 end {person}{sitting_on}{unknown}\n05:10:28 end {person}{pouring_into}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (38s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:09:52 (38s)\n[ongoing] {person}{unknown} since 05:09:55 (35s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (29s)\n[ongoing] {person}{holding}{cup_1} since 05:10:02 (28s)\n[ongoing] {person}{sitting_on}{chair} since 05:10:17 (13s)",
+  "prevText": "05:10:07 end {person}{standing_at}{sink}\n05:10:07 end {bottle_1}{contents_unknown}{unknown}\n05:10:14 start {person}{sitting_on}{unknown}\n05:10:16 start {person}{pouring_into}{cup_1}\n05:10:17 start {person}{sitting_on}{chair}\n05:10:26 end {person}{sitting_on}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (36s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:09:52 (36s)\n[ongoing] {person}{unknown} since 05:09:55 (33s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (27s)\n[ongoing] {person}{holding}{cup_1} since 05:10:02 (26s)\n[ongoing] {person}{pouring_into}{cup_1} since 05:10:16 (12s)\n[ongoing] {person}{sitting_on}{chair} since 05:10:17 (11s)",
+  "current": "drinking ongoing",
+  "primary": "drinking done",
+  "accepted": [
+   "drinking done",
+   "drinking ongoing",
+   "unknown"
+  ]
+ },
+ {
+  "day": 5,
+  "clip": "kw-sink",
+  "fsm": "fsm3",
+  "i": 18,
+  "at": 1796328632726,
+  "sec": 39.8996,
+  "orig": 39.9,
+  "text": "05:10:14 start {person}{sitting_on}{unknown}\n05:10:16 start {person}{pouring_into}{cup_1}\n05:10:17 start {person}{sitting_on}{chair}\n05:10:26 end {person}{sitting_on}{unknown}\n05:10:28 end {person}{pouring_into}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (40s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:09:52 (40s)\n[ongoing] {person}{unknown} since 05:09:55 (37s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (31s)\n[ongoing] {person}{holding}{cup_1} since 05:10:02 (30s)\n[ongoing] {person}{sitting_on}{chair} since 05:10:17 (15s)",
+  "prevText": "05:10:14 start {person}{sitting_on}{unknown}\n05:10:16 start {person}{pouring_into}{cup_1}\n05:10:17 start {person}{sitting_on}{chair}\n05:10:26 end {person}{sitting_on}{unknown}\n05:10:28 end {person}{pouring_into}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (38s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:09:52 (38s)\n[ongoing] {person}{unknown} since 05:09:55 (35s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (29s)\n[ongoing] {person}{holding}{cup_1} since 05:10:02 (28s)\n[ongoing] {person}{sitting_on}{chair} since 05:10:17 (13s)",
+  "current": "drinking done",
+  "primary": "drinking done",
+  "accepted": [
+   "drinking done",
+   "drinking ongoing",
+   "unknown"
+  ]
+ },
+ {
+  "day": 5,
+  "clip": "kw-sink",
+  "fsm": "fsm3",
+  "i": 19,
+  "at": 1796328634790,
+  "sec": 41.963,
+  "orig": 41.96,
+  "text": "05:10:14 start {person}{sitting_on}{unknown}\n05:10:16 start {person}{pouring_into}{cup_1}\n05:10:17 start {person}{sitting_on}{chair}\n05:10:20 start {bottle_1}{has_contents}{unknown}\n05:10:26 end {person}{sitting_on}{unknown}\n05:10:28 end {person}{pouring_into}{cup_1}\n05:10:32 end {bottle_1}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (42s)\n[ongoing] {person}{unknown} since 05:09:55 (39s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (33s)\n[ongoing] {person}{holding}{cup_1} since 05:10:02 (32s)\n[ongoing] {person}{sitting_on}{chair} since 05:10:17 (17s)\n[ongoing] {bottle_1}{has_contents}{unknown} since 05:10:20 (14s)",
+  "prevText": "05:10:14 start {person}{sitting_on}{unknown}\n05:10:16 start {person}{pouring_into}{cup_1}\n05:10:17 start {person}{sitting_on}{chair}\n05:10:26 end {person}{sitting_on}{unknown}\n05:10:28 end {person}{pouring_into}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (40s)\n[ongoing] {bottle_1}{contents_unknown}{unknown} since 05:09:52 (40s)\n[ongoing] {person}{unknown} since 05:09:55 (37s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (31s)\n[ongoing] {person}{holding}{cup_1} since 05:10:02 (30s)\n[ongoing] {person}{sitting_on}{chair} since 05:10:17 (15s)",
+  "current": "drinking done",
+  "primary": "drinking done",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 5,
+  "clip": "kw-sink",
+  "fsm": "fsm3",
+  "i": 20,
+  "at": 1796328636806,
+  "sec": 43.978,
+  "orig": 43.98,
+  "text": "05:10:16 start {person}{pouring_into}{cup_1}\n05:10:17 start {person}{sitting_on}{chair}\n05:10:20 start {bottle_1}{has_contents}{unknown}\n05:10:26 end {person}{sitting_on}{unknown}\n05:10:28 end {person}{pouring_into}{cup_1}\n05:10:32 end {bottle_1}{contents_unknown}{unknown}\n05:10:34 end {person}{sitting_on}{chair}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (44s)\n[ongoing] {person}{unknown} since 05:09:55 (41s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (35s)\n[ongoing] {person}{holding}{cup_1} since 05:10:02 (34s)\n[ongoing] {bottle_1}{has_contents}{unknown} since 05:10:20 (16s)",
+  "prevText": "05:10:14 start {person}{sitting_on}{unknown}\n05:10:16 start {person}{pouring_into}{cup_1}\n05:10:17 start {person}{sitting_on}{chair}\n05:10:20 start {bottle_1}{has_contents}{unknown}\n05:10:26 end {person}{sitting_on}{unknown}\n05:10:28 end {person}{pouring_into}{cup_1}\n05:10:32 end {bottle_1}{contents_unknown}{unknown}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (42s)\n[ongoing] {person}{unknown} since 05:09:55 (39s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (33s)\n[ongoing] {person}{holding}{cup_1} since 05:10:02 (32s)\n[ongoing] {person}{sitting_on}{chair} since 05:10:17 (17s)\n[ongoing] {bottle_1}{has_contents}{unknown} since 05:10:20 (14s)",
+  "current": "drinking done",
+  "primary": "drinking done",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 5,
+  "clip": "kw-sink",
+  "fsm": "fsm3",
+  "i": 21,
+  "at": 1796328638919,
+  "sec": 46.0948,
+  "orig": 46.09,
+  "text": "05:10:20 start {bottle_1}{has_contents}{unknown}\n05:10:26 end {person}{sitting_on}{unknown}\n05:10:28 end {person}{pouring_into}{cup_1}\n05:10:32 end {bottle_1}{contents_unknown}{unknown}\n05:10:34 end {person}{sitting_on}{chair}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (46s)\n[ongoing] {person}{unknown} since 05:09:55 (44s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (37s)\n[ongoing] {person}{holding}{cup_1} since 05:10:02 (36s)\n[ongoing] {bottle_1}{has_contents}{unknown} since 05:10:20 (18s)",
+  "prevText": "05:10:16 start {person}{pouring_into}{cup_1}\n05:10:17 start {person}{sitting_on}{chair}\n05:10:20 start {bottle_1}{has_contents}{unknown}\n05:10:26 end {person}{sitting_on}{unknown}\n05:10:28 end {person}{pouring_into}{cup_1}\n05:10:32 end {bottle_1}{contents_unknown}{unknown}\n05:10:34 end {person}{sitting_on}{chair}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (44s)\n[ongoing] {person}{unknown} since 05:09:55 (41s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (35s)\n[ongoing] {person}{holding}{cup_1} since 05:10:02 (34s)\n[ongoing] {bottle_1}{has_contents}{unknown} since 05:10:20 (16s)",
+  "current": "drinking done",
+  "primary": "drinking done",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 5,
+  "clip": "kw-sink",
+  "fsm": "fsm3",
+  "i": 22,
+  "at": 1796328640970,
+  "sec": 48.1437,
+  "orig": 48.14,
+  "text": "05:10:20 start {bottle_1}{has_contents}{unknown}\n05:10:26 end {person}{sitting_on}{unknown}\n05:10:28 end {person}{pouring_into}{cup_1}\n05:10:32 end {bottle_1}{contents_unknown}{unknown}\n05:10:34 end {person}{sitting_on}{chair}\n05:10:38 end {person}{holding}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (48s)\n[ongoing] {person}{unknown} since 05:09:55 (46s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (40s)\n[ongoing] {bottle_1}{has_contents}{unknown} since 05:10:20 (20s)",
+  "prevText": "05:10:20 start {bottle_1}{has_contents}{unknown}\n05:10:26 end {person}{sitting_on}{unknown}\n05:10:28 end {person}{pouring_into}{cup_1}\n05:10:32 end {bottle_1}{contents_unknown}{unknown}\n05:10:34 end {person}{sitting_on}{chair}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (46s)\n[ongoing] {person}{unknown} since 05:09:55 (44s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (37s)\n[ongoing] {person}{holding}{cup_1} since 05:10:02 (36s)\n[ongoing] {bottle_1}{has_contents}{unknown} since 05:10:20 (18s)",
+  "current": "drinking done",
+  "primary": "drinking done",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 5,
+  "clip": "kw-sink",
+  "fsm": "fsm3",
+  "i": 23,
+  "at": 1796328642992,
+  "sec": 50.1659,
+  "orig": 50.17,
+  "text": "05:10:26 end {person}{sitting_on}{unknown}\n05:10:28 end {person}{pouring_into}{cup_1}\n05:10:32 end {bottle_1}{contents_unknown}{unknown}\n05:10:34 end {person}{sitting_on}{chair}\n05:10:38 end {person}{holding}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (50s)\n[ongoing] {person}{unknown} since 05:09:55 (48s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (42s)\n[ongoing] {bottle_1}{has_contents}{unknown} since 05:10:20 (22s)",
+  "prevText": "05:10:20 start {bottle_1}{has_contents}{unknown}\n05:10:26 end {person}{sitting_on}{unknown}\n05:10:28 end {person}{pouring_into}{cup_1}\n05:10:32 end {bottle_1}{contents_unknown}{unknown}\n05:10:34 end {person}{sitting_on}{chair}\n05:10:38 end {person}{holding}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (48s)\n[ongoing] {person}{unknown} since 05:09:55 (46s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (40s)\n[ongoing] {bottle_1}{has_contents}{unknown} since 05:10:20 (20s)",
+  "current": "drinking done",
+  "primary": "drinking done",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 5,
+  "clip": "kw-sink",
+  "fsm": "fsm3",
+  "i": 24,
+  "at": 1796328645055,
+  "sec": 52.2096,
+  "orig": 52.21,
+  "text": "05:10:26 end {person}{sitting_on}{unknown}\n05:10:28 end {person}{pouring_into}{cup_1}\n05:10:32 end {bottle_1}{contents_unknown}{unknown}\n05:10:34 end {person}{sitting_on}{chair}\n05:10:38 end {person}{holding}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (52s)\n[ongoing] {person}{unknown} since 05:09:55 (50s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (44s)\n[ongoing] {bottle_1}{has_contents}{unknown} since 05:10:20 (25s)",
+  "prevText": "05:10:26 end {person}{sitting_on}{unknown}\n05:10:28 end {person}{pouring_into}{cup_1}\n05:10:32 end {bottle_1}{contents_unknown}{unknown}\n05:10:34 end {person}{sitting_on}{chair}\n05:10:38 end {person}{holding}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (50s)\n[ongoing] {person}{unknown} since 05:09:55 (48s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (42s)\n[ongoing] {bottle_1}{has_contents}{unknown} since 05:10:20 (22s)",
+  "current": "drinking done",
+  "primary": "unknown",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ },
+ {
+  "day": 5,
+  "clip": "kw-sink",
+  "fsm": "fsm3",
+  "i": 25,
+  "at": 1796328647137,
+  "sec": 53.1,
+  "orig": 53.1,
+  "text": "05:10:26 end {person}{sitting_on}{unknown}\n05:10:28 end {person}{pouring_into}{cup_1}\n05:10:32 end {bottle_1}{contents_unknown}{unknown}\n05:10:34 end {person}{sitting_on}{chair}\n05:10:38 end {person}{holding}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (54s)\n[ongoing] {person}{unknown} since 05:09:55 (52s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (46s)\n[ongoing] {bottle_1}{has_contents}{unknown} since 05:10:20 (27s)",
+  "prevText": "05:10:26 end {person}{sitting_on}{unknown}\n05:10:28 end {person}{pouring_into}{cup_1}\n05:10:32 end {bottle_1}{contents_unknown}{unknown}\n05:10:34 end {person}{sitting_on}{chair}\n05:10:38 end {person}{holding}{cup_1}\n[ongoing] {tv_living}{screen_off}{living} since 05:09:52 (52s)\n[ongoing] {person}{unknown} since 05:09:55 (50s)\n[ongoing] {cup_1}{contents_unknown}{unknown} since 05:10:01 (44s)\n[ongoing] {bottle_1}{has_contents}{unknown} since 05:10:20 (25s)",
+  "current": "drinking done",
+  "primary": "unknown",
+  "accepted": [
+   "drinking done",
+   "unknown"
+  ]
+ }
+]

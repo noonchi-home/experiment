@@ -1,0 +1,195 @@
+{
+ "describe": {
+  "C": {
+   "model": "qwen/qwen3.5-27b",
+   "mode": "onto",
+   "slots": {
+    "person": {
+     "ok": 31,
+     "n": 32,
+     "unknown": 0
+    },
+    "posture": {
+     "ok": 21,
+     "n": 26,
+     "unknown": 4
+    },
+    "cup_place": {
+     "ok": 23,
+     "n": 24,
+     "unknown": 1
+    },
+    "holding_bottle": {
+     "ok": 31,
+     "n": 32,
+     "unknown": 0
+    },
+    "pouring": {
+     "ok": 32,
+     "n": 33,
+     "unknown": 0
+    },
+    "drinking": {
+     "ok": 31,
+     "n": 31,
+     "unknown": 0
+    }
+   },
+   "total": {
+    "ok": 169,
+    "n": 178,
+    "unknown": 5
+   },
+   "consistency": 0.9322916666666666,
+   "events": {
+    "따르기(정답 15초)": 15,
+    "마시기(정답 23초)": 22.5,
+    "컵 싱크대 안(정답 46초)": 43.5
+   },
+   "failed": 1,
+   "invalidJson": 0,
+   "droppedByServerParse": 13,
+   "graderAgree": 0.9444444444444444,
+   "eff": {
+    "in": 3400.8307692307694,
+    "out": 530.1846153846154,
+    "ms": 3257.6769230769232,
+    "cost": 0.002313581999999999
+   }
+  },
+  "B": {
+   "model": "qwen/qwen3.5-9b",
+   "mode": "onto",
+   "slots": {
+    "person": {
+     "ok": 27,
+     "n": 29,
+     "unknown": 0
+    },
+    "posture": {
+     "ok": 15,
+     "n": 23,
+     "unknown": 8
+    },
+    "cup_place": {
+     "ok": 15,
+     "n": 24,
+     "unknown": 6
+    },
+    "holding_bottle": {
+     "ok": 22,
+     "n": 29,
+     "unknown": 0
+    },
+    "pouring": {
+     "ok": 29,
+     "n": 30,
+     "unknown": 0
+    },
+    "drinking": {
+     "ok": 25,
+     "n": 28,
+     "unknown": 0
+    }
+   },
+   "total": {
+    "ok": 133,
+    "n": 163,
+    "unknown": 14
+   },
+   "consistency": 0.8055555555555556,
+   "events": {
+    "따르기(정답 15초)": 15,
+    "마시기(정답 23초)": 22.5,
+    "컵 싱크대 안(정답 46초)": 46.5
+   },
+   "failed": 0,
+   "invalidJson": 3,
+   "droppedByServerParse": 17,
+   "graderAgree": 0.8055555555555556,
+   "eff": {
+    "in": 3406.5151515151515,
+    "out": 2343.287878787879,
+    "ms": 3236.348484848485,
+    "cost": 0.0007300507575757577
+   }
+  }
+ },
+ "trigger2-v2": {
+  "C": {
+   "caught": 7,
+   "of": 12,
+   "detail": [
+    "person appeared@1 ✓1.5s",
+    "put down cup@5 ✓6s",
+    "sat down@9 ✓10.5s",
+    "picked up cup@12 ✗",
+    "poured into cup@15 ✓15s",
+    "put down cup@18 ✗",
+    "picked up cup@22 ✗",
+    "drinking started@23 ✓22.5s",
+    "drinking stopped@28 ✓28.5s",
+    "put down cup@28 ✗",
+    "picked up cup@32 ✗",
+    "put cup in sink@42 ✓46.5s"
+   ],
+   "wrong": 7,
+   "wrongList": [
+    "3s drinking started",
+    "7.5s using_phone started",
+    "34.5s using_phone started",
+    "40.5s stood at fridge",
+    "42s put down cup",
+    "43.5s washing_dishes started",
+    "45s washing_dishes started"
+   ],
+   "leftSeat": [
+    "✓33s"
+   ],
+   "rejected": 0,
+   "eff": {
+    "in": 1931.5151515151515,
+    "out": 87.96969696969697,
+    "ms": 2093.5454545454545,
+    "cost": 0.0007758518181818182
+   }
+  },
+  "B": {
+   "caught": 5,
+   "of": 12,
+   "detail": [
+    "person appeared@1 ✓1.5s",
+    "put down cup@5 ✗",
+    "sat down@9 ✓12s",
+    "picked up cup@12 ✗",
+    "poured into cup@15 ✓15s",
+    "put down cup@18 ✗",
+    "picked up cup@22 ✗",
+    "drinking started@23 ✗",
+    "drinking stopped@28 ✓27s",
+    "put down cup@28 ✗",
+    "picked up cup@32 ✗",
+    "put cup in sink@42 ✓46.5s"
+   ],
+   "wrong": 6,
+   "wrongList": [
+    "4.5s using_phone started",
+    "13.5s using_phone started",
+    "16.5s drinking started",
+    "24s cup became empty",
+    "36s cup became empty",
+    "48s cup became empty"
+   ],
+   "leftSeat": [
+    "✓33s"
+   ],
+   "rejected": 0,
+   "eff": {
+    "in": 2061.3333333333335,
+    "out": 94.03030303030303,
+    "ms": 2402.3030303030305,
+    "cost": 0.0008134687878787877
+   }
+  }
+ }
+}

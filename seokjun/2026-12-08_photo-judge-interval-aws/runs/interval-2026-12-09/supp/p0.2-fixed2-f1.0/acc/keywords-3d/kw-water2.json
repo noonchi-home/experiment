@@ -1,0 +1,476 @@
+{
+ "video": "kw-water2",
+ "photos": 246,
+ "step": 0.2,
+ "end": 49.2,
+ "objects": [
+  {
+   "name": "bottle_1",
+   "cls": "bottle",
+   "votes": {
+    "bottle": 35.34,
+    "cup": 9.94
+   },
+   "first_seen": 5.2,
+   "last_seen": 47.6,
+   "gone_at": null
+  },
+  {
+   "name": "bottle_2",
+   "cls": "bottle",
+   "votes": {
+    "bottle": 9.77
+   },
+   "first_seen": 9.4,
+   "last_seen": 46.8,
+   "gone_at": null
+  },
+  {
+   "name": "bottle_3",
+   "cls": "bottle",
+   "votes": {
+    "cup": 10.66,
+    "bottle": 74.64,
+    "bowl": 2.28
+   },
+   "first_seen": 14.2,
+   "last_seen": 44.2,
+   "gone_at": null
+  },
+  {
+   "name": "bottle_4",
+   "cls": "bottle",
+   "votes": {
+    "bottle": 4.35
+   },
+   "first_seen": 29.2,
+   "last_seen": 33.2,
+   "gone_at": null
+  },
+  {
+   "name": "bottle_5",
+   "cls": "bottle",
+   "votes": {
+    "bottle": 2.3
+   },
+   "first_seen": 44.6,
+   "last_seen": 45.8,
+   "gone_at": null
+  },
+  {
+   "name": "bottle_6",
+   "cls": "bottle",
+   "votes": {
+    "cup": 1.7,
+    "bottle": 1.72
+   },
+   "first_seen": 47.8,
+   "last_seen": 49.0,
+   "gone_at": null
+  },
+  {
+   "name": "cup_1",
+   "cls": "cup",
+   "votes": {
+    "cup": 154.94,
+    "book": 2.57,
+    "bowl": 1.15
+   },
+   "first_seen": 4.8,
+   "last_seen": 49.0,
+   "gone_at": null
+  },
+  {
+   "name": "cup_2",
+   "cls": "cup",
+   "votes": {
+    "cup": 13.17
+   },
+   "first_seen": 10.8,
+   "last_seen": 32.0,
+   "gone_at": null
+  },
+  {
+   "name": "cup_4",
+   "cls": "cup",
+   "votes": {
+    "cup": 2.27
+   },
+   "first_seen": 45.0,
+   "last_seen": 45.8,
+   "gone_at": null
+  },
+  {
+   "name": "laptop_1",
+   "cls": "laptop",
+   "votes": {
+    "laptop": 8.46
+   },
+   "first_seen": 7.6,
+   "last_seen": 35.4,
+   "gone_at": 38.4
+  },
+  {
+   "name": "laptop_2",
+   "cls": "laptop",
+   "votes": {
+    "laptop": 30.33
+   },
+   "first_seen": 10.8,
+   "last_seen": 31.2,
+   "gone_at": 34.2
+  }
+ ],
+ "events": [
+  {
+   "t": 1.4,
+   "kind": "start",
+   "atom": "{person}{standing_at}",
+   "known": 2.2
+  },
+  {
+   "t": 5.6,
+   "kind": "start",
+   "atom": "{cup_1}{placed_on}{dining_table}",
+   "known": 6.4
+  },
+  {
+   "t": 5.6,
+   "kind": "start",
+   "atom": "{person}{looking_at}{cup_1}",
+   "known": 6.4
+  },
+  {
+   "t": 6.0,
+   "kind": "start",
+   "atom": "{bottle_1}{placed_on}{dining_table}",
+   "known": 6.8
+  },
+  {
+   "t": 7.2,
+   "kind": "end",
+   "atom": "{person}{looking_at}{cup_1}",
+   "known": 8.0
+  },
+  {
+   "t": 8.8,
+   "kind": "start",
+   "atom": "{person}{looking_at}{cup_1}",
+   "known": 9.6
+  },
+  {
+   "t": 10.2,
+   "kind": "start",
+   "atom": "{bottle_2}{placed_on}{dining_table}",
+   "known": 11.0
+  },
+  {
+   "t": 11.6,
+   "kind": "end",
+   "atom": "{person}{standing_at}",
+   "known": 12.4
+  },
+  {
+   "t": 11.6,
+   "kind": "start",
+   "atom": "{cup_2}{placed_on}{dining_table}",
+   "known": 12.4
+  },
+  {
+   "t": 11.6,
+   "kind": "start",
+   "atom": "{person}{sitting_on}{dining_chair}",
+   "known": 12.4
+  },
+  {
+   "t": 12.2,
+   "kind": "end",
+   "atom": "{person}{looking_at}{cup_1}",
+   "known": 13.0
+  },
+  {
+   "t": 15.0,
+   "kind": "start",
+   "atom": "{cup_3}{placed_on}{dining_table}",
+   "known": 15.8
+  },
+  {
+   "t": 15.0,
+   "kind": "start",
+   "atom": "{person}{holding}{cup_3}",
+   "known": 16.6
+  },
+  {
+   "t": 15.8,
+   "kind": "end",
+   "atom": "{bottle_1}{placed_on}{dining_table}",
+   "known": 16.6
+  },
+  {
+   "t": 15.8,
+   "kind": "start",
+   "atom": "{person}{looking_at}{cup_1}",
+   "known": 16.6
+  },
+  {
+   "t": 17.8,
+   "kind": "end",
+   "atom": "{person}{looking_at}{cup_1}",
+   "known": 18.6
+  },
+  {
+   "t": 17.8,
+   "kind": "start",
+   "atom": "{person}{looking_at}{cup_3}",
+   "known": 18.6
+  },
+  {
+   "t": 20.8,
+   "kind": "end",
+   "atom": "{person}{looking_at}{cup_3}",
+   "known": 21.6
+  },
+  {
+   "t": 20.8,
+   "kind": "start",
+   "atom": "{person}{looking_at}{cup_1}",
+   "known": 21.6
+  },
+  {
+   "t": 21.6,
+   "kind": "start",
+   "atom": "{person}{holding}{cup_1}",
+   "known": 23.2
+  },
+  {
+   "t": 22.4,
+   "kind": "end",
+   "atom": "{person}{holding}{cup_3}",
+   "known": 23.2
+  },
+  {
+   "t": 22.6,
+   "kind": "start",
+   "atom": "{cup_1}{moving_up}",
+   "known": 23.2
+  },
+  {
+   "t": 22.8,
+   "kind": "end",
+   "atom": "{cup_1}{placed_on}{dining_table}",
+   "known": 23.6
+  },
+  {
+   "t": 23.6,
+   "kind": "end",
+   "atom": "{cup_1}{moving_up}",
+   "known": 23.8
+  },
+  {
+   "t": 23.8,
+   "kind": "start",
+   "atom": "{person}{mouth_on}{cup_1}",
+   "known": 24.6
+  },
+  {
+   "t": 24.8,
+   "kind": "end",
+   "atom": "{cup_3}{placed_on}{dining_table}",
+   "known": 25.6
+  },
+  {
+   "t": 24.8,
+   "kind": "start",
+   "atom": "{bottle_3}{placed_on}{dining_table}",
+   "known": 25.6
+  },
+  {
+   "t": 24.8,
+   "kind": "rename",
+   "atom": "{cup_3}{renamed_to}{bottle_3}",
+   "known": 24.8
+  },
+  {
+   "t": 27.4,
+   "kind": "start",
+   "atom": "{cup_1}{moving_down}",
+   "known": 28.0
+  },
+  {
+   "t": 28.0,
+   "kind": "end",
+   "atom": "{person}{mouth_on}{cup_1}",
+   "known": 28.8
+  },
+  {
+   "t": 29.0,
+   "kind": "end",
+   "atom": "{cup_1}{moving_down}",
+   "known": 29.2
+  },
+  {
+   "t": 29.6,
+   "kind": "end",
+   "atom": "{person}{looking_at}{cup_1}",
+   "known": 30.4
+  },
+  {
+   "t": 30.0,
+   "kind": "start",
+   "atom": "{bottle_4}{placed_on}{dining_table}",
+   "known": 30.8
+  },
+  {
+   "t": 30.8,
+   "kind": "start",
+   "atom": "{person}{looking_at}{cup_1}",
+   "known": 31.6
+  },
+  {
+   "t": 31.4,
+   "kind": "end",
+   "atom": "{person}{sitting_on}{dining_chair}",
+   "known": 32.2
+  },
+  {
+   "t": 31.4,
+   "kind": "start",
+   "atom": "{person}{standing_at}",
+   "known": 32.2
+  },
+  {
+   "t": 32.6,
+   "kind": "start",
+   "atom": "{cup_1}{moving_up}",
+   "known": 33.2
+  },
+  {
+   "t": 33.8,
+   "kind": "end",
+   "atom": "{cup_1}{moving_up}",
+   "known": 34.0
+  },
+  {
+   "t": 36.6,
+   "kind": "start",
+   "atom": "{cup_1}{moving_up}",
+   "known": 37.2
+  },
+  {
+   "t": 37.0,
+   "kind": "start",
+   "atom": "{person}{carrying}{cup_1}",
+   "known": 37.8
+  },
+  {
+   "t": 37.4,
+   "kind": "end",
+   "atom": "{cup_1}{moving_up}",
+   "known": 37.6
+  },
+  {
+   "t": 37.4,
+   "kind": "end",
+   "atom": "{person}{looking_at}{cup_1}",
+   "known": 38.2
+  },
+  {
+   "t": 43.8,
+   "kind": "end",
+   "atom": "{person}{carrying}{cup_1}",
+   "known": 44.6
+  },
+  {
+   "t": 43.8,
+   "kind": "start",
+   "atom": "{bottle_1}{placed_on}{dining_table}",
+   "known": 44.6
+  },
+  {
+   "t": 45.2,
+   "kind": "start",
+   "atom": "{cup_1}{moving_up}",
+   "known": 45.8
+  },
+  {
+   "t": 45.4,
+   "kind": "start",
+   "atom": "{bottle_5}{placed_on}{sink_counter}",
+   "known": 46.2
+  },
+  {
+   "t": 45.8,
+   "kind": "end",
+   "atom": "{cup_1}{moving_up}",
+   "known": 46.0
+  },
+  {
+   "t": 45.8,
+   "kind": "start",
+   "atom": "{cup_4}{placed_on}{sink_counter}",
+   "known": 46.6
+  },
+  {
+   "t": 46.4,
+   "kind": "start",
+   "atom": "{cup_1}{placed_on}{sink_counter}",
+   "known": 47.2
+  },
+  {
+   "t": 46.8,
+   "kind": "end",
+   "atom": "{person}{standing_at}",
+   "known": 47.6
+  },
+  {
+   "t": 46.8,
+   "kind": "start",
+   "atom": "{person}{not_visible}",
+   "known": 47.6
+  },
+  {
+   "t": 47.2,
+   "kind": "end",
+   "atom": "{person}{holding}{cup_1}",
+   "known": 48.0
+  }
+ ],
+ "ongoing": [
+  {
+   "since": 10.2,
+   "atom": "{bottle_2}{placed_on}{dining_table}"
+  },
+  {
+   "since": 11.6,
+   "atom": "{cup_2}{placed_on}{dining_table}"
+  },
+  {
+   "since": 24.8,
+   "atom": "{bottle_3}{placed_on}{dining_table}"
+  },
+  {
+   "since": 30.0,
+   "atom": "{bottle_4}{placed_on}{dining_table}"
+  },
+  {
+   "since": 43.8,
+   "atom": "{bottle_1}{placed_on}{dining_table}"
+  },
+  {
+   "since": 45.4,
+   "atom": "{bottle_5}{placed_on}{sink_counter}"
+  },
+  {
+   "since": 45.8,
+   "atom": "{cup_4}{placed_on}{sink_counter}"
+  },
+  {
+   "since": 46.4,
+   "atom": "{cup_1}{placed_on}{sink_counter}"
+  },
+  {
+   "since": 46.8,
+   "atom": "{person}{not_visible}"
+  }
+ ]
+}

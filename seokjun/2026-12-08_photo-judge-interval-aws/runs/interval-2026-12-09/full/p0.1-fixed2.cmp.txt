@@ -1,0 +1,17 @@
+글자까지 같음: 59/127
+고른 신호 같음: 88/127
+베낀 줄까지 같음: 84/127
+GPU 답 JSON: 127/127
+OpenRouter 답 JSON: 127/127
+ 다름 kw-water2 7.9 | GPU {"triggers": [{"trigger": "put down cup", "line": "(new) 00:00:07 start {cup_2}{placed_on}{dining_table}"}], "look": nul | OpenRouter {"triggers": [{"trigger": "put down cup", "line": "(new) 00:00:07 start {cup_2}{placed_on}{dining_table}"}, {"trigger": 
+ 다름 kw-water2 11.7 | GPU {"triggers": [], "look": null} | OpenRouter {"triggers": [{"trigger": "put down cup", "line": "(new) 00:00:09 end {person}{looking_at}{cup_2}"}, {"trigger": "put do
+ 다름 kw-water2 17.9 | GPU {"triggers": [{"trigger": "reading stopped", "line": "(new) 00:00:15 end {person}{looking_at}{bottle_1}"}, {"trigger": " | OpenRouter {"triggers": [{"trigger": "watching_tv stopped", "line": "(new) 00:00:15 end {person}{looking_at}{bottle_1}"}, {"trigger
+ 다름 kw-water2 31.9 | GPU {"triggers": [{"trigger": "put down cup", "line": "00:00:22 end {person}{holding}{bottle_1}"}, {"trigger": "drinking sto | OpenRouter {
+"triggers": [
+{
+"trigger": "put down cup",
+"line": "(new) 00:00:30 start {person}{looking_at}{cup_2}"
+},
+{
+"trigger": 
+ 다름 kw-water2 33.8 | GPU {"triggers": [{"trigger": "left seat(chair)", "line": "(new) 00:00:31 end {person}{sitting_on}{chair}"}, {"trigger": "pu | OpenRouter {"triggers": [{"trigger": "left seat(chair)", "line": "(new) 00:00:31 end {person}{sitting_on}{chair}"}, {"trigger": "pu

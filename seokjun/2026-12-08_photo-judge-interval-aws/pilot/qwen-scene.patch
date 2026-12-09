@@ -1,0 +1,16 @@
+--- a/scripts/keyword-video.ts
++++ b/scripts/keyword-video.ts
+@@ -66,12 +66,12 @@
+       PERCEPTION_MODE: process.env.PERCEPTION_MODE, VLLM_API_KEY: process.env.VLLM_API_KEY,
+       VLM_BASE_URL: process.env.VLM_BASE_URL, VLM_MODEL: process.env.VLM_MODEL, VLM_API_KEY: process.env.VLM_API_KEY, VLM_EXTRA_BODY: process.env.VLM_EXTRA_BODY,
+       VLM_TIMEOUT_MS: process.env.VLM_TIMEOUT_MS,
++      ...(process.env.VLM_FRAME_MS ? { VLM_FRAME_MS: process.env.VLM_FRAME_MS } : {}),   // 사진 읽기 비교(12-09): 사진 AI 간격만 셸에서 받는다
+       BRAIN_YOLO_PATH: process.env.BRAIN_YOLO_PATH, BRAIN_YOLO_PROVIDER: process.env.BRAIN_YOLO_PROVIDER, BRAIN_YOLO_THREADS: process.env.BRAIN_YOLO_THREADS,
+       BRAIN_POSE_PATH: process.env.BRAIN_POSE_PATH, BRAIN_POSE_EVERY: process.env.BRAIN_POSE_EVERY,
+       YOLO_BASE_URL: process.env.YOLO_BASE_URL, YOLO_MODEL: process.env.YOLO_MODEL, YOLO_POSE_MODEL: process.env.YOLO_POSE_MODEL,
+       YOLO_API_KEY: process.env.YOLO_API_KEY, YOLO_TIMEOUT_MS: process.env.YOLO_TIMEOUT_MS,
+       PAM_LLM_BASE_URL: "https://openrouter.ai/api/v1", OPENAI_API_KEY: "",
+-      VLM_FACTS_ONLY: "1",
+     },
+     log: (line) => { logs.push(line); if (logs.length > 300) logs.shift(); },
+     openBus: async (env, o) => (bus = await openBus(env, o)),

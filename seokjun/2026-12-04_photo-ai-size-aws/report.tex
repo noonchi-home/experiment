@@ -1,0 +1,133 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{booktabs,tabularx,array}
+\usepackage[table]{xcolor}
+\usepackage{pgfplots}
+\usepgfplotslibrary{statistics}
+\pgfplotsset{compat=1.18}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{caption}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black}
+\setlist{itemsep=1pt,topsep=3pt}
+\newcommand{\rel}[1]{\texttt{#1}}
+\captionsetup{font=small,labelfont=bf}
+\definecolor{c9}{HTML}{55A868}\definecolor{c35}{HTML}{DD8452}
+
+\title{\vspace{-1.2cm}Can Qwen3.5-35B-A3B replace Qwen3.5-9B as the photo model?\\[2pt]
+\large Speed and keyword accuracy on one L40S GPU, five home videos, three runs each (short report)}
+\author{Seokjun Park \quad (noonchi team)}
+\date{4 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.6cm}
+
+\section*{Conclusion}
+\textbf{35B-A3B (FP8) is a usable photo model and answers 1.8$\times$ faster than 9B} (median 4.02\,s vs.\ 7.18\,s per photo; 95th percentile 8.2\,s vs.\ 14.1\,s),
+and fewer photos were dropped for a malformed answer (10 of 871 vs.\ 22 of 828). Keyword accuracy is similar: it caught one more \emph{drinking} episode
+than 9B in every run (4/3/5 vs.\ 3/2/4 of 5) and more \emph{cup in sink} episodes (2/1/3 vs.\ 0/0/2 of 4). With so few episodes these differences are small
+and could be chance; \emph{sitting} and \emph{person out of view} are the same for both. Only the speed difference is clear.
+This is the photo stage of the judge-size study (\href{https://github.com/noonchi-home/experiment/tree/main/seokjun/2026-12-03_judge-model-size-aws}{12-03 report}).
+
+\section{Question}
+The robot's photo model answers one numbered scene graph per photo; code turns the answers into the judgment text. In the 12-03 study this model was Qwen3.5-9B and took
+7.2\,s per photo, far longer than the 2-second photo interval. Does the larger mixture-of-experts model Qwen3.5-35B-A3B, which also served as a judge,
+make the photo stage faster or more accurate, so that one model could serve both stages?
+
+\section{Setup}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Same for both:} five home videos of one person slowed $1.5\times$ (drinking water twice, cup in the sink, TV, leaving and coming back); a photo every 2\,s; one photo per call;
+thinking off; YOLO26s-seg and YOLO26n-pose on the server CPU; the same code and prompt (commit \texttt{8d7f73e6}); three runs per video.
+\item \textbf{Different:} the photo model, and the GPU memory share it was given. 9B (BF16) ran with 55\% of the L40S (46\,GB) while Qwen3.5-4B was loaded but idle;
+35B-A3B (FP8, 37.5\,GB of weights) ran alone with 92\%. vLLM 0.17.0 on the same machine as the client, no network time. 9B ran on 12-03, 35B-A3B on 12-04.
+\item \textbf{Warm-up:} the first image request to a model takes about a minute; one extra 35B-A3B run of the first video was discarded.
+\item \textbf{Scoring (fixed before the 35B-A3B run; the code that builds the time spans was debugged on the 9B records before that run, see \texttt{plan.md}):} the judgment text lists, for every line, the time its photo was taken. For four kinds of line we compare the time span the line was present
+with the span given by the answer timeline (author-checked), with a $\pm3$\,s margin for ``caught''. \emph{Caught} = the line was present at least once near the episode;
+\emph{coverage} = share of the episode's seconds covered; \emph{false seconds} = time the line was present away from any episode.
+\item \textbf{One rule changed after seeing results.} \emph{Cup in sink} was first scored as a judgment-text line \rel{\{cup\}\{inside\}\{sink\}}; this scored 0 for both models, because the judgment-text code never writes an
+object's place except ``in hand''. Both models had in fact recorded the cup's place as \rel{in\_sink} in the world-state record, so the rule now reads that record
+(the judge never sees it). The change and the earlier numbers are in \texttt{plan.md}.
+\end{itemize}
+
+\section{Results}
+\begin{table}[h]\centering\small
+\caption{Photo stage per photo, 5 videos $\times$ 3 runs. A photo is dropped when its answer is malformed twice in a row; none was dropped for being late. Retries are photos asked again after a malformed answer; calls cut off when a run ended (78 for 9B, 40 for 35B-A3B) are not counted.}
+\label{tab:speed}
+\begin{tabular}{lcccccccc}
+\toprule
+Photo model & YOLO (s) & \multicolumn{4}{c}{Photo model time (s)} & Photos & Dropped & Retries \\
+\cmidrule(lr){3-6}
+ & median & median & 95\% & max & answers & used & & \\
+\midrule
+Qwen3.5-9B & 0.33 & 7.18 & 14.05 & 17.17 & 806 & 806 & 22 (2.7\%) & 117 \\
+Qwen3.5-35B-A3B & 0.33 & \textbf{4.02} & \textbf{8.21} & \textbf{11.81} & 861 & 861 & \textbf{10 (1.1\%)} & \textbf{57} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.72\linewidth,height=4.2cm,xmin=0,xmax=18,ytick={1,2},yticklabels={35B-A3B,9B},xlabel={Time per photo (s)},
+  grid=major,grid style={gray!20},label style={font=\footnotesize},tick label style={font=\footnotesize},boxplot/draw direction=x]
+\addplot+[c35,mark=*,mark options={fill=c35},fill=c35!30,boxplot prepared={lower whisker=1.84,lower quartile=3.08,median=4.02,upper quartile=5.52,upper whisker=8.21}] coordinates {(0,11.81)};
+\addplot+[c9,mark=*,mark options={fill=c9},fill=c9!30,boxplot prepared={lower whisker=3.16,lower quartile=5.38,median=7.18,upper quartile=9.63,upper whisker=14.05}] coordinates {(0,17.17)};
+\end{axis}
+\end{tikzpicture}
+\caption{Photo model time per photo (box = middle 50\%, whiskers = 5--95\%, dot = slowest photo).}\label{fig:box}
+\end{figure}
+
+\begin{table}[h]\centering\small
+\caption{Keyword accuracy against the answer timeline; the three values are runs 1 / 2 / 3. Episodes: sitting 6, drinking 5, cup in sink 4, person out of view 10.}
+\label{tab:acc}
+\begin{tabular}{llccc}
+\toprule
+Line & Photo model & Episodes caught & Coverage (\%) & False seconds \\
+\midrule
+Sitting & 9B & 6 / 6 / 6 & 67 / 89 / 79 & 7 / 12 / 14 \\
+ & 35B-A3B & 6 / 6 / 6 & 65 / 87 / 71 & 7 / 9 / 4 \\
+Drinking & 9B & 3 / 2 / 4 & 52 / 43 / 42 & 38 / 19 / 26 \\
+ & 35B-A3B & \textbf{4 / 3 / 5} & 55 / 55 / 78 & 23 / 13 / 21 \\
+Cup in sink & 9B & 0 / 0 / 2 & 0 / 0 / 47 & 0 / 0 / 58 \\
+ & 35B-A3B & \textbf{2 / 1 / 3} & 16 / 2 / 30 & 0 / 0 / 0 \\
+Person out of view & 9B & 7 / 7 / 7 & 61 / 66 / 59 & 0 / 1 / 0 \\
+ & 35B-A3B & 7 / 7 / 7 & 63 / 63 / 63 & 0 / 0 / 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{The speed gain is clear.} Every video was faster with 35B-A3B (per-video medians over three runs 3.1--4.6\,s vs.\ 6.7--7.8\,s), although its weights are about twice as large (37.5 vs.\ 19.3\,GB): only about 3B parameters are active per token.
+Part of the gain may come from the memory setting (92\% alone vs.\ 55\% shared with an idle 4B model); we did not separate the two.
+\item \textbf{Drinking is caught more often, but the sample is tiny.} The best 9B run (4 of 5) equals 35B-A3B's run~1 and is below its best run (5 of 5). Five episodes cannot separate the models.
+\item \textbf{Cup in sink is decided at the very end.} In the water and sink videos both models set the cup's place to \rel{in\_sink} only at the video's last photos or at the capped end time
+(the cup is in the sink for only the last 4 seconds of the original video). The same value must appear in two consecutive answers before it is confirmed, so a slow photo model confirms it later; this probably explains why
+the faster model caught more episodes. We have not checked photo times one by one. One 9B run recorded \rel{in\_sink} at 10.6\,s, long before any cup was there (58 false seconds).
+\item \textbf{The photo stage is still the bottleneck.} At 4.0\,s per photo, 35B-A3B is faster than 9B but still twice the photo interval; the same model as judge needs 1.3\,s (12-03 report).
+\end{enumerate}
+
+\section{Time and cost}
+\begin{table}[h]\centering\small
+\caption{Time and estimated cost of this study. Times are server clock (UTC, 3 December 2026). Cost is hours $\times$ \$2.7565 per hour (AWS on-demand price list for \texttt{g6e.2xlarge}, Seoul, checked 4 December 2026), not read from the bill; disk and data transfer are not included.}
+\label{tab:cost}
+\begin{tabular}{lrr}
+\toprule
+ & Time & Estimated cost \\
+\midrule
+Warm-up run and three runs of the 35B-A3B photo stage (16:55--17:29) & 34 min & \$1.5 \\
+Model server on, from its start to the results download (16:52--17:37) & 44 min & \$2.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+The photo stage is 15 video runs of about 2 minutes each. The 9B runs of the comparison belong to the 12-03 study (3.0 hours of test time in total, see its report).
+
+\section{Limitations}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Few episodes}: 4--10 per line, one person, five videos; the 9B and 35B-A3B runs were made on different days.
+\item \textbf{GPU share and run day differ} (see Setup), so the speed ratio is not a pure model comparison.
+\item \textbf{Cup in sink} is scored from the world-state record, not from the judgment text, and the rule was changed after the first results (see Setup).
+\item \textbf{One model for both stages was not tested}: the judge was not re-run on 35B-A3B's own judgment text.
+\end{itemize}
+
+\end{document}

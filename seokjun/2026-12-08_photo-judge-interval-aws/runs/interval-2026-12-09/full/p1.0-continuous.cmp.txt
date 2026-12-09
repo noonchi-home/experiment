@@ -1,0 +1,25 @@
+글자까지 같음: 80/160
+고른 신호 같음: 123/160
+베낀 줄까지 같음: 102/160
+GPU 답 JSON: 160/160
+OpenRouter 답 JSON: 159/160
+ 다름 kw-water2 2 | GPU {"triggers": [{"trigger": "person appeared", "line": "00:00:01 start {person}{kitchen}"}, {"trigger": "other request", " | OpenRouter {"triggers": [{"trigger": "person appeared", "line": "00:00:01 start {person}{kitchen}"}], "look": null}
+ 다름 kw-water2 3 | GPU {"triggers": [{"trigger": "person appeared", "line": "00:00:01 start {person}{kitchen}"}, {"trigger": "other request", " | OpenRouter {"triggers": [], "look": null}
+ 다름 kw-water2 8 | GPU {"triggers": [{"trigger": "put down cup", "line": "(new) 00:00:08 end {person}{holding}{cup_4}"}, {"trigger": "reading s | OpenRouter {
+"triggers": [
+{
+"trigger": "put down cup",
+"line": "(new) 00:00:08 end {person}{holding}{cup_4}"
+}
+],
+"look": null
+}
+ 다름 kw-water2 9 | GPU {"triggers": [{"trigger": "reading started", "line": "(new) 00:00:09 start {person}{looking_at}{cup_4}"}, {"trigger": "r | OpenRouter {
+"triggers": [
+{
+"trigger": "reading started",
+"line": "(new) 00:00:09 start {person}{looking_at}{cup_4}"
+}
+],
+"look": 
+ 다름 kw-water2 14 | GPU {"triggers": [{"trigger": "carrying object", "line": "(new) 00:00:14 start {person}{carrying}{bottle_3}"}], "look": null | OpenRouter {"triggers": [{"trigger": "carrying bottle", "line": "(new) 00:00:14 start {person}{carrying}{bottle_3}"}], "look": null

@@ -1,0 +1,21 @@
+{
+  "experiment": "2026-12-04_photo-ai-size-aws",
+  "run": "aws-photo-35b-a3b",
+  "started": "2026-12-04T01:55:08+09:00",
+  "compared_with": "2026-12-03_judge-model-size-aws (Qwen3.5-9B photo stage, runs/kw there)",
+  "code": { "repo": "noonchi-home/noonchi", "branch": "exp/kw-numbered", "commit": "8d7f73e6", "pushed": false },
+  "hardware": "AWS g6e.2xlarge (NVIDIA L40S 46 GB, 8 vCPU), ap-northeast-2",
+  "serving": "vLLM 0.17.0 (docker vllm/vllm-openai:v0.17.0), max-model-len 32768, max-num-seqs 16, gpu-memory-utilization 0.92, image limit 6",
+  "photo_model": { "name": "Qwen/Qwen3.5-35B-A3B-FP8", "weights": "FP8", "thinking": false, "every_ms": 2000, "runs": 3, "warmup_runs_discarded": 1 },
+  "yolo": { "models": ["yolo26s-seg", "yolo26n-pose"], "device": "cpu" },
+  "inputs": ["5 home videos slowed 1.5x: water, water2, sink, tv, reenter"],
+  "scoring": "plan.md, scripts/score_photo.py",
+  "cost_usd": "estimated 1.5 for the test run itself, 2.0 for the time the model server was on (see time_cost)",
+  "time_cost": {
+    "price_usd_per_hour": 2.7565,
+    "price_source": "AWS price list, on-demand Linux g6e.2xlarge, ap-northeast-2, checked 2026-12-04 (estimate, not from the bill; disk and data transfer excluded)",
+    "test_run": { "start_utc": "2026-12-03T16:55:11", "end_utc": "2026-12-03T17:28:48", "minutes": 33.6, "estimated_usd": 1.54 },
+    "model_server_on": { "start_utc": "2026-12-03T16:52:28", "end_utc": "2026-12-03T17:36:39", "minutes": 44.2, "estimated_usd": 2.03 }
+  },
+  "corrections": "table 'retries' counted calls cut off at the end of a run; fixed 9B 195 to 117 and 35B-A3B 97 to 57 (cut-off calls: 78 and 40)"
+}

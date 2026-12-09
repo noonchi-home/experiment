@@ -1,0 +1,6 @@
+interval_s,whitespace,photo_requests,photo_median_s,photo_p95_s,answer_tokens_median,timed_out_pct,malformed_pct,judge_questions,judge_median_s,judge_p95_s,judge_max_s,judge_over_2s_pct,judge_lag_at_end_s,used
+2,off,150,5.05,8.82,252,10.0,0.0,162,2.19,2.92,8.39,73,46.8,yes
+2,on (first run),157,4.45,7.53,230,12.1,0.0,153,2.19,2.94,40.31,64,66.1,no (warm-up)
+2,on (repeat),151,4.07,7.22,223,5.3,0.0,134,2.19,3.14,31.27,68,105.2,yes
+1.5,off,203,6.12,9.28,270,16.3,0.0,122,2.48,4.05,36.59,74,100.2,yes
+1.5,on,201,4.56,8.10,223,11.9,0.0,129,2.25,3.96,32.96,68,113.7,yes
