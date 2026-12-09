@@ -122,7 +122,7 @@ def q_result(q, end, as_is=False):
             elif m := ONGOING.match(ln):
                 ev.add((sec(m[2], m[3], m[4]), "start", m[1]))
     out = [{"t": float(t), "kind": kind, "atom": a} for t, kind, raw in sorted(ev, key=lambda e: (e[0], e[1] == "start"))
-           if (a := (raw if as_is else q_atom(raw))) is not None]
+           if t < end and (a := (raw if as_is else q_atom(raw))) is not None]   # 영상이 끝난 뒤(재생 끝 화면)에 생긴 줄은 뺀다(12-09)
     return {"events": out, "objects": [], "end": end}
 
 
