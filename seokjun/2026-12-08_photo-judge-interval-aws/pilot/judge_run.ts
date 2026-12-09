@@ -3,6 +3,7 @@
 //
 //   OPENROUTER_API_KEY=… npx tsx judge_run.ts <앱 main 코드 폴더> <시험지.jsonl> <답.jsonl> [--only kw-water2] [--limit 24]
 //     [--answer full|bare|basis|look|signal|signals|lines] [--max-tokens 300] [--replay <간격 실험 judges.jsonl>] [--resume <앞 회차 답.jsonl>]
+//     [--vllm http://127.0.0.1:8001 --key-file <열쇠 파일>]   (12-09 사진 읽기 비교: OpenRouter 대신 같은 GPU 서버의 vLLM q35에 묻는다)
 // 시험지 시각은 영상 처음 = 00:00:00이고 offsetMinutes 0으로 주므로, 신호 시각(at)은 앱처럼 그 변화가 적힌 줄의 초다(10.2절).
 //
 // 앱 main 코드 폴더 = `git archive origin/main src package.json tsconfig.json`을 푼 곳(node_modules 연결)에 pilot/judge-app.patch를 댄 것.
@@ -17,7 +18,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
-const { positionals, values } = parseArgs({ allowPositionals: true, options: { only: { type: "string" }, limit: { type: "string" }, answer: { type: "string", default: "full" }, "max-tokens": { type: "string", default: "2048" }, replay: { type: "string" }, resume: { type: "string" } } });
+const { positionals, values } = parseArgs({ allowPositionals: true, options: { only: { type: "string" }, limit: { type: "string" }, answer: { type: "string", default: "full" }, "max-tokens": { type: "string", default: "2048" }, replay: { type: "string" }, resume: { type: "string" }, vllm: { type: "string" }, "key-file": { type: "string" } } });
 const [main, sheetPath, outPath] = positionals;
 const here = dirname(fileURLToPath(import.meta.url));
 const { TriggerPicker } = await import(`file:///${main}/src/brain/userfsm/pick.ts`);
@@ -25,10 +26,10 @@ const { PICK_LISTS } = await import(`file:///${main}/src/brain/userfsm/node.ts`)
 const { FsmLlm } = await import(`file:///${main}/src/brain/llm/llm.ts`);
 const { signalOnly } = await import("./judge_prompt.ts");
 
-const MODEL = "qwen/qwen3.5-35b-a3b";
+const MODEL = values.vllm ? "q35" : "qwen/qwen3.5-35b-a3b";
 const PROVIDER = { only: ["deepinfra"], quantizations: ["fp8"], allow_fallbacks: false };
-const key = process.env.OPENROUTER_API_KEY;
-if (!key && !values.replay) throw new Error("OPENROUTER_API_KEY가 없다");
+const key = values.vllm ? readFileSync(values["key-file"] ?? "", "utf-8").trim() : process.env.OPENROUTER_API_KEY;   // vLLM 열쇠는 파일에서만
+if (!key && !values.replay) throw new Error(values.vllm ? "--key-file 열쇠가 없다" : "OPENROUTER_API_KEY가 없다");
 
 let last: { provider?: string; usage?: unknown } = {};
 let waits = 0;   // «요청 너무 많음»(429)으로 기다렸다 다시 보낸 횟수 — 끝에 찍는다(12-08: 거절된 판단이 점수를 흔듦)
@@ -103,8 +104,8 @@ const kept = new Map(prev.filter((a) => a.t < (firstFail.get(a.video) ?? Infinit
 let keptRaw: string | Error | undefined;
 let relinks = 0;   // «연결 실패»(120초 안에 답 없음)로 같은 질문을 다시 물은 횟수 — 끝에 찍는다(12-09)
 const openrouter = gpu ? null : new FsmLlm({
-  baseUrl: "https://openrouter.ai/api/v1", apiKey: key, model: MODEL, thinking: "chat_template",
-  extraBody: { reasoning: { enabled: false }, provider: PROVIDER, usage: { include: true } },
+  baseUrl: values.vllm ? `${values.vllm}/v1` : "https://openrouter.ai/api/v1", apiKey: key, model: MODEL, thinking: "chat_template",
+  extraBody: values.vllm ? {} : { reasoning: { enabled: false }, provider: PROVIDER, usage: { include: true } },
   timeoutMs: 120_000, maxTokens: { predictor: maxTokens, reflector: 16384 }, maxModelLen: 32_768,
 }, { fetchImpl });
 const llm = gpu ? { complete: async () => { if (gpuRaw == null) throw new Error("GPU 답 없음"); return gpuRaw; } } : {
