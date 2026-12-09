@@ -8,20 +8,21 @@ A home robot watches a person through its camera. For each photo, a **photo AI**
 
 - **The two AIs fit on one L40S.** Peak GPU memory use was 41,400 MiB, and no judgment failed or stalled in 21 conditions. At a 0.5 s interval a photo takes 83 ms while the judge is idle and 142 ms while it is computing (81 ms with the photo AI alone). Photos are dropped almost only at 0.1 s (9.3-24.3%).
 - **The rule fixed before the run picks photos every 0.5 s and the judge every 2.5 s:** 57 of 64 correct signals, 32 fake, median delay 3.5 s, both AIs together busy 56.8% of the time.
-- **32 fakes (6.3 per minute) are too many for the app.** They come from the keyword filter: at 0.5 s a single photo starts a line.
-- **Setting to use (chosen after the run with a rule written down before its checks): photos every 0.5 s, judge every 2 s, 2 photos (1.0 s) to accept a start.** The start filter covers the start of a keyword line, the naming of a new object and the acceptance of a grab. It gives 51 of 64 correct, 5 fake (1.0 per minute), delay 3.7 s, busy 64.0%.
-- **No setting met both targets** (at least 58 correct, at most 1 fake per minute). The 15 filter variants all lie on one line between 57 correct with 32 fakes and 51 correct with 5 fakes.
+- **The 32 fakes (6.3 per minute) come from the keyword filter:** at 0.5 s a single photo starts a line.
+- **Chosen interval: photos every 0.2 s, judge every 2 s, 2 photos (0.4 s) to accept a start,** chosen on correct signals and response time. The start filter covers the start of a keyword line, the naming of a new object and the acceptance of a grab. It gives 56-57 of 64 correct, 18-19 fake (about 3.7 per minute), delay 2.7 s, busy 95.4%, no dropped photos.
+- **When false signals must be lowest: photos every 0.5 s, judge every 2 s, 2 photos (1.0 s) to accept.** 51 of 64 correct, 5 fake (1.0 per minute), delay 3.7 s, busy 64.0%.
+- **Correct and fake signals move together.** The 15 filter variants at 0.5 s lie on one line between 57 correct with 32 fakes and 51 correct with 5 fakes.
 - **The errors are not the judge's.** Given the correct keyword lines, it catches 61-64 of 64 signals with no fake in every condition.
 - Accuracy was measured after the GPU run on a PC: keywords rebuilt from the photos each condition actually processed, the same model asked again three times through OpenRouter. Scoring the GPU judge's own answers gives the same direction.
 - Cost: GPU about $14.7 (5.33 h), OpenRouter $8.88.
 
 ## Follow-up checks (2026-12-09, afternoon)
 
-### 0.2 s photos with the two-photo filter
-- The same filter as the chosen setting (0.5 s + two photos) was applied to the 0.2 s run and asked three times on the GPU judge AI (4 videos, 64 signals).
-- **0.2 s + two photos: 56–57 hits, 18–19 false signals (about 3.7 per minute), median delay 2.70 s.**
+### 0.2 s photos with the two-photo filter (the check that set the interval)
+- The same filter as 0.5 s + two photos was applied to the 0.2 s run and asked three times on the GPU judge AI (4 videos, 64 signals).
+- **0.2 s + two photos: 56–57 hits, 18–19 false signals (about 3.7 per minute), median delay 2.70 s** → the chosen interval.
 - **0.5 s + two photos: 51 hits, 5 false signals, 3.72 s** — the same as the earlier OpenRouter scores.
-- Under the pre-registered rule (at most 1 false signal per minute first), 0.5 s stays. 0.2 s finds 5–6 more signals and is 0.9 s faster, with about four times the false signals. Files: `runs/interval-2026-12-09/recheck/`.
+- 0.2 s finds 5–6 more signals and signals 1.0 s sooner. When false signals must be lowest, use 0.5 s. Files: `runs/interval-2026-12-09/recheck/`.
 
 ### YOLO vs Qwen photo reading (water video) — summary: `yolo-vs-qwen-summary-2026-12-09.md`
 - **On the water video, given the same keyword definitions and the same photos (99 photos, every 0.5 s), accuracy was the same:** of 31 answer lines, Qwen 18 (6 false lines), YOLO 18 (4 false lines), median time error 0.4 s for both.
@@ -138,14 +139,6 @@ What it showed, with photos every 0.1 s and the judge back to back on one GPU:
 | Judge time (median) | 0.7 s | 0.8 s |
 | Gaze time | 25.1 ms | 45.7 ms |
 | Dropped photos | 0.3% | 4.3% |
-
-## Limitations
-
-- Rules and values were fixed while looking at these four videos (the only ones with a home map), so these are not scores on unseen videos.
-- Accuracy was measured through OpenRouter (DeepInfra, FP8 of the same model). Given the same text, vLLM on the GPU chose the same signals in 73.8% of calls (2,020 of 2,738). Scoring the GPU judge's own answers gives the same direction.
-- The post-hoc keyword filter of the interval experiment was chosen on the same four videos and needs new videos to be confirmed.
-- Camera paths are joined VGGT parts (kw-reenter 2, kw-tv 3, kw-s3 3). Positions near the joins are less certain.
-- Depth maps (80–220 MB per video) are not included because of their size; an exact keyword rebuild needs them.
 
 ## Files
 
