@@ -9,8 +9,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from pam.messages import read_json
-from pam.routine_experiment import FAKE_MEMORY, SUMMARY_HEADER, fake_call, run_experiment
+from reflect_fsm.messages import read_json
+from reflect_fsm.routine_experiment import FAKE_MEMORY, SUMMARY_HEADER, fake_call, run_experiment
 
 
 @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "ffmpeg is not installed")
@@ -99,9 +99,9 @@ class RoutineExperimentTests(unittest.TestCase):
         self.assertIn("API error", report["error"])
 
     def test_bundles_pass_the_real_transport_checks_without_network(self):
-        from pam.inference import _verify_prepared_images
-        from pam.messages import PROJECT_ROOT
-        from pam.openrouter import build_request, load_openrouter_config
+        from reflect_fsm.inference import _verify_prepared_images
+        from reflect_fsm.messages import PROJECT_ROOT
+        from reflect_fsm.openrouter import build_request, load_openrouter_config
         output = self.root / "transport"
         self.run_fake(output)
         predictor = read_json(output / "A2" / "predictor" / "t0003" / "input_bundle.json")
@@ -117,7 +117,7 @@ class RoutineExperimentTests(unittest.TestCase):
         self.assertEqual(payload["reasoning"], {"enabled": True})
 
     def test_list_memory_condition_uses_the_list_prompts(self):
-        from pam.routine_experiment import FAKE_LIST_MEMORY
+        from reflect_fsm.routine_experiment import FAKE_LIST_MEMORY
         output = self.root / "list"
         report = self.run_fake(output, reflect_last=True, memory_kind="list")
         self.assertEqual(report["status"], "completed", report.get("error"))

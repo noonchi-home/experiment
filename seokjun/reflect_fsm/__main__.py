@@ -37,7 +37,7 @@ def _nonnegative_int(value: str) -> int:
 
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(
-        description="PAM 논문 입력 준비와 OpenRouter 모델 호출. 로봇 동작은 수행하지 않습니다.")
+        description="논문 입력 준비와 OpenRouter 모델 호출. 로봇 동작은 수행하지 않습니다.")
     commands = root.add_subparsers(dest="command", required=True)
     predictor = commands.add_parser("prepare-predictor", help="행동 판단에 보낼 사진 5장과 지시문 준비")
     reflector = commands.add_parser("prepare-reflector", help="기억 생성·갱신에 보낼 사진과 지시문 준비; 기본 200장")
@@ -155,7 +155,7 @@ def _prepare(args: argparse.Namespace, output: Path) -> dict:
     }
     (output / "system_prompt.txt").write_text(request["messages"][0]["content"], encoding="utf-8")
     review = [
-        "PAM 논문 입력 준비 결과", "",
+        "논문 입력 준비 결과", "",
         "상태: 입력 준비 완료. 실제 Qwen 모델은 호출하지 않았습니다.",
         "행동 판단 결과와 로봇 실행 결과는 없습니다.",
         f"역할: {'행동 판단' if request['role'] == 'predictor' else '기억 생성·갱신'}",

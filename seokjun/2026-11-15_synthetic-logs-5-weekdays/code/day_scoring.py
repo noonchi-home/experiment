@@ -15,7 +15,7 @@
    predictor FSM and the task list (never the answer). One JSON line per answer goes to
    run_dir/scoring/day-D-answers.jsonl; answers already there are not asked again, so a
    stopped run continues where it stopped.
-3. Scoring (채점): the paper scores of pam.routine_scoring, counted per ask instead of per
+3. Scoring (채점): the paper scores of reflect_fsm.routine_scoring, counted per ask instead of per
    second, and per task: times it had to help, helped, missed, and wrong helps. Saved to
    run_dir/scoring/day-D.json (an earlier copy must be identical).
 
@@ -32,11 +32,11 @@ import tempfile
 from pathlib import Path
 from typing import Callable
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # ai/, for the pam package
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # ai/, for the reflect_fsm package
 
-from pam.inference import infer_text_bundle  # noqa: E402
-from pam.routine_scoring import score_round  # noqa: E402
-from pam.text_messages import PREDICTOR_LINES, build_predictor_text_bundle  # noqa: E402
+from reflect_fsm.inference import infer_text_bundle  # noqa: E402
+from reflect_fsm.routine_scoring import score_round  # noqa: E402
+from reflect_fsm.text_messages import PREDICTOR_LINES, build_predictor_text_bundle  # noqa: E402
 
 FOLLOW = 300       # the person must do it within five minutes of the signal
 SHORT = 4          # an event of one or two lines is one moment

@@ -14,7 +14,7 @@ import json
 from pathlib import Path
 
 import free_steps as fs
-from pam.daily_run import run_night
+from reflect_fsm.daily_run import run_night
 
 
 def main(argv: list[str] | None = None) -> None:

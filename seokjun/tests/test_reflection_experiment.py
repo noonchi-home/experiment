@@ -18,8 +18,8 @@ from unittest.mock import patch
 
 from PIL import Image
 
-from pam.memory_store import MemoryStoreError, get_memory_for_day
-from pam.reflection_experiment import CASE_IDS, ReflectionExperimentError, run_experiment
+from reflect_fsm.memory_store import MemoryStoreError, get_memory_for_day
+from reflect_fsm.reflection_experiment import CASE_IDS, ReflectionExperimentError, run_experiment
 
 
 PROJECT = Path(__file__).resolve().parent.parent
@@ -132,8 +132,8 @@ class ReflectionExperimentTests(unittest.TestCase):
         return {**record, "memory_path": str(version.resolve())}
 
     def _run(self, **options):
-        with patch("pam.reflection_experiment.infer_bundle", side_effect=self._infer), \
-                patch("pam.reflection_experiment.commit_reflection", side_effect=self._commit), \
+        with patch("reflect_fsm.reflection_experiment.infer_bundle", side_effect=self._infer), \
+                patch("reflect_fsm.reflection_experiment.commit_reflection", side_effect=self._commit), \
                 redirect_stdout(io.StringIO()):
             return run_experiment(
                 dataset_dir=self.dataset, scenario_path=self.scenario_dir / "scenario.json",

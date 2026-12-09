@@ -19,11 +19,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 EXP = HERE.parent
-AI = EXP.parent  # the seokjun/ folder (pam package)
+AI = EXP.parent  # the seokjun/ folder (reflect_fsm package)
 sys.path.insert(0, str(AI))
-from pam.daily_run import read_record  # noqa: E402
-from pam.inference import infer_text_bundle  # noqa: E402
-from pam.text_messages import build_chunking_bundle  # noqa: E402
+from reflect_fsm.daily_run import read_record  # noqa: E402
+from reflect_fsm.inference import infer_text_bundle  # noqa: E402
+from reflect_fsm.text_messages import build_chunking_bundle  # noqa: E402
 
 CONFIG = AI / "config" / "openrouter_text.json"
 RATE = "Request rate increased too quickly"

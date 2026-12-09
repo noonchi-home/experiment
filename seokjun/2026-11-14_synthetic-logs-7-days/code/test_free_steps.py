@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import free_steps as fs  # noqa: E402
 import make_records as mr  # noqa: E402
 from vocabulary import EVENTS, STATES, TASKS  # noqa: E402
-from pam.daily_run import run_night  # noqa: E402  (free_steps puts ai/ on the path)
+from reflect_fsm.daily_run import run_night  # noqa: E402  (free_steps puts ai/ on the path)
 
 
 def seg(start, end, event, state="breakfast", role="background", case=None):

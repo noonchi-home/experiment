@@ -1,4 +1,4 @@
-"""Build a local Korean HTML review from saved PAM experiment artifacts.
+"""Build a local Korean HTML review from saved self-reflection FSM experiment artifacts.
 
 This tool only reads files and writes HTML. It never calls a model or modifies
 images, memories, predictions, or the experiment's machine-readable report.
@@ -178,7 +178,7 @@ def build_report(experiment_dir: Path, output_path: Path | None = None) -> Path:
     state_label = ("실험 실행 완료" if completed else "사용자 조건 변경으로 중단" if interrupted
                    else "실험 미완료 — 기록된 범위까지만 확인")
     headline = "기억 갱신 전후, 같은 장면에서 어떤 행동을 골랐나"
-    body = [f'<header><p class="eyebrow">PAM · 절차 기억을 이용한 아침 행동 판단 실험</p><h1>{_h(headline)}</h1>',
+    body = [f'<header><p class="eyebrow">자기반성 FSM · 절차 기억을 이용한 아침 행동 판단 실험</p><h1>{_h(headline)}</h1>',
             '<p>로봇을 움직이는 대신, 모델이 고른 행동을 글로 비교합니다.</p>',
             f'<p class="badge {"pass-bg" if completed else "fail-bg"}">{_h(state_label)}</p></header>']
     if not completed:
@@ -394,7 +394,7 @@ def build_report(experiment_dir: Path, output_path: Path | None = None) -> Path:
     @media(max-width:800px){main{padding:20px 12px 40px}section{padding:18px}.metrics{grid-template-columns:repeat(2,1fr)}.results,.frames{grid-template-columns:1fr}}
     """
     document = ('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-                '<title>PAM 아침 실험 — 기억 갱신 전후 결과</title><style>' + css + '</style></head><body><main>'
+                '<title>자기반성 FSM 아침 실험 — 기억 갱신 전후 결과</title><style>' + css + '</style></head><body><main>'
                 + ''.join(body) + '</main></body></html>')
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(document, encoding="utf-8")
@@ -402,7 +402,7 @@ def build_report(experiment_dir: Path, output_path: Path | None = None) -> Path:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="저장된 PAM 실험 결과를 한국어 HTML로 모읍니다. API를 호출하지 않습니다.")
+    parser = argparse.ArgumentParser(description="저장된 자기반성 FSM 실험 결과를 한국어 HTML로 모읍니다. API를 호출하지 않습니다.")
     parser.add_argument("--experiment-dir", type=Path, required=True, help="report.json이 들어 있는 실험 결과 폴더")
     parser.add_argument("--output", type=Path, help="출력 HTML 경로; 기본값은 실험 폴더의 결과모음.html")
     args = parser.parse_args(argv)

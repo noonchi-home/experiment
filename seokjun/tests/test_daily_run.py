@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from pam.daily_run import Steps, _span, model_steps, run_night
+from reflect_fsm.daily_run import Steps, _span, model_steps, run_night
 
 CUP = "Pick up the cup and place it in the dishwasher."
 WATER = "Person finishes the water"
@@ -133,7 +133,7 @@ class ModelStepTests(unittest.TestCase):
             return {"status": "valid", "output": {"candidates": [], "actions": [{"action": CUP, "times": []}],
                                                   "unseen": []}}
 
-        with tempfile.TemporaryDirectory() as temp, patch("pam.daily_run.infer_text_bundle", side_effect=fake_infer):
+        with tempfile.TemporaryDirectory() as temp, patch("reflect_fsm.daily_run.infer_text_bundle", side_effect=fake_infer):
             lines = write_record(Path(temp) / "day1.txt").read_text(encoding="utf-8").splitlines()
             steps = model_steps([CUP], Path("unused.json"))
             steps.reflect(1, lines, None, None, Path(temp) / "reflect")

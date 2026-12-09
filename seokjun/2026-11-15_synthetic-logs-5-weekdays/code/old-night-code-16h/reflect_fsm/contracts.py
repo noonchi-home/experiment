@@ -185,7 +185,7 @@ def validate_observation_records(value: Any) -> list[dict]:
     return records
 
 
-# Text version of the nightly steps (설계문서/2026-11-14_PAM_80퍼센트_p-value_구현계획서.md).
+# Text version of the nightly steps (설계문서/2026-11-14_자기반성FSM_80퍼센트_p-value_구현계획서.md).
 
 _CLOCK = re.compile(r"^([01]\d|2[0-3]):([0-5]\d):([0-5]\d)$")
 
@@ -239,61 +239,46 @@ def validate_candidate_memory(value: Any) -> dict:
     return memory
 
 
-def validate_chunks(value: Any, within: tuple[str, str, int] | None = None) -> dict:
-    """Chunks of what the person does, in time order and not overlapping.
+MOMENT_KINDS = ("start", "end", "moment")
 
-    With `within` (first line, last line, seconds between lines) every start and end must be
-    the time of a line of the record that was read.
+
+def validate_moments(value: Any, within: tuple[str, str] | None = None) -> list[dict]:
+    """A moment list {"moments": [{"time": "HH:MM:SS", "kind": ..., "text": ...}, ...]} in time order.
+
+    kind is "start" or "end" for the first and last line of an ongoing activity (same
+    text for both) and "moment" for a short action. `within` is (first, last) line time
+    of the one part of the record the list was made from; every time must be in it.
     """
-    chunks = _object(value, {"chunks"}, "chunks")
-    items = _array(chunks["chunks"], "chunks.chunks")
-    if not items:
-        raise ContractError("chunks.chunks: at least one chunk is required")
-    previous_end = None
-    for index, item in enumerate(items):
-        path = f"chunks.chunks[{index}]"
-        _object(item, {"start", "end", "text"}, path)
-        times = []
-        for name in ("start", "end"):
-            moment = _clock(item[name], f"{path}.{name}")
-            if within is not None:
-                first, last, step = _clock(within[0], "within"), _clock(within[1], "within"), within[2]
-                if not first <= moment <= last or (moment - first) % step:
-                    raise ContractError(f"{path}.{name}: {item[name]} is not the time of a line of the record")
-            times.append(moment)
-        if times[1] < times[0]:
-            raise ContractError(f"{path}: end must not come before start")
-        if previous_end is not None and times[0] <= previous_end:
-            raise ContractError(f"{path}: chunks must follow in time order without overlapping")
-        _text(item["text"], f"{path}.text")
-        previous_end = times[1]
-    return chunks
+    moments = _array(_object(value, {"moments"}, "response")["moments"], "moments")
+    if not moments:
+        raise ContractError("moments: at least one moment is required")
+    first, last = (_clock(within[0], "within"), _clock(within[1], "within")) if within else (0, 24 * 3600)
+    previous = -1
+    for index, moment in enumerate(moments):
+        path = f"moments[{index}]"
+        _object(moment, {"time", "kind", "text"}, path)
+        current = _clock(moment["time"], f"{path}.time")
+        if moment["kind"] not in MOMENT_KINDS:
+            raise ContractError(f"{path}.kind: expected one of {', '.join(MOMENT_KINDS)}")
+        _text(moment["text"], f"{path}.text")
+        if current < previous:
+            raise ContractError(f"{path}.time: moments must be in time order")
+        if not first <= current <= last:
+            raise ContractError(f"{path}.time: {moment['time']} is outside this part of the record")
+        previous = current
+    return moments
 
 
-def validate_marks(value: Any, candidates: list[tuple[str, str]], actions: list[str],
-                   within: tuple[str, str, int] | None = None) -> dict:
-    """Times of every asked (state, candidate) and action exactly once, plus unseen intervals.
-
-    `within` is (first line, last line, seconds between lines) of the record that was read;
-    every time must then be the time of one of its lines.
-    """
+def validate_marks(value: Any, candidates: list[tuple[str, str]], actions: list[str]) -> dict:
+    """Times of every asked (state, candidate) and action exactly once, plus unseen intervals."""
     marks = _object(value, {"candidates", "actions", "unseen"}, "marks")
-
-    def line_time(text: Any, path: str) -> int:
-        moment = _clock(text, path)
-        if within is not None:
-            first, last, step = _clock(within[0], "within"), _clock(within[1], "within"), within[2]
-            if not first <= moment <= last or (moment - first) % step:
-                raise ContractError(f"{path}: {text} is not the time of a line of the record")
-        return moment
-
     answered = []
     for index, item in enumerate(_array(marks["candidates"], "marks.candidates")):
         path = f"marks.candidates[{index}]"
         _object(item, {"state", "candidate", "times"}, path)
         answered.append((_text(item["state"], f"{path}.state"), _text(item["candidate"], f"{path}.candidate")))
         for time_index, moment in enumerate(_array(item["times"], f"{path}.times")):
-            line_time(moment, f"{path}.times[{time_index}]")
+            _clock(moment, f"{path}.times[{time_index}]")
     if sorted(answered) != sorted(tuple(pair) for pair in candidates):
         raise ContractError("marks.candidates: answer every asked candidate exactly once")
     found = []
@@ -302,12 +287,29 @@ def validate_marks(value: Any, candidates: list[tuple[str, str]], actions: list[
         _object(item, {"action", "times"}, path)
         found.append(_text(item["action"], f"{path}.action"))
         for time_index, moment in enumerate(_array(item["times"], f"{path}.times")):
-            line_time(moment, f"{path}.times[{time_index}]")
+            _clock(moment, f"{path}.times[{time_index}]")
     if sorted(found) != sorted(actions):
         raise ContractError("marks.actions: answer every asked action exactly once")
     for index, interval in enumerate(_array(marks["unseen"], "marks.unseen")):
         path = f"marks.unseen[{index}]"
         _object(interval, {"start", "end"}, path)
-        if line_time(interval["end"], f"{path}.end") < line_time(interval["start"], f"{path}.start"):
+        if _clock(interval["end"], f"{path}.end") < _clock(interval["start"], f"{path}.start"):
             raise ContractError(f"{path}: end must not come before start")
     return marks
+
+
+def validate_matches(value: Any, count: int, events: list[str]) -> dict:
+    """One answer for every candidate number 1..count: an event id from the list, or null."""
+    matches = _object(value, {"matches"}, "matches")
+    numbers = []
+    for index, item in enumerate(_array(matches["matches"], "matches.matches")):
+        path = f"matches.matches[{index}]"
+        _object(item, {"index", "event"}, path)
+        if type(item["index"]) is not int:
+            raise ContractError(f"{path}.index: expected a candidate number")
+        if item["event"] is not None and item["event"] not in events:
+            raise ContractError(f"{path}.event: expected an event id from the list or null")
+        numbers.append(item["index"])
+    if sorted(numbers) != list(range(1, count + 1)):
+        raise ContractError("matches.matches: answer every candidate number exactly once")
+    return matches

@@ -4,7 +4,7 @@ No model is called. A record holds only `HH:MM:SS | sentence`, one line every 2 
 from 07:00:00 to 23:00:00. The answer key (states, roles, planted cases, expected
 nights) goes to a separate file and must never be given to a model.
 
-The planted cases follow 설계문서/2026-11-14_PAM_80퍼센트_p-value_구현계획서.md, chapter 7.
+The planted cases follow 설계문서/2026-11-14_자기반성FSM_80퍼센트_p-value_구현계획서.md, chapter 7.
 Every planted action starts 2 to 4.5 minutes after its candidate starts, and within
 5 minutes after it ends, so "within 5 minutes" holds whichever end is measured from.
 

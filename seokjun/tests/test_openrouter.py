@@ -14,7 +14,7 @@ from urllib.error import HTTPError, URLError
 
 from PIL import Image
 
-from pam.openrouter import (
+from reflect_fsm.openrouter import (
     ENDPOINT, MODEL, OpenRouterError, _RejectRedirects,
     build_request, load_openrouter_config, send_request,
 )
@@ -66,7 +66,7 @@ class OpenRouterTests(unittest.TestCase):
     def _mock_send(self, body, *, status=200, key=FAKE_KEY):
         opener = Mock()
         opener.open.return_value = _Response(body, status)
-        with patch("pam.openrouter.build_opener", return_value=opener):
+        with patch("reflect_fsm.openrouter.build_opener", return_value=opener):
             result = send_request(self._payload(), self.config, api_key=key)
         return result, opener
 
@@ -128,7 +128,7 @@ class OpenRouterTests(unittest.TestCase):
         self.assertEqual(build_request(self.bundle, config), self._payload())
         opener = Mock()
         opener.open.return_value = _Response(b'{"choices":[{"finish_reason":"stop","message":{"content":"{}"}}]}')
-        with patch("pam.openrouter.build_opener", return_value=opener):
+        with patch("reflect_fsm.openrouter.build_opener", return_value=opener):
             send_request(payload, config, api_key=FAKE_KEY)
         opener.open.assert_called_once()
 
@@ -161,7 +161,7 @@ class OpenRouterTests(unittest.TestCase):
                 parts.pop(1)
             else:
                 parts.insert(1, deepcopy(parts[1]))
-            with patch("pam.openrouter.build_opener") as opener:
+            with patch("reflect_fsm.openrouter.build_opener") as opener:
                 with self.subTest(mutate=mutate), self.assertRaises(OpenRouterError):
                     send_request(payload, config, api_key=FAKE_KEY)
                 opener.assert_not_called()
@@ -185,7 +185,7 @@ class OpenRouterTests(unittest.TestCase):
             build_request(bundle, config)
         opener = Mock()
         opener.open.return_value = _Response(b'{"choices":[{"finish_reason":"stop","message":{"content":"{}"}}]}')
-        with patch("pam.openrouter.build_opener", return_value=opener):
+        with patch("reflect_fsm.openrouter.build_opener", return_value=opener):
             send_request(payload, config, api_key=FAKE_KEY)
         opener.open.assert_called_once()
 
@@ -203,7 +203,7 @@ class OpenRouterTests(unittest.TestCase):
             self.assertEqual(base64.b64decode(image["url"].split(",", 1)[1]), self.image_paths[index % 5].read_bytes())
         opener = Mock()
         opener.open.return_value = _Response(b'{"choices":[{"finish_reason":"stop","message":{"content":"{}"}}]}')
-        with patch("pam.openrouter.build_opener", return_value=opener):
+        with patch("reflect_fsm.openrouter.build_opener", return_value=opener):
             send_request(payload, config, api_key=FAKE_KEY)
         opener.open.assert_called_once()
         with self.assertRaises(OpenRouterError):
@@ -258,13 +258,13 @@ class OpenRouterTests(unittest.TestCase):
                 image["detail"] = "auto"
             else:
                 del image["detail"]
-            with patch("pam.openrouter.build_opener") as opener:
+            with patch("reflect_fsm.openrouter.build_opener") as opener:
                 with self.subTest(mutation=mutation), self.assertRaises(OpenRouterError):
                     send_request(payload, config, api_key=FAKE_KEY)
                 opener.assert_not_called()
         payload = self._payload()
         payload["messages"][1]["content"][1]["image_url"]["detail"] = "low"
-        with patch("pam.openrouter.build_opener") as opener:
+        with patch("reflect_fsm.openrouter.build_opener") as opener:
             with self.assertRaises(OpenRouterError):
                 send_request(payload, self.config, api_key=FAKE_KEY)
             opener.assert_not_called()
@@ -352,13 +352,13 @@ class OpenRouterTests(unittest.TestCase):
             payload[field] = value
             variants.append(payload)
         for payload in variants:
-            with patch("pam.openrouter.build_opener") as opener:
+            with patch("reflect_fsm.openrouter.build_opener") as opener:
                 with self.subTest(fields=set(payload)), self.assertRaises(OpenRouterError):
                     send_request(payload, self.config, api_key=FAKE_KEY)
                 opener.assert_not_called()
 
     def test_missing_key_does_not_attempt_a_request(self):
-        with patch.dict(os.environ, {}, clear=True), patch("pam.openrouter.build_opener") as opener:
+        with patch.dict(os.environ, {}, clear=True), patch("reflect_fsm.openrouter.build_opener") as opener:
             with self.assertRaises(OpenRouterError):
                 send_request(self._payload(), self.config)
             opener.assert_not_called()
@@ -367,7 +367,7 @@ class OpenRouterTests(unittest.TestCase):
         error = HTTPError(ENDPOINT, 401, FAKE_KEY, {}, io.BytesIO(FAKE_KEY.encode()))
         opener = Mock()
         opener.open.side_effect = error
-        with patch("pam.openrouter.build_opener", return_value=opener):
+        with patch("reflect_fsm.openrouter.build_opener", return_value=opener):
             with self.assertRaises(OpenRouterError) as caught:
                 send_request(self._payload(), self.config, api_key=FAKE_KEY)
         self.assertEqual(caught.exception.http_status, 401)
@@ -394,7 +394,7 @@ class OpenRouterTests(unittest.TestCase):
                                        "authorization": "DROP_THIS_FIELD"}}, "request": "DROP_THIS_FIELD"}).encode()
         opener = Mock()
         opener.open.side_effect = HTTPError(ENDPOINT, 400, FAKE_KEY, {}, io.BytesIO(body))
-        with patch("pam.openrouter.build_opener", return_value=opener):
+        with patch("reflect_fsm.openrouter.build_opener", return_value=opener):
             with self.assertRaises(OpenRouterError) as caught:
                 send_request(self._payload(), self.config, api_key=FAKE_KEY)
         diagnostic = caught.exception.diagnostic
@@ -423,7 +423,7 @@ class OpenRouterTests(unittest.TestCase):
                              + "data:image/png;base64," + "A" * 100000).encode())
         opener = Mock()
         opener.open.side_effect = HTTPError(ENDPOINT, 413, "Rejected", {}, body)
-        with patch("pam.openrouter.build_opener", return_value=opener):
+        with patch("reflect_fsm.openrouter.build_opener", return_value=opener):
             with self.assertRaises(OpenRouterError) as caught:
                 send_request(self._payload(), self.config, api_key=FAKE_KEY)
         self.assertEqual(body.read_sizes, [65536])
@@ -442,7 +442,7 @@ class OpenRouterTests(unittest.TestCase):
                           "metadata": {"raw": "y" * 8000}}}).encode()
         opener = Mock()
         opener.open.side_effect = HTTPError(ENDPOINT, 400, "Rejected", {}, io.BytesIO(body))
-        with patch("pam.openrouter.build_opener", return_value=opener):
+        with patch("reflect_fsm.openrouter.build_opener", return_value=opener):
             with self.assertRaises(OpenRouterError) as caught:
                 send_request(self._payload(), self.config, api_key=FAKE_KEY)
         diagnostic = caught.exception.diagnostic["error"]
@@ -451,7 +451,7 @@ class OpenRouterTests(unittest.TestCase):
         self.assertNotIn(FAKE_KEY, json.dumps(diagnostic))
 
     def test_inference_persists_safe_diagnostics_without_replaying_request(self):
-        from pam.inference import infer_bundle
+        from reflect_fsm.inference import infer_bundle
 
         bundle_path = self.directory / "bundle.json"
         bundle_path.write_text(json.dumps(self.bundle), encoding="utf-8")
@@ -460,8 +460,8 @@ class OpenRouterTests(unittest.TestCase):
         diagnostic = {"error": {"code": 400, "message": "Too many images", "metadata": {"provider_name": "Alibaba"}}}
         error = OpenRouterError("OpenRouter rejected the request; no retry was attempted.",
                                 http_status=400, elapsed_seconds=1.0, error_code=400, diagnostic=diagnostic)
-        with patch("pam.inference._verify_prepared_images"), \
-                patch("pam.inference.send_request", side_effect=error) as sender, \
+        with patch("reflect_fsm.inference._verify_prepared_images"), \
+                patch("reflect_fsm.inference.send_request", side_effect=error) as sender, \
                 patch.dict(os.environ, {"OPENROUTER_API_KEY": FAKE_KEY}, clear=True):
             result = infer_bundle(bundle_path, PROJECT / "config" / "openrouter.json", output)
         persisted = json.loads((output / "api_error.json").read_text(encoding="utf-8"))
@@ -476,7 +476,7 @@ class OpenRouterTests(unittest.TestCase):
         for error in (TimeoutError(FAKE_KEY), URLError(FAKE_KEY)):
             opener = Mock()
             opener.open.side_effect = error
-            with patch("pam.openrouter.build_opener", return_value=opener):
+            with patch("reflect_fsm.openrouter.build_opener", return_value=opener):
                 with self.subTest(kind=type(error).__name__), self.assertRaises(OpenRouterError) as caught:
                     send_request(self._payload(), self.config, api_key=FAKE_KEY)
             self.assertIsNone(caught.exception.http_status)

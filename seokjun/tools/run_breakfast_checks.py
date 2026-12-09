@@ -9,9 +9,9 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from pam.__main__ import main as prepare
-from pam.experiment_paths import breakfast_dataset
-from pam.inference import infer_bundle
+from reflect_fsm.__main__ import main as prepare
+from reflect_fsm.experiment_paths import breakfast_dataset
+from reflect_fsm.inference import infer_bundle
 
 
 def run(dataset: Path, output: Path, execute: bool) -> dict:

@@ -10,10 +10,10 @@ from datetime import datetime
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from pam.contracts import ContractError
-from pam.messages import PROJECT_ROOT, build_predictor_messages, predictor_image_count, read_json
-from pam.observations import compose_observations, load_observations, select_predictor_window
-from pam.openrouter import OpenRouterError, build_request, load_openrouter_config, send_request
+from reflect_fsm.contracts import ContractError
+from reflect_fsm.messages import PROJECT_ROOT, build_predictor_messages, predictor_image_count, read_json
+from reflect_fsm.observations import compose_observations, load_observations, select_predictor_window
+from reflect_fsm.openrouter import OpenRouterError, build_request, load_openrouter_config, send_request
 from tools.make_processing_fixture import create_fixture
 
 FAKE_KEY = "test-only-fake-credential"
@@ -92,7 +92,7 @@ class PredictorWindowTests(unittest.TestCase):
             {"finish_reason": "stop", "message": {"content": "{}"}}]}).encode()
         opener = Mock()
         opener.open.return_value = _Response(body)
-        with patch("pam.openrouter.build_opener", return_value=opener):
+        with patch("reflect_fsm.openrouter.build_opener", return_value=opener):
             send_request(payload, self.config, api_key=FAKE_KEY, predictor_images=9)
             with self.assertRaises(OpenRouterError):
                 send_request(payload, self.config, api_key=FAKE_KEY)

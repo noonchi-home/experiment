@@ -4,7 +4,7 @@ from copy import deepcopy
 import json
 import unittest
 
-from pam.contracts import (
+from reflect_fsm.contracts import (
     ContractError,
     parse_prediction,
     validate_memory,

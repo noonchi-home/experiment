@@ -104,7 +104,7 @@ def _write_review(output: Path, result: dict, bundle: dict) -> None:
     elif bundle["role"] == "reflector":
         action = "새 기억 JSON 생성 완료 — 기억을 적용할 날짜는 별도 저장 절차에서 지정합니다."
     prediction = result.get("prediction") or {}
-    text = ["PAM 실제 모델 호출 결과", "", f"결과: {action}",
+    text = ["자기반성 FSM 실제 모델 호출 결과", "", f"결과: {action}",
             "로봇은 움직이지 않았으며, 출력한 행동을 실행 완료로 기록하지 않았습니다.",
             f"요청한 모델: {result['requested_model']}",
             f"응답 모델: {result.get('response_model')}", f"응답 제공자: {result.get('provider')}",
@@ -121,7 +121,7 @@ def _write_review(output: Path, result: dict, bundle: dict) -> None:
         'alt="같은 시점의 왼쪽·오른쪽 카메라 합성 사진"></figure>'
         for frame in bundle["frames"])
     content = ("<!doctype html><html lang='ko'><meta charset='utf-8'>"
-               "<title>PAM 판단 결과</title><style>body{font:17px/1.6 system-ui;margin:32px auto;max-width:1100px;padding:0 20px}"
+               "<title>자기반성 FSM 판단 결과</title><style>body{font:17px/1.6 system-ui;margin:32px auto;max-width:1100px;padding:0 20px}"
                "h1{font-size:28px}pre{white-space:pre-wrap}img{width:100%;height:auto}figure{margin:24px 0}"
                "figcaption{font-size:14px;color:#555}</style><h1>" + html.escape(action or "결과 확인")
                + "</h1><pre>" + html.escape("\n".join(text[2:])) + "</pre><h2>모델에게 보낸 사진</h2>"

@@ -1,6 +1,6 @@
 """Event vocabulary for the one-hour morning record (아침 1시간 합성 기록에 쓰는 사건 목록).
 
-The record imitates what the real PAM predictor writes when it watches a video: one
+The record imitates what the real self-reflection FSM predictor writes when it watches a video: one
 English sentence per line that describes the whole scene (posture, what the person is
 doing, things lying around), not a bare action label. The style follows the real
 observation logs in ai/artifacts/routine_vllm_fsm_2026-11-04/*/predictions.jsonl.

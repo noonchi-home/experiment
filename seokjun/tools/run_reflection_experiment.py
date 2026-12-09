@@ -1,4 +1,4 @@
-"""Explicitly run the seven-call PAM before/reflection/after experiment."""
+"""Explicitly run the seven-call self-reflection FSM before/reflection/after experiment."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import sys
 # Permit direct execution from any working directory without a second package.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from pam.reflection_experiment import ReflectionExperimentError, run_experiment
+from reflect_fsm.reflection_experiment import ReflectionExperimentError, run_experiment
 
 
 def main(argv: list[str] | None = None) -> int:

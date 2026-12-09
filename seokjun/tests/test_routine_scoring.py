@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from pam.routine_scoring import ScoringError, score_round
+from reflect_fsm.routine_scoring import ScoringError, score_round
 
 # 10 seconds: 0-1 nothing, 2-5 deliver cup (index 0, late from 4), 6-7 clear cup or bowl (1 or 6),
 # 8-9 can delivery (index 2, given/missed only).

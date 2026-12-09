@@ -9,12 +9,12 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from pam.experiment_paths import breakfast_dataset
-from pam.inference import _request_record, inspect_completion
-from pam.messages import build_predictor_messages
-from pam.observations import compose_observations, load_observations
-from pam.openrouter import build_request, load_openrouter_config
-from pam.scenarios import load_scenario, load_scenario_memory, load_scenario_tasks
+from reflect_fsm.experiment_paths import breakfast_dataset
+from reflect_fsm.inference import _request_record, inspect_completion
+from reflect_fsm.messages import build_predictor_messages
+from reflect_fsm.observations import compose_observations, load_observations
+from reflect_fsm.openrouter import build_request, load_openrouter_config
+from reflect_fsm.scenarios import load_scenario, load_scenario_memory, load_scenario_tasks
 
 
 def read(path):

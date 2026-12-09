@@ -11,9 +11,9 @@ from pathlib import Path
 from unittest.mock import patch
 from urllib.error import URLError
 
-from pam.messages import read_json
-from pam.routine_experiment import FAKE_MEMORY, fake_call, run_experiment
-from pam.vllm_client import build_payload, infer_bundle_vllm
+from reflect_fsm.messages import read_json
+from reflect_fsm.routine_experiment import FAKE_MEMORY, fake_call, run_experiment
+from reflect_fsm.vllm_client import build_payload, infer_bundle_vllm
 
 
 class _Stream:
@@ -75,7 +75,7 @@ class VllmClientTests(unittest.TestCase):
 
     def test_valid_prediction_from_streamed_chunks(self):
         content = json.dumps({"observation": "A person reads.", "reasoning": "No rule fires.", "task_index": -1})
-        with patch("pam.vllm_client.urlopen", return_value=_Stream(_chunks(content))):
+        with patch("reflect_fsm.vllm_client.urlopen", return_value=_Stream(_chunks(content))):
             result = infer_bundle_vllm(self.predictor, self.out("p_ok"), base_url="http://x")
         self.assertEqual(result["status"], "valid")
         self.assertEqual(result["prediction"]["task_index"], -1)
@@ -83,29 +83,29 @@ class VllmClientTests(unittest.TestCase):
 
     def test_predictor_thinking_or_truncation_is_invalid_not_no_action(self):
         content = json.dumps({"observation": "x", "reasoning": "y", "task_index": 0})
-        with patch("pam.vllm_client.urlopen", return_value=_Stream(_chunks(content, reasoning="thought"))):
+        with patch("reflect_fsm.vllm_client.urlopen", return_value=_Stream(_chunks(content, reasoning="thought"))):
             self.assertEqual(infer_bundle_vllm(self.predictor, self.out("p_think"), base_url="http://x")["status"], "invalid")
-        with patch("pam.vllm_client.urlopen", return_value=_Stream(_chunks(content, finish="length"))):
+        with patch("reflect_fsm.vllm_client.urlopen", return_value=_Stream(_chunks(content, finish="length"))):
             self.assertEqual(infer_bundle_vllm(self.predictor, self.out("p_len"), base_url="http://x")["status"], "invalid")
 
     def test_reflector_memory_is_strict_json_and_saved(self):
-        with patch("pam.vllm_client.urlopen", return_value=_Stream(_chunks(json.dumps(FAKE_MEMORY), reasoning="plan"))):
+        with patch("reflect_fsm.vllm_client.urlopen", return_value=_Stream(_chunks(json.dumps(FAKE_MEMORY), reasoning="plan"))):
             result = infer_bundle_vllm(self.reflector, self.out("r_ok"), base_url="http://x")
         self.assertEqual(result["status"], "valid")
         self.assertEqual(read_json(self.root / "r_ok" / "memory.json"), FAKE_MEMORY)
         fenced = "```json\n" + json.dumps(FAKE_MEMORY) + "\n```"
-        with patch("pam.vllm_client.urlopen", return_value=_Stream(_chunks(fenced))):
+        with patch("reflect_fsm.vllm_client.urlopen", return_value=_Stream(_chunks(fenced))):
             self.assertEqual(infer_bundle_vllm(self.reflector, self.out("r_fence"), base_url="http://x")["status"], "invalid")
 
     def test_connection_error_is_an_api_error(self):
-        with patch("pam.vllm_client.urlopen", side_effect=URLError("down")):
+        with patch("reflect_fsm.vllm_client.urlopen", side_effect=URLError("down")):
             result = infer_bundle_vllm(self.predictor, self.out("p_err"), base_url="http://x")
         self.assertEqual(result["status"], "api_error")
         self.assertTrue((self.root / "p_err" / "api_error.json").is_file())
 
     def test_request_record_keeps_hashes_not_image_bytes(self):
         content = json.dumps({"observation": "x", "reasoning": "y", "task_index": -1})
-        with patch("pam.vllm_client.urlopen", return_value=_Stream(_chunks(content))):
+        with patch("reflect_fsm.vllm_client.urlopen", return_value=_Stream(_chunks(content))):
             infer_bundle_vllm(self.predictor, self.out("p_rec"), base_url="http://x")
         text = (self.root / "p_rec" / "request_record.json").read_text(encoding="utf-8")
         self.assertNotIn("base64,", text)

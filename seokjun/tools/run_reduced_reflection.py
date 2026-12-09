@@ -13,11 +13,11 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from pam.__main__ import main as prepare
-from pam.inference import infer_bundle
-from pam.memory_store import initialize_store, get_memory_for_day, commit_reflection
-from pam.openrouter import load_openrouter_config
-from pam.reflection_experiment import CASE_IDS, _frame_fingerprint
+from reflect_fsm.__main__ import main as prepare
+from reflect_fsm.inference import infer_bundle
+from reflect_fsm.memory_store import initialize_store, get_memory_for_day, commit_reflection
+from reflect_fsm.openrouter import load_openrouter_config
+from reflect_fsm.reflection_experiment import CASE_IDS, _frame_fingerprint
 
 
 def read(path):

@@ -22,8 +22,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import make_records as mr  # noqa: E402
 from vocabulary import (CURTAINS_CLOSED, CURTAINS_OPEN, ELSEWHERE, EVENTS, LEFT, STATES, TASKS,  # noqa: E402
                         TV_ON, WORDS)
-import free_steps  # noqa: E402,F401  (puts ai/ on the path for pam)
-from pam.trigger_check import check_candidate  # noqa: E402
+import free_steps  # noqa: E402,F401  (puts ai/ on the path for reflect_fsm)
+from reflect_fsm.trigger_check import check_candidate  # noqa: E402
 
 FIVE_MINUTES = 300
 DAYS = range(1, 6)

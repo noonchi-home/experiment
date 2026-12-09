@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import unittest
 
-from pam.contracts import validate_memory, validate_tasks
+from reflect_fsm.contracts import validate_memory, validate_tasks
 
 
 ROOT = Path(__file__).resolve().parents[1]

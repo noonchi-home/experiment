@@ -15,9 +15,9 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # ai/, for the pam package
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # ai/, for the reflect_fsm package
 
-from pam.daily_run import Steps  # noqa: E402
+from reflect_fsm.daily_run import Steps  # noqa: E402
 
 SHORT_SECONDS = 4
 

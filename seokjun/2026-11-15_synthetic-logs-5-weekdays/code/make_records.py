@@ -7,7 +7,7 @@ side table, what lies on the table, desk and side table, the spoon or chopsticks
 and whether a meal is over, the room light, the bedside lamp, the laptop, and whether a
 guest is in. `story_problems` checks a finished day again.
 
-The record is written the way the real PAM predictor writes when it watches a video
+The record is written the way the real self-reflection FSM predictor writes when it watches a video
 (ai/artifacts/routine_vllm_fsm_2026-11-04/*/predictions.jsonl): every line describes the
 scene (posture, what the person is doing, things lying around), the wording drifts from
 line to line, what was just done is still mentioned for a few seconds, and the person is

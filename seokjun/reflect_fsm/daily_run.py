@@ -1,16 +1,22 @@
 """Run the text version of the nightly steps one night at a time (하루씩 돌리는 실행기).
 
-Night N: the moment list of day N -> the reflector (build on night 1, update
-afterwards) -> marking (times of every candidate and action, asked only for what is
-not known yet, on every day so far) -> the 80%·p-value check over days 1..N -> the
-predictor FSM (passing candidates only). Everything is saved under run_dir/night-N/
-and never overwritten. A finished night has done.json and is loaded instead of run
-again; an unfinished night reuses the step outputs it already saved. The three AI
+Night N: the reflector reads day N's record itself (build on night 1, update
+afterwards) -> marking reads each day's record (times of every candidate and action,
+asked only for what is not known yet, on every day so far) -> the 75%·p-value check
+over days 1..N -> the predictor FSM (passing candidates only). A day is short enough
+to be read whole (one hour of 2-second lines, or a few minutes of 1-second lines). The
+check window is 5 minutes unless --window-seconds says otherwise; it is written in each
+done.json, and a run never mixes windows. Marked times must be times of
+lines of that day's record. Everything is
+saved under run_dir/night-N/ and never overwritten. A finished night has done.json and
+is loaded instead of run again; an unfinished night reuses the step outputs it already
+saved. The two AI
 steps are passed in as `Steps`, so the same runner works with the model
 (`model_steps`) or with an answer key.
 
 Usage (calls the model and costs money; run one night, look, then the next):
-    python -m pam.daily_run --records <folder with day1.txt ...> --run-dir <folder> --night 1
+    python -m reflect_fsm.daily_run --records <folder with day1.txt ...> --run-dir <folder> --night 1
+        [--tasks <tasks.json>] [--window-seconds 60]
 """
 
 from __future__ import annotations
@@ -22,21 +28,20 @@ from pathlib import Path
 import re
 from typing import Callable
 
-from .contracts import ContractError, validate_candidate_memory, validate_marks, validate_moments
+from .contracts import ContractError, validate_candidate_memory, validate_marks
 from .inference import infer_text_bundle
 from .messages import PROJECT_ROOT, read_json
-from .text_messages import build_marking_bundle, build_moments_bundle, build_reflector_text_bundle
-from .trigger_check import check_candidate, predictor_fsm
+from .text_messages import build_marking_bundle, build_reflector_text_bundle, record_bounds
+from .trigger_check import FOLLOW_SECONDS, check_candidate, predictor_fsm
 
 _LINE = re.compile(r"^(\d\d):(\d\d):(\d\d) \| .+")
 
 
 @dataclass
 class Steps:
-    """The three AI steps; each also gets a fresh folder for its own files."""
-    moments: Callable[[int, list[str], Path], list[dict]]
-    reflect: Callable[[int, list[dict], dict | None, list[dict] | None, Path], dict]
-    mark: Callable[[int, list[dict], list[dict], list[str], dict[str, str], Path], dict]
+    """The two AI steps, both given a day's record lines; each also gets a fresh folder."""
+    reflect: Callable[[int, list[str], dict | None, list[dict] | None, Path], dict]
+    mark: Callable[[int, list[str], list[dict], list[str], dict[str, str], Path], dict]
 
 
 def _seconds(text: str) -> int:
@@ -54,10 +59,9 @@ def read_record(path: Path) -> list[str]:
 
 
 def _span(lines: list[str]) -> tuple[int, int, int]:
-    """Start, end (exclusive) and line step of a day's record."""
-    first, last = _seconds(lines[0][:8]), _seconds(lines[-1][:8])
-    step = _seconds(lines[1][:8]) - first if len(lines) > 1 else 2
-    return first, last + step, step
+    """Start, end (exclusive) and line step of a day's record (lines or a chunk list)."""
+    first, last, step, _ = record_bounds(lines)
+    return _seconds(first), _seconds(last) + step, step
 
 
 def _read(path: Path):
@@ -91,19 +95,6 @@ def _fresh(folder: Path) -> Path:
     return folder / f"attempt-{attempt}"
 
 
-def join_parts(found: list[dict], output: list[dict], *, last: str | None, first: str) -> list[dict]:
-    """Add one part's moments to the day's list.
-
-    Each part starts and ends its own activities, so an activity going on across the border
-    ends at the last line of one part (`last`) and starts again at the first line of the next
-    (`first`). When that end and start have the same text, both are dropped: it is one activity.
-    """
-    ended = {m["text"] for m in found if m["kind"] == "end" and m["time"] == last}
-    going_on = ended & {m["text"] for m in output if m["kind"] == "start" and m["time"] == first}
-    return ([m for m in found if not (m["kind"] == "end" and m["time"] == last and m["text"] in going_on)]
-            + [m for m in output if not (m["kind"] == "start" and m["time"] == first and m["text"] in going_on)])
-
-
 def _known_marks(run_dir: Path, night: int) -> dict[int, dict]:
     known: dict[int, dict] = {}
     for done in range(1, night + 1):
@@ -119,18 +110,11 @@ def _known_marks(run_dir: Path, night: int) -> dict[int, dict]:
     return known
 
 
-def _run_one(night: int, records: dict[int, Path], run_dir: Path, steps: Steps) -> dict:
+def _run_one(night: int, records: dict[int, Path], run_dir: Path, steps: Steps, window: int) -> dict:
     folder = run_dir / f"night-{night}"
     work = folder / "work"
 
-    moments_path = folder / "moments.json"
-    if moments_path.exists():
-        moments = _read(moments_path)
-    else:
-        moments = steps.moments(night, read_record(records[night]), _fresh(work / "moments"))
-        validate_moments({"moments": moments})
-        _write_new(moments_path, moments)
-
+    lines = read_record(records[night])
     memory_path = folder / "reflector_fsm.json"
     if memory_path.exists():
         memory = _read(memory_path)
@@ -138,7 +122,7 @@ def _run_one(night: int, records: dict[int, Path], run_dir: Path, steps: Steps) 
         previous = run_dir / f"night-{night - 1}"
         prior = None if night == 1 else _read(previous / "reflector_fsm.json")
         results = None if night == 1 else _read(previous / "check_results.json")
-        memory = steps.reflect(night, moments, prior, results, _fresh(work / "reflect"))
+        memory = steps.reflect(night, lines, prior, results, _fresh(work / "reflect"))
         validate_candidate_memory(memory)
         _write_new(memory_path, memory)
 
@@ -157,9 +141,10 @@ def _run_one(night: int, records: dict[int, Path], run_dir: Path, steps: Steps) 
         ask_actions = [action for action in actions if action not in have["actions"]]
         if not ask and not ask_actions:
             continue
-        day_moments = moments if day == night else _read(run_dir / f"night-{day}" / "moments.json")
-        marks = steps.mark(day, day_moments, ask, ask_actions, states, _fresh(work / f"mark-day{day}"))
-        validate_marks(marks, [(item["state"], item["candidate"]) for item in ask], ask_actions)
+        day_lines = lines if day == night else read_record(records[day])
+        marks = steps.mark(day, day_lines, ask, ask_actions, states, _fresh(work / f"mark-day{day}"))
+        validate_marks(marks, [(item["state"], item["candidate"]) for item in ask], ask_actions,
+                       within=record_bounds(day_lines)[:3])
         _write_new(folder / "marks" / f"day{day}.json", {"day": day, **marks})
         for item in marks["candidates"]:
             have["candidates"][(item["state"], item["candidate"])] = item["times"]
@@ -184,31 +169,38 @@ def _run_one(night: int, records: dict[int, Path], run_dir: Path, steps: Steps) 
                         "unseen": [(_seconds(u["start"]), _seconds(u["end"]) + step) for u in have["unseen"] or []],
                     })
                 results.append({"state": state["id"], "action": rule["action"], "candidate": candidate,
-                                **check_candidate(days)})
+                                **check_candidate(days, window)})
     _write_or_same(folder / "check_results.json", results)
 
     passed = {(r["state"], r["action"], r["candidate"]) for r in results if r["passed"]}
     _write_or_same(folder / "predictor_fsm.json", predictor_fsm(memory, passed))
-    summary = {"night": night, "states": len(memory["states"]), "candidates": len(results),
+    summary = {"night": night, "window_seconds": window, "states": len(memory["states"]), "candidates": len(results),
                "passed": [{"state": s, "action": a, "candidate": c} for s, a, c in sorted(passed)]}
     _write_new(folder / "done.json", summary)
     return summary
 
 
-def run_night(night: int, records: dict[int, Path], run_dir: Path, steps: Steps) -> dict:
+def run_night(night: int, records: dict[int, Path], run_dir: Path, steps: Steps,
+              window: int = FOLLOW_SECONDS) -> dict:
     """Make sure nights 1..night are done, running the missing ones in order; return night's summary."""
     if type(night) is not int or night < 1 or any(day not in records for day in range(1, night + 1)):
         raise ContractError("Give a night from 1 and a record for every day up to it.")
     summary = {}
     for current in range(1, night + 1):
         done = Path(run_dir) / f"night-{current}" / "done.json"
-        summary = _read(done) if done.exists() else _run_one(current, records, Path(run_dir), steps)
+        if done.exists():
+            summary = _read(done)
+            if summary.get("window_seconds", FOLLOW_SECONDS) != window:
+                raise ContractError(f"{done} was checked with a {summary.get('window_seconds', FOLLOW_SECONDS)}-second "
+                                    f"window, not {window}; use a new run folder.")
+        else:
+            summary = _run_one(current, records, Path(run_dir), steps, window)
     return summary
 
 
-def model_steps(tasks: list[str], config_path: Path, *, chunk_lines: int = 1800,
-                project_dir: Path = PROJECT_ROOT) -> Steps:
-    """The three steps done by the model; the record is sent in parts of `chunk_lines` lines."""
+def model_steps(tasks: list[str], config_path: Path, *, project_dir: Path = PROJECT_ROOT,
+                window: int = FOLLOW_SECONDS) -> Steps:
+    """The two steps done by the model; each sends a whole day's record."""
     def call(bundle: dict, work: Path) -> dict:
         work.mkdir(parents=True, exist_ok=False)
         bundle_path = work / "bundle.json"
@@ -218,30 +210,20 @@ def model_steps(tasks: list[str], config_path: Path, *, chunk_lines: int = 1800,
             raise RuntimeError(f"The {bundle['role']} step did not return a valid answer; see {work}")
         return result["output"]
 
-    def moments(day: int, lines: list[str], work: Path) -> list[dict]:
-        found, previous, last = [], [], None
-        for part, start in enumerate(range(0, len(lines), chunk_lines), start=1):
-            bundle = build_moments_bundle(lines[start:start + chunk_lines], previous=previous or None,
-                                          project_dir=project_dir)
-            output = call(bundle, work / f"part-{part:02d}")["moments"]
-            found = join_parts(found, output, last=last, first=bundle["first_time"])
-            last = bundle["last_time"]
-            previous = [moment["text"] for moment in output if moment["kind"] == "end" and moment["time"] == last]
-        return found
-
-    def reflect(night: int, today: list[dict], memory: dict | None, results: list[dict] | None,
+    def reflect(night: int, lines: list[str], memory: dict | None, results: list[dict] | None,
                 work: Path) -> dict:
-        bundle = build_reflector_text_bundle(today, tasks, operation="build" if memory is None else "update",
-                                             memory=memory, results=results, project_dir=project_dir)
+        bundle = build_reflector_text_bundle(lines, tasks, operation="build" if memory is None else "update",
+                                             memory=memory, results=results, window_seconds=window,
+                                             project_dir=project_dir)
         return call(bundle, work)
 
-    def mark(day: int, today: list[dict], candidates: list[dict], actions: list[str],
+    def mark(day: int, lines: list[str], candidates: list[dict], actions: list[str],
              states: dict[str, str], work: Path) -> dict:
-        bundle = build_marking_bundle(today, candidates=candidates, actions=actions, states=states,
+        bundle = build_marking_bundle(lines, candidates=candidates, actions=actions, states=states,
                                       project_dir=project_dir)
         return call(bundle, work)
 
-    return Steps(moments, reflect, mark)
+    return Steps(reflect, mark)
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -251,11 +233,15 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--night", type=int, required=True, help="이 밤까지 돌린다 (끝난 밤은 다시 돌리지 않는다)")
     parser.add_argument("--config", type=Path, default=PROJECT_ROOT / "config" / "openrouter_text.json")
     parser.add_argument("--tasks", type=Path, default=PROJECT_ROOT / "scenarios" / "routine" / "tasks.json")
-    parser.add_argument("--chunk-lines", type=int, default=1800, help="순간 목록을 만들 때 한 번에 보내는 기록 줄 수")
+    parser.add_argument("--window-seconds", type=int, default=FOLLOW_SECONDS,
+                        help="검사 기준 시간(초). 신호 뒤 이 시간 안에 행동이 오면 따라온 것으로 센다")
     args = parser.parse_args(argv)
+    if not 1 <= args.window_seconds <= 3600:
+        parser.error("--window-seconds must be between 1 and 3600")
     records = {day: args.records / f"day{day}.txt" for day in range(1, args.night + 1)}
-    steps = model_steps(read_json(args.tasks), args.config, chunk_lines=args.chunk_lines)
-    print(json.dumps(run_night(args.night, records, args.run_dir, steps), ensure_ascii=False, indent=2))
+    steps = model_steps(read_json(args.tasks), args.config, window=args.window_seconds)
+    print(json.dumps(run_night(args.night, records, args.run_dir, steps, args.window_seconds),
+                     ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

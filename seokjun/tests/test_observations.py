@@ -12,8 +12,8 @@ from pathlib import Path
 
 from PIL import Image
 
-from pam.contracts import ContractError
-from pam.observations import (
+from reflect_fsm.contracts import ContractError
+from reflect_fsm.observations import (
     InsufficientObservations,
     Observation,
     ObservationNotReady,
@@ -159,7 +159,7 @@ class ObservationTests(unittest.TestCase):
             self.assertFalse(destination.exists())
 
     def test_padding_cli_is_reflector_only_and_rejects_negative_or_fractional_values(self):
-        from pam.__main__ import parser
+        from reflect_fsm.__main__ import parser
         base = ["prepare-reflector", "--observations", "observations.json", "--memory-kind", "fsm",
                 "--operation", "build", "--output", "new-output"]
         self.assertEqual(parser().parse_args(base).vertical_padding_px, 0)
@@ -173,7 +173,7 @@ class ObservationTests(unittest.TestCase):
             parser().parse_args(predictor)
 
     def test_reflector_cli_records_padding_adaptation_without_model_call(self):
-        from pam.__main__ import main
+        from reflect_fsm.__main__ import main
         manifest = self.write_manifest([
             {"timestamp": (self.start + timedelta(seconds=second)).isoformat(),
              "left_image": "left.png", "right_image": "right.png"}

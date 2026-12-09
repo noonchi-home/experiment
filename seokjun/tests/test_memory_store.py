@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from pam.memory_store import (
+from reflect_fsm.memory_store import (
     MemoryStoreError, commit_reflection, get_memory_for_day, initialize_store,
 )
 
@@ -264,7 +264,7 @@ class MemoryStoreTests(unittest.TestCase):
 
     def test_failed_manifest_publish_preserves_existing_day(self):
         before = (self.store / "manifest.json").read_bytes()
-        with patch("pam.memory_store.os.replace", side_effect=OSError("simulated publication failure")):
+        with patch("reflect_fsm.memory_store.os.replace", side_effect=OSError("simulated publication failure")):
             with self.assertRaises(MemoryStoreError):
                 self._commit()
         self.assertEqual((self.store / "manifest.json").read_bytes(), before)

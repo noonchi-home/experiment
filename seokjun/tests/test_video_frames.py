@@ -10,8 +10,8 @@ from pathlib import Path
 
 from PIL import Image
 
-from pam.contracts import ContractError
-from pam.video_frames import extract_frames, extract_reflector_frames, probe_duration, uniform_indices
+from reflect_fsm.contracts import ContractError
+from reflect_fsm.video_frames import extract_frames, extract_reflector_frames, probe_duration, uniform_indices
 
 
 @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "ffmpeg is not installed")

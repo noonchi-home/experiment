@@ -7,9 +7,9 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from pam.__main__ import main
-from pam.memory_store import initialize_store
-from pam.messages import PROJECT_ROOT, read_json
+from reflect_fsm.__main__ import main
+from reflect_fsm.memory_store import initialize_store
+from reflect_fsm.messages import PROJECT_ROOT, read_json
 from tools.make_processing_fixture import create_fixture
 
 

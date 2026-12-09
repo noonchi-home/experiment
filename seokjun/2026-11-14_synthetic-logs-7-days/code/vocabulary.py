@@ -1,6 +1,6 @@
 """Event vocabulary for the synthetic week (합성 기록에 쓰는 사건 목록).
 
-Records are written in English, like the real PAM predictor output. Each event has
+Records are written in English, like the real self-reflection FSM predictor output. Each event has
 several English phrases; a record line picks one at random, so consecutive lines
 about the same event are worded differently. `ko` is the Korean label for people.
 `task` is the index into ai/scenarios/routine/tasks.json when the person does that

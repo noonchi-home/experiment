@@ -11,11 +11,11 @@ from unittest.mock import patch
 from datetime import datetime
 from pathlib import Path
 
-from pam.__main__ import main
-from pam.contracts import ContractError
-from pam.messages import (PROJECT_ROOT, build_predictor_messages, build_reflector_messages,
+from reflect_fsm.__main__ import main
+from reflect_fsm.contracts import ContractError
+from reflect_fsm.messages import (PROJECT_ROOT, build_predictor_messages, build_reflector_messages,
                           load_paper_config, read_json)
-from pam.observations import (compose_observations, load_observations, select_predictor_window,
+from reflect_fsm.observations import (compose_observations, load_observations, select_predictor_window,
                               select_reflector_frames)
 from tools.make_processing_fixture import create_fixture
 
@@ -130,7 +130,7 @@ class MessagesAndCliTests(unittest.TestCase):
             build_reflector_messages(self.reflector_frames, memory_kind="fsm", operation="build", frame_count=150)
 
     def test_reflector_user_100_count_and_cli_choice(self):
-        from pam.__main__ import parser
+        from reflect_fsm.__main__ import parser
         result = build_reflector_messages(self.reflector_frames[:100], memory_kind="fsm",
                                           operation="build", frame_count=100)
         self.assertEqual(result["frame_count"], 100)
@@ -146,7 +146,7 @@ class MessagesAndCliTests(unittest.TestCase):
         self.assertEqual(selected[-1], self.observations[-1])
 
     def test_reflector_user_50_count_and_cli_choice(self):
-        from pam.__main__ import parser
+        from reflect_fsm.__main__ import parser
         result = build_reflector_messages(self.reflector_frames[:50], memory_kind="fsm",
                                           operation="build", frame_count=50)
         self.assertEqual(result["frame_count"], 50)
@@ -270,7 +270,7 @@ class MessagesAndCliTests(unittest.TestCase):
 
     def test_malformed_configuration_reports_contract_error(self):
         for malformed_role in (None, [], "not an object"):
-            with self.subTest(value=malformed_role), patch("pam.messages.read_json", return_value={
+            with self.subTest(value=malformed_role), patch("reflect_fsm.messages.read_json", return_value={
                 "model": "Qwen3.5-27B", "predictor": malformed_role,
             }):
                 with self.assertRaises(ContractError):

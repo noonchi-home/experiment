@@ -10,7 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import night_scoring as ns
-from pam.contracts import ContractError
+from reflect_fsm.contracts import ContractError
 
 CUP_AWAY = "Pick up the cup and place it in the dishwasher."
 CUP_NEAR = "Pick up the cup and place it next to the person."

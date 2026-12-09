@@ -7,14 +7,14 @@ import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 TOP_FILES = ("README.md", "THIRD_PARTY.md", ".gitignore", ".gitattributes", "pyproject.toml")
-DIRECTORIES = ("pam", "tests", "config", "scenarios", "prompts", "tools", "experiments")
+DIRECTORIES = ("reflect_fsm", "tests", "config", "scenarios", "prompts", "tools", "experiments")
 DOCS = (
     "docs/논문충실도_검증보고서.md",
     "docs/GitHub_공개안내.md",
     "docs/검증결과_2026-10-25.json",
-    "docs/diagrams/pam-fsm-rdt.html",
-    "docs/diagrams/pam-fsm-rdt.svg",
-    "docs/diagrams/pam-fsm-rdt.png",
+    "docs/diagrams/reflect-fsm-rdt.html",
+    "docs/diagrams/reflect-fsm-rdt.svg",
+    "docs/diagrams/reflect-fsm-rdt.png",
 )
 
 

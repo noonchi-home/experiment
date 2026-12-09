@@ -2,7 +2,7 @@
 from pathlib import Path
 import unittest
 
-from pam.scenarios import load_scenario, load_scenario_memory, load_scenario_tasks
+from reflect_fsm.scenarios import load_scenario, load_scenario_memory, load_scenario_tasks
 
 ROOT = Path(__file__).resolve().parents[1]
 

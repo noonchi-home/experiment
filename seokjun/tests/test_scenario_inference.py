@@ -10,12 +10,12 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from pam.__main__ import main
-from pam.contracts import ContractError
-from pam.inference import _request_record, _verify_prepared_images, infer_bundle, inspect_completion
-from pam.messages import PROJECT_ROOT, load_prompt, read_json
-from pam.scenarios import adapt_prompt, load_scenario, load_scenario_memory, load_scenario_tasks
-from pam.openrouter import build_request, load_openrouter_config
+from reflect_fsm.__main__ import main
+from reflect_fsm.contracts import ContractError
+from reflect_fsm.inference import _request_record, _verify_prepared_images, infer_bundle, inspect_completion
+from reflect_fsm.messages import PROJECT_ROOT, load_prompt, read_json
+from reflect_fsm.scenarios import adapt_prompt, load_scenario, load_scenario_memory, load_scenario_tasks
+from reflect_fsm.openrouter import build_request, load_openrouter_config
 from tools.make_processing_fixture import create_fixture
 
 
@@ -143,7 +143,7 @@ class ScenarioInferenceTests(unittest.TestCase):
         output = self.root / "mock_result"
         output.mkdir()
         with patch.dict("os.environ", {"OPENROUTER_API_KEY": "test-only-placeholder"}), patch(
-            "pam.inference.send_request", return_value={"response": response, "raw_response": raw,
+            "reflect_fsm.inference.send_request", return_value={"response": response, "raw_response": raw,
                                                         "elapsed_seconds": 0.25, "http_status": 200}) as send:
             result = infer_bundle(self.bundle_path, self.provider, output)
         send.assert_called_once()
@@ -179,9 +179,9 @@ class ScenarioInferenceTests(unittest.TestCase):
         output = self.root / "post_response_error"
         stream = io.StringIO()
         with patch.dict("os.environ", {"OPENROUTER_API_KEY": "test-only-placeholder"}), patch(
-            "pam.inference.send_request", return_value={"response": response, "raw_response": json.dumps(response),
+            "reflect_fsm.inference.send_request", return_value={"response": response, "raw_response": json.dumps(response),
                                                         "elapsed_seconds": 0.25, "http_status": 200}), patch(
-            "pam.inference._write_review", side_effect=OSError("Mock disk failure")), contextlib.redirect_stdout(stream):
+            "reflect_fsm.inference._write_review", side_effect=OSError("Mock disk failure")), contextlib.redirect_stdout(stream):
             code = main(["infer-bundle", "--bundle", str(self.bundle_path), "--output", str(output)])
         error = json.loads(stream.getvalue())
         self.assertEqual(code, 2)
@@ -199,7 +199,7 @@ class ScenarioInferenceTests(unittest.TestCase):
             output = self.root / ("unexpected_" + name)
             output.mkdir()
             with patch.dict("os.environ", {"OPENROUTER_API_KEY": "test-only-placeholder"}), patch(
-                "pam.inference.send_request", return_value={"response": response, "raw_response": json.dumps(response),
+                "reflect_fsm.inference.send_request", return_value={"response": response, "raw_response": json.dumps(response),
                                                             "elapsed_seconds": 0.25, "http_status": 200}):
                 result = infer_bundle(self.bundle_path, self.provider, output)
             self.assertEqual(result["status"], "invalid")
@@ -222,14 +222,14 @@ class ScenarioInferenceTests(unittest.TestCase):
         path.write_text(json.dumps(bundle), encoding="utf-8")
         output = self.root / "tampered_result"
         output.mkdir()
-        with patch("pam.inference.send_request") as send, self.assertRaises(ContractError):
+        with patch("reflect_fsm.inference.send_request") as send, self.assertRaises(ContractError):
             infer_bundle(path, self.provider, output)
         send.assert_not_called()
 
     def test_missing_key_makes_no_api_call(self):
         output = self.root / "no_key_result"
         output.mkdir()
-        with patch.dict("os.environ", {}, clear=True), patch("pam.inference.send_request") as send:
+        with patch.dict("os.environ", {}, clear=True), patch("reflect_fsm.inference.send_request") as send:
             with self.assertRaisesRegex(ValueError, "no API call"):
                 infer_bundle(self.bundle_path, self.provider, output)
         send.assert_not_called()

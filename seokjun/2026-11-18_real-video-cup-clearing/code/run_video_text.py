@@ -18,11 +18,11 @@ from pathlib import Path
 sys.stdout.reconfigure(encoding="utf-8")
 AI = Path(__file__).resolve().parents[2]  # the ai repository
 sys.path.insert(0, str(AI))
-from pam.inference import infer_bundle  # noqa: E402
-from pam.messages import build_predictor_messages, read_json  # noqa: E402
-from pam.routine_experiment import _bundle, _frame_records  # noqa: E402
-from pam.scenarios import load_scenario  # noqa: E402
-from pam.video_frames import extract_frames  # noqa: E402
+from reflect_fsm.inference import infer_bundle  # noqa: E402
+from reflect_fsm.messages import build_predictor_messages, read_json  # noqa: E402
+from reflect_fsm.routine_experiment import _bundle, _frame_records  # noqa: E402
+from reflect_fsm.scenarios import load_scenario  # noqa: E402
+from reflect_fsm.video_frames import extract_frames  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 CONFIG = AI / "config/openrouter.json"

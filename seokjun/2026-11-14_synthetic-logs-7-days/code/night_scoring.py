@@ -15,10 +15,10 @@ import sys
 from pathlib import Path
 from typing import Callable
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # ai/, for the pam package
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # ai/, for the reflect_fsm package
 
-from pam.contracts import validate_matches  # noqa: E402
-from pam.text_messages import build_matching_bundle  # noqa: E402
+from reflect_fsm.contracts import validate_matches  # noqa: E402
+from reflect_fsm.text_messages import build_matching_bundle  # noqa: E402
 
 
 def _read(path: Path):

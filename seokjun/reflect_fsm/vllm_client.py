@@ -1,6 +1,6 @@
 """Single-attempt transport to a self-hosted vLLM server (OpenAI-compatible API).
 
-Same bundle contract as pam.inference.infer_bundle: one call, no retry, no
+Same bundle contract as reflect_fsm.inference.infer_bundle: one call, no retry, no
 response repair, nothing executed. Thinking is on only for the reflector, via
 ``chat_template_kwargs.enable_thinking``. The response is streamed so that an HTTP
 proxy idle timeout cannot cut a long reflection. Images are sent as the prepared
@@ -69,7 +69,7 @@ def stream_completion(base_url: str, payload: dict, *, timeout: float) -> dict:
     """POST once and assemble the streamed chunks. Raises URLError/HTTPError/OSError."""
     # A proxy in front of the server (Cloudflare on RunPod) rejects the default Python-urllib agent.
     headers = {"Content-Type": "application/json", "Accept": "text/event-stream",
-               "User-Agent": "pam-routine-experiment/1.0"}
+               "User-Agent": "reflect-fsm-routine-experiment/1.0"}
     key = os.environ.get("VLLM_API_KEY")
     if key:
         headers["Authorization"] = "Bearer " + key

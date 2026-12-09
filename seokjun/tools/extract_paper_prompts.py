@@ -1,4 +1,4 @@
-"""Reproduce the seven printed PAM prompts without rewriting their wording.
+"""Reproduce the seven printed paper prompts without rewriting their wording.
 
 Only --write changes files. --check compares the committed prompt artifacts to
 the supplied PDF and checks the source map. This does not call a model.

@@ -8,8 +8,8 @@ from copy import deepcopy
 import math
 import unittest
 
-from pam.contracts import validate_memory
-from pam.trigger_check import binomial_tail, check_candidate, predictor_fsm
+from reflect_fsm.contracts import validate_memory
+from reflect_fsm.trigger_check import binomial_tail, check_candidate, predictor_fsm
 
 
 def t(text):

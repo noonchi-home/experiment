@@ -10,12 +10,12 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
-from pam.contracts import ContractError, validate_candidate_memory, validate_chunks, validate_marks
-from pam.inference import infer_text_bundle, inspect_text_completion
-from pam.openrouter import MODEL, OpenRouterError, build_text_request, load_text_config, send_text_request
-from pam.text_messages import (CHUNK_RECORD, build_chunking_bundle, build_marking_bundle,
+from reflect_fsm.contracts import ContractError, validate_candidate_memory, validate_chunks, validate_marks
+from reflect_fsm.inference import infer_text_bundle, inspect_text_completion
+from reflect_fsm.openrouter import MODEL, OpenRouterError, build_text_request, load_text_config, send_text_request
+from reflect_fsm.text_messages import (CHUNK_RECORD, build_chunking_bundle, build_marking_bundle,
                                build_reflector_text_bundle, load_text_prompt, record_bounds)
-from pam.trigger_check import predictor_fsm
+from reflect_fsm.trigger_check import predictor_fsm
 
 PROJECT = Path(__file__).resolve().parent.parent
 TEXT_CONFIG = PROJECT / "config" / "openrouter_text.json"
@@ -161,7 +161,7 @@ class TextBundleTests(unittest.TestCase):
     def test_reflector_input_states_the_check_window_from_the_code(self):
         bundle = build_reflector_text_bundle(RECORD, TASKS, operation="build", project_dir=self.project)
         self.assertIn("within 5 minutes after the candidate", bundle["messages"][1]["content"][0]["text"])
-        with patch("pam.text_messages.FOLLOW_SECONDS", 120):
+        with patch("reflect_fsm.text_messages.FOLLOW_SECONDS", 120):
             bundle = build_reflector_text_bundle(RECORD, TASKS, operation="build", project_dir=self.project)
         self.assertIn("within 2 minutes after the candidate", bundle["messages"][1]["content"][0]["text"])
 
@@ -255,7 +255,7 @@ class TextRequestTests(unittest.TestCase):
     def test_send_posts_once_without_images(self):
         opener = Mock()
         opener.open.return_value = _Response(json.dumps(completion('{"x": 1}')).encode("utf-8"))
-        with patch("pam.openrouter.build_opener", return_value=opener):
+        with patch("reflect_fsm.openrouter.build_opener", return_value=opener):
             result = send_text_request(build_text_request(self.bundle, self.config), self.config,
                                        role="marking", api_key=FAKE_KEY)
         self.assertEqual(opener.open.call_count, 1)
@@ -265,7 +265,7 @@ class TextRequestTests(unittest.TestCase):
 
     def test_send_refuses_a_payload_for_another_role(self):
         payload = build_text_request(self.bundle, self.config)
-        with patch("pam.openrouter.build_opener") as opener:
+        with patch("reflect_fsm.openrouter.build_opener") as opener:
             with self.assertRaises(OpenRouterError):
                 send_text_request(payload, self.config, role="reflector_text", api_key=FAKE_KEY)
             opener.assert_not_called()
@@ -374,7 +374,7 @@ class TextInferenceTests(unittest.TestCase):
             opener = Mock()
             opener.open.return_value = _Response(json.dumps(completion(json.dumps(MARKS))).encode("utf-8"))
             with patch.dict(os.environ, {"OPENROUTER_API_KEY": FAKE_KEY}), \
-                    patch("pam.openrouter.build_opener", return_value=opener):
+                    patch("reflect_fsm.openrouter.build_opener", return_value=opener):
                 result = infer_text_bundle(bundle_path, TEXT_CONFIG, output)
             self.assertEqual(result["status"], "valid")
             self.assertEqual(result["output"], MARKS)
@@ -389,7 +389,7 @@ class TextInferenceTests(unittest.TestCase):
             folder = Path(temp)
             bundle_path = folder / "bundle.json"
             bundle_path.write_text(json.dumps(marking_bundle()), encoding="utf-8")
-            with patch.dict(os.environ, {}, clear=True), patch("pam.openrouter.build_opener") as opener:
+            with patch.dict(os.environ, {}, clear=True), patch("reflect_fsm.openrouter.build_opener") as opener:
                 with self.assertRaises(OpenRouterError):
                     infer_text_bundle(bundle_path, TEXT_CONFIG, folder)
                 opener.assert_not_called()

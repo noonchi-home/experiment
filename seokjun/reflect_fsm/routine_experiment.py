@@ -13,7 +13,7 @@ Memory is kept per round (not per calendar date). Labels are never read here.
 
 Model calls go through one ``call(bundle_path, output_dir)`` function. The command
 line uses a fake model (no network) unless ``--execute`` is given; ``--execute``
-uses OpenRouter through pam.inference.infer_bundle and requires OPENROUTER_API_KEY.
+uses OpenRouter through reflect_fsm.inference.infer_bundle and requires OPENROUTER_API_KEY.
 """
 
 from __future__ import annotations
