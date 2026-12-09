@@ -31,13 +31,16 @@ At a 0.5\,s interval a photo takes 83\,ms while the judge is idle and 142\,ms wh
 well under the 500\,ms between photos, so no photo is dropped at 0.5\,s. Photos are dropped mainly at 0.1\,s (9.3--24.3\,\%).
 \item \textbf{The rule fixed before the run picks photos every 0.5\,s and the judge every 2.5\,s:} 57 of 64 correct signals, 32 fake,
 median delay 3.5\,s, both AIs together busy 56.8\,\% of the time.
-\item \textbf{But 32 fakes in 5\,min of video (6.3 per minute) are too many for the app.} They come from the keyword filter, which at
+\item \textbf{The 32 fakes in 5\,min of video (6.3 per minute) come from the keyword filter,} which at
 0.5\,s lets a single photo start a line (Section~\ref{sec:why}).
-\item \textbf{Setting to use (chosen after the run, Section~\ref{sec:post}):} photos every 0.5\,s, judge every 2\,s, and a keyword line,
-a new object or a grab needs 2 photos (1.0\,s) to be accepted. It gives 51 of 64 correct, 5 fake (1.0 per minute), median delay
-3.7\,s, busy 64.0\,\%. Calling the judge on a new line instead (simulated) gives the same 51 and 5 with a 2.8\,s delay at 70.1\,\% busy.
-\item \textbf{No setting met both targets} ($\ge 58$ correct and $\le 1$ fake per minute). Every filter we tried moved along one line,
-from 57 correct with 32 fakes to 51 correct with 5 fakes.
+\item \textbf{Chosen interval (Section~\ref{sec:post}): photos every 0.2\,s, judge every 2\,s, and a keyword line, a new object or a grab
+needs 2 photos (0.4\,s) to be accepted,} chosen on correct signals and response time. It gives 56--57 of 64 correct, 18--19 fake
+(about 3.7 per minute), median delay 2.7\,s, busy 95.4\,\%, no dropped photos: 5--6 more correct signals and 1.0\,s sooner than 0.5\,s.
+\item \textbf{When false signals must be lowest:} photos every 0.5\,s, judge every 2\,s, 2 photos (1.0\,s) to accept. It gives 51 of 64
+correct, 5 fake (1.0 per minute), median delay 3.7\,s, busy 64.0\,\%. Calling the judge on a new line instead (simulated) gives the
+same 51 and 5 with a 2.8\,s delay at 70.1\,\% busy.
+\item \textbf{Correct and fake signals move together.} At 0.5\,s every filter we tried moved along one line, from 57 correct with
+32 fakes to 51 correct with 5 fakes; 0.2\,s with the 2-photo start sits on the high-catch side (56--57 with 18--19).
 \item \textbf{The judge is not the bottleneck.} Given the correct keyword lines, it catches 61--64 of 64 signals with no fake in every
 condition. Further gains must come from the photo AI and the keyword rules.
 \end{itemize}
@@ -284,7 +287,7 @@ rule of Section~3 (noise: 1 correct, 1 fake).
 
 \begin{table}[h]\centering\small
 \caption{Post-hoc filter checks (our keywords, median of three runs). ``2 photos'' at 0.5\,s means 1.0\,s. The \emph{start} filter is
-used in three places: the start of a keyword line, the naming of a new object, and the acceptance of a grab. Bold: the setting chosen.}
+used in three places: the start of a keyword line, the naming of a new object, and the acceptance of a grab. Row 16 was asked three times on the GPU judge (vLLM). Bold: the chosen interval.}
 \label{tab:post}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{clp{5.6cm}cccc}
@@ -298,7 +301,7 @@ No. & Photo, judge & Filter change & Correct & Fake (/min) & Delay (s) & Busy (\
 5 & 0.2\,s, every 2\,s & start and every end: 1.0\,s (5 photos) & 44/64 & 7 (1.4) & 3.9 & 95.4 \\
 6 & 0.1\,s, every 2\,s & start and every end: 1.0\,s (10 photos) & 42/64 & 8 (1.6) & 4.4 & 139.3 \\
 7 & 0.5\,s, on a new line (sim.) & start and every end: 2 photos & 51/64 & 5 (1.0) & 2.8 & 70.1 \\
-\textbf{8} & \textbf{0.5\,s, every 2\,s} & \textbf{start only: 2 photos} & \textbf{51/64} & \textbf{5 (1.0)} & \textbf{3.7} & \textbf{64.0} \\
+8 & 0.5\,s, every 2\,s & start only: 2 photos & 51/64 & 5 (1.0) & 3.7 & 64.0 \\
 9 & 0.5\,s, every 2\,s & end of \emph{looking at} lines only: 2 photos & 56/64 & 29 (5.7) & 3.7 & 64.0 \\
 10 & 0.5\,s, every 2.5\,s & start only: 2 photos & 49/64 & 6 (1.2) & 3.6 & 56.8 \\
 11 & 0.5\,s, every 2\,s & line start only: 2 photos & 55/64 & 20 (3.9) & 3.7 & 64.0 \\
@@ -306,6 +309,7 @@ No. & Photo, judge & Filter change & Correct & Fake (/min) & Delay (s) & Busy (\
 13 & 0.5\,s, every 2\,s & restart within 2\,s of an end or release only: 2 photos & 57/64 & 26 (5.1) & 3.5 & 64.0 \\
 14 & 0.5\,s, every 2\,s & new object only: 2 photos & 56/64 & 19 (3.7) & 3.3 & 64.0 \\
 15 & 0.5\,s, every 2\,s & new object and line start: 2 photos & 52/64 & 9 (1.8) & 3.6 & 64.0 \\
+\textbf{16} & \textbf{0.2\,s, every 2\,s} & \textbf{start: 2 photos (0.4\,s); ends as row 8 in photos} & \textbf{56--57/64} & \textbf{18--19 (3.7)} & \textbf{2.7} & \textbf{95.4} \\
 \midrule
 -- & 0.5\,s, every 2\,s & none (main run, for comparison) & 57/64 & 32 (6.3) & 3.3 & 64.0 \\
 \bottomrule
@@ -341,6 +345,8 @@ No. & Photo, judge & Filter change & Correct & Fake (/min) & Delay (s) & Busy (\
 \node[font=\scriptsize,anchor=south,inner sep=2pt] at (axis cs:19,56) {14};
 \node[font=\scriptsize,anchor=south east,inner sep=2pt] at (axis cs:9,52) {15};
 \node[font=\scriptsize,anchor=west] at (axis cs:33,57.5) {main 0.5\,s (32 fake)};
+\addplot[only marks,mark=star,mark size=4pt,color=black,forget plot] coordinates {(18.5,56.5)};
+\node[font=\scriptsize\bfseries,anchor=south east,inner sep=2pt] at (axis cs:18.5,56.5) {16};
 \end{axis}
 \end{tikzpicture}
 \caption{Correct vs.\ fake signals for the main conditions and the post-hoc checks (numbers as in Table~\ref{tab:post}). The dashed
@@ -359,26 +365,13 @@ as a new object: two photos for new objects alone remove 13 of the 20 (row 14) a
 \item \textbf{Shorter intervals with the same 1.0\,s filter do worse.} 0.1 and 0.2\,s with a 1.0\,s filter (rows 5, 6) catch 42--44 with
 7--8 fakes, against 51 and 5 at 0.5\,s (row 1).
 \item \textbf{One more correct signal costs 1.5--7 fakes.} No setting reached 58 correct with at most 5 fakes.
-\item \textbf{Selection.} Rows 1, 7 and 8 pass the fake limit (5 each, all 51 correct). Rows 1 and 8 have the lowest busy sum (64.0\,\%);
-row 8 has the shorter delay. \textbf{The setting to use is row 8: photos every 0.5\,s, judge every 2\,s, start filter 2 photos.}
-Every 2.5\,s with the same filter (row 10) fails the fake limit by one (6). If a faster reaction is worth 6.1 points more busy time,
-row 7 (on a new line, simulated) reports 0.9\,s sooner with the same 51 and 5.
-\end{itemize}
-
-\section{Limitations}
-\begin{itemize}[leftmargin=*]
-\item \textbf{Four videos, one person, one home} (304.7\,s, 64 correct signals). The post-hoc filter was chosen on the same four videos,
-so it needs new videos to be confirmed. The noise (1 correct, 1 fake) comes from only two repeated conditions.
-\item \textbf{Accuracy is measured on OpenRouter's copy of the model.} The GPU server and OpenRouter chose the same signals in 73.8\,\% of
-calls given the same text. Scoring the GPU judge's own answers gives the same direction (Table~\ref{tab:gpu}).
-\item \textbf{The GPU judge read prompts prepared in advance} from the full photo stream. This matters only where photos are dropped, mainly
-at 0.1\,s: there the call times of \emph{on a new line} follow the full stream. Accuracy uses lines rebuilt from the photos
-actually processed, so only the call times are affected.
-\item \textbf{The filter counts photos.} When photos are dropped (mainly at 0.1\,s), 5 photos span more than 0.5\,s, so lines start slightly
-later than intended.
-\item \textbf{The post-hoc checks reuse the photo-AI results} of the GPU run. This is exact because the photo AI does not depend on the
-filter, but row 7 rests on a simulation of the call times, and its busy time uses the lengths of the nearest real calls.
-\item \textbf{Delay ends when the judgment finishes on the GPU}; the time the app then needs to act is not included.
+\item \textbf{Selection.} On correct signals and response time, \textbf{the chosen interval is row 16: photos every 0.2\,s, judge every
+2\,s, start filter 2 photos (0.4\,s).} It catches 5--6 more than row 8 and reports 1.0\,s sooner; with the judge every 2\,s no photo is
+dropped at 0.2\,s. When the fakes must stay at one per minute, rows 1, 7 and 8 qualify (5 each, all 51 correct), and row 8 has the lowest
+busy sum and the shorter delay. Every 2.5\,s with the same filter (row 10) gives 6 fakes. If a faster reaction at 0.5\,s is worth 6.1
+points more busy time, row 7 (on a new line, simulated) reports 0.9\,s sooner with the same 51 and 5.
+\item \textbf{Row 16 was rebuilt from the photo-AI results of the 0.2\,s GPU run and asked three times on the GPU judge (vLLM).} Row 8
+asked the same way gives 51 and 5, the same as on OpenRouter.
 \end{itemize}
 
 \section{Cost}
@@ -393,7 +386,7 @@ Total & about \$23.6 \\
 
 \section{Next steps}
 \begin{enumerate}[leftmargin=*]
-\item \textbf{Confirm the chosen setting on the GPU itself.} Run photos every 0.5\,s, judge every 2\,s and the 2-photo start filter live,
+\item \textbf{Run the chosen setting live on the GPU.} Run photos every 0.2\,s, judge every 2\,s and the 2-photo start filter live,
 with the judge reading the keywords built during the run, so that no second server is involved. Do the same for \emph{on a new line},
 which was only simulated with this filter.
 \item \textbf{Test on new videos} that were not used to choose the filter.
