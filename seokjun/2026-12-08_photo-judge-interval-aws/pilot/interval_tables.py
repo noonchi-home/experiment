@@ -25,13 +25,13 @@ def answer_hits(d):
 
 def split_times(d):
     """사진마다 처리 시간이 판정 AI 부름과 겹쳤는지로 나눈 가운데 값(ms): {«쉴 때»|«돌 때»: (사진 수, 한 장, YOLOE, 한 번 더, RTMW, 시선)}.
-    RTMW·시선은 값이 있는 사진(사람이 보인 사진)만."""
+    판정 AI가 없는 조건(판단 기록 없음)은 {«없음»: ...} 하나. RTMW·시선은 값이 있는 사진(사람이 보인 사진)만."""
     jsonl = lambda f: [json.loads(x) for x in (d / f).read_text(encoding="utf-8").splitlines() if x] if (d / f).exists() else []
     busy = {}
     for j in jsonl("judges.jsonl"):
         busy.setdefault(j["video"], []).append((j["start"], j["end"]))
     out = {}
-    for name, keep in (("쉴 때", False), ("돌 때", True)):
+    for name, keep in (("쉴 때" if busy else "없음", False), ("돌 때", True)):
         ps = [p for p in jsonl("photos.jsonl") if any(s < p["end"] and p["start"] < e for s, e in busy.get(p["video"], [])) == keep]
         med = lambda k: round(statistics.median(v), 1) if (v := [p[k] for p in ps if p[k] is not None]) else None
         if ps:
@@ -60,7 +60,7 @@ def main(root, out):
     for name, d in [("사진 AI만(0.1초)", root / "interval-full" / "base-photo0.1")] + \
             [(f"0.5초 · {pn}", root / "interval-full" / f"p0.5-{p}") for p, pn in POLICIES]:
         for when, v in split_times(d).items():
-            lines.append(f"| {name} | {when} | " + " | ".join("-" if x is None else n(x) for x in v) + " |")
+            lines.append(f"| {name} | {when} | {v[0]} | " + " | ".join("-" if x is None else f"{x:.1f}" for x in v[1:]) + " |")
     out.mkdir(parents=True, exist_ok=True)
     (out / "표-간격-방식.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
