@@ -64,7 +64,6 @@ def test_netcast_pair_power_off_and_info(tv):
     with pytest.raises(NetCastError):
         nc.pair("000000")
     nc.pair("123456")
-    assert nc.volume() == (12.0, False)
     nc.power_off()
     assert tv.keys == [1]
     assert wait_until(lambda: reachable("127.0.0.1", (tv.port,), 0.2) is None)

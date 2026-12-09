@@ -1,10 +1,9 @@
-"""아두이노 적외선 브리지(arduino/ir_bridge/ir_bridge.ino)와 USB 시리얼로 말하기.
+"""아두이노 적외선 브리지(arduino/ir_bridge)와 USB 시리얼로 주고받는다.
 
-  노트북 → 아두이노:  "NEC 0x4 0xC4 0" (주소 명령 반복) / "RAW 38 n t1 … tn" (원본 재생, 50us 단위) / "RAWON"·"RAWOFF" / "PING"
-  아두이노 → 노트북:  "ready ir_bridge" / "ok ..." / "err ..." / "RX NEC 0x4 0x8" (해석한 신호)
-                      / "RXRAW n t1 … tn" (RAWON일 때 원본) / "RXOVF" (원본이 버퍼를 넘침)
-LG TV 신호(NEC, 주소 0x04): 전원 토글 0x08, 켜기 전용 0xC4, 끄기 전용 0xC5.
-구형 에어컨·셋톱처럼 방식을 모르는 리모컨은 원본(켜짐·꺼짐 길이 목록)을 녹음해 그대로 다시 쏜다.
+보내는 줄: NEC <주소> <명령> <반복> / RAW <kHz> <n> <t1..tn> / RAWON·RAWOFF / PING
+받는 줄:   ready, ok ..., err ..., RX <방식> <주소> <명령>, RXRAW <n> <t1..tn>, RXOVF
+LG TV는 NEC 주소 0x04, 전원 토글 0x08, 켜기 0xC4, 끄기 0xC5.
+방식을 모르는 리모컨은 켜짐·꺼짐 길이(50us 단위)를 그대로 녹음해 다시 쏜다.
 """
 
 from __future__ import annotations
@@ -18,7 +17,7 @@ RX_RE = re.compile(r"^RX\s+(\S+)\s+(0x[0-9a-fA-F]+)\s+(0x[0-9a-fA-F]+)")
 SELF_ECHO_S = 0.6                     # 쏜 직후 수신 모듈이 자기 신호를 받은 것은 '배운 신호'에서 뺀다
 TICK_US = 50                          # 원본 길이 한 칸
 RAW_MAX = 750                         # 아두이노 원본 버퍼 칸 수(ir_bridge.ino RAW_BUFFER_LENGTH)
-IR_COMMANDS = ("NEC", "ON", "OFF", "PWR", "RAW")
+IR_COMMANDS = ("NEC", "RAW")
 
 
 def parse_rx(line: str) -> dict | None:
@@ -35,22 +34,6 @@ def parse_raw(line: str) -> list[int] | None:
         return None
     n, ticks = int(parts[1]), [int(p) for p in parts[2:]]
     return ticks if len(ticks) == n else None
-
-
-def serial_available() -> bool:
-    try:
-        import serial  # noqa: F401
-        return True
-    except ImportError:
-        return False
-
-
-def list_ports() -> list[dict]:
-    try:
-        from serial.tools import list_ports as lp
-    except ImportError:
-        return []
-    return [{"device": p.device, "desc": p.description or ""} for p in lp.comports()]
 
 
 class Bridge:
