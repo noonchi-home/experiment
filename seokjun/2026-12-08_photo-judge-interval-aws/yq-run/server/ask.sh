@@ -6,7 +6,7 @@ W=/srv/pilot/yq
 P=$W/exp/photo-yolo-keywords/pilot
 KEY=/root/yq-key.txt
 log(){ echo "[$(date +%T)] $*"; }
-export PATH=/opt/node22/bin:/usr/bin:/bin
+export PATH=/opt/node22/bin:$PATH   # aws는 /usr/local/bin에 있어 PATH를 덮지 않는다(12-09)
 X=ask-${1:?이름}
 mkdir -p $W/$X && cd $W/$X && mkdir -p answers && aws s3 cp $B/$X/sheets sheets --recursive --only-show-errors
 log "시험지 $(ls sheets | wc -l)개 × 3번 시작"
