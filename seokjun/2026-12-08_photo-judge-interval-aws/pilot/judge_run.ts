@@ -2,7 +2,7 @@
 // 연결할 곳만 OpenRouter의 Qwen3.5-35B-A3B(DeepInfra FP8, 다른 회사로 안 넘어감, 생각하기 끔)로 바꾼다.
 //
 //   OPENROUTER_API_KEY=… npx tsx judge_run.ts <앱 main 코드 폴더> <시험지.jsonl> <답.jsonl> [--only kw-water2] [--limit 24]
-//     [--answer full|bare|basis|look|signal|signals|lines] [--max-tokens 300] [--replay <간격 실험 judges.jsonl>]
+//     [--answer full|bare|basis|look|signal|signals|lines] [--max-tokens 300] [--replay <간격 실험 judges.jsonl>] [--resume <앞 회차 답.jsonl>]
 // 시험지 시각은 영상 처음 = 00:00:00이고 offsetMinutes 0으로 주므로, 신호 시각(at)은 앱처럼 그 변화가 적힌 줄의 초다(10.2절).
 //
 // 앱 main 코드 폴더 = `git archive origin/main src package.json tsconfig.json`을 푼 곳(node_modules 연결)에 pilot/judge-app.patch를 댄 것.
@@ -17,7 +17,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
-const { positionals, values } = parseArgs({ allowPositionals: true, options: { only: { type: "string" }, limit: { type: "string" }, answer: { type: "string", default: "full" }, "max-tokens": { type: "string", default: "2048" }, replay: { type: "string" } } });
+const { positionals, values } = parseArgs({ allowPositionals: true, options: { only: { type: "string" }, limit: { type: "string" }, answer: { type: "string", default: "full" }, "max-tokens": { type: "string", default: "2048" }, replay: { type: "string" }, resume: { type: "string" } } });
 const [main, sheetPath, outPath] = positionals;
 const here = dirname(fileURLToPath(import.meta.url));
 const { TriggerPicker } = await import(`file:///${main}/src/brain/userfsm/pick.ts`);
@@ -91,11 +91,32 @@ class Picker extends TriggerPicker {
 const gpu = values.replay ? new Map(readFileSync(values.replay, "utf-8").trim().split("\n").map((l) => JSON.parse(l))
   .map((j) => [`${j.video}|${j.start.toFixed(4)}`, j.error ? null : j.raw] as [string, string | null])) : null;
 let gpuRaw: string | null = null;
-const llm = gpu ? { complete: async () => { if (gpuRaw == null) throw new Error("GPU 답 없음"); return gpuRaw; } } : new FsmLlm({
+// --resume <답.jsonl>(12-09): 앞 회차에서 «연결 실패»가 난 영상은 첫 실패 앞까지, 실패 없는 영상은 끝까지 그때 받은 답을 그대로 넣고
+// (답이 없던 부름은 같은 오류로) 나머지만 OpenRouter에 묻는다. 앱 판단 코드는 같은 답을 받으면 같은 상태가 되므로 실패한 부름만 고쳐 이은 회차가 된다.
+type Prev = { video: string; t: number; raw: string | null; rejected?: string[] };
+const prev: Prev[] = values.resume ? readFileSync(values.resume, "utf-8").trim().split("\n").map((l) => JSON.parse(l)) : [];
+const LINK = "LLM 연결 실패";
+const firstFail = new Map<string, number>();
+for (const a of prev) if ((a.rejected ?? []).some((r) => r.includes(LINK)) && !firstFail.has(a.video)) firstFail.set(a.video, a.t);
+const kept = new Map(prev.filter((a) => a.t < (firstFail.get(a.video) ?? Infinity)).map((a) => [`${a.video}|${a.t.toFixed(4)}`,
+  a.raw ?? new Error((a.rejected ?? []).find((r) => r.startsWith("LLM 실패: "))?.slice("LLM 실패: ".length) ?? "앞 회차 답 없음")] as [string, string | Error]));
+let keptRaw: string | Error | undefined;
+let relinks = 0;   // «연결 실패»(120초 안에 답 없음)로 같은 질문을 다시 물은 횟수 — 끝에 찍는다(12-09)
+const openrouter = gpu ? null : new FsmLlm({
   baseUrl: "https://openrouter.ai/api/v1", apiKey: key, model: MODEL, thinking: "chat_template",
   extraBody: { reasoning: { enabled: false }, provider: PROVIDER, usage: { include: true } },
   timeoutMs: 120_000, maxTokens: { predictor: maxTokens, reflector: 16384 }, maxModelLen: 32_768,
 }, { fetchImpl });
+const llm = gpu ? { complete: async () => { if (gpuRaw == null) throw new Error("GPU 답 없음"); return gpuRaw; } } : {
+  complete: async (...a: unknown[]) => {
+    if (keptRaw instanceof Error) throw keptRaw;
+    if (keptRaw !== undefined) return keptRaw;
+    for (let i = 0; ; i++) {
+      try { return await openrouter!.complete(...a); }
+      catch (e) { if (i >= 2 || !(e as Error).message.startsWith(LINK)) throw e; relinks++; }
+    }
+  },
+};
 
 const fsms = { ...JSON.parse(readFileSync(join(here, "../../judge-model-size-2026-12-03/answer-fsm.json"), "utf-8")),
   ...JSON.parse(readFileSync(join(here, "../answers/fsm.json"), "utf-8")) };
@@ -111,6 +132,7 @@ for (const q of sheet) {
   if (q.video !== video) { video = q.video; picker = new Picker(llm, PICK_LISTS, { lang: "en", timeoutMs: 120_000, offsetMinutes: 0 }); }
   last = {};
   if (gpu) gpuRaw = gpu.get(`${q.video}|${q.t.toFixed(4)}`) ?? null;
+  keptRaw = kept.get(`${q.video}|${q.t.toFixed(4)}`);
   const t0 = Date.now();
   const p = await picker!.pick(q.text, q.t * 1000, q.current, fsms[q.fsm]);
   const r = p.result as { t: number; trigger: string; state?: string; states?: string[] };
@@ -120,4 +142,4 @@ for (const q of sheet) {
   console.log(q.video, q.t, r.states ?? r.state ?? "-", many ? many.map((x) => `${x.trigger}(${x.by})`).join(", ") || "none" : r.trigger,
     p.rejected.length ? `거절 ${p.rejected.join(" | ")}` : "");
 }
-console.log(`429 기다림 ${waits}번`);
+console.log(`429 기다림 ${waits}번, 연결 실패 다시 물음 ${relinks}번, 앞 회차 답 그대로 ${kept.size}개`);
