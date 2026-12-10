@@ -1,0 +1,13 @@
+diff --git a/twin/data/homes/mokryeon_180b/placement.json b/twin/data/homes/mokryeon_180b/placement.json
+index b1640741..0092cefd 100644
+--- a/twin/data/homes/mokryeon_180b/placement.json
++++ b/twin/data/homes/mokryeon_180b/placement.json
+@@ -7,7 +7,7 @@
+     {"id": "bed_queen_aedb6a01", "type": "bed_queen", "label": "알파룸 침대", "room": "alpha", "position": [2.409, 9.4605], "facing_deg": 180.0, "label_name": "침대_알"},
+     {"id": "bed_queen_08dcffff", "type": "bed_queen", "label": "침실 3 침대", "room": "bed_ne", "position": [14.409, 5.1761], "facing_deg": 180.0, "label_name": "침대_침3"},
+     {"id": "sofa_a848b595", "type": "sofa", "label": "거실·복도 소파", "room": "living", "position": [7.3864, 9.8138], "facing_deg": 0.0, "label_name": "소파"},
+-    {"id": "coffee_table_38536572", "type": "coffee_table", "label": "거실·복도 테이블", "room": "living", "position": [9.2324, 9.9616], "facing_deg": 0.0, "label_name": "테이블"},
++    {"id": "coffee_table_38536572", "type": "coffee_table", "label": "거실·복도 테이블", "room": "living", "position": [8.35, 9.9616], "facing_deg": 0.0, "label_name": "테이블"},
+     {"id": "armchair_d3ed5f21", "type": "armchair", "label": "거실·복도 의자 1", "room": "living", "position": [8.6218, 8.041], "facing_deg": 90.0, "label_name": "의자_1"},
+     {"id": "armchair_39fafa97", "type": "armchair", "label": "거실·복도 의자 2", "room": "living", "position": [9.4714, 8.0437], "facing_deg": 90.0, "label_name": "의자_2"},
+     {"id": "tv_stand_2fdbdf48", "type": "tv_stand", "label": "거실·복도 TV수납장", "room": "living", "position": [11.4909, 9.9222], "facing_deg": 180.0, "label_name": "TV수납장_거"},
