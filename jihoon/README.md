@@ -53,11 +53,22 @@ Folder: [2026-12-02_freetext-vs-ontology](2026-12-02_freetext-vs-ontology/)
 
 ### 4. Is it the ontology or the long instruction? A thin ontology and stability (December 3)
 
-The 12-02 result could not separate "the ontology is expensive" from "the server's instruction is long". The reason to use an ontology is not accuracy but getting the same facts for the same scene, so the user FSM does not flicker. So I made a thin ontology that keeps only the words this video's triggers use, and ran the same photos three times to see how much the answers change.
+The 12-02 result could not separate "the ontology is expensive" from "the server's instruction is long". The reason to use an ontology is not accuracy but getting the same facts for the same scene, so the user FSM does not flicker. So I kept only the words this video's triggers use (a thin ontology), ran the same photos three times, and measured how much the answers change.
 
-On 27B the thin ontology was best on accuracy (100% of answered cells), stability (1 of 149 cells changed across three runs) and triggers (10 of 12 events caught in all three runs, 9 if counted strictly), and it was cheaper than free text with an interpretation step. On 9B, free text plus interpretation was better, and the thin ontology flickered the most. The server's ontology was bad because its instruction is long, not because it is an ontology: the thin one, on the same vocabulary, outputs one seventh as much.
+**The thin ontology on 27B was the best of six methods on every axis.**
 
-Speed is still a problem. It takes about 20 seconds from an event to a confirmed trigger, and one GPU as configured cannot follow one camera in real time (my estimate is 1.4–2.2 times too slow). With one video, 12 events and three runs, this is a tendency, not evidence.
+| | Thin ontology (27B) | Free text + interpretation (27B) | Server ontology (27B) |
+|---|---|---|---|
+| Accuracy (answered cells) | **100%** | 98.4% | 98.5% |
+| Same answer in 3 runs | **99.3%** (1 of 149 cells changed) | 97.3% | not measured |
+| Events caught (of 12) | **10** (9 if counted strictly) | 6.7 | 5 |
+| Cost per photo | $0.0008 | $0.0012 | $0.0053 |
+
+- **The problem was the instruction, not the ontology.** The thin one uses the same vocabulary as the server's and outputs one seventh as much, so it is both cheaper and steadier.
+- **Stability is a separate axis.** Accuracy alone hid it. Measuring "same scene, same facts" is what showed that the thin ontology keeps the FSM from flickering.
+- **On 9B, free text is the better choice.** Free text plus interpretation reaches 96.0% accuracy, within 2.4 points of 27B, so a smaller model is usable. Both formats caught 7 of 12 events, and the thin ontology flickered the most on 9B.
+
+Limits: one video, 12 events and three runs, so this is a tendency, not proof. It takes about 20 seconds from an event to a confirmed trigger, and one GPU as configured is 1.4–2.2 times too slow for one camera in real time (my estimate).
 
 Folder: [2026-12-03_ontology-vs-freetext-27b-9b](2026-12-03_ontology-vs-freetext-27b-9b/)
 
