@@ -11,9 +11,9 @@ This guide is for moving the YOLO photo-keyword pipeline of this folder into the
 | Photo interval | **0.2 s** |
 | Judge AI | Qwen3.5-35B-A3B FP8 on vLLM, called **every 2 s** |
 | Keyword start filter | 2 photos (0.4 s) for a line start, a new object name and a grab |
-| Keyword end filter | `looking_at`: 1 photo (0.2 s); other lines: 2 photos (0.4 s) |
-| Result (4 videos, 64 answer signals) | 56–57 correct, 18–19 false (about 3.7 per minute), median delay 2.7 s, no dropped photos |
-| Keyword lines (same setting) | kw-water2 23/31, kw-reenter 40/52, kw-s3 20/28, kw-tv 8/16 |
+| Keyword end filter | unseen for `looking_at`: 0.5 s (3 photos); other lines: 1.0 s (5 photos) |
+| Result (4 videos, 64 answer signals) | 56–57 correct, 18–19 false (about 3.7 per minute), median delay 2.7 s, no dropped photos — measured with end filters of 1 / 2 photos |
+| Keyword lines (after the map, answer-sheet and common-sense fixes, `keyword-improvements-2026-12-10.md`) | kw-water2 23/31, kw-reenter 43/53, kw-tv 9/16, kw-s3 20/30 — recall 73.1%, precision 86.4%, F1 79.2% |
 | One GPU | L40S 48 GB (AWS g6e.2xlarge), photo AI + judge AI together use about 41 GB |
 | Photo AI time | about 85 ms per photo with the judge idle, about 142 ms while the judge computes |
 
@@ -53,7 +53,7 @@ In this folder some inputs were prepared per video. In the app they come from th
 |---|---|---|
 | Camera pose per photo | `twin_pose.npz` (VGGT fitted to the twin floor plan, every 0.1 s) | The robot's camera pose in twin coordinates (same frame as `twin/data/homes/mokryeon_180b`) |
 | Depth per photo | `depth.npz` (VGGT, 518×294, VGGT units; metres = depth × scale `s`) | A depth source per photo: VGGT on the GPU, or a depth sensor. Without depth the rules still run, but there is no 3D hand position, so no `carrying`, no height (`moving_up`/`moving_down`) and no walking check |
-| Furniture rectangles | `twin/data/homes/mokryeon_180b` (`placement.json`, `catalog/`, `drawn_fixtures.json`) | Same twin data (already in the app repo) |
+| Furniture rectangles | `twin/data/homes/mokryeon_180b` (`placement.json`, `catalog/`, `drawn_fixtures.json`) | Same twin data (already in the app repo) — apply `pilot/twin-coffee-table.patch` (living-room table moved to its measured position) |
 | Person room | `answers/rooms.json` | World State / twin rooms |
 | TV on/off | answer events in `answers/<video>.json` | Appliance API |
 | `moving_up` / `moving_down` | `height_lines` runs once after the whole video | Run the same rule on a sliding window (`HEIGHT_WIN` 0.5 s) so it streams with about 0.5 s delay |
@@ -99,8 +99,8 @@ Constants are imported with `from keywords_rules import …`, so set them **befo
 ```python
 import keywords_rules as k
 k.START_S = k.RESTART_S = k.NEW_S = 0.4   # 2 photos at 0.2 s
-k.END_S = 0.2                             # looking_at end: 1 photo
-k.BODY_END_S = 0.4                        # other line ends: 2 photos
+k.END_S = 0.5                             # looking_at end: 0.5 s (3 photos)
+k.BODY_END_S = 1.0                        # other line ends: 1.0 s (5 photos)
 import keywords, objects                  # now they see the values above
 ```
 
@@ -108,8 +108,8 @@ import keywords, objects                  # now they see the values above
 |---|---|---|
 | `START_S` | 0.4 s | A line, grab or restart must persist this long |
 | `RESTART_S`, `NEW_S` | 0.4 s | Restart within `RECENT_S`; new object name |
-| `END_S` | 0.2 s | `looking_at` end; release persistence |
-| `BODY_END_S` | 0.4 s | End of lines other than `looking_at` |
+| `END_S` | 0.5 s | `looking_at` end; release persistence |
+| `BODY_END_S` | 1.0 s | End of lines other than `looking_at` (bridges 0.5–1 s YOLO misses while carrying) |
 | `RECENT_S` | 2.0 s | Window for the restart rule |
 | `YOLO_MIN` | 0.1 | Lowest YOLO confidence used |
 | `TIPS_MIN`, `TIP_NEAR`, `HAND_SEEN`, `HAND_NEAR` | 3, 0.05, 3.0, 0.3 | Fingertips on the outline = touching; hand visible; release distance |
@@ -174,7 +174,8 @@ The app already chooses perception with `PERCEPTION_MODE` (`legacy` | `local-cpu
 |---|---|
 | Code, answers, results | GitHub `noonchi-home/experiment`, `seokjun/2026-12-08_photo-judge-interval-aws/` |
 | Photo-AI raw results of the GPU runs (all intervals, gzip) | `runs/interval-2026-12-09/full/<condition>/raw/*.jsonl.gz` (chosen: `p0.2-fixed2`) |
-| Keywords, judge sheets and answers of the chosen setting | `runs/interval-2026-12-09/recheck/p0.2-fixed2-two/acc/` (`keywords-3d/`, `sheet-ours.jsonl`, `answers-ours-*.jsonl`) |
+| Keywords and scores after the fixes | `runs/keyword-fix-2026-12-10/` (`keywords-3d/`, score tables) |
+| Keywords, judge sheets and answers with end filters of 1 / 2 photos (signal scores) | `runs/interval-2026-12-09/recheck/p0.2-fixed2-two/acc/` (`keywords-3d/`, `sheet-ours.jsonl`, `answers-ours-*.jsonl`) |
 | Answer sheets | `answers/` (`kw-*.json`, `rooms.json`, `signals.json`, `states.json`, `fsm.json`) |
 | Camera paths, depth maps (4 videos) | S3 (team account, private) `s3://judge-size-tmp-20261203212755/share/photo-keywords-2026-12-10/worlds/<video>/` — `twin_pose.npz`, `depth.npz`, `camera_path.json` (kw-water2 79 MB, kw-tv 111 MB, kw-reenter 202 MB, kw-s3 221 MB) |
 | Videos (kw-water2, kw-tv, kw-reenter, kw-s3, kw-sink) | same S3 folder, `videos/` |
@@ -195,7 +196,7 @@ gunzip -c ../runs/interval-2026-12-09/full/p0.2-fixed2/raw/kw-water2.jsonl.gz > 
 aws s3 cp s3://judge-size-tmp-20261203212755/share/photo-keywords-2026-12-10/worlds/kw-water2 world/kw-water2 --recursive
 python - <<'PY'
 import sys, keywords_rules as k
-k.START_S = k.RESTART_S = k.NEW_S = 0.4; k.END_S = 0.2; k.BODY_END_S = 0.4   # before importing keywords
+k.START_S = k.RESTART_S = k.NEW_S = 0.4; k.END_S = 0.5; k.BODY_END_S = 1.0   # before importing keywords
 import keywords
 sys.argv = ["keywords.py", "--out", "work/kw-water2", "--world", "world/kw-water2"]
 keywords.main()
@@ -203,7 +204,7 @@ PY
 python score_keywords.py --answers ../answers --results work/kw-water2/keywords-3d --out work/score
 ```
 
-`work/kw-water2/keywords-3d/kw-water2.json` should equal `../runs/interval-2026-12-09/recheck/p0.2-fixed2-two/acc/keywords-3d/kw-water2.json`, and the score should read 23/31 (these exact steps were run and matched). The other videos: kw-reenter 40/52, kw-s3 20/28, kw-tv 8/16 (world folder names as in section 9).
+`work/kw-water2/keywords-3d/kw-water2.json` should equal `../runs/keyword-fix-2026-12-10/keywords-3d/kw-water2.json`, and the score should read 23/31 (in an app repo with the map patch applied). The other videos: kw-reenter 43/53, kw-tv 9/16, kw-s3 20/30 (world folder names as in section 9).
 
 **With the GPU (live)** — run the ported service on the four videos at 0.2 s with the judge every 2 s and score the signals with `accuracy.py score`: expected 56–57 of 64 correct, 18–19 false, median delay about 2.7 s, no dropped photos.
 
