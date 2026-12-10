@@ -5,7 +5,7 @@ import numpy as np
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from keywords import Debounce, gaze_unknown, photo_atoms  # noqa: E402
+from keywords import Debounce, drop_moves_while_drinking, gaze_unknown, photo_atoms  # noqa: E402
 from objects import Obj  # noqa: E402
 
 A = "{person}{holding}{bottle_1}"
@@ -361,3 +361,30 @@ class PlaceSeenTest(unittest.TestCase):
         self.assertEqual([g.step(True, walking=True), g.step(False, seen=False)], [None, "left"])
         g = Gone()
         self.assertEqual([g.step(True, walking=False), g.step(False, seen=False)], [None, "away"])
+
+
+class DrinkingMoveTest(unittest.TestCase):
+    """12-10 상식: 입에 댄 동안(마시는 중) 컵을 더 기울이는 것은 올라감·내려감이 아니다(네 영상 정답 기준, kw-s3 20.8~21.8초 헛줄)."""
+
+    EV = [(19.6, "start", "{person}{mouth_on}{cup_1}", 19.6), (23.0, "end", "{person}{mouth_on}{cup_1}", 23.0)]
+
+    def test_move_of_same_cup_while_mouth_on_is_dropped(self):
+        moves = [(19.2, 19.6, "{cup_1}{moving_up}", 19.2, 19.6), (20.8, 21.8, "{cup_1}{moving_up}", 20.8, 21.8),
+                 (23.0, 23.6, "{cup_1}{moving_down}", 23.0, 23.6)]
+        self.assertEqual([m[:3] for m in drop_moves_while_drinking(moves, self.EV)],
+                         [(19.2, 19.6, "{cup_1}{moving_up}"), (23.0, 23.6, "{cup_1}{moving_down}")])   # 입에 대기 전 듦·뗀 뒤 내림은 남김
+
+    def test_move_of_other_object_is_kept(self):
+        moves = [(21.0, 21.6, "{bottle_1}{moving_down}", 21.0, 21.6)]
+        self.assertEqual(drop_moves_while_drinking(moves, self.EV), moves)
+
+    def test_lift_running_into_drinking_is_cut_at_mouth_on(self):
+        """kw-reenter 21.6~23.6초: 입으로 드는 줄이 마시는 중까지 이어짐 → 입에 댄 순간(22.4초)에서 끊음(정답 21.4~22.0)."""
+        ev = [(22.4, "start", "{person}{mouth_on}{cup_1}", 22.4), (25.2, "end", "{person}{mouth_on}{cup_1}", 25.2)]
+        moves = [(21.6, 23.6, "{cup_1}{moving_up}", 21.6, 23.4), (24.6, 26.4, "{cup_1}{moving_down}", 24.6, 26.2)]
+        self.assertEqual(drop_moves_while_drinking(moves, ev),
+                         [(21.6, 22.4, "{cup_1}{moving_up}", 21.6, 22.4), (25.2, 26.4, "{cup_1}{moving_down}", 25.2, 26.2)])
+
+    def test_mouth_on_still_open_at_end_counts(self):
+        moves = [(30.0, 30.6, "{cup_2}{moving_up}", 30.0, 30.6)]
+        self.assertEqual(drop_moves_while_drinking(moves, [(29.0, "start", "{person}{mouth_on}{cup_2}", 29.0)]), [])
