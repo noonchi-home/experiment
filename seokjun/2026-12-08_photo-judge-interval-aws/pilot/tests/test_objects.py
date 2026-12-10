@@ -194,6 +194,28 @@ class MemoryTest(unittest.TestCase):
         self.assertEqual(alive(objs), ["bottle_1"])
         self.assertEqual((objs["bottle_1"].box, objs["bottle_1"].held_by), (list(put), None))
 
+    def test_held_object_reappearing_at_the_hand_stays_held(self):
+        """kw-reenter 78.4초: 뒤돌며 화면 속 컵 자리가 크게 바뀌어 예상과 안 겹침 → 새 후보가 됨. 그 상자가 잡은 손 바로 옆이면
+        내려놓은 게 아니라 손에 든 채 다시 보인 것(12-10 상식). 같은 이름·잡고 있음 유지."""
+        self.hold_bottle()
+        for _ in range(3):
+            self.step([])                                                 # 병·손 둘 다 안 보임(뒤돌아섬)
+        moved = (200, 300, 240, 400)
+        for _ in range(6):
+            objs = self.step([det("bottle", moved)], left=hand_points(260, 350))   # 손가락 끝은 안 닿고 손 가운데가 상자 바로 옆
+        self.assertEqual(alive(objs), ["bottle_1"])
+        self.assertEqual((objs["bottle_1"].box, objs["bottle_1"].held_by), (list(moved), "L"))
+
+    def test_held_object_reappearing_in_air_while_hand_hidden_stays_held(self):
+        """손이 안 보이는데 같은 종류가 공중(놓일 면 없음)에 나타나면 손에 든 채 다시 보인 것."""
+        self.hold_bottle()
+        for _ in range(3):
+            self.step([])
+        moved = (200, 300, 240, 400)
+        for _ in range(6):
+            objs = self.step([det("bottle", moved)])
+        self.assertEqual((alive(objs), objs["bottle_1"].held_by), (["bottle_1"], "L"))
+
     def test_new_object_while_unheld_same_kind_unseen_is_new(self):
         """손에 안 든 물건은 자리를 안다: 같은 종류가 다른 데 나타나도 새 물건(싱크대 옆 다른 컵)."""
         for _ in range(5):
@@ -263,12 +285,21 @@ class MemoryTest(unittest.TestCase):
         self.assertEqual(self.grab_cup()["cup_1"].held_by, "L")
         np.testing.assert_allclose(self.m.pos["cup_1"].xy, [2.0, 0.0], atol=1e-6)
 
-    def test_hand_not_seen_while_object_seen_counts_as_let_go(self):
+    def test_hand_hidden_while_object_in_air_keeps_holding(self):
+        """12-10 상식: 병은 공중에 보이는데 잡은 손만 가려짐(등 돌려 걷기 등) → 놓은 게 아니라 모름, 잡고 있음 유지."""
         self.hold_bottle()
-        for _ in range(4):
+        for _ in range(20):
             objs = self.step([det("bottle", AIR)])                    # 병은 보이는데 손이 안 보임
         self.assertEqual(objs["bottle_1"].held_by, "L")
-        self.assertIsNone(self.step([det("bottle", AIR)])["bottle_1"].held_by)
+
+    def test_hand_hidden_while_object_on_furniture_counts_as_let_go(self):
+        """손이 가려졌는데 물건이 가구 위에 있으면 놓음(5장째, 손이 멀어질 때와 같은 장 수)."""
+        self.grab_cup()
+        for _ in range(4):
+            objs = self.step([det("cup", CUP_A)])                     # 식탁 위 컵, 손이 안 보임
+        self.assertEqual(objs["cup_1"].held_by, "L")
+        objs = self.step([det("cup", CUP_A)])
+        self.assertEqual((objs["cup_1"].held_by, objs["cup_1"].placed), (None, "dining_table"))
 
     def test_held_object_unseen_stays_held(self):
         self.hold_bottle()
