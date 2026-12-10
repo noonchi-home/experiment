@@ -203,6 +203,36 @@ def memory_for(rows, world, step=STEP_S):
     return Memory(OBJECTS, World(world, w, h), depth, step)
 
 
+def drop_moves_while_drinking(moves, ev):
+    """올라감·내려감 줄에서 같은 물건을 입에 댄(mouth_on) 동안을 잘라낸다(12-10 상식: 마시며 기울이는 것은 오르내림이 아님).
+    입으로 드는 줄은 입에 댄 순간에 끝나고, 입에서 떼며 내리는 줄은 뗀 순간부터 시작한다. 남은 부분이 없으면 뺀다.
+    moves: height_lines 결과 [(시작, 끝, 줄, 처음 잡은 사진, 마지막 잡은 사진)], ev: [(시각, start|end, 줄, …)]."""
+    mouth, on = {}, {}
+    for t, k, a, *_ in sorted(ev, key=lambda e: e[0]):
+        if "{mouth_on}" not in a:
+            continue
+        obj = a.rsplit("{", 1)[1].rstrip("}")
+        if k == "start":
+            on[obj] = t
+        elif k == "end" and obj in on:
+            mouth.setdefault(obj, []).append((on.pop(obj), t))
+    for obj, t in on.items():
+        mouth.setdefault(obj, []).append((t, float("inf")))
+    out = []
+    for m in moves:
+        t0, t1, a, rest = m[0], m[1], m[2], list(m[3:])
+        parts = [(t0, t1)]
+        for s, e in mouth.get(a.split("}", 1)[0].lstrip("{"), []):
+            parts = [q for x, y in parts for q in ((x, min(y, s)), (max(x, e), y)) if q[1] - q[0] > 1e-9]
+        if not parts:
+            continue
+        x, y = max(parts, key=lambda q: q[1] - q[0])
+        if len(rest) == 2:
+            rest = [min(max(rest[0], x), y), max(min(rest[1], y), x)]
+        out.append((x, y, a, *rest))
+    return out
+
+
 def body_for(mem):
     """자세(body.Body). 앉은 가구는 카메라에서 엉덩이 쪽으로 그은 직선으로 찾는다."""
     from body import Body
@@ -251,7 +281,7 @@ def run(raw_path, out_dir, world, camera_view=False):
             if o.height is not None:
                 heights.setdefault(o.name, []).append((row["t"], o.height))
     ts = [r["t"] for r in rows]
-    for t0, t1, a, first, last in height_lines(heights, step=step, detect=True):   # 올라감·내려감: 0.5초 창이 이어짐 규칙을 대신함
+    for t0, t1, a, first, last in drop_moves_while_drinking(height_lines(heights, step=step, detect=True), ev):   # 올라감·내려감: 0.5초 창이 이어짐 규칙을 대신함
         done = next((t for t in ts if t > last + 1e-9), round(last + step, 3))     # 끝을 아는 사진 = 움직임을 마지막으로 잡은 다음 사진
         ev += [(t0, "start", a, max(first, t0)), (t1, "end", a, done)]
     ev.sort(key=lambda e: (e[0], e[1] != "end", e[2]))
