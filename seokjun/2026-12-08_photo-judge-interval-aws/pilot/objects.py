@@ -136,7 +136,7 @@ class Memory:
         guesses = {o.name: self._guesses(o, t, kpts) for o in self.objs}
         for o in self.objs:
             o.seen_now = False
-        self._candidates(t, self._match(t, dets, guesses, kpts))
+        self._candidates(t, self._match(t, dets, guesses, kpts), kpts)
         self._one_object_per_hand(kpts)
         for o in self.objs:
             if o.seen_now:
@@ -225,7 +225,7 @@ class Memory:
                 left.append(d)
         return left
 
-    def _candidates(self, t, dets):
+    def _candidates(self, t, dets, kpts=None):
         hit = set()
         for d in dets:
             best = max(((iou(c["box"], d["box"]), i) for i, c in enumerate(self.cands)), default=(0.0, None))
@@ -246,8 +246,12 @@ class Memory:
             if c["n"] >= self.new_n:
                 cls = max(c["votes"], key=c["votes"].get)
                 held = [o for o in self.objs if o.cls == cls and o.held_by and not o.seen_now and not o.gone]
-                if held:                                   # 손에 든 채 안 보이던 같은 종류가 손 없는 곳에 나타남: 내려놓은 그 물건
-                    self._put_down_elsewhere(max(held, key=lambda o: o.last_seen), c, t)
+                if held:                                   # 손에 든 채 안 보이던 같은 종류가 나타남: 그 물건
+                    h = max(held, key=lambda o: o.last_seen)
+                    if self._at_hand(h, c, kpts):          # 잡은 손 옆·손이 가려진 채 공중: 손에 든 채 다시 보인 것(12-10 상식)
+                        self._back_in_hand(h, c, t)
+                    else:                                  # 손 없는 곳·가구 위: 그 사이 내려놓은 것
+                        self._put_down_elsewhere(h, c, t)
                     continue
                 self.count[cls] = self.count.get(cls, 0) + 1
                 o = Obj(f"{cls}_{self.count[cls]}", cls, dict(c["votes"]), c["box"], c["poly"], c["t0"], t)
@@ -256,6 +260,21 @@ class Memory:
             else:
                 keep.append(c)
         self.cands = keep
+
+    def _at_hand(self, o, c, kpts):
+        """후보 상자가 잡은 물건이 손에 든 채 다시 보인 것인가: 잡은 손이 보이면 손 가운데가 상자에서 긴 변 × HAND_NEAR 안,
+        손이 안 보이면 상자가 놓일 가구 면 없이 공중(12-10 상식: 잡은 물건은 내려놓는 데가 없으면 손을 안 떠남)."""
+        side = o.held_by
+        if kpts is not None and hand_seen(kpts, side):
+            return box_dist(c["box"], hand_center(kpts, side)) <= HAND_NEAR * size_of(c["box"])
+        return self.spot(c["box"]) is None
+
+    def _back_in_hand(self, o, c, t):
+        o.box, o.poly, o.last_seen, o.seen_now = c["box"], c["poly"], t, True
+        for k, v in c["votes"].items():
+            o.votes[k] = o.votes.get(k, 0.0) + v
+        o.gone, o.gone_at = False, None
+        o.trail.append((t, *o.center))
 
     def _put_down_elsewhere(self, o, c, t):
         o.box, o.poly, o.last_seen, o.seen_now = c["box"], c["poly"], t, True
@@ -310,7 +329,10 @@ class Memory:
             self._grab_step(o, kpts, n, t0, max(on, key=rank))
             return
         n = tips.get(o.held_by)
-        away = n is None or (n == 0 and box_dist(o.box, hand_center(kpts, o.held_by)) > HAND_NEAR * o.size)
+        if n is None:                                     # 잡은 손이 가려짐: 물건이 가구 위면 놓음, 공중이면 모름 → 잡고 있음 유지(12-10 상식)
+            away = o.surface is not None
+        else:
+            away = n == 0 and box_dist(o.box, hand_center(kpts, o.held_by)) > HAND_NEAR * o.size
         if away and on:                                   # 잡은 손이 떨어졌는데 다른 손이 잡고 있음: 그 손이 잡은 손
             o.held_by, away = max(on, key=rank), False
         self.off[o.name] = self.off.get(o.name, 0) + 1 if away else 0
