@@ -1,0 +1,34 @@
+{
+  "note": "answer-days.md 정답 FSM을 오늘 규칙에 맞춘 것(계획서 3.3): 대기 줄 없음, 자리 트리거에 가구, 타이머 45초(느린 영상).",
+  "fsm1": { "states": [
+    { "id": "drinking ongoing", "timerSec": 45, "next": [
+      { "on": ["left seat(chair)"], "action": "Start_Timer", "to": "drinking ongoing" },
+      { "on": ["sat down(chair)"], "action": "Stop_Timer", "to": "drinking ongoing" },
+      { "on": ["put cup in sink"], "to": "drinking done" },
+      { "on": ["Timeout"], "action": "clear cup", "to": "drinking done" } ] },
+    { "id": "drinking done", "next": [ { "on": ["drinking started"], "to": "drinking ongoing" } ] } ] },
+  "fsm2": { "states": [
+    { "id": "drinking ongoing", "timerSec": 45, "next": [
+      { "on": ["left seat(chair)"], "action": "Start_Timer", "to": "drinking ongoing" },
+      { "on": ["sat down(chair)"], "action": "Stop_Timer", "to": "drinking ongoing" },
+      { "on": ["person appeared"], "action": "Stop_Timer", "to": "drinking ongoing" },
+      { "on": ["put cup in sink"], "to": "drinking done" },
+      { "on": ["Timeout"], "action": "clear cup", "to": "drinking done" } ] },
+    { "id": "drinking done", "next": [ { "on": ["drinking started"], "to": "drinking ongoing" } ] } ] },
+  "fsm3": { "states": [
+    { "id": "drinking ongoing", "timerSec": 45, "next": [
+      { "on": ["left seat(chair)"], "action": "Start_Timer", "to": "drinking ongoing" },
+      { "on": ["sat down(chair)"], "action": "Stop_Timer", "to": "drinking ongoing" },
+      { "on": ["person appeared"], "action": "Stop_Timer", "to": "drinking ongoing" },
+      { "on": ["put cup in sink"], "to": "drinking done" },
+      { "on": ["Timeout"], "action": "clear cup", "to": "drinking done" } ] },
+    { "id": "drinking done", "next": [
+      { "on": ["drinking started"], "to": "drinking ongoing" },
+      { "on": ["tv on"], "to": "watching_tv ongoing" } ] },
+    { "id": "watching_tv ongoing", "timerSec": 45, "next": [
+      { "on": ["left seat(sofa)"], "action": "Start_Timer", "to": "watching_tv ongoing" },
+      { "on": ["sat down(sofa)"], "action": "Stop_Timer", "to": "watching_tv ongoing" },
+      { "on": ["tv off"], "to": "watching_tv done" },
+      { "on": ["Timeout"], "action": "turn off tv", "to": "watching_tv done" } ] },
+    { "id": "watching_tv done", "next": [ { "on": ["tv on"], "to": "watching_tv ongoing" } ] } ] }
+}

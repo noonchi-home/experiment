@@ -1,0 +1,199 @@
+"""GPU 서버에서 돌린다: 영상마다 interval초 간격 사진에 YOLO26-l-seg+TrackTrack, RTMW, Gaze-LLE를 돌려
+사진마다 한 줄씩 raw/<영상>.jsonl에 저장하고, 시간·GPU 메모리를 run.json에 남긴다.
+겹쳐 그린 영상 overlay/<영상>.mp4: YOLO·RTMW는 자기 그리기 함수(결과.plot(), rtmlib draw_skeleton)로 그린다.
+시선은 Gaze-LLE 열 지도에서 진한 곳(HEAT_SHOW 이상)만 색칠하고 눈→시선 점 화살표를 더한다
+(Gaze-LLE 자기 함수는 화면 전체를 파랗게 덮어서 쓰지 않는다, 2026-12-05 사용자 결정 1번).
+
+    python run_models.py   (기본: 영상 runtime/pilot-videos, 결과 runtime/pilot-out)
+"""
+import argparse
+import json
+import subprocess
+import time
+from pathlib import Path
+
+import cv2
+import numpy as np
+import torch
+from PIL import Image
+
+from common import OUT, VIDEOS, CLASSES, FACE, HEAD, INOUT_THR, KPT_THR, heat_encode, sample_frames
+
+HEAT_SHOW = 0.3  # 시선 열 지도에서 이 값 이상인 곳만 색칠
+YOLO_CONF = 0.1  # YOLO 확신 기준 (기본 0.25, 2026-12-05 사용자 결정)
+
+YOLO_W = "yolo26l-seg.pt"
+RTMW_URL = ("https://download.openmmlab.com/mmpose/v1/projects/rtmw/onnx_sdk/"
+            "rtmw-dw-x-l_simcc-cocktail14_270e-384x288_20231122.zip")
+RTMW_SIZE = (288, 384)  # (너비, 높이)
+GAZE = "gazelle_dinov2_vitb14_inout"
+
+
+def gpu_mem_mb():
+    try:
+        out = subprocess.run(["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
+                             capture_output=True, text=True, timeout=10).stdout
+        return int(out.split()[0])
+    except Exception:
+        return None
+
+
+def sync():
+    if torch.cuda.is_available():
+        torch.cuda.synchronize()
+
+
+def head_box(kpts, w, h):
+    """RTMW 얼굴 점(없으면 코·눈·귀)으로 머리 상자를 만든다. 정규화 (x1,y1,x2,y2) 또는 None."""
+    k = np.array(kpts, np.float32)
+    pts = k[list(FACE)]
+    pts = pts[pts[:, 2] >= KPT_THR]
+    src = "face"
+    if len(pts) < 10:
+        pts = k[list(HEAD)]
+        pts = pts[pts[:, 2] >= KPT_THR]
+        src = "head"
+    if len(pts) < 2:
+        return None, "none"
+    cx, cy = pts[:, 0].mean(), pts[:, 1].mean()
+    side = max(np.ptp(pts[:, 0]), np.ptp(pts[:, 1]), 0.04 * max(w, h)) * 1.4
+    x1, y1 = max(0, cx - side / 2), max(0, cy - side / 2)
+    x2, y2 = min(w, cx + side / 2), min(h, cy + side / 2)
+    return tuple(round(float(v), 4) for v in (x1 / w, y1 / h, x2 / w, y2 / h)), src
+
+
+def eyes(kpts, hb, w, h):
+    """두 눈(RTMW 1·2번 점) 가운데. 눈이 안 보이면 머리 상자 가운데."""
+    k = np.array(kpts, np.float32)[[1, 2]]
+    k = k[k[:, 2] >= KPT_THR]
+    if len(k):
+        return int(k[:, 0].mean()), int(k[:, 1].mean())
+    if hb:
+        return int((hb[0] + hb[2]) / 2 * w), int((hb[1] + hb[3]) / 2 * h)
+    return None
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--videos", default=str(VIDEOS))
+    ap.add_argument("--out", default=str(OUT))
+    ap.add_argument("--interval", type=float, default=0.1)
+    ap.add_argument("--device", default="cuda")
+    ap.add_argument("--only", default="", help="이 영상 이름만 (예: read_193230597)")
+    ap.add_argument("--low", action="store_true", help="추적과 따로 YOLO만 한 번 더 돌려 확신 YOLO_CONF 이상 결과를 yolo_low에 저장 (추적은 0.25 아래를 버려서)")
+    ap.add_argument("--tracker", default="tracktrack.yaml", help="추적 설정 파일 (예: trackers/loose.yaml)")
+    ap.add_argument("--overlay-width", type=int, default=1280, help="겹쳐 그린 영상의 긴 변 픽셀")
+    a = ap.parse_args()
+    out = Path(a.out)
+    (out / "raw").mkdir(parents=True, exist_ok=True)
+    (out / "overlay").mkdir(parents=True, exist_ok=True)
+
+    import onnxruntime as ort
+    if hasattr(ort, "preload_dlls"):  # torch가 깐 CUDA 라이브러리를 onnxruntime도 쓰게
+        ort.preload_dlls()
+    from rtmlib import RTMPose, draw_skeleton
+    from ultralytics import YOLO
+    import ultralytics
+
+    mem0 = gpu_mem_mb()
+    rtmw = RTMPose(onnx_model=RTMW_URL, model_input_size=RTMW_SIZE, backend="onnxruntime", device=a.device)
+    gaze, gaze_tf = torch.hub.load("fkryan/gazelle", GAZE, trust_repo=True)
+    gaze = gaze.to(a.device).eval()
+    providers = rtmw.session.get_providers() if hasattr(rtmw, "session") else None
+    print("RTMW 실행 장치:", providers, flush=True)
+    run = {"interval": a.interval, "yolo": YOLO_W, "tracker": a.tracker, "yolo_conf": YOLO_CONF, "heat_show": HEAT_SHOW, "rtmw": RTMW_URL,
+           "gaze": GAZE, "ultralytics": ultralytics.__version__, "torch": torch.__version__,
+           "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
+           "gpu_mem_before_mb": mem0, "rtmw_providers": providers, "started": time.strftime("%Y-%m-%d %H:%M:%S"), "videos": {}}
+
+    videos = sorted(Path(a.videos).glob("*.mp4"))
+    if a.only:
+        videos = [v for v in videos if v.stem == a.only]
+    for vi, vp in enumerate(videos):
+        yolo = YOLO(YOLO_W)  # 영상마다 새로 만들어 추적 번호를 처음부터 센다
+        ids = [k for k, v in yolo.names.items() if v in CLASSES]
+        warm = vi == 0
+        rows, ms = [], {"yolo": [], "rtmw": [], "gaze": []}
+        vw = None
+        for t, frame in sample_frames(vp, a.interval):
+            h, w = frame.shape[:2]
+            sync(); t0 = time.perf_counter()
+            r = yolo.track(frame, persist=True, tracker=a.tracker, classes=ids, conf=YOLO_CONF, verbose=False,
+                           device=a.device)[0]
+            sync(); t1 = time.perf_counter()
+            dets, person = [], None
+            if r.boxes is not None and len(r.boxes):
+                tid = r.boxes.id.int().tolist() if r.boxes.is_track else [None] * len(r.boxes)
+                polys = r.masks.xy if r.masks is not None else [None] * len(r.boxes)
+                for i in range(len(r.boxes)):
+                    cls = yolo.names[int(r.boxes.cls[i])]
+                    box = [round(float(v), 1) for v in r.boxes.xyxy[i].tolist()]
+                    conf = round(float(r.boxes.conf[i]), 3)
+                    poly = []
+                    if polys[i] is not None and len(polys[i]) >= 3:
+                        p = cv2.approxPolyDP(np.asarray(polys[i], np.float32).reshape(-1, 1, 2), 1.5, True)
+                        poly = p.reshape(-1, 2).round().astype(int).tolist()
+                    dets.append({"id": tid[i], "cls": cls, "conf": conf, "box": box, "poly": poly})
+                    if cls == "person" and (person is None or conf > person["conf"]):
+                        person = dets[-1]
+            kpts = hb = None
+            src = "none"
+            g = None
+            t2 = t3 = time.perf_counter()
+            if person is not None:  # 사람은 늘 한 명: 가장 확신 높은 사람 하나만 본다
+                kp, sc = rtmw(frame, bboxes=[person["box"]])
+                sync(); t2 = time.perf_counter()
+                kpts = [[round(float(x), 1), round(float(y), 1), round(float(s), 3)] for (x, y), s in zip(kp[0], sc[0])]
+                hb, src = head_box(kpts, w, h)
+                img = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+                with torch.no_grad():
+                    o = gaze({"images": gaze_tf(img).unsqueeze(0).to(a.device), "bboxes": [[hb]]})
+                sync(); t3 = time.perf_counter()
+                heat = o["heatmap"][0][0].float().cpu().numpy()
+                yy, xx = np.unravel_index(int(heat.argmax()), heat.shape)
+                g = {"x": round((xx + 0.5) / heat.shape[1] * w, 1), "y": round((yy + 0.5) / heat.shape[0] * h, 1),
+                     "inout": round(float(o["inout"][0][0]), 3), "heat": heat_encode(heat)}
+            if not (warm and len(rows) < 20):  # 첫 영상 앞 20장은 예열: 시간은 버린다
+                ms["yolo"].append((t1 - t0) * 1000)
+                if person is not None:
+                    ms["rtmw"].append((t2 - t1) * 1000)
+                    ms["gaze"].append((t3 - t2) * 1000)
+            keep = r.boxes.conf >= 0.25 if r.boxes is not None else None  # 영상에는 기본 기준(0.25) 넘는 것만 그린다
+            vis = (r[keep] if keep is not None else r).plot()  # YOLO 그림: 윤곽·상자·종류·확신·추적 번호
+            if person is not None:
+                vis = draw_skeleton(vis, kp, sc)  # RTMW 그림 (기준 점수는 rtmlib 기본값)
+                hm = cv2.resize(heat, (w, h))  # Gaze-LLE 열 지도: 진한 곳만 색칠
+                cm = cv2.applyColorMap((np.clip(hm, 0, 1) * 255).astype(np.uint8), cv2.COLORMAP_JET)
+                vis = np.where((hm >= HEAT_SHOW)[..., None], (vis * 0.5 + cm * 0.5).astype(np.uint8), vis)
+                e = eyes(kpts, hb, w, h)
+                if e and g["inout"] >= INOUT_THR:  # 우리가 더한 것: 눈 → 시선 점 화살표 (시선이 화면 밖이면 안 그림)
+                    cv2.arrowedLine(vis, e, (int(g["x"]), int(g["y"])), (0, 0, 255), 4, tipLength=0.05)
+            s = a.overlay_width / max(w, h)
+            vis = cv2.resize(vis, (int(w * s) // 2 * 2, int(h * s) // 2 * 2))
+            if vw is None:
+                vw = cv2.VideoWriter(str(out / "overlay" / f"{vp.stem}.mp4"), cv2.VideoWriter_fourcc(*"mp4v"),
+                                     1 / a.interval, (vis.shape[1], vis.shape[0]))
+            vw.write(vis)
+            low = None
+            if a.low:
+                p = yolo.predict(frame, classes=ids, conf=YOLO_CONF, verbose=False, device=a.device)[0]
+                low = [{"cls": yolo.names[int(c)], "conf": round(float(f), 3), "box": [round(float(v), 1) for v in b]}
+                       for c, f, b in zip(p.boxes.cls, p.boxes.conf, p.boxes.xyxy)]
+            rows.append({"t": t, "yolo_low": low, "w": w, "h": h, "yolo": dets, "kpts": kpts, "head_box": hb, "head_src": src,
+                         "gaze": g})
+        if vw is not None:
+            vw.release()
+        with open(out / "raw" / f"{vp.stem}.jsonl", "w", encoding="utf-8") as f:
+            for row in rows:
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        run["videos"][vp.stem] = {"photos": len(rows), "gpu_mem_mb": gpu_mem_mb(),
+                                  **{f"{k}_ms_median": round(float(np.median(v)), 1) if v else None for k, v in ms.items()},
+                                  **{f"{k}_ms_p95": round(float(np.percentile(v, 95)), 1) if v else None for k, v in ms.items()}}
+        print(vp.stem, run["videos"][vp.stem], flush=True)
+    run["torch_max_alloc_mb"] = round(torch.cuda.max_memory_allocated() / 2**20) if torch.cuda.is_available() else None
+    run["finished"] = time.strftime("%Y-%m-%d %H:%M:%S")
+    (out / "run.json").write_text(json.dumps(run, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

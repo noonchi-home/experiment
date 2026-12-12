@@ -1,0 +1,23 @@
+{
+  "note": "계획서 4절 정답 상태 규칙. 시각은 원래 영상 초(정수 초 a~b는 a 이상 b+1 미만). primary는 채점 기준 상태, also는 그 구간에서 함께 맞음으로 세는 상태.",
+  "days": [
+    { "day": 1, "clip": "kw-water", "fsm": null,
+      "primary": [[0, 13, "unknown"], [14, 18, "drinking ongoing"], [19, 29, "drinking done"], [30, 31, "unknown"]],
+      "also": [[7, 10, "drinking ongoing"]] },
+    { "day": 2, "clip": "kw-reenter", "fsm": "fsm1",
+      "primary": [[0, 21, "unknown"], [22, 26, "drinking ongoing"], [27, 34, "drinking done"], [35, 67, "unknown"],
+                  [68, 75, "drinking ongoing"], [76, 87, "drinking done"], [88, 92, "unknown"]],
+      "also": [[13, 16, "drinking ongoing"], [50, 67, "drinking done"], [62, 64, "drinking ongoing"]] },
+    { "day": 3, "clip": "kw-tv", "fsm": "fsm2",
+      "primary": [[0, 18, "unknown"], [19, 33, "watching_tv ongoing"], [34, 44, "watching_tv done"], [45, 46, "unknown"]],
+      "also": [[15, 18, "watching_tv ongoing"]] },
+    { "day": 4, "clip": "kw-water2", "fsm": "fsm3",
+      "primary": [[0, 22, "unknown"], [23, 29, "drinking ongoing"], [30, 46, "drinking done"], [47, 48, "unknown"]],
+      "also": [[15, 17, "drinking ongoing"]] },
+    { "day": 5, "clip": "kw-sink", "fsm": "fsm3",
+      "primary": [[0, 30, "unknown"], [31, 36, "drinking ongoing"], [37, 50, "drinking done"], [51, 52, "unknown"]],
+      "also": [[23, 25, "drinking ongoing"]] }
+  ],
+  "slow": 1.5,
+  "lagSlowSeconds": 4
+}
