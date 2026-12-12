@@ -122,4 +122,4 @@ Across the three seeds, the largest value divided by the smallest was 1.1–2.1 
 | `code/app/scripts/graphdb-bench/` | Record generator, the three stores, questions, answer calculator, measuring, report, Docker files |
 | `code/app/tests/` | Tests for the generator, stores, answers, measuring and report |
 
-The notes are in Korean.
+The notes are translations of the working notes; Korean report strings produced by the code are quoted with their meaning.
