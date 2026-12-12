@@ -25,7 +25,7 @@ from common import RUNTIME, read_raw
 R = RUNTIME / "pilot-out"
 WORLD = {"kw-water2": R / "final-r0/vggt/kw-water2", "kw-tv": R / "tvsplit/joined",   # 12-07 얼린 3회차와 같은 카메라 길(kw-tv는 세 토막,
          "kw-reenter": R / "final-r0/vggt/kw-reenter", "kw-s3": R / "s3run/vggt/joined"}  # 한 번에 돌린 final-r0은 20초 카메라를 욕실에 둠, decisions.md)
-ANSWERS = Path(__file__).resolve().parent.parent / "answers"
+ANSWERS = Path(__file__).resolve().parents[2] / "data" / "answers"
 
 
 def jsonl(path):

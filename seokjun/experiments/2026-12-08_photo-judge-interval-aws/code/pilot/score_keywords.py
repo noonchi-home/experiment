@@ -1,6 +1,6 @@
 """키워드 줄(keywords.py 결과)을 정답(answers/<영상>.json)과 비교해 점수표를 만든다 (final-plan.md 작업 3·«채점하는 법»).
 
-    python score_keywords.py --answers ../answers --results <keywords.py 결과 폴더> --out <결과 폴더>
+    python score_keywords.py --answers ../../data/answers --results <keywords.py 결과 폴더> --out <결과 폴더>
 
 - 이름 맞추기: 정답 물건마다 같은 종류 우리 이름 중 그 물건 정답 구간과 가장 많이 겹치는 이름을 짝으로. 그 물건 구간과 겹치는 다른 이름 수 = 같은 시간 같은 종류 다른 이름(참고용).
 - 이름 합격: 정답 물건마다 짝 이름이 있음(주된 물건만 채점 (12-07)). 같은 시간 같은 종류 다른 이름은 싱크대 옆 다른 컵 같은
@@ -210,7 +210,7 @@ def table(rs):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--answers", default=str(Path(__file__).resolve().parent.parent / "answers"))
+    ap.add_argument("--answers", default=str(Path(__file__).resolve().parents[2] / "data" / "answers"))
     ap.add_argument("--results", required=True, help="keywords.py 결과 폴더(<영상>.json)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()

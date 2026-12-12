@@ -6,7 +6,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
 OLD = json.load(open(HERE.parents[1] / "judge-model-size-2026-12-03" / "answer-fsm.json", encoding="utf-8"))["fsm3"]
-NEW = json.load(open(HERE.parent / "answers" / "fsm.json", encoding="utf-8"))["fsm3-gaze"]
+NEW = json.load(open(HERE.parents[1] / "data" / "answers" / "fsm.json", encoding="utf-8"))["fsm3-gaze"]
 ADDED = {
     "watching_tv ongoing": [{"on": ["watching_tv stopped"], "action": "Start_Timer", "to": "watching_tv ongoing"},
                             {"on": ["watching_tv started"], "action": "Stop_Timer", "to": "watching_tv ongoing"}],

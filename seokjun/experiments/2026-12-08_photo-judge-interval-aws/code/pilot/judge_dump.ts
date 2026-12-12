@@ -14,7 +14,7 @@ const { PICK_LISTS } = await import(`file:///${main}/src/brain/userfsm/node.ts`)
 const { signalOnly } = await import("./judge_prompt.ts");
 
 const fsms = { ...JSON.parse(readFileSync(join(here, "../../judge-model-size-2026-12-03/answer-fsm.json"), "utf-8")),
-  ...JSON.parse(readFileSync(join(here, "../answers/fsm.json"), "utf-8")) };
+  ...JSON.parse(readFileSync(join(here, "../../data/answers/fsm.json"), "utf-8")) };
 const OBS = '[Observation] ("(new)" marks lines that arrived after your previous judgment)';
 
 class Plain extends TriggerPicker {

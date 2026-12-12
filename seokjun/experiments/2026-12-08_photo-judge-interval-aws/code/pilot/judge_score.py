@@ -19,7 +19,7 @@ from pathlib import Path
 
 import numpy as np
 
-ANSWERS = Path(__file__).resolve().parent.parent / "answers"
+ANSWERS = Path(__file__).resolve().parents[2] / "data" / "answers"
 STATES = ANSWERS / "states.json"
 SIGNALS = ANSWERS / "signals.json"
 SPOTS = ANSWERS / "look-spots.json"

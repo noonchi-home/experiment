@@ -12,7 +12,7 @@
 // signals(12-08 준비 작업 8번) = signal + 새 변화마다 신호 하나씩 목록으로. 답 줄의 signals = 그 판단이 낸 신호 전부와 고른 쪽(llm·code, 앱 사본 pick.ts results).
 // lines(12-08 준비 작업 9번) = signals + 근거를 JSON 대신 «(new)» 줄 베끼기(signalOnly line, 앱 사본 pick.ts가 그 줄로 검사).
 // 열쇠는 환경변수에서만 읽고 Authorization 머리글로만 보낸다(앱 FsmLlm). 영상마다 새 TriggerPicker(새 날)를 쓴다.
-// [Current state]는 시험지 값(정답 상태), [User FSM]은 judge-model-size-2026-12-03/answer-fsm.json의 그날 FSM, 더해 ../answers/fsm.json(fsm3-gaze, 12-08).
+// [Current state]는 시험지 값(정답 상태), [User FSM]은 judge-model-size-2026-12-03/answer-fsm.json의 그날 FSM, 더해 ../../data/answers/fsm.json(fsm3-gaze, 12-08).
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -120,7 +120,7 @@ const llm = gpu ? { complete: async () => { if (gpuRaw == null) throw new Error(
 };
 
 const fsms = { ...JSON.parse(readFileSync(join(here, "../../judge-model-size-2026-12-03/answer-fsm.json"), "utf-8")),
-  ...JSON.parse(readFileSync(join(here, "../answers/fsm.json"), "utf-8")) };
+  ...JSON.parse(readFileSync(join(here, "../../data/answers/fsm.json"), "utf-8")) };
 interface Q { video: string; t: number; fsm: string; current: string; text: string }
 let sheet: Q[] = readFileSync(sheetPath, "utf-8").trim().split("\n").map((l) => JSON.parse(l));
 if (values.only) sheet = sheet.filter((q) => q.video === values.only);
