@@ -63,12 +63,11 @@ Rebuild the tables: `python code/scripts/score_photo.py <output folder> 9B=../20
 | File | Contents |
 |---|---|
 | `report.pdf`, `report.tex` | Short report |
-| `notes/plan.md` | Scoring rules fixed before the run, and the two changes made afterwards (Korean) |
+| `notes/plan.md` | Scoring rules fixed before the run, and the two changes made afterwards |
 | `runs/tables/` | Table 1 (speed) and Table 2 (accuracy) as CSV |
 | `runs/kw35/r<1-3>/<video>/` | Every YOLO and photo-model call with timing (`raw.jsonl`), keyword lines, world-state record, GPU log |
 | `runs/warmup35/` | The discarded warm-up run |
 | `code/scripts/` | `score_photo.py` (scoring and tables), `server/` (run scripts) |
 | `runs/run.json` | Models, settings, code commit |
-| `README.ko.md` | Korean summary |
 
 No video frames or photos are included: the videos show a team member's face. Model keys were read from files on the server and appear in no file here.
