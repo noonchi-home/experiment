@@ -1,0 +1,158 @@
+{
+ "video": "read_193230597",
+ "photos": 165,
+ "objects": [
+  {
+   "name": "book_1",
+   "cls": "book",
+   "votes": {
+    "book": 122.08
+   },
+   "first_seen": 0.0,
+   "last_seen": 16.4,
+   "gone_at": null
+  },
+  {
+   "name": "bottle_1",
+   "cls": "bottle",
+   "votes": {
+    "bottle": 66.48,
+    "cup": 4.23,
+    "cell phone": 0.65
+   },
+   "first_seen": 6.5,
+   "last_seen": 16.4,
+   "gone_at": null
+  }
+ ],
+ "events": [
+  {
+   "t": 0.4,
+   "kind": "start",
+   "atom": "{person}{holding}{book_1}"
+  },
+  {
+   "t": 0.4,
+   "kind": "start",
+   "atom": "{person}{looking_at}{book_1}"
+  },
+  {
+   "t": 4.4,
+   "kind": "end",
+   "atom": "{person}{looking_at}{book_1}"
+  },
+  {
+   "t": 4.5,
+   "kind": "end",
+   "atom": "{person}{holding}{book_1}"
+  },
+  {
+   "t": 6.1,
+   "kind": "start",
+   "atom": "{book_1}{placed_on}{dining_table}"
+  },
+  {
+   "t": 6.9,
+   "kind": "start",
+   "atom": "{person}{holding}{bottle_1}"
+  },
+  {
+   "t": 8.0,
+   "kind": "start",
+   "atom": "{person}{looking_at}{bottle_1}"
+  },
+  {
+   "t": 8.2,
+   "kind": "start",
+   "atom": "{person}{mouth_on}{bottle_1}"
+  },
+  {
+   "t": 9.2,
+   "kind": "end",
+   "atom": "{person}{looking_at}{bottle_1}"
+  },
+  {
+   "t": 10.4,
+   "kind": "start",
+   "atom": "{person}{looking_at}{bottle_1}"
+  },
+  {
+   "t": 10.9,
+   "kind": "end",
+   "atom": "{person}{mouth_on}{bottle_1}"
+  },
+  {
+   "t": 12.2,
+   "kind": "end",
+   "atom": "{person}{looking_at}{bottle_1}"
+  },
+  {
+   "t": 13.2,
+   "kind": "start",
+   "atom": "{person}{looking_at}{bottle_1}"
+  },
+  {
+   "t": 13.7,
+   "kind": "end",
+   "atom": "{person}{looking_at}{bottle_1}"
+  },
+  {
+   "t": 13.8,
+   "kind": "end",
+   "atom": "{person}{holding}{bottle_1}"
+  },
+  {
+   "t": 13.8,
+   "kind": "start",
+   "atom": "{bottle_1}{placed_on}{dining_table}"
+  },
+  {
+   "t": 13.9,
+   "kind": "start",
+   "atom": "{person}{looking_at}{book_1}"
+  },
+  {
+   "t": 13.9,
+   "kind": "start",
+   "atom": "{person}{looking_at}{dining_table}"
+  },
+  {
+   "t": 14.4,
+   "kind": "start",
+   "atom": "{person}{touching}{book_1}"
+  },
+  {
+   "t": 14.9,
+   "kind": "end",
+   "atom": "{book_1}{placed_on}{dining_table}"
+  },
+  {
+   "t": 14.9,
+   "kind": "end",
+   "atom": "{person}{touching}{book_1}"
+  },
+  {
+   "t": 14.9,
+   "kind": "start",
+   "atom": "{person}{holding}{book_1}"
+  }
+ ],
+ "ongoing": [
+  {
+   "since": 13.8,
+   "atom": "{bottle_1}{placed_on}{dining_table}"
+  },
+  {
+   "since": 13.9,
+   "atom": "{person}{looking_at}{book_1}"
+  },
+  {
+   "since": 13.9,
+   "atom": "{person}{looking_at}{dining_table}"
+  },
+  {
+   "since": 14.9,
+   "atom": "{person}{holding}{book_1}"
+  }
+ ]
+}

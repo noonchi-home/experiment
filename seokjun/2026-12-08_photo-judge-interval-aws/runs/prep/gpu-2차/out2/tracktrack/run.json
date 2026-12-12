@@ -1,0 +1,32 @@
+{
+ "interval": 0.1,
+ "yolo": "yolo26l-seg.pt",
+ "tracker": "tracktrack.yaml",
+ "yolo_conf": 0.1,
+ "heat_show": 0.3,
+ "rtmw": "https://download.openmmlab.com/mmpose/v1/projects/rtmw/onnx_sdk/rtmw-dw-x-l_simcc-cocktail14_270e-384x288_20231122.zip",
+ "gaze": "gazelle_dinov2_vitb14_inout",
+ "ultralytics": "8.4.227",
+ "torch": "2.11.0+cu128",
+ "gpu": "NVIDIA L40S",
+ "gpu_mem_before_mb": 0,
+ "rtmw_providers": [
+  "CUDAExecutionProvider",
+  "CPUExecutionProvider"
+ ],
+ "started": "2026-12-05 07:21:07",
+ "videos": {
+  "read_193230597": {
+   "photos": 165,
+   "gpu_mem_mb": 1765,
+   "yolo_ms_median": 29.5,
+   "rtmw_ms_median": 7.7,
+   "gaze_ms_median": 38.5,
+   "yolo_ms_p95": 33.4,
+   "rtmw_ms_p95": 8.1,
+   "gaze_ms_p95": 46.5
+  }
+ },
+ "torch_max_alloc_mb": 602,
+ "finished": "2026-12-05 07:21:44"
+}
