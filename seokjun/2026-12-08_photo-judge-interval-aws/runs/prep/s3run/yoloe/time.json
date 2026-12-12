@@ -1,0 +1,24 @@
+{
+ "kw-s3": {
+  "photos": 1164,
+  "track_ms_median": 28.7,
+  "track_ms_p95": 31.4
+ },
+ "model": "yoloe-26l-seg.pt",
+ "words": [
+  "person",
+  "cup",
+  "bowl",
+  "remote",
+  "laptop",
+  "book",
+  "bottle",
+  "chair",
+  "couch",
+  "dining table",
+  "sink",
+  "tv",
+  "refrigerator"
+ ],
+ "device": "NVIDIA L40S"
+}
