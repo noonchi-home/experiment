@@ -115,7 +115,7 @@ Folder: [2026-11-18_real-video-cup-clearing](experiments/2026-11-18_real-video-c
 
 ## Re-evaluation (2026-12-03)
 
-I went back over my experiments with fixed criteria. Original numbers are kept; corrections are added next to them. The checklist and rules are in [HARNESS.md](HARNESS.md) (Korean).
+I went back over my experiments with fixed criteria. Original numbers are kept; corrections are added next to them. The checklist and rules are in [HARNESS.md](HARNESS.md).
 
 - User FSM replay (12-01): scored for the first time against the answer FSMs with a fixed script ([scoring.md](experiments/2026-12-01_user-fsm-replay/notes/scoring.md), [score.mjs](experiments/2026-12-01_user-fsm-replay/code/score.mjs)). Two "clear the cup" actions that first looked like help turned out to be wrong help caused by an alignment bug, fixed the same night.
 - Four-day routine videos (11-04): 0.41 / 0.04 are single runs. Reruns with three runs per condition are planned.

@@ -1,22 +1,22 @@
-# 실험 바로잡기 하네스 (2026-12-03~)
+# Experiment correction harness (2026-12-03 on)
 
-지난 실험을 정해진 기준으로 하나씩 다시 평가하고, 저장소를 정리하는 틀이다. 순서대로 하고, 한 항목이 끝나면 이 문서의 상태 칸을 고친다.
+A frame for re-evaluating past experiments one by one against fixed criteria and tidying the repository. Work in order, and update the status column of this document when an item is done.
 
-## 지키는 규칙
+## Rules
 
-1. **원래 기록과 숫자는 지우지 않는다.** 실험 README에 «Re-evaluation (2026-12-03)» 칸을 새로 만들어 적는다. 원래 숫자가 틀렸으면 지우지 말고 옆에 다시 평가한 내용을 붙인다.
-2. **«다시 채점»과 «다시 돌리기»를 나눠 적는다.**
-   - 다시 채점: 남은 기록을 새 기준으로 잰다. AI를 부르지 않는다.
-   - 다시 돌리기: AI를 다시 부른다. 새 실행 폴더에 남긴다.
-3. **채점 기준은 채점 전에 문서로 정하고 검사받는다.** 결과를 본 뒤 기준을 바꾸지 않는다. 바꿔야 하면 바꾼 이유와 전후 숫자를 둘 다 적는다.
-4. **온도가 있는 AI 단계는 같은 조건으로 3번 이상 돌리고 범위(가장 낮음~가장 높음)를 적는다.** 한 번 돌린 숫자는 «1번 실행»이라고 붙인다.
-5. **다시 돌리는 실행마다 `run.json`을 남긴다**(아래 양식).
-6. **관문** — 아래에서는 멈추고 석준님께 묻는다.
-   - 기준 문서: 채점 기준을 보여 드리고 검사받는다.
-   - 돈: 돌리기 전에 단가(모델 페이지에서 확인)와 잔액을 보여 드리고 «해»를 받는다.
-   - 올리기: GitHub에 올리기 전에 바뀐 파일 목록을 보여 드리고 «올려»를 받는다.
+1. **Original records and numbers are never deleted.** A new "Re-evaluation (2026-12-03)" section is added to the experiment README. If an original number was wrong, it is not deleted; the re-evaluation is added next to it.
+2. **"Rescore" and "rerun" are recorded separately.**
+   - Rescore: measure the remaining records against new criteria. No AI calls.
+   - Rerun: call the AI again. Saved in a new run folder.
+3. **Scoring criteria are written down and reviewed before scoring.** They are not changed after seeing the results. If they must change, the reason and the numbers before and after are both written down.
+4. **AI steps with a temperature are run at least 3 times under the same conditions, and the range (lowest to highest) is reported.** A number from a single run is labelled "1 run".
+5. **Every rerun leaves a `run.json`** (template below).
+6. **Gates** — stop and ask for approval at these points.
+   - Criteria: show the scoring criteria and have them reviewed.
+   - Money: before running, show the unit price (checked on the model page) and the balance, and get a go-ahead.
+   - Upload: before uploading to GitHub, show the list of changed files and get a go-ahead.
 
-## `run.json` 양식 (다시 돌리는 실행마다)
+## `run.json` template (for every rerun)
 
 ```json
 {
@@ -34,38 +34,38 @@
 }
 ```
 
-열쇠(API 키)는 넣지 않는다. 컴퓨터 경로는 넣지 않는다.
+No keys (API keys). No computer paths.
 
-## 할 일
+## To do
 
-| 번호 | 할 일 | 종류 | 관문 | 상태 |
+| No. | Task | Kind | Gate | Status |
 |---|---|---|---|---|
-| A1 | FSM 채점 기준 문서 (`experiments/2026-12-01_user-fsm-replay/notes/scoring.md`) | 기준 | 기준 문서 검사 | 끝 (12-03 «기준 좋아») |
-| A2 | FSM 채점 스크립트 | 코드 | — | 끝 (`score.mjs`) |
-| A3 | FSM 기록 11번 다시 채점, README 결론 다시 씀 | 다시 채점 | — | 끝 (`scores.md`, README 두 개) |
-| B1 | 채택 검사 우연 기준(0.1% / 1%)을 실제 코드 값으로 맞춤 | 문서 | — | 끝 (둘 다 맞음: main 0.1%, 맥주 가지 1%. 어느 가지인지 적음) |
-| B2 | «덩어리 단계가 제품에 들어감» 설명을 지금 상태로 고침 | 문서 | — | 끝 (main에는 아직 있음, 맥주 가지에서만 뺌을 적음) |
-| B3 | 11-04 «기억 0.41 / 없음 0.04»에 «1번 실행, 흔들림 0.04~0.15» 붙임 | 문서 | — | 끝 (seokjun README, 11-04 README) |
-| B4 | 11-06 의도 추론 비교를 «맛보기, 근거 약함(15장면 10 vs 6, p = 0.27)»으로 적음 | 문서 | — | 끝 (seokjun README, 11-06 README) |
-| B5 | 11-14·11-15를 «계산 코드 확인 시험»으로 성격을 바로 적음 | 문서 | — | 끝 (두 README는 이미 그렇게 적혀 있었음. 목차 표에만 더함) |
-| B6 | 실행 커밋이 안 남은 실험에 «기록 없음»을 적음 | 문서 | — | 끝 (커밋이 남은 실험은 맥주뿐. 나머지 12개는 기록 없음을 목차 README 다시 평가 칸에 한 번에 적음. 12-03부터는 run.json) |
-| C1 | 판본 폴더(`data_고치기전` 등)를 `runs/<날짜>-<바꾼 것>/` 모양으로 정리 | 청소 | — | 끝 (11-15 판본 폴더를 data-v1-before-fixes 같은 영어 이름으로, README 갱신) |
-| C2 | 한국어 파일·폴더 이름을 영어로 | 청소 | — | 일부 (11-04·11-15·11-18 폴더 이름 영어로, 11-18 코드·정답 키도 맞춤. 11-10 정답지 도구와 notes/는 한국어 원문이고 코드가 한국어 경로를 만들어서 그대로 둠) |
-| C3 | 실행 DB 파일(`noonchi.db` 12개) 처리 방법 정하기 | 청소 | 석준님 결정 | 그대로 둠 (실행의 전체 기록이라 지우면 되살릴 수 없고, 맥주 README에 무엇이 들었는지 적혀 있음) |
-| C4 | `seokjun/README.md` 목차에 keyword 영상 실험·사용자 FSM 실험 더함 | 문서 | — | 끝 |
-| D1 | 11-04 기억 있음/없음을 같은 조건으로 3번씩 다시 돌리기 | 다시 돌리기 | 돈 | 못 함 (밤 반성이 사진 200장을 한 번에 넣어서 외부 API 한도를 넘음. 원래도 RunPod H100을 빌려 돌렸음. 같은 조건으로 다시 돌리려면 GPU 대여가 필요) |
-| D2 | 맥주 실험을 고친 코드·같은 조건으로 3번 | 다시 돌리기 | 돈 | 끝 (3번 중 1번 성공: 토요일 18~21시 규칙 둘 다. 고치기 전과 같은 1/3이지만 연결 실패 0번, 한 밤 69분. 비용 $0.555) |
-| E1 | 실험 저장소에 올리기 | 올리기 | 올리기 | 끝 (experiment 831557a, 12-03) |
-| E2 | 팀 문서(S01-PSJ-08 티켓, 12-01 일일 기록)의 틀린 문장 고쳐 올리기 | 올리기 | 올리기 | 끝 (docs 1fa8d39, 12-03) |
-| E3 | 팀 코드 저장소 README의 0.41/0.04 (D1 결과가 나온 뒤, PR) | 올리기 | 올리기 | 안 함 (PR #9를 열었다가 석준님 결정으로 닫음. 팀 README에 이미 «한 번씩 돌렸다»가 있음) |
-| F1 | 괜찮은 실험만 LaTeX 보고서 3장 이내 | 문서 | 석준님 결정 | 끝 (사진 실험 report-short.pdf 2쪽, 사용자 FSM report.pdf 2쪽. Tectonic 0.17.0 설치) |
+| A1 | FSM scoring criteria (`experiments/2026-12-01_user-fsm-replay/notes/scoring.md`) | criteria | criteria review | done (approved 12-03) |
+| A2 | FSM scoring script | code | — | done (`score.mjs`) |
+| A3 | Rescore the 11 FSM records, rewrite the README conclusions | rescore | — | done (`scores.md`, two READMEs) |
+| B1 | Align the adoption test's chance threshold (0.1% / 1%) with the real code values | docs | — | done (both right: main 0.1%, the beer branch 1%; which branch is now stated) |
+| B2 | Bring the description "the chunking step is in the product" up to date | docs | — | done (still in main; removed only on the beer branch, now stated) |
+| B3 | Add "1 run, varied 0.04–0.15" to 11-04's "memory 0.41 / none 0.04" | docs | — | done (seokjun README, 11-04 README) |
+| B4 | Describe the 11-06 intent comparison as "a pilot, weak evidence (15 scenes, 10 vs 6, p = 0.27)" | docs | — | done (seokjun README, 11-06 README) |
+| B5 | Describe 11-14 and 11-15 correctly as "checks of the calculation code" | docs | — | done (both READMEs already said so; added only to the index table) |
+| B6 | Write "not recorded" for experiments whose run commit was not kept | docs | — | done (only the beer experiment kept its commit. "Not recorded" for the other 12 is written once in the re-evaluation section of the index README. From 12-03 on, run.json) |
+| C1 | Tidy version folders (`data_고치기전` = "data before fixes", etc.) into `runs/<date>-<what changed>/` | cleanup | — | done (11-15 version folders renamed in English, such as data-v1-before-fixes; README updated) |
+| C2 | Korean file and folder names into English | cleanup | — | partly (11-04, 11-15 and 11-18 folder names in English, 11-18 code and answer keys aligned. The 11-10 answer-sheet tool and notes/ were Korean originals and the code builds Korean paths, so they were left) |
+| C3 | Decide what to do with the run database files (12 `noonchi.db`) | cleanup | decision | left as they are (they are the full record of each run and cannot be recovered if deleted; the beer README says what they contain) |
+| C4 | Add the keyword video experiment and the user FSM experiment to the index of `seokjun/README.md` | docs | — | done |
+| D1 | Rerun 11-04 with and without memory, 3 times each under the same conditions | rerun | money | not possible (the night reflection sends 200 photos at once, which exceeds the external API limits. The original run also rented a RunPod H100. A rerun under the same conditions needs a rented GPU) |
+| D2 | Rerun the beer experiment 3 times with the fixed code under the same conditions | rerun | money | done (1 of 3 succeeded: both rules for Saturday 18–21h. The same 1/3 as before the fixes, but 0 connection failures, 69 min per night. Cost $0.555) |
+| E1 | Upload to the experiment repository | upload | upload | done (experiment 831557a, 12-03) |
+| E2 | Fix and upload the wrong sentences in team documents (ticket S01-PSJ-08, daily log of 12-01) | upload | upload | done (docs 1fa8d39, 12-03) |
+| E3 | 0.41/0.04 in the team code repository's README (after the D1 result, as a PR) | upload | upload | not done (PR #9 was opened and then closed by decision. The team README already says "each run once") |
+| F1 | LaTeX reports of at most 3 pages, only for the solid experiments | docs | decision | done (photo experiment report-short.pdf, 2 pages; user FSM report.pdf, 2 pages. Tectonic 0.17.0 installed) |
 
-## 지금까지 찾은 것 (하네스를 돌리며 더함)
+## Findings so far (added while running the harness)
 
-- 2026-12-03: 맥주 다시 돌리기 3번 — 1번 성공, 1번은 후보가 «냉장고로 걸어감»(사람이 이미 맥주를 가지러 가는 것)이라 0/3, 1번은 뜻 검사가 «휴식 준비»를 관찰 사실이 아니라며 거부. 고치기 전 실제 시각 찾기 3번(realmark-1~3)과 성공률이 같다. 남은 약점은 반성 단계가 쓰는 후보다.
+- 2026-12-03: beer rerun ×3 — 1 succeeded; 1 got 0/3 because its candidate was "walks to the fridge" (the person is already going to get the beer); 1 was rejected by the meaning check because "getting ready to rest" is not an observed fact. The same success rate as the 3 real time-marking runs before the fixes (realmark-1 to 3). The remaining weak point is the candidates written by the reflection step.
 
-- 2026-12-03: FSM 물 영상 이틀 e-1·e-3의 «컵 치우기» 2번은 잘못 도운 것이다. 상태를 맞출 때 «시간 다 됨 → 컵 치우기» 화살표를 탄 버그 때문이고, 그 버그는 12-01 22:21(로컬 커밋 036d0bac)에 고쳤다. 사람은 그때 컵을 들고 있었다(e-1 31초, 컵은 35초에 싱크대). e-3은 앉아 있을 때였다(27초).
-- 2026-12-03: 팀 문서 S01-PSJ-08 티켓과 12-01 일일 기록의 «지어낸 도움이 사라졌다»는 반만 맞다. 로봇이 실제로 지어낸 도움을 한 것은 1번(1-a)이지만, FSM 안에는 1-b~e 6번 중 4번에 지어낸 도움 화살표가 남았다. → E2에서 고친다.
-- 2026-12-03: 평가 때 «우연 기준 0.1%/1%가 문서끼리 다르다», «덩어리 단계 설명이 틀렸다»고 했지만, 둘 다 틀린 게 아니라 어느 가지 얘기인지가 빠져 있던 것이었다. main은 0.1%이고 덩어리 단계가 있다. 맥주 가지(`feat/context-rules`, main에 안 합침)는 1%이고 덩어리 단계를 뺐다.
-- 2026-12-03: LaTeX 컴파일러가 없어서 Tectonic 0.17.0을 `~/.local/bin`에 설치했다(첫 실행 캐시 48MB).
-- 2026-12-03: 11-04 `결과.md`가 없는 폴더 `그림/`을 가리키고 있었다. 실제 폴더 `figures/`로 고치고 파일을 `results.ko.md`로 바꿨다.
+- 2026-12-03: the 2 "clear cup" actions in e-1 and e-3 of the FSM water-video-as-two-days runs were wrong help. They came from a bug that took the "Timeout → clear cup" arrow while aligning the state, fixed at 12-01 22:21 (local commit 036d0bac). The person was holding the cup at the time (e-1 at 31 s; the cup went into the sink at 35 s). In e-3 the person was sitting (27 s).
+- 2026-12-03: "made-up help disappeared" in team ticket S01-PSJ-08 and the 12-01 daily log is only half right. The robot actually gave made-up help once (1-a), but made-up help arrows remained inside the FSM in 4 of the 6 runs 1-b to e. → fixed in E2.
+- 2026-12-03: the evaluation said "the chance threshold 0.1%/1% differs between documents" and "the chunking step description is wrong", but neither was wrong: they only did not say which branch they meant. main has 0.1% and the chunking step. The beer branch (`feat/context-rules`, not merged into main) has 1% and no chunking step.
+- 2026-12-03: there was no LaTeX compiler, so Tectonic 0.17.0 was installed in `~/.local/bin` (first-run cache 48 MB).
+- 2026-12-03: 11-04's `결과.md` (results) pointed to a folder `그림/` (figures) that did not exist. It was fixed to the real folder `figures/` and the file renamed `results.ko.md` (later translated into `notes/results.md`).
