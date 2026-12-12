@@ -1,21 +1,21 @@
-# 사진 AI 답 공백 없애기 시험 (2026-12-04, 돌리기 전에 고정)
+# Whitespace-free photo answers test (2026-12-04, fixed before the run)
 
-## 묻는 것
-사진 AI가 답 JSON에 공백·들여쓰기를 쓰는 것을 막으면(서버 설정 `disable_any_whitespace`) 답이 약 280토큰에서 약 160토큰으로 줄 것으로 보인다(실제 답 40개를 서버 토크나이저로 센 값). 그러면 사진 한 장 시간이 줄고, 판단 AI와 한 GPU에서 같이 돌 때의 판단 시간도 줄어드는가.
+## Question
+If the photo model is stopped from writing spaces and indentation in its JSON answer (server setting `disable_any_whitespace`), the answer should shrink from about 280 tokens to about 160 (counted with the server tokenizer on 40 real answers). Does the time per photo then drop, and does the judgment time drop when the photo model and the judge share one GPU?
 
-## 같게 둔 것 / 다르게 둔 것
-- 같음: 모델(Qwen3.5-35B-A3B-FP8, 사진·판단 둘 다), GPU 한 장, 지시문·코드(8d7f73e6), 영상 5개 원래 속도, 사진 AI 다시 묻기 없음, 사진 시간 제한 10초, 판단은 «5장 칸» 시험지.
-- 다름: 서버를 다시 띄우며 `--structured-outputs-config '{"disable_any_whitespace": true}'` 하나만 추가. 끔(지금) 대 켬.
-- 판단은 실제 로봇처럼 **2초마다 한 문제씩** 부른다(지난 «같이 돌린 확인»은 연달아 풀었다). 사진 AI가 도는 동안 시험지를 처음부터 계속 반복한다. 늦으면 밀린 시간(lagMs)을 적는다.
-- 간격 3개(2초, 1.5초, 1초) × 끔/켬 = 6번, 한 번씩. 켬은 서버를 다시 띄운 뒤 예열 1번(버림)을 한다.
+## Kept the same / made different
+- Same: model (Qwen3.5-35B-A3B-FP8 for both photo and judge), one GPU, prompts and code (8d7f73e6), the 5 videos at original speed, no photo-model re-ask, 10 s photo timeout, the judge on the "5 photos" exam.
+- Different: only `--structured-outputs-config '{"disable_any_whitespace": true}'` added when the server is restarted. Off (now) vs on.
+- The judge is called **one question every 2 s**, as on the real robot (the earlier "combined check" answered back to back). While the photo model runs, the exam is repeated from the start. If it falls behind, the backlog (lagMs) is recorded.
+- 3 intervals (2 s, 1.5 s, 1 s) × off/on = 6 runs, once each. For "on", after restarting the server, 1 warm-up run (discarded).
 
-## 세는 것
-1. 사진 AI: 한 장 시간(중간·95%·최대), 답 토큰, 시간 초과로 버려진 비율, 답 모양 깨져 버려진 비율, 보낼 때 이미 처리 중이던 요청 수.
-2. 판단 AI: 한 번 시간(중간·95%·최대), 2초를 넘긴 비율, 밀린 시간(lagMs 중간·최대).
-3. 정확도 확인: 켬에서 답 모양이 깨진 비율이 끔보다 늘지 않았는지만 본다. 키워드 정확도 채점은 이번에 하지 않는다(내용이 같아야 하는 변경이라, 모양 깨짐으로 확인).
+## What is counted
+1. Photo model: time per photo (median, 95%, max), answer tokens, share dropped for timeout, share dropped for malformed answers, number of requests already in progress when sending.
+2. Judge: time per judgment (median, 95%, max), share over 2 s, backlog (lagMs median, max).
+3. Accuracy check: only whether the share of malformed answers did not rise with "on". Keyword accuracy is not scored this time (the change should keep the content the same, so it is checked through malformed answers).
 
-## 규칙
-- 결과를 본 뒤 기준을 바꾸지 않는다. 바꾸면 이유와 전후 숫자를 적는다.
-- 한 번씩이라 작은 차이는 우연일 수 있다. 시간 중간값은 요청 수백 개의 값이다.
-- 판단 시험지는 미리 만든 것이라, 사진 단계가 만든 글이 바뀌어도 판단 입력은 같다. 판단 정확도는 이번에 보지 않는다.
-- 비용: 시간당 $2.7565(AWS 가격표, 서울 온디맨드 g6e.2xlarge, 2026-12-04 확인) × 서버 켠 시간.
+## Rules
+- The criteria are not changed after seeing the results. If they are changed, the reason and the numbers before and after are written down.
+- Each run once, so small differences may be chance. Median times are over hundreds of requests.
+- The judge exam is prepared in advance, so the judge input stays the same even if the text made by the photo stage changes. Judge accuracy is not looked at this time.
+- Cost: $2.7565 per hour (AWS price list, Seoul on-demand g6e.2xlarge, checked 2026-12-04) × server hours.
