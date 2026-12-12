@@ -26,14 +26,14 @@ import sys
 from pathlib import Path
 from typing import Callable
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # ai/, for the reflect_fsm package
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))  # ai/, for the reflect_fsm package
 
 from reflect_fsm.contracts import validate_matches  # noqa: E402
 from reflect_fsm.inference import infer_text_bundle  # noqa: E402
 from reflect_fsm.text_messages import build_matching_bundle  # noqa: E402
 
 TOLERANCE = 10   # seconds of slack around an answer-key event when checking a found time
-TEXT_CONFIG = Path(__file__).resolve().parents[2] / "config" / "openrouter_text.json"
+TEXT_CONFIG = Path(__file__).resolve().parents[3] / "config" / "openrouter_text.json"
 
 
 def _read(path: Path):

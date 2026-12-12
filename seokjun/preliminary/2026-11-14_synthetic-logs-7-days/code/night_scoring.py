@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 from typing import Callable
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # ai/, for the reflect_fsm package
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))  # ai/, for the reflect_fsm package
 
 from reflect_fsm.contracts import validate_matches  # noqa: E402
 from reflect_fsm.text_messages import build_matching_bundle  # noqa: E402

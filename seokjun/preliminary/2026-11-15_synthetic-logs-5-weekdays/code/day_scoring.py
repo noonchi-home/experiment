@@ -32,7 +32,7 @@ import tempfile
 from pathlib import Path
 from typing import Callable
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # ai/, for the reflect_fsm package
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))  # ai/, for the reflect_fsm package
 
 from reflect_fsm.inference import infer_text_bundle  # noqa: E402
 from reflect_fsm.routine_scoring import score_round  # noqa: E402
@@ -41,7 +41,7 @@ from reflect_fsm.text_messages import PREDICTOR_LINES, build_predictor_text_bund
 FOLLOW = 300       # the person must do it within five minutes of the signal
 SHORT = 4          # an event of one or two lines is one moment
 NO_ACT = -1
-TEXT_CONFIG = Path(__file__).resolve().parents[2] / "config" / "openrouter_text.json"
+TEXT_CONFIG = Path(__file__).resolve().parents[3] / "config" / "openrouter_text.json"
 
 
 def _sec(text: str) -> int:
