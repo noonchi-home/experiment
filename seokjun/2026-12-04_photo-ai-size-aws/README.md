@@ -29,7 +29,7 @@ The robot's photo model answers one numbered scene graph per photo. With Qwen3.5
 
 ## Setup
 
-- **Same for both:** five home videos slowed 1.5×, a photo every 2 s, thinking off, YOLO26s-seg and YOLO26n-pose on the server CPU, same code (`noonchi` branch `exp/kw-numbered`, commit `8d7f73e6`), three runs per video.
+- **Same for both:** five home videos slowed 1.5×, a photo every 2 s, thinking off, YOLO26s-seg and YOLO26n-pose on the server CPU, same code (`noonchi` branch `exp/kw-numbered`, commit `8d7f73e6`, now in this repository as `5648694` under [`2026-12-03_video-to-fsm-end-to-end/code/app/`](../2026-12-03_video-to-fsm-end-to-end/code/app/)), three runs per video.
 - **Different:** the photo model and its GPU memory share. 9B (BF16) used 55% of the GPU while Qwen3.5-4B sat idle; 35B-A3B (FP8) ran alone with 92%. 9B ran on 12-03, 35B-A3B on 12-04, so the speed ratio is not a pure model comparison.
 - **Scoring:** [plan.md](plan.md), written before the 35B-A3B run. For four kinds of line, the time span the line was present is compared with the author-checked answer timeline (±3 s margin).
 

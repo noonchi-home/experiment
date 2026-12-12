@@ -91,6 +91,6 @@ Photos got 19–25% faster and timeouts fell, but the judge stayed at 2.19 s and
 
 Rebuild the tables and figures: `python scripts/score_cells.py <experiment folder> <output folder>` (the experiment folder holds `kw/` and `cells/`; here `runs/`), then `python scripts/make_figures_interval.py <output folder> <figure folder>`.
 
-Code: the photo stage ran on branch `exp/kw-numbered` (commit `e23aa86a`) and the judge on `exp/judge-model-size` (commit `bf3d922a`) of the `noonchi` repository. Neither branch has been pushed yet.
+Code: the photo stage ran on branch `exp/kw-numbered` (commit `e23aa86a`) and the judge on `exp/judge-model-size` (commit `bf3d922a`) of the `noonchi` repository. The photo-stage commit is now in this repository as `8f68474` under [`2026-12-03_video-to-fsm-end-to-end/code/app/`](../2026-12-03_video-to-fsm-end-to-end/code/app/). The judge branch has not been pushed yet.
 
 No video frames or photos are included: the videos show a team member's face. Model keys were read from files on the server and appear in no file here.
