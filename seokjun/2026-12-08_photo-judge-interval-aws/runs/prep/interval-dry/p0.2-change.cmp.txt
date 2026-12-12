@@ -1,0 +1,12 @@
+글자까지 같음: 14/21
+고른 신호 같음: 17/21
+베낀 줄까지 같음: 17/21
+GPU 답 JSON: 21/21
+OpenRouter 답 JSON: 21/21
+ 다름 kw-tv 2 | GPU {"triggers": [{"trigger": "person appeared", "line": "(new) 00:00:01 end {person}{not_visible}"}, {"trigger": "person ap | OpenRouter {"triggers": [{"trigger": "person appeared", "line": "(new) 00:00:01 start {person}{living_room}"}], "look": null}
+ 다름 kw-tv 15.2 | GPU {"triggers": [{"trigger": "sat down(sofa)", "line": "(new) 00:00:10 start {person}{sitting_on}{sofa}"}, {"trigger": "wat | OpenRouter {
+"triggers": [
+{"trigger": "sat down(sofa)", "line": "(new) 00:00:10 start {person}{sitting_on}{sofa}"},
+{"trigger": "w
+ 다름 kw-tv 34 | GPU {"triggers": [{"trigger": "other request", "line": "(new) 00:00:33 start {person}{carrying}{remote_4}"}], "look": null} | OpenRouter {"triggers": [{"trigger": "carrying object", "line": "(new) 00:00:33 start {person}{carrying}{remote_4}"}], "look": null
+ 다름 kw-tv 40.6 | GPU {"triggers": [{"trigger": "left seat(sofa)", "line": "(new) 00:00:40 start {person}{standing_at}"}], "look": null} | OpenRouter {"triggers": [{"trigger": "left seat(sofa)", "line": "[ongoing] {person}{sitting_on}{sofa} since 00:00:10 (30s)"}, {"tri

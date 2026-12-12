@@ -1,0 +1,76 @@
+kw-tv 0.0008 - none 거절 줄이 «person appeared» 정의와 안 맞음: 00:00:00 start {person}{not_visible}
+kw-tv 0.2352 - none 
+kw-tv 0.4933 - none 
+kw-tv 0.7587 - none 
+kw-tv 1.0515 - none 
+kw-tv 1.3444 - none 
+kw-tv 1.6693 - person appeared(llm) 
+kw-tv 2.0067 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 start {person}{living_room}
+kw-tv 2.3502 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 start {person}{living_room} | 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 end {person}{not_visible}
+kw-tv 3.5988 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 start {person}{living_room}
+kw-tv 4.6549 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 end {person}{not_visible}
+kw-tv 5.3983 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 end {person}{not_visible}
+kw-tv 6.1627 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 start {person}{living_room}
+kw-tv 6.9146 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 start {person}{living_room}
+kw-tv 7.6649 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 start {person}{living_room}
+kw-tv 8.4381 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 start {person}{living_room}
+kw-tv 9.1969 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 start {person}{living_room} | 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 end {person}{not_visible}
+kw-tv 9.9695 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 end {person}{not_visible} | 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 start {person}{living_room}
+kw-tv 10.842 - none 거절 줄이 «picked up cup» 정의와 안 맞음: 00:00:10 start {person}{holding}{remote_1}
+kw-tv 11.7045 - sat down(sofa)(llm), watching_tv started(llm) 
+kw-tv 13.1278 - none 
+kw-tv 14.5552 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:11 start {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:11 start {person}{looking_at}{tv}
+kw-tv 15.9739 - none 거절 줄이 «watching_tv started» 정의와 안 맞음: 00:00:15 start {tv_living}{turned_on}{living_room} | 말한 줄이 아닌 줄로 고른 «other request»: 00:00:15 end {tv_living}{turned_off}{living_room}
+kw-tv 16.32 - none 
+kw-tv 17.6547 - none 거절 줄이 «put down cup» 정의와 안 맞음: 00:00:17 start {remote_1}{placed_on}{coffee_table}
+kw-tv 19.0667 - none 거절 줄이 «put down cup» 정의와 안 맞음: 00:00:18 end {person}{holding}{remote_1}
+kw-tv 20.4914 - none 
+kw-tv 21.9192 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:18 end {person}{holding}{remote_1}
+kw-tv 22.2587 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: [new] 00:00:18 end {person}{holding}{remote_1}
+kw-tv 22.6122 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: [new] 00:00:18 end {person}{holding}{remote_1}
+kw-tv 23.0828 - watching_tv stopped(llm) 
+kw-tv 23.4157 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv}
+kw-tv 23.7706 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv}
+kw-tv 24.1157 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv}
+kw-tv 24.4583 - watching_tv started(llm) 
+kw-tv 24.8087 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 25.1465 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 25.4999 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 25.8364 - none 
+kw-tv 26.1904 - none 
+kw-tv 26.5253 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 26.8757 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 27.2104 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 27.5437 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 27.89 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 28.2193 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 28.5667 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 28.902 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 29.2372 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 29.5837 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 29.9149 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 30.264 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 30.6011 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 30.9323 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 31.2855 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 31.6185 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 31.9662 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 32.3009 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 32.6335 - none 거절 줄이 «picked up cup» 정의와 안 맞음: 00:00:32 start {person}{holding}{remote_1}
+kw-tv 32.9818 - none 거절 줄이 «picked up cup» 정의와 안 맞음: 00:00:32 end {remote_1}{placed_on}{coffee_table}
+kw-tv 33.3132 - none 
+kw-tv 33.6633 - none 
+kw-tv 33.9969 - none 거절 LLM 실패: LLM 연결 실패: Error
+kw-tv 34.3305 - none 거절 줄이 «watching_tv stopped» 정의와 안 맞음: 00:00:34 end {tv_living}{turned_on}{living_room}
+kw-tv 34.6768 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:34 end {tv_living}{turned_on}{living_room}
+kw-tv 35.5742 - none 
+kw-tv 36.4437 - none 
+kw-tv 37.3124 - watching_tv stopped(llm) 거절 줄이 «put down cup» 정의와 안 맞음: 00:00:36 end {person}{holding}{remote_1}
+kw-tv 38.1725 - left seat(sofa)(llm) 거절 말한 줄이 아닌 줄로 고른 «other request»: 00:00:37 start {person}{standing_at}
+kw-tv 39.0298 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:36 end {person}{holding}{remote_1} | 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:37 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «left seat(sofa)»: 00:00:37 end {person}{sitting_on}{sofa}
+kw-tv 39.8956 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:36 end {person}{holding}{remote_1} | 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:37 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «left seat(sofa)»: 00:00:37 end {person}{sitting_on}{sofa}
+kw-tv 40.7553 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:36 end {person}{holding}{remote_1} | 새 줄이 아닌 줄로 고른 «left seat(sofa)»: 00:00:37 end {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:37 end {person}{looking_at}{tv}
+kw-tv 42.5 - none 거절 LLM 실패: LLM 연결 실패: Error
+kw-tv 43.3955 - none 거절 LLM 실패: LLM 연결 실패: Error
+kw-tv 45.6332 - person disappeared(llm) 거절 줄이 «person disappeared» 정의와 안 맞음: 00:00:45 end {person}{standing_at}
+429 기다림 55번

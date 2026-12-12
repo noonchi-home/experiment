@@ -1,0 +1,34 @@
+글자까지 같음: 13/23
+고른 신호 같음: 18/23
+베낀 줄까지 같음: 18/23
+GPU 답 JSON: 23/23
+OpenRouter 답 JSON: 23/23
+ 다름 kw-tv 3.8 | GPU {"triggers": [{"trigger": "person appeared", "line": "(new) 00:00:01 end {person}{not_visible}"}, {"trigger": "person ap | OpenRouter {"triggers": [{"trigger": "person appeared", "line": "(new) 00:00:01 start {person}{living_room}"}], "look": null}
+ 다름 kw-tv 13.8 | GPU {"triggers": [{"trigger": "sat down(sofa)", "line": "(new) 00:00:10 start {person}{sitting_on}{sofa}"}, {"trigger": "wat | OpenRouter {
+"triggers": [
+{
+"trigger": "sat down(sofa)",
+"line": "(new) 00:00:10 start {person}{sitting_on}{sofa}"
+}
+],
+"look": nu
+ 다름 kw-tv 17.8 | GPU {"triggers": [{"trigger": "sat down(sofa)", "line": "(new) 00:00:10 start {person}{sitting_on}{sofa}"}, {"trigger": "wat | OpenRouter {
+"triggers": [
+{
+"trigger": "sat down(sofa)",
+"line": "(new) 00:00:10 start {person}{sitting_on}{sofa}"
+}
+],
+"look": nu
+ 다름 kw-tv 19.8 | GPU {"triggers": [{"trigger": "sat down(sofa)", "line": "00:00:10 start {person}{sitting_on}{sofa}"}, {"trigger": "watching_ | OpenRouter {
+"triggers": [
+{
+"trigger": "watching_tv started",
+"line": "(new) 00:00:10 start {person}{looking_at}{tv}"
+},
+{
+"trigge
+ 다름 kw-tv 35.8 | GPU {"triggers": [{"trigger": "watching_tv stopped", "line": "(new) 00:00:34 end {person}{carrying}{remote_4}"}, {"trigger": | OpenRouter {
+"triggers": [
+{"trigger": "watching_tv stopped", "line": "(new) 00:00:34 end {person}{looking_at}{tv}"},
+{"trigger": "
