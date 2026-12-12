@@ -1,0 +1,34 @@
+{
+ "kw-water2": {
+  "photos": 491,
+  "track_ms_median": 27.4,
+  "track_ms_p95": 29.9
+ },
+ "kw-tv": {
+  "photos": 466,
+  "track_ms_median": 27.4,
+  "track_ms_p95": 29.6
+ },
+ "kw-reenter": {
+  "photos": 930,
+  "track_ms_median": 27.8,
+  "track_ms_p95": 30.1
+ },
+ "model": "yoloe-26l-seg.pt",
+ "words": [
+  "person",
+  "cup",
+  "bowl",
+  "remote",
+  "laptop",
+  "book",
+  "bottle",
+  "chair",
+  "couch",
+  "dining table",
+  "sink",
+  "tv",
+  "refrigerator"
+ ],
+ "device": "NVIDIA L40S"
+}

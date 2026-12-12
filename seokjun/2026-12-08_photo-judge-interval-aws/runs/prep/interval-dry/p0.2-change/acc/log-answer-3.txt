@@ -1,0 +1,22 @@
+kw-tv 0.4017 - none 거절 줄이 «person appeared» 정의와 안 맞음: 00:00:00 start {person}{not_visible}
+kw-tv 0.6541 - none 
+kw-tv 1.0581 - none 
+kw-tv 1.3109 - none 
+kw-tv 2.1205 - person appeared(llm) 
+kw-tv 8.8832 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 end {person}{not_visible}
+kw-tv 10.0391 - none 거절 줄이 «left seat(chair)» 정의와 안 맞음: 00:00:10 end {person}{standing_at}
+kw-tv 11.1797 - sat down(sofa)(llm), watching_tv started(llm) 거절 줄이 «picked up cup» 정의와 안 맞음: 00:00:10 start {person}{holding}{remote_1}
+kw-tv 12.9034 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:11 start {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:11 start {person}{looking_at}{tv}
+kw-tv 15.3048 - none 거절 줄이 «watching_tv started» 정의와 안 맞음: 00:00:15 start {tv_living}{turned_on}{living_room} | 줄이 «watching_tv stopped» 정의와 안 맞음: 00:00:15 end {tv_living}{turned_off}{living_room}
+kw-tv 33.5447 - watching_tv started(llm) 거절 줄이 «picked up cup» 정의와 안 맞음: 00:00:32 start {person}{holding}{remote_1}
+kw-tv 34.0925 - none 
+kw-tv 34.8348 - none 거절 줄이 «watching_tv stopped» 정의와 안 맞음: 00:00:34 end {tv_living}{turned_on}{living_room}
+kw-tv 35.6438 - none 
+kw-tv 37.2946 - watching_tv stopped(llm) 거절 줄이 «put down cup» 정의와 안 맞음: 00:00:36 end {person}{holding}{remote_1}
+kw-tv 38.0374 - left seat(sofa)(llm) 거절 말한 줄이 아닌 줄로 고른 «other request»: 00:00:37 start {person}{standing_at}
+kw-tv 39.4999 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:36 end {person}{holding}{remote_1} | 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:37 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «left seat(sofa)»: 00:00:37 end {person}{sitting_on}{sofa}
+kw-tv 40.6975 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:36 end {person}{holding}{remote_1} | 새 줄이 아닌 줄로 고른 «left seat(sofa)»: 00:00:37 end {person}{sitting_on}{sofa}
+kw-tv 41.4207 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:36 end {person}{holding}{remote_1} | 새 줄이 아닌 줄로 고른 «left seat(sofa)»: 00:00:37 end {person}{sitting_on}{sofa}
+kw-tv 45.4817 - person disappeared(llm) 
+kw-tv 46.0979 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:36 end {person}{holding}{remote_1} | 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:37 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «left seat(sofa)»: 00:00:37 end {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «person disappeared»: 00:00:45 start {person}{not_visible}
+429 기다림 0번

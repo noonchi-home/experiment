@@ -1,0 +1,63 @@
+{
+ "interval": 0.1,
+ "yolo": "yolo26l-seg.pt",
+ "tracker": "tracktrack.yaml",
+ "yolo_conf": 0.1,
+ "heat_show": 0.3,
+ "mask_alpha": 0.2,
+ "rtmw": "https://download.openmmlab.com/mmpose/v1/projects/rtmw/onnx_sdk/rtmw-dw-x-l_simcc-cocktail14_270e-384x288_20231122.zip",
+ "gaze": "gazelle_dinov2_vitb14_inout",
+ "ultralytics": "8.4.227",
+ "torch": "2.11.0+cu128",
+ "gpu": "NVIDIA L40S",
+ "gpu_mem_before_mb": 0,
+ "rtmw_providers": [
+  "CUDAExecutionProvider",
+  "CPUExecutionProvider"
+ ],
+ "started": "2026-12-06 10:52:30",
+ "videos": {
+  "kw-reenter": {
+   "photos": 930,
+   "gpu_mem_mb": 1753,
+   "yolo_ms_median": 25.8,
+   "rtmw_ms_median": 8.5,
+   "gaze_ms_median": 25.5,
+   "yolo_ms_p95": 28.1,
+   "rtmw_ms_p95": 9.1,
+   "gaze_ms_p95": 26.9
+  },
+  "kw-sink": {
+   "photos": 531,
+   "gpu_mem_mb": 1831,
+   "yolo_ms_median": 26.8,
+   "rtmw_ms_median": 8.0,
+   "gaze_ms_median": 25.6,
+   "yolo_ms_p95": 29.7,
+   "rtmw_ms_p95": 9.1,
+   "gaze_ms_p95": 27.1
+  },
+  "kw-tv": {
+   "photos": 466,
+   "gpu_mem_mb": 1831,
+   "yolo_ms_median": 25.9,
+   "rtmw_ms_median": 7.4,
+   "gaze_ms_median": 25.5,
+   "yolo_ms_p95": 28.0,
+   "rtmw_ms_p95": 7.7,
+   "gaze_ms_p95": 27.0
+  },
+  "kw-water2": {
+   "photos": 491,
+   "gpu_mem_mb": 1831,
+   "yolo_ms_median": 26.4,
+   "rtmw_ms_median": 8.5,
+   "gaze_ms_median": 25.6,
+   "yolo_ms_p95": 29.0,
+   "rtmw_ms_p95": 9.0,
+   "gaze_ms_p95": 27.0
+  }
+ },
+ "torch_max_alloc_mb": 701,
+ "finished": "2026-12-06 10:57:29"
+}

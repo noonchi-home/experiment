@@ -1,0 +1,19 @@
+kw-tv 0.0004 - none 거절 줄이 «person appeared» 정의와 안 맞음: 00:00:00 start {person}{not_visible}
+kw-tv 0.7313 - none 
+kw-tv 1.0828 - none 
+kw-tv 1.4177 - none 
+kw-tv 2.0878 - person appeared(llm) 
+kw-tv 8.9378 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 start {person}{living_room} | 새 줄이 아닌 줄로 고른 «other request»: 00:00:01 end {person}{not_visible}
+kw-tv 9.7047 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 start {person}{living_room}
+kw-tv 10.4153 - none 거절 줄이 «left seat(chair)» 정의와 안 맞음: 00:00:10 end {person}{standing_at}
+kw-tv 11.1259 - sat down(sofa)(llm), watching_tv started(llm) 거절 줄이 «picked up cup» 정의와 안 맞음: 00:00:10 start {person}{holding}{remote_1}
+kw-tv 15.2212 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:11 start {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:11 start {person}{looking_at}{tv} | 말한 줄이 아닌 줄로 고른 «other request»: 00:00:15 start {tv_living}{turned_on}{living_room}
+kw-tv 34.2235 - none 거절 줄이 «watching_tv stopped» 정의와 안 맞음: 00:00:34 end {tv_living}{turned_on}{living_room}
+kw-tv 36.8085 - none 거절 줄이 «put down cup» 정의와 안 맞음: 00:00:36 end {person}{holding}{remote_1}
+kw-tv 37.8434 - left seat(sofa)(code) 거절 LLM 실패: LLM 연결 실패: Error
+kw-tv 39.0375 - watching_tv stopped(llm) 거절 새 줄이 아닌 줄로 고른 «left seat(sofa)»: 00:00:37 end {person}{sitting_on}{sofa}
+kw-tv 40.2349 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:36 end {person}{holding}{remote_1} | 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:37 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «left seat(sofa)»: 00:00:37 end {person}{sitting_on}{sofa}
+kw-tv 43.7057 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:36 end {person}{holding}{remote_1} | 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:37 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «left seat(sofa)»: 00:00:37 end {person}{sitting_on}{sofa}
+kw-tv 45.4478 - person disappeared(llm) 
+kw-tv 46.2372 - none 거절 새 줄이 아닌 줄로 고른 «left seat(sofa)»: 00:00:37 end {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «person disappeared»: 00:00:45 start {person}{not_visible} | 새 줄이 아닌 줄로 고른 «person disappeared»: 00:00:45 end {person}{living_room}
+429 기다림 18번

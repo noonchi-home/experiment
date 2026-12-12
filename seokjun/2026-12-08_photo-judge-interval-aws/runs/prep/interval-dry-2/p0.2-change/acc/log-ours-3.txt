@@ -1,0 +1,14 @@
+kw-tv 0.4018 - none 
+kw-tv 15.1879 - sat down(sofa)(llm), watching_tv started(llm) 
+kw-tv 16.2227 - watching_tv started(llm), watching_tv stopped(llm) 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:10 start {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:10 start {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:10 start {person}{looking_at}{tv}
+kw-tv 33.5447 - none 
+kw-tv 34.8305 - none 거절 줄이 «watching_tv stopped» 정의와 안 맞음: 00:00:34 end {tv_living}{turned_on}{living_room}
+kw-tv 36.4013 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:34 end {tv_living}{turned_on}{living_room}
+kw-tv 37.3498 - watching_tv stopped(llm) 
+kw-tv 38.204 - watching_tv started(llm) 
+kw-tv 39.5073 - watching_tv stopped(llm) 
+kw-tv 40.6929 - none 거절 새 줄이 아닌 줄로 고른 «left seat(sofa)»: [ongoing] {person}{sitting_on}{sofa} since 00:00:10 (30s) | 새 줄이 아닌 줄로 고른 «other request»: [ongoing] {person}{standing_at} since 00:00:40 (0s)
+kw-tv 41.4772 - left seat(sofa)(llm) 
+kw-tv 45.462 - none 거절 줄이 «person disappeared» 정의와 안 맞음: 00:00:45 end {person}{living_room}
+kw-tv 46.1495 - person disappeared(llm) 
+429 기다림 0번

@@ -1,0 +1,19 @@
+kw-tv 2.5001 - person appeared(llm) 
+kw-tv 5.0001 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 start {person}{living_room} | 말한 줄이 아닌 줄로 고른 «other request»: 00:00:02 rename {cup_3}{renamed_to}{bottle_2}
+kw-tv 7.5002 - none 
+kw-tv 10.0001 - watching_tv started(llm) 
+kw-tv 12.5002 - sat down(sofa)(llm), watching_tv started(llm), watching_tv stopped(llm) 
+kw-tv 15.0002 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:10 start {person}{sitting_on}{sofa}
+kw-tv 17.5001 - none 
+kw-tv 20.0001 - none 
+kw-tv 22.5001 - none 
+kw-tv 25.0001 - none 
+kw-tv 27.5001 - none 
+kw-tv 30.0008 - none 
+kw-tv 32.5007 - none 
+kw-tv 35.0001 - none 거절 줄이 «picked up cup» 정의와 안 맞음: 00:00:33 start {person}{holding}{laptop_7} | 줄이 «watching_tv stopped» 정의와 안 맞음: 00:00:34 end {tv_living}{turned_on}{living_room}
+kw-tv 37.5002 - watching_tv stopped(code) 거절 줄이 «put down cup» 정의와 안 맞음: 00:00:37 start {person}{carrying}{laptop_7}
+kw-tv 40.0002 - left seat(sofa)(llm) 거절 줄이 «put down cup» 정의와 안 맞음: 00:00:37 end {person}{carrying}{laptop_7} | 줄이 «put down cup» 정의와 안 맞음: 00:00:37 end {person}{holding}{laptop_7}
+kw-tv 42.5001 - none 거절 새 줄이 아닌 줄로 고른 «left seat(sofa)»: 00:00:37 end {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:37 end {person}{holding}{laptop_7}
+kw-tv 45.0002 - none 
+429 기다림 0번

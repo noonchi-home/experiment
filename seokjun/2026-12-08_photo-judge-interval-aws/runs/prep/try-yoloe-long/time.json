@@ -1,0 +1,27 @@
+{
+ "kw-water2": {
+  "photos": 3,
+  "track_ms_median": null,
+  "track_ms_p95": null
+ },
+ "model": "yoloe-26l-seg.pt",
+ "words": [
+  "person",
+  "cup",
+  "mug",
+  "drinking glass",
+  "bowl",
+  "tv remote control",
+  "laptop computer",
+  "book",
+  "bottle",
+  "water bottle",
+  "chair",
+  "sofa",
+  "dining table",
+  "kitchen sink",
+  "television",
+  "refrigerator"
+ ],
+ "device": "cpu"
+}

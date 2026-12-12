@@ -1,0 +1,548 @@
+[
+ {
+  "video": "kw-water2",
+  "judged": 2,
+  "at": 1,
+  "trigger": "person appeared",
+  "line": "00:00:00 end {person}{not_visible} / 00:00:01 start {person}{kitchen}"
+ },
+ {
+  "video": "kw-water2",
+  "judged": 4,
+  "at": 2,
+  "trigger": "picked up cup",
+  "line": "00:00:02 start {person}{holding}{cup_2}"
+ },
+ {
+  "video": "kw-water2",
+  "judged": 8,
+  "at": 7,
+  "trigger": "put down cup",
+  "line": "00:00:07 end {person}{holding}{cup_2}"
+ },
+ {
+  "video": "kw-water2",
+  "judged": 12,
+  "at": 11,
+  "trigger": "sat down(chair)",
+  "line": "00:00:11 start {person}{sitting_on}{chair}"
+ },
+ {
+  "video": "kw-water2",
+  "judged": 14,
+  "at": 12,
+  "trigger": "picked up cup",
+  "line": "00:00:12 start {person}{holding}{bottle_1}"
+ },
+ {
+  "video": "kw-water2",
+  "judged": 22,
+  "at": 21,
+  "trigger": "picked up cup",
+  "line": "00:00:21 start {person}{holding}{cup_2}"
+ },
+ {
+  "video": "kw-water2",
+  "judged": 22,
+  "at": 22,
+  "trigger": "put down cup",
+  "line": "00:00:22 end {person}{holding}{bottle_1}"
+ },
+ {
+  "video": "kw-water2",
+  "judged": 24,
+  "at": 23,
+  "trigger": "drinking started",
+  "line": "00:00:23 start {person}{mouth_on}{cup_2}"
+ },
+ {
+  "video": "kw-water2",
+  "judged": 28,
+  "at": 27,
+  "trigger": "drinking stopped",
+  "line": "00:00:27 end {person}{mouth_on}{cup_2}"
+ },
+ {
+  "video": "kw-water2",
+  "judged": 32,
+  "at": 31,
+  "trigger": "left seat(chair)",
+  "line": "00:00:31 end {person}{sitting_on}{chair}"
+ },
+ {
+  "video": "kw-water2",
+  "judged": 48,
+  "at": 46,
+  "trigger": "person disappeared",
+  "line": "00:00:46 end {person}{kitchen} / 00:00:46 start {person}{not_visible}"
+ },
+ {
+  "video": "kw-water2",
+  "judged": 48,
+  "at": 46,
+  "trigger": "put cup in sink",
+  "line": "00:00:46 start {cup_2}{inside}{sink}"
+ },
+ {
+  "video": "kw-water2",
+  "judged": 48,
+  "at": 46,
+  "trigger": "put down cup",
+  "line": "00:00:46 end {person}{holding}{cup_2}"
+ },
+ {
+  "video": "kw-tv",
+  "judged": 2,
+  "at": 1,
+  "trigger": "person appeared",
+  "line": "00:00:01 end {person}{not_visible} / 00:00:01 start {person}{living_room}"
+ },
+ {
+  "video": "kw-tv",
+  "judged": 10,
+  "at": 8,
+  "trigger": "watching_tv started",
+  "line": "00:00:08 start {person}{looking_at}{tv}"
+ },
+ {
+  "video": "kw-tv",
+  "judged": 10,
+  "at": 9,
+  "trigger": "watching_tv stopped",
+  "line": "00:00:09 end {person}{looking_at}{tv}"
+ },
+ {
+  "video": "kw-tv",
+  "judged": 12,
+  "at": 10,
+  "trigger": "sat down(sofa)",
+  "line": "00:00:10 start {person}{sitting_on}{sofa}"
+ },
+ {
+  "video": "kw-tv",
+  "judged": 12,
+  "at": 10,
+  "trigger": "watching_tv started",
+  "line": "00:00:10 start {person}{looking_at}{tv}"
+ },
+ {
+  "video": "kw-tv",
+  "judged": 38,
+  "at": 36,
+  "trigger": "watching_tv stopped",
+  "line": "00:00:36 end {person}{looking_at}{tv}"
+ },
+ {
+  "video": "kw-tv",
+  "judged": 38,
+  "at": 37,
+  "trigger": "watching_tv started",
+  "line": "00:00:37 start {person}{looking_at}{tv}"
+ },
+ {
+  "video": "kw-tv",
+  "judged": 40,
+  "at": 39,
+  "trigger": "watching_tv stopped",
+  "line": "00:00:39 end {person}{looking_at}{tv}"
+ },
+ {
+  "video": "kw-tv",
+  "judged": 42,
+  "at": 40,
+  "trigger": "left seat(sofa)",
+  "line": "00:00:40 end {person}{sitting_on}{sofa}"
+ },
+ {
+  "video": "kw-tv",
+  "judged": 46,
+  "at": 45,
+  "trigger": "person disappeared",
+  "line": "00:00:45 end {person}{living_room} / 00:00:45 start {person}{not_visible}"
+ },
+ {
+  "video": "kw-reenter",
+  "judged": 2,
+  "at": 1,
+  "trigger": "person appeared",
+  "line": "00:00:00 end {person}{not_visible} / 00:00:01 start {person}{kitchen}"
+ },
+ {
+  "video": "kw-reenter",
+  "judged": 4,
+  "at": 2,
+  "trigger": "picked up cup",
+  "line": "00:00:02 start {person}{holding}{cup_1}"
+ },
+ {
+  "video": "kw-reenter",
+  "judged": 8,
+  "at": 7,
+  "trigger": "put down cup",
+  "line": "00:00:07 end {person}{holding}{cup_1}"
+ },
+ {
+  "video": "kw-reenter",
+  "judged": 10,
+  "at": 9,
+  "trigger": "sat down(chair)",
+  "line": "00:00:09 start {person}{sitting_on}{chair}"
+ },
+ {
+  "video": "kw-reenter",
+  "judged": 12,
+  "at": 10,
+  "trigger": "picked up cup",
+  "line": "00:00:10 start {person}{holding}{bottle_1}"
+ },
+ {
+  "video": "kw-reenter",
+  "judged": 22,
+  "at": 21,
+  "trigger": "picked up cup",
+  "line": "00:00:21 start {person}{holding}{cup_1}"
+ },
+ {
+  "video": "kw-reenter",
+  "judged": 22,
+  "at": 21,
+  "trigger": "put down cup",
+  "line": "00:00:21 end {person}{holding}{bottle_1}"
+ },
+ {
+  "video": "kw-reenter",
+  "judged": 24,
+  "at": 22,
+  "trigger": "drinking started",
+  "line": "00:00:22 start {person}{mouth_on}{cup_1}"
+ },
+ {
+  "video": "kw-reenter",
+  "judged": 26,
+  "at": 25,
+  "trigger": "drinking stopped",
+  "line": "00:00:25 end {person}{mouth_on}{cup_1}"
+ },
+ {
+  "video": "kw-reenter",
+  "judged": 28,
+  "at": 27,
+  "trigger": "put down cup",
+  "line": "00:00:27 end {person}{holding}{cup_1}"
+ },
+ {
+  "video": "kw-reenter",
+  "judged": 30,
+  "at": 29,
+  "trigger": "left seat(chair)",
+  "line": "00:00:29 end {person}{sitting_on}{chair}"
+ },
+ {
+  "video": "kw-reenter",
+  "judged": 36,
+  "at": 35,
+  "trigger": "person disappeared",
+  "line": "00:00:35 end {person}{living_room} / 00:00:35 start {person}{not_visible}"
+ },
+ {
+  "video": "kw-reenter",
+  "judged": 52,
+  "at": 50,
+  "trigger": "person appeared",
+  "line": "00:00:50 end {person}{not_visible} / 00:00:50 start {person}{living_room}"
+ },
+ {
+  "video": "kw-reenter",
+  "judged": 52,
+  "at": 51,
+  "trigger": "reading started",
+  "line": "00:00:51 start {person}{looking_at}{book_2}"
+ },
+ {
+  "video": "kw-reenter",
+  "judged": 54,
+  "at": 52,
+  "trigger": "reading stopped",
+  "line": "00:00:52 end {person}{looking_at}{book_2}"
+ },
+ {
+  "video": "kw-reenter",
+  "judged": 54,
+  "at": 53,
+  "trigger": "reading started",
+  "line": "00:00:53 start {person}{looking_at}{book_2}"
+ },
+ {
+  "video": "kw-reenter",
+  "judged": 56,
+  "at": 55,
+  "trigger": "reading stopped",
+  "line": "00:00:55 end {person}{looking_at}{book_2}"
+ },
+ {
+  "video": "kw-reenter",
+  "judged": 60,
+  "at": 58,
+  "trigger": "sat down(chair)",
+  "line": "00:00:58 start {person}{sitting_on}{chair}"
+ },
+ {
+  "video": "kw-reenter",
+  "judged": 60,
+  "at": 59,
+  "trigger": "picked up cup",
+  "line": "00:00:59 start {person}{holding}{bottle_1}"
+ },
+ {
+  "video": "kw-reenter",
+  "judged": 68,
+  "at": 67,
+  "trigger": "picked up cup",
+  "line": "00:01:07 start {person}{holding}{cup_1}"
+ },
+ {
+  "video": "kw-reenter",
+  "judged": 68,
+  "at": 67,
+  "trigger": "put down cup",
+  "line": "00:01:07 end {person}{holding}{bottle_1}"
+ },
+ {
+  "video": "kw-reenter",
+  "judged": 70,
+  "at": 68,
+  "trigger": "drinking started",
+  "line": "00:01:08 start {person}{mouth_on}{cup_1}"
+ },
+ {
+  "video": "kw-reenter",
+  "judged": 72,
+  "at": 71,
+  "trigger": "drinking stopped",
+  "line": "00:01:11 end {person}{mouth_on}{cup_1}"
+ },
+ {
+  "video": "kw-reenter",
+  "judged": 74,
+  "at": 73,
+  "trigger": "put down cup",
+  "line": "00:01:13 end {person}{holding}{cup_1}"
+ },
+ {
+  "video": "kw-reenter",
+  "judged": 76,
+  "at": 75,
+  "trigger": "picked up cup",
+  "line": "00:01:15 start {person}{holding}{cup_1}"
+ },
+ {
+  "video": "kw-reenter",
+  "judged": 78,
+  "at": 76,
+  "trigger": "left seat(chair)",
+  "line": "00:01:16 end {person}{sitting_on}{chair}"
+ },
+ {
+  "video": "kw-reenter",
+  "judged": 88,
+  "at": 87,
+  "trigger": "put cup in sink",
+  "line": "00:01:27 start {cup_1}{inside}{sink}"
+ },
+ {
+  "video": "kw-reenter",
+  "judged": 88,
+  "at": 87,
+  "trigger": "put down cup",
+  "line": "00:01:27 end {person}{holding}{cup_1}"
+ },
+ {
+  "video": "kw-reenter",
+  "judged": 90,
+  "at": 88,
+  "trigger": "person disappeared",
+  "line": "00:01:28 end {person}{kitchen} / 00:01:28 start {person}{not_visible}"
+ },
+ {
+  "video": "kw-s3",
+  "judged": 2,
+  "at": 0,
+  "trigger": "person appeared",
+  "line": "00:00:00 end {person}{not_visible} / 00:00:00 start {person}{kitchen}"
+ },
+ {
+  "video": "kw-s3",
+  "judged": 12,
+  "at": 10,
+  "trigger": "sat down(chair)",
+  "line": "00:00:10 start {person}{sitting_on}{chair}"
+ },
+ {
+  "video": "kw-s3",
+  "judged": 12,
+  "at": 11,
+  "trigger": "picked up cup",
+  "line": "00:00:11 start {person}{holding}{bottle_2}"
+ },
+ {
+  "video": "kw-s3",
+  "judged": 20,
+  "at": 19,
+  "trigger": "picked up cup",
+  "line": "00:00:19 start {person}{holding}{cup_4}"
+ },
+ {
+  "video": "kw-s3",
+  "judged": 20,
+  "at": 19,
+  "trigger": "put down cup",
+  "line": "00:00:19 end {person}{holding}{bottle_2}"
+ },
+ {
+  "video": "kw-s3",
+  "judged": 22,
+  "at": 20,
+  "trigger": "drinking started",
+  "line": "00:00:20 start {person}{mouth_on}{cup_4}"
+ },
+ {
+  "video": "kw-s3",
+  "judged": 24,
+  "at": 23,
+  "trigger": "drinking stopped",
+  "line": "00:00:23 end {person}{mouth_on}{cup_4}"
+ },
+ {
+  "video": "kw-s3",
+  "judged": 26,
+  "at": 25,
+  "trigger": "put down cup",
+  "line": "00:00:25 end {person}{holding}{cup_4}"
+ },
+ {
+  "video": "kw-s3",
+  "judged": 28,
+  "at": 26,
+  "trigger": "left seat(chair)",
+  "line": "00:00:26 end {person}{sitting_on}{chair}"
+ },
+ {
+  "video": "kw-s3",
+  "judged": 46,
+  "at": 45,
+  "trigger": "sat down(sofa)",
+  "line": "00:00:45 start {person}{sitting_on}{sofa}"
+ },
+ {
+  "video": "kw-s3",
+  "judged": 50,
+  "at": 49,
+  "trigger": "left seat(sofa)",
+  "line": "00:00:49 end {person}{sitting_on}{sofa}"
+ },
+ {
+  "video": "kw-s3",
+  "judged": 52,
+  "at": 50,
+  "trigger": "person disappeared",
+  "line": "00:00:50 end {person}{living_room} / 00:00:50 start {person}{not_visible}"
+ },
+ {
+  "video": "kw-s3",
+  "judged": 60,
+  "at": 58,
+  "trigger": "person appeared",
+  "line": "00:00:58 end {person}{not_visible} / 00:00:58 start {person}{living_room}"
+ },
+ {
+  "video": "kw-s3",
+  "judged": 72,
+  "at": 71,
+  "trigger": "person disappeared",
+  "line": "00:01:11 end {person}{living_room} / 00:01:11 start {person}{not_visible}"
+ },
+ {
+  "video": "kw-s3",
+  "judged": 74,
+  "at": 72,
+  "trigger": "person appeared",
+  "line": "00:01:12 end {person}{not_visible} / 00:01:12 start {person}{living_room}"
+ },
+ {
+  "video": "kw-s3",
+  "judged": 76,
+  "at": 75,
+  "trigger": "person disappeared",
+  "line": "00:01:15 end {person}{living_room} / 00:01:15 start {person}{not_visible}"
+ },
+ {
+  "video": "kw-s3",
+  "judged": 88,
+  "at": 86,
+  "trigger": "person appeared",
+  "line": "00:01:26 end {person}{not_visible} / 00:01:26 start {person}{living_room}"
+ },
+ {
+  "video": "kw-s3",
+  "judged": 88,
+  "at": 87,
+  "trigger": "watching_tv started",
+  "line": "00:01:27 start {person}{looking_at}{tv}"
+ },
+ {
+  "video": "kw-s3",
+  "judged": 90,
+  "at": 88,
+  "trigger": "watching_tv stopped",
+  "line": "00:01:28 end {person}{looking_at}{tv}"
+ },
+ {
+  "video": "kw-s3",
+  "judged": 92,
+  "at": 91,
+  "trigger": "person disappeared",
+  "line": "00:01:31 end {person}{living_room} / 00:01:31 start {person}{not_visible}"
+ },
+ {
+  "video": "kw-s3",
+  "judged": 94,
+  "at": 92,
+  "trigger": "person appeared",
+  "line": "00:01:32 end {person}{not_visible} / 00:01:32 start {person}{living_room}"
+ },
+ {
+  "video": "kw-s3",
+  "judged": 96,
+  "at": 94,
+  "trigger": "sat down(sofa)",
+  "line": "00:01:34 start {person}{sitting_on}{sofa}"
+ },
+ {
+  "video": "kw-s3",
+  "judged": 96,
+  "at": 94,
+  "trigger": "watching_tv started",
+  "line": "00:01:34 start {person}{looking_at}{tv}"
+ },
+ {
+  "video": "kw-s3",
+  "judged": 100,
+  "at": 98,
+  "trigger": "watching_tv stopped",
+  "line": "00:01:38 end {person}{looking_at}{tv}"
+ },
+ {
+  "video": "kw-s3",
+  "judged": 100,
+  "at": 99,
+  "trigger": "left seat(sofa)",
+  "line": "00:01:39 end {person}{sitting_on}{sofa}"
+ },
+ {
+  "video": "kw-s3",
+  "judged": 106,
+  "at": 105,
+  "trigger": "person disappeared",
+  "line": "00:01:45 end {person}{living_room} / 00:01:45 start {person}{not_visible}"
+ }
+]

@@ -1,0 +1,21 @@
+글자까지 같음: 14/18
+고른 신호 같음: 16/18
+베낀 줄까지 같음: 15/18
+GPU 답 JSON: 18/18
+OpenRouter 답 JSON: 18/18
+ 다름 kw-tv 41 | GPU {"triggers": [{"trigger": "left seat(sofa)", "line": "(new) 00:00:41 end {person}{sitting_on}{sofa}"}, {"trigger": "othe | OpenRouter {
+"triggers": [
+{
+"trigger": "left seat(sofa)",
+"line": "(new) 00:00:41 end {person}{sitting_on}{sofa}"
+}
+],
+"look": nul
+ 다름 kw-tv 46 | GPU {"triggers": [{"trigger": "person disappeared", "line": "(new) 00:00:45 end {person}{living_room}"}, {"trigger": "person | OpenRouter {
+"triggers": [
+{
+"trigger": "person disappeared",
+"line": "(new) 00:00:45 end {person}{living_room}"
+},
+{
+"trigger": "p
