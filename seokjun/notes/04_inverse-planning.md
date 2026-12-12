@@ -105,8 +105,8 @@ Inverse planning scored lowest, so I didn't go on to the video experiment. **I d
 
 ## Related
 
-- Experiment [2026-11-06_intent-inference-comparison](../2026-11-06_intent-inference-comparison/): per-scene answers and grading for the 15-text-scene comparison.
-- Experiment [2026-11-04_four-day-routine-videos](../2026-11-04_four-day-routine-videos/): the experiment that first ran the baseline paper method on real videos, without inverse planning.
+- Experiment [2026-11-06_intent-inference-comparison](../experiments/2026-11-06_intent-inference-comparison/): per-scene answers and grading for the 15-text-scene comparison.
+- Experiment [2026-11-04_four-day-routine-videos](../experiments/2026-11-04_four-day-routine-videos/): the experiment that first ran the baseline paper method on real videos, without inverse planning.
 - For the drink-handoff videos, only the video list file is included; the videos were not uploaded.
 - Note [3. Intrusiveness and personal preference](03_intrusiveness-and-personal-preference.md): where the four factors and h and w first appeared.
 - Note 5 (appliance signals and triggers): the design of watching reactions for a set time after helping and classifying their strength comes up again.
@@ -114,7 +114,7 @@ Inverse planning scored lowest, so I didn't go on to the video experiment. **I d
 ## Sources
 
 - Excerpt from the claude.ai conversation (saved November 2; the content is summarized rather than quoted): an excerpt of a claude.ai conversation (not in this repository)
-- Research direction and comparison conditions: `seokjun/notes/sources/개인별선호모델_연구방향.md`; video list: `seokjun/2026-11-02_drink-handoff-videos/video_inventory_2026-11-02.json`
+- Research direction and comparison conditions: `seokjun/notes/sources/개인별선호모델_연구방향.md`; video list: `seokjun/preliminary/2026-11-02_drink-handoff-videos/video_inventory_2026-11-02.json`
 - Settled scope and action list: `seokjun/notes/sources/ai-collab/codex_to_claude_2026-11-03.md`, `seokjun/notes/sources/ai-collab/claude_discussion_2026-11-03.md`
 - Comparison of computation methods and cost estimate: `seokjun/notes/sources/역계획_설계초안_2026-11-04.md`
-- Scoring-method tests, the 15-scene results, and the decision to drop inverse planning: `seokjun/notes/sources/ai-collab/역계획실험_2026-11-06_결과_정리.md`, `seokjun/2026-11-06_intent-inference-comparison/README.md`
+- Scoring-method tests, the 15-scene results, and the decision to drop inverse planning: `seokjun/notes/sources/ai-collab/역계획실험_2026-11-06_결과_정리.md`, `seokjun/experiments/2026-11-06_intent-inference-comparison/README.md`

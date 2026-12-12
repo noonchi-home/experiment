@@ -112,7 +112,7 @@ These November 10 decisions were made only in conversation, and the direction ch
 
 ## Related
 
-- Experiment folders: [2026-11-06_task-planner-pilot](../2026-11-06_task-planner-pilot/), [2026-11-08_fridge-door-two-scenes](../2026-11-08_fridge-door-two-scenes/), [2026-11-10_appliance-signals-4-weeks](../2026-11-10_appliance-signals-4-weeks/)
+- Experiment folders: [2026-11-06_task-planner-pilot](../preliminary/2026-11-06_task-planner-pilot/), [2026-11-08_fridge-door-two-scenes](../preliminary/2026-11-08_fridge-door-two-scenes/), [2026-11-10_appliance-signals-4-weeks](../preliminary/2026-11-10_appliance-signals-4-weeks/)
 - Note [6. Atomic actions and task planning](06_atomic-actions-and-task-planning.md): the same period, on turning the chosen help into a sequence of robot motions
 - Note [7. Context conditions](07_context-conditions.md): the design that adds conditions such as day of week and weather on top of the adoption criteria set here
 - Note [8. Adoption criteria](08_adoption-test.md): revisits repeating candidates such as the spoon by counting "only the last candidate right before the action"
@@ -124,9 +124,9 @@ These November 10 decisions were made only in conversation, and the direction ch
 - `seokjun/notes/sources/설계문서/2026-11-09_가전_관찰에서_도움_규칙_만들기.md` (making help rules from appliance observations: the trigger question, counting under the same name, opportunities and the five outcomes, reaction-correction table, fridge test)
 - `seokjun/notes/sources/설계문서/2026-11-09_가전_도움_FSM_팀원설명.md` (appliance-help FSM explained for teammates: repeated motions are not used as end signals)
 - `seokjun/notes/sources/설계문서/2026-11-09_가전_도움_규칙_구현계획서.md` (appliance-help rule implementation plan: section 4, boundary values)
-- `seokjun/notes/sources/ai-collab/fridge_fsm_pair_result_2026-11-08.md`, `seokjun/2026-11-08_fridge-door-two-scenes/` (requests and responses for the two fridge scenes)
+- `seokjun/notes/sources/ai-collab/fridge_fsm_pair_result_2026-11-08.md`, `seokjun/preliminary/2026-11-08_fridge-door-two-scenes/` (requests and responses for the two fridge scenes)
 - `seokjun/notes/sources/ai-collab/codex_trigger_design_2026-11-09.md`, `codex_trigger_rules_revision_2026-11-09.md`, `codex_trigger_time_outcomes_2026-11-09.md` (the order in which the November 9 documents were revised)
-- `seokjun/2026-11-10_appliance-signals-4-weeks/input/`, `seokjun/2026-11-10_appliance-signals-4-weeks/answer-key/예상정답_읽는법.md` (the 4-week log and the answer key)
+- `seokjun/preliminary/2026-11-10_appliance-signals-4-weeks/input/`, `seokjun/preliminary/2026-11-10_appliance-signals-4-weeks/answer-key/예상정답_읽는법.md` (the 4-week log and the answer key)
 - Team meeting minutes: `02_Meetings/2026-11-06_전체회의록.md` in `noonchi-home/docs` (November 6 all-hands minutes: look after the signal for the washer and before it for the AC; appliance states can be triggers too)
 - KIST presentation slides, p. 5 (my KIST interview slides (not in this repository), in the Downloads folder; the principle of not using actions that repeat within the same stage as triggers)
 - Conversation logs (content summarized, not quoted)

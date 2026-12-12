@@ -103,7 +103,7 @@ On November 12 I postponed the appliance-signal-centered design and decided to w
 
 ## Related
 
-- Experiment folders: [2026-11-10_appliance-signals-4-weeks](../2026-11-10_appliance-signals-4-weeks/), [2026-11-12_adoption-criteria-realism-test](../2026-11-12_adoption-criteria-realism-test/)
+- Experiment folders: [2026-11-10_appliance-signals-4-weeks](../preliminary/2026-11-10_appliance-signals-4-weeks/), [2026-11-12_adoption-criteria-realism-test](../experiments/2026-11-12_adoption-criteria-realism-test/)
 - Note [5. Appliance signals and trigger finding](05_appliance-signals-and-trigger-finding.md): the criteria for rules without conditions (4 different days, 80%) and the Friday-beer denominator problem
 - Note [8. Adoption criteria](08_adoption-test.md): the design that applies chance probability to the trigger itself after context conditions were dropped, and other holes exposed by the realism test
 
@@ -113,8 +113,8 @@ On November 12 I postponed the appliance-signal-centered design and decided to w
 - `seokjun/notes/sources/설계문서/2026-11-09_가전_도움_FSM_팀원설명.md` (appliance-help FSM explained for teammates: conditions use only values knowable up to the trigger moment; explanation of the p-value)
 - `seokjun/notes/sources/설계문서/2026-11-09_가전_도움_규칙_구현계획서.md` (appliance-help rule implementation plan: section 3 condition search; at the end, the plan to cross-check against the 50-seed simulation)
 - `seokjun/notes/sources/설계문서/2026-11-14_트리거_채택기준_80퍼센트와_p-value.md` (trigger adoption criteria: 80% and p-value; section 1 dropping context conditions, section 9 relation to the earlier design)
-- `seokjun/2026-11-12_adoption-criteria-realism-test/결과표.md` (results table: sections 2–3, assumptions behind the condition list)
-- `seokjun/2026-11-10_appliance-signals-4-weeks/answer-key/예상정답_읽는법.md` (how to read the expected answers: dryer when it rains at 0.0625, channel 37, the weekday 21:00 hour)
+- `seokjun/experiments/2026-11-12_adoption-criteria-realism-test/runs/결과표.md` (results table: sections 2–3, assumptions behind the condition list)
+- `seokjun/preliminary/2026-11-10_appliance-signals-4-weeks/answer-key/예상정답_읽는법.md` (how to read the expected answers: dryer when it rains at 0.0625, channel 37, the weekday 21:00 hour)
 - KIST presentation slides, pp. 7–9 (my KIST interview slides (not in this repository), in the Downloads folder)
 - Conversation logs (content summarized, not quoted)
   - Codex conversation, November 9, 20:23 (fixing the condition list, why 0.001 was chosen, search order)

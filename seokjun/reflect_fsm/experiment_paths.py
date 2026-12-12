@@ -17,5 +17,5 @@ def routine_labels(path: Path) -> Path:
     filename = "정답/4일_정답_초안.json"
     old = ROOT / "docs/research/routine_2026-11-04" / filename
     if path.resolve() == old and not path.exists():
-        return ROOT / "2026-11-04_four-day-routine-videos" / filename
+        return ROOT / "experiments/2026-11-04_four-day-routine-videos/data/answer-key" / Path(filename).name
     return path

@@ -141,8 +141,8 @@ The adoption test went into the team server (noonchi). Habit learning as describ
 - `seokjun/notes/sources/설계문서/2026-11-09_가전_관찰에서_도움_규칙_만들기.md` (making help rules from appliance observations: first criteria, results of the 50 virtual logs)
 - `seokjun/notes/sources/설계문서/2026-11-14_트리거_채택기준_80퍼센트와_p-value.md` (trigger adoption criteria, 80% and p-value: basis for the numbers, properties confirmed by calculation, the 8 questions for other AIs)
 - `seokjun/notes/sources/설계문서/2026-11-14_자기반성FSM_80퍼센트_p-value_구현계획서.md` (self-reflection FSM 80% / p-value implementation plan: night-step flow, how to count, formula)
-- `seokjun/2026-11-12_adoption-criteria-realism-test/결과표.md` (results table)
-- `seokjun/2026-11-16_synthetic-logs-morning-1-hour/README.md`
+- `seokjun/experiments/2026-11-12_adoption-criteria-realism-test/runs/결과표.md` (results table)
+- `seokjun/experiments/2026-11-16_synthetic-logs-morning-1-hour/README.md`
 - `seokjun/reflect_fsm/trigger_check.py` (header description and threshold values), `seokjun/prompts/text/README.md` (the 75% adjustment)
 - KIST presentation slides, pp. 6, 8, 9
-- Four-day video case: `seokjun/2026-11-04_four-day-routine-videos/README.md`, item 3 under "What I found by digging into the results"
+- Four-day video case: `seokjun/experiments/2026-11-04_four-day-routine-videos/README.md`, item 3 under "What I found by digging into the results"

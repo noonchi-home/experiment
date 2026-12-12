@@ -59,5 +59,5 @@ Nothing from these two experiments was moved into noonchi. The POMDP model was r
 
 ## Also included
 
-- Four real videos for Seokjun's cup-clearing experiment (11-18). I recorded them at his request; see [seokjun/2026-11-18_real-video-cup-clearing](../seokjun/2026-11-18_real-video-cup-clearing/).
+- Four real videos for Seokjun's cup-clearing experiment (11-18). I recorded them at his request; see [seokjun/experiments/2026-11-18_real-video-cup-clearing](../seokjun/experiments/2026-11-18_real-video-cup-clearing/).
 - Only the write-ups are kept. The generated videos and frames are not uploaded.

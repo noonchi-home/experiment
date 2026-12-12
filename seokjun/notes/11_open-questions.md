@@ -57,11 +57,11 @@ I split the remaining questions into two groups.
 ## Sources
 
 - KIST presentation slides, p. 10 (limitations and links with KIST)
-- `seokjun/2026-11-04_four-day-routine-videos/README.md` ("What I found by digging into the results," "Limitations and next steps")
-- `seokjun/2026-11-16_synthetic-logs-morning-1-hour/README.md` ("Remaining problems and causes," "Next steps")
-- `seokjun/2026-11-16_synthetic-logs-morning-1-hour/runs/model_start/night-5/predictor_fsm.json` (three tasks on one signal)
-- `seokjun/2026-11-18_real-video-cup-clearing/README.md` ("Remaining problems"), `runs/model/night-4/check_results.json`
-- `seokjun/2026-11-12_adoption-criteria-realism-test/결과표.md` (results table), section 4
+- `seokjun/experiments/2026-11-04_four-day-routine-videos/README.md` ("What I found by digging into the results," "Limitations and next steps")
+- `seokjun/experiments/2026-11-16_synthetic-logs-morning-1-hour/README.md` ("Remaining problems and causes," "Next steps")
+- `seokjun/experiments/2026-11-16_synthetic-logs-morning-1-hour/runs/model_start/night-5/predictor_fsm.json` (three tasks on one signal)
+- `seokjun/experiments/2026-11-18_real-video-cup-clearing/README.md` ("Remaining problems"), `runs/model/night-4/check_results.json`
+- `seokjun/experiments/2026-11-12_adoption-criteria-realism-test/runs/결과표.md` (results table), section 4
 - `seokjun/notes/sources/설계문서/2026-11-14_자기반성FSM_80퍼센트_p-value_구현계획서.md` (self-reflection FSM 80% / p-value implementation plan: section 5.1 self-reflection settings and the candidate-wording rule; chapter 11)
 - `seokjun/README.md` ("Remaining problems")
 - README of the final product (noonchi repository), "III-E" and "VI. Limitations and Next Steps"
