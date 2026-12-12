@@ -69,7 +69,7 @@ Cost = hours × $2.7565 per hour (AWS on-demand price list for `g6e.2xlarge`, Se
 | `run.json` | Models, settings, code commits and cost |
 | `README.ko.md` | Korean summary |
 
-Code: `judge-closed.ts` runs inside the `noonchi` repository (branch `exp/judge-model-size`, commit `482970aa`). The photo stage ran on branch `exp/kw-numbered` (commit `8d7f73e6`); that commit is now in this repository as `5648694` under [`2026-12-03_video-to-fsm-end-to-end/code/app/`](../2026-12-03_video-to-fsm-end-to-end/code/app/). The judge branch has not been pushed yet.
+Code: `judge-closed.ts` runs inside the `noonchi` repository (branch `exp/judge-model-size`, commit `482970aa`). The 128 commits of that branch (12-03 to 12-05) are now in this repository with their original dates, and `482970aa` is `e1152e2`. The app files they changed are in [`code/app/`](code/app/) and the planning notes in [`notes/`](notes/); the later history of `judge-closed.ts`, `build_exam.py` and the server scripts is in [`2026-12-04_photo-interval-window-aws/scripts/`](../2026-12-04_photo-interval-window-aws/scripts/). The photo stage ran on branch `exp/kw-numbered` (commit `8d7f73e6`); that commit is now in this repository as `5648694` under [`2026-12-03_video-to-fsm-end-to-end/code/app/`](../2026-12-03_video-to-fsm-end-to-end/code/app/).
 
 Rebuild the tables and figures: `python scripts/aws_tables.py runs <output folder>`.
 

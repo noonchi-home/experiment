@@ -158,6 +158,7 @@ What it showed, with photos every 0.1 s and the judge back to back on one GPU:
 | other `*.md` | earlier plans, rule designs and logs (Korean) |
 | `answers/` | correct keyword lines, states, rooms, signals and places to look, per video (kw-sink was dropped from scoring) |
 | `pilot/` | code and 256 tests: photo AI runner, keyword rules, judge test sheets, judge runner (TypeScript, runs against the app), scoring |
+| `notes/photo-yolo-keywords/` | the first YOLO keyword plan and the 12-05 photo pilot (notes and first pilot code, Korean), with their original commits |
 | `pilot/judge-app.patch` | the judge changes as a patch for the app |
 | `speed-2026-12-08/scripts/` | scripts of the stopped speed test |
 | `runs/photo-ai/raw/` | photo AI output per photo (numbers only, no images) |
