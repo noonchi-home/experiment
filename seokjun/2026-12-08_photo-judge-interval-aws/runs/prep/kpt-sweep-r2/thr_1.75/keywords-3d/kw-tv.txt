@@ -1,0 +1,64 @@
+  0.0초 start {person}{not_visible}
+  0.4초 start {cup_1}{placed_on}{dining_table}
+  1.1초 end   {person}{not_visible}
+  1.1초 start {laptop_1}{placed_on}{dining_table}
+  1.5초 start {person}{standing_at}
+  6.7초 start {book_8}{placed_on}{coffee_table}
+  7.6초 end   {book_8}{placed_on}{coffee_table}
+  7.6초 rename {book_8}{renamed_to}{laptop_2}
+  7.6초 start {laptop_2}{placed_on}{coffee_table}
+  8.2초 start {person}{looking_at}{tv}
+  9.6초 end   {person}{looking_at}{tv}
+ 10.0초 end   {person}{standing_at}
+ 10.0초 start {person}{sitting_on}{sofa}
+ 10.3초 start {person}{looking_at}{tv}
+ 12.0초 start {person}{holding}{cell phone_2}
+ 12.0초 start {person}{holding}{laptop_2}
+ 12.4초 end   {laptop_2}{placed_on}{coffee_table}
+ 13.4초 end   {person}{holding}{laptop_2}
+ 13.4초 rename {laptop_2}{renamed_to}{cell phone_2}
+ 15.2초 start {cell phone_2}{moving_down}
+ 15.9초 start {person}{holding}{cell phone_3}
+ 15.9초 start {person}{holding}{remote_3}
+ 16.7초 end   {cell phone_2}{moving_down}
+ 17.3초 end   {person}{holding}{remote_3}
+ 17.3초 rename {remote_3}{renamed_to}{cell phone_3}
+ 18.1초 start {person}{carrying}{cell phone_2}
+ 18.3초 start {person}{carrying}{cell phone_3}
+ 21.5초 end   {person}{carrying}{cell phone_2}
+ 21.5초 end   {person}{holding}{cell phone_2}
+ 23.1초 end   {person}{looking_at}{tv}
+ 24.4초 start {person}{looking_at}{tv}
+ 32.3초 end   {person}{carrying}{cell phone_3}
+ 33.2초 start {person}{carrying}{cell phone_3}
+ 33.3초 start {cell phone_3}{moving_up}
+ 33.5초 start {book_9}{placed_on}{coffee_table}
+ 33.7초 start {person}{holding}{book_9}
+ 33.7초 start {person}{holding}{knife_1}
+ 33.8초 end   {cell phone_3}{moving_up}
+ 33.8초 start {cell phone_3}{moving_down}
+ 34.1초 end   {book_9}{placed_on}{coffee_table}
+ 34.7초 end   {person}{holding}{book_9}
+ 34.7초 rename {book_9}{renamed_to}{knife_1}
+ 34.8초 end   {person}{carrying}{cell phone_3}
+ 34.9초 start {person}{carrying}{knife_1}
+ 35.0초 end   {cell phone_3}{moving_down}
+ 36.8초 end   {person}{looking_at}{tv}
+ 36.8초 start {person}{carrying}{cell phone_3}
+ 37.8초 end   {person}{sitting_on}{sofa}
+ 37.8초 start {person}{looking_at}{tv}
+ 37.8초 start {person}{sitting_on}{armchair}
+ 38.5초 end   {person}{carrying}{cell phone_3}
+ 39.0초 end   {person}{looking_at}{tv}
+ 39.1초 start {person}{carrying}{cell phone_3}
+ 40.2초 end   {person}{sitting_on}{armchair}
+ 40.2초 start {person}{standing_at}
+ 45.4초 end   {person}{carrying}{cell phone_3}
+ 45.4초 end   {person}{carrying}{knife_1}
+ 45.4초 end   {person}{standing_at}
+ 45.6초 start {person}{not_visible}
+[ongoing] {cup_1}{placed_on}{dining_table} since 0.4초
+[ongoing] {laptop_1}{placed_on}{dining_table} since 1.1초
+[ongoing] {person}{holding}{cell phone_3} since 15.9초
+[ongoing] {person}{holding}{knife_1} since 33.7초
+[ongoing] {person}{not_visible} since 45.6초

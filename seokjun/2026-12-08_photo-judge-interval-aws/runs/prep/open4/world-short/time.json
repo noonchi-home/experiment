@@ -1,0 +1,34 @@
+{
+ "kw-water2": {
+  "photos": 491,
+  "track_ms_median": 23.1,
+  "track_ms_p95": 25.7
+ },
+ "kw-tv": {
+  "photos": 466,
+  "track_ms_median": 23.0,
+  "track_ms_p95": 25.1
+ },
+ "kw-reenter": {
+  "photos": 930,
+  "track_ms_median": 23.2,
+  "track_ms_p95": 25.5
+ },
+ "model": "yolov8x-worldv2.pt",
+ "words": [
+  "person",
+  "cup",
+  "bowl",
+  "remote",
+  "laptop",
+  "book",
+  "bottle",
+  "chair",
+  "couch",
+  "dining table",
+  "sink",
+  "tv",
+  "refrigerator"
+ ],
+ "device": "NVIDIA L40S"
+}
