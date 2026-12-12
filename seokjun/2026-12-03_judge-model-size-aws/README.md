@@ -69,7 +69,7 @@ Cost = hours × $2.7565 per hour (AWS on-demand price list for `g6e.2xlarge`, Se
 | `run.json` | Models, settings, code commits and cost |
 | `README.ko.md` | Korean summary |
 
-Code: `judge-closed.ts` runs inside the `noonchi` repository (branch `exp/judge-model-size`, commit `482970aa`). The photo stage ran on branch `exp/kw-numbered` (commit `8d7f73e6`). Neither branch has been pushed yet.
+Code: `judge-closed.ts` runs inside the `noonchi` repository (branch `exp/judge-model-size`, commit `482970aa`). The photo stage ran on branch `exp/kw-numbered` (commit `8d7f73e6`); that commit is now in this repository as `5648694` under [`2026-12-03_video-to-fsm-end-to-end/code/app/`](../2026-12-03_video-to-fsm-end-to-end/code/app/). The judge branch has not been pushed yet.
 
 Rebuild the tables and figures: `python scripts/aws_tables.py runs <output folder>`.
 
