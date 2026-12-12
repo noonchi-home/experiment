@@ -1,79 +1,79 @@
-# 사진 읽기 비교: YOLO 방식 대 Qwen 방식 — 계획 (2026-12-09, 돌리기 전에 정함)
+# Photo reading comparison: YOLO method vs Qwen method — plan (2026-12-09, set before running)
 
-## 묻는 것
+## Question
 
-사진을 읽는 방법 **하나만** 바꿨을 때, 같은 판정 AI가 앱 신호를 얼마나 맞히고, 얼마나 빠르고, GPU를 얼마나 쓰나.
+When **only** the way photos are read changes, how many app signals does the same judge AI get right, how fast is it, and how much GPU does it use?
 
-| 방식 | 사진 읽기 | 판정 |
+| Method | Photo reading | Judging |
 |---|---|---|
-| YOLO 방식 | YOLOE-26l-seg(물건, 추적 + 한 번 더) · RTMW(몸 관절) · Gaze-LLE(시선) + 키워드 규칙(`../code/pilot/keywords.py`) | Qwen3.5-35B-A3B FP8 |
-| Qwen 방식 | Qwen3.5-35B-A3B FP8이 사진 한 장을 보고 사실을 답함(main 앱 `scripts/keyword-video.ts`, `VLM_FACTS_ONLY=1`). main 그대로 작은 YOLO(yolo26s-seg·yolo26n-pose, CPU) 감지 목록·관절을 참고로 받고, World State가 줄을 만들고, main의 글 만들기(`KeywordGraph`)가 판단 글을 만든다 | 같은 서버의 같은 Qwen |
+| YOLO method | YOLOE-26l-seg (objects, tracking + one extra pass) · RTMW (body keypoints) · Gaze-LLE (gaze) + keyword rules (`../code/pilot/keywords.py`) | Qwen3.5-35B-A3B FP8 |
+| Qwen method | Qwen3.5-35B-A3B FP8 looks at one photo and answers with facts (main app `scripts/keyword-video.ts`, `VLM_FACTS_ONLY=1`). As in main, it receives the detection list and keypoints of small YOLO models (yolo26s-seg, yolo26n-pose, CPU) as hints; World State builds the lines, and main's text builder (`KeywordGraph`) builds the decision text | the same Qwen on the same server |
 
-- 앱은 두 방식 모두 **main 666cefb9 + `../code/pilot/judge-app.patch`**(판정 AI 시험용 사본과 `src`가 한 글자도 안 다름을 확인) 하나를 쓴다. Qwen 방식 실행기에는 사진 AI 간격(`VLM_FRAME_MS`)을 셸에서 받는 한 줄만 더한다(`../code/pilot/qwen-app.patch`). 그 밖의 사진 AI 설정은 main 기본값(동시 4장, 답 제한 10초, 다시 묻기 없음, 사진 창 1장).
-- **영상은 kw-water2 하나**(물 따라 마시기, 49.1초, 정답 신호 13개). 4개는 너무 길고 정확도·속도만 보면 된다는 결정(12-09)에 따라 줄였다.
-- «YOLO + 애매할 때만 Qwen»은 이 비교가 끝난 뒤 따로 한다.
+- Both methods use one app: **main 666cefb9 + `../code/pilot/judge-app.patch`** (confirmed that `src` does not differ by a single character from the judge AI test copy). The Qwen-method runner adds only one line that takes the photo AI interval (`VLM_FRAME_MS`) from the shell (`../code/pilot/qwen-app.patch`). Other photo AI settings are main's defaults (4 photos at once, 10-second answer limit, no re-asks, a 1-photo window).
+- **One video, kw-water2** (pouring and drinking water, 49.1 s, 13 answer signals). Cut down from 4 after deciding (12-09) that 4 are too long and only accuracy and speed need to be seen.
+- "YOLO + Qwen only when unclear" is done separately after this comparison.
 
-## 어디서
+## Where
 
-- GPU 서버 한 대(AWS g6e.2xlarge 서울, L40S)에서 **모두** 한다. 사진 읽기·판정·정답률 다시 묻기 전부 이 서버의 vLLM이다. 외부 서비스(OpenRouter)는 쓰지 않는다(사진에 얼굴이 있음).
-- vLLM v0.17.0, `Qwen/Qwen3.5-35B-A3B-FP8`, GPU 몫 0.86, 최대 글 16,384, 동시 16, 한 번에 8,192토큰, 사진 한 요청 6장까지, `--reasoning-parser qwen3`. 두 방식 모두 생각 끔. 두 방식이 같은 설정의 서버 하나를 쓴다.
-- 서버는 **정답률까지 다 잰 뒤에만** 끈다.
+- **Everything** runs on one GPU server (AWS g6e.2xlarge Seoul, L40S). Photo reading, judging and accuracy re-asks all use this server's vLLM. No outside service (OpenRouter) is used (the photos contain faces).
+- vLLM v0.17.0, `Qwen/Qwen3.5-35B-A3B-FP8`, GPU share 0.86, max text 16,384, 16 concurrent, 8,192 tokens at once, up to 6 photos per request, `--reasoning-parser qwen3`. Thinking off for both methods. Both methods use one server with the same settings.
+- The server is stopped **only after accuracy is fully measured**.
 
-## 조건
+## Conditions
 
-**1단계 — 실시간 실행(속도·GPU, 사진 결과 모으기)**
+**Stage 1 — real-time runs (speed and GPU, collecting photo results)**
 
-| 이름 | 방식 | 사진 간격 | 판정 AI | 반복 |
+| Name | Method | Photo interval | Judge AI | Repeats |
 |---|---|---|---|---|
-| Y | YOLO | 0.5초 | 2초마다 | 3번 |
-| Q2 | Qwen | 2초 | 2초마다 | 3번 |
-| Q1 | Qwen | 1초 | 2초마다 | 3번(보충: 더 자주 보면 나아지나) |
+| Y | YOLO | 0.5 s | every 2 s | 3 |
+| Q2 | Qwen | 2 s | every 2 s | 3 |
+| Q1 | Qwen | 1 s | every 2 s | 3 (extra: does looking more often help) |
 
-- 영상은 실제 빠르기로 흘린다. 같은 조건을 3번 돌려 흔들림(가장 낮은 값~가장 높은 값)을 본다.
-- Y는 간격 실험과 같은 실행기(`live_speed.py`)다. 판정 AI는 간격 실험의 0.5초 판단 글을 2초마다 보낸다.
-- Q는 main 실행기(`keyword-video.ts --every 2000 --tail 12`, `VLM_FRAME_MS` 2000·1000, 시작 위치 지정 없음)다. 영상이 재생되기 시작하면 판정 AI 부하로 같은 0.5초 판단 글을 2초마다 보낸다(Y와 같은 부하, `live_speed.py --photo-every 0`).
+- The video streams at real speed. Each condition is run 3 times to see the wobble (lowest to highest value).
+- Y uses the same runner as the interval experiment (`live_speed.py`). The judge AI is sent the interval experiment's 0.5-second decision text every 2 s.
+- Q uses main's runner (`keyword-video.ts --every 2000 --tail 12`, `VLM_FRAME_MS` 2000 and 1000, no start position given). Once the video starts playing, the same 0.5-second decision text is sent every 2 s as judge AI load (the same load as Y, `live_speed.py --photo-every 0`).
 
-**2단계 — 정답률(같은 서버에서 다시 묻기)**
+**Stage 2 — accuracy (re-asking on the same server)**
 
-판단 시각은 두 방식 모두 «2초마다»다(Y: 실행에서 판정 AI를 부른 시각, Q: `keyword-video.ts`가 2초마다 글을 남긴 때의 영상 초). 그 시각에 로봇이 알던 줄만으로 판단 글을 만들어 같은 서버의 판정 AI에 **3번** 묻는다(실행 3번 × 묻기 3번).
+Decision times are "every 2 s" for both methods (Y: the times the judge AI was called in the run; Q: the video seconds at which `keyword-video.ts` wrote its text every 2 s). Decision text is built from only the lines the robot knew at that time and the judge AI on the same server is asked **3 times** (3 runs × 3 asks).
 
-| 시험지 | 판단 글 |
+| Test set | Decision text |
 |---|---|
-| Y | Y 실행에서 처리된 사진으로 다시 만든 키워드, **실제로 쓸 설정**(인정·새 물건·다시 시작 1.0초 = 2장, 바라봄 끝 0.5초, 몸 줄 끝 1.0초. 간격 실험 «p0.5-fixed2-start2»를 지금 코드로 다시 만들어 키워드·시험지가 같음을 확인) |
-| Y2 | 같은 실행에서 2초마다의 사진만 골라 다시 만든 키워드(거르기는 초 단위 그대로라 2초 간격에선 1장) — **같은 간격 비교** |
-| Q2, Q1 | 그 실행에서 main 글 만들기가 낸 판단 글 그대로. 시계 시각만 영상 처음 = 00:00:00으로 바꾼다(같은 World State 기록에 main `KeywordGraph`를 시각 기준만 바꿔 다시 돌림 — 글 내용은 같음) |
-| 정답 | 정답 키워드 줄(Y 판단 시각) — 판정 AI의 한계 |
+| Y | keywords remade from the photos processed in the Y run, with **the settings that will really be used** (accept, new object and restart 1.0 s = 2 photos, looking-at end 0.5 s, body-line end 1.0 s. The interval experiment's "p0.5-fixed2-start2" was remade with the current code to confirm the keywords and test set are the same) |
+| Y2 | keywords remade from only every-2-second photos of the same run (filtering stays in seconds, so 1 photo at a 2-second interval) — **same-interval comparison** |
+| Q2, Q1 | the decision text produced by main's text builder in that run, as is. Only the clock time is changed so the start of the video = 00:00:00 (main `KeywordGraph` rerun on the same World State log with only the time base changed — the text content is the same) |
+| Answers | answer keyword lines (at Y's decision times) — the judge AI's ceiling |
 
-- **방·TV:** Y는 간격 실험과 같이 정답 방·정답 TV 줄을 넣고, Q는 main World State가 낸 방·TV 줄 그대로 둔다. kw-water2의 정답 신호 13개(사람 나타남·사라짐, 컵 듦·놓음, 의자 앉음·일어남, 마시기 시작·끝, 컵 싱크대에 넣음)는 방·TV 줄로 정하지 않는다. TV는 영상 내내 꺼짐.
-- 판정 AI 글은 앱 코드(`judge_dump.ts`)로 만들고, 서버는 그 글을 그대로 보낸다. 답은 앱 코드(`judge_run.ts --replay`)로 신호로 바꾼다.
+- **Rooms and TV:** Y feeds the answer room and answer TV lines as in the interval experiment; Q keeps the room and TV lines produced by main World State as they are. None of kw-water2's 13 answer signals (person appeared and disappeared, cup lifted and put down, sitting on and getting up from the chair, drinking started and finished, cup put in the sink) is decided by room or TV lines. The TV is off throughout the video.
+- Judge AI text is built by the app code (`judge_dump.ts`), and the server sends that text as is. Answers are turned into signals by the app code (`judge_run.ts --replay`).
 
-## 채점(간격 실험과 같음)
+## Scoring (same as the interval experiment)
 
-- **정확도(주 지표):** 같은 이름의 신호가 정답 시각 ±2초 안이면 맞음, 그 밖에 낸 신호는 가짜(앱이 낸 신호, `accuracy.py score`). 실행마다 다시 묻기 3번의 가운데 값, 표에는 실행 3번의 가운데 값과 범위.
-- **늦음:** 신호를 처음 낸 판단 시각 + 그 실행의 판단 한 번 가운데 시간 − 정답 시각. 두 방식에 같은 식.
-- **속도:** 사진 한 장 처리 시간(Y: 사진 AI 세 모델 합, Q: 사진 AI 호출 시간), 사진 늦음(찍은 때 → 결과가 나온 때), 처리 못 한 사진(Y: 0.5초마다 넣지 못하고 버린 사진, Q: 실패·버린 사진), 판단 한 번 시간(가운데·95%), GPU 메모리 최대·사용률 평균(nvidia-smi 0.2초마다).
-- **흔들림:** 실행 3번의 범위가 겹치면 «차이 없음»이라 쓴다.
-- **키워드 점수(먼저 낸다, 12-09 결정):** 정답 키워드 줄 중 잡은 줄·헛줄·시각 차이(`score_keywords.py`, 간격 실험과 같은 채점기). Y는 다시 만든 키워드, Q는 2초마다 글의 start·end·[ongoing] 줄을 모아 사건으로 바꾼 것. Q 낱말 짝(Q 결과를 보기 전에 정함, `../code/pilot/yq.py` Q_MAP):
-  - `{물건}{inside}{가구}` → `placed_on`(정답은 싱크대 안 컵을 `placed_on sink_counter`로 적음), 가구 `table` → `dining_table`, `counter` → `sink_counter`(chair·sink·물건 이름 cup_1 → 컵은 채점기가 이미 맞춤)
-  - `{person}{standing_at}{X}` → 대상 없는 `standing_at`(정답이 대상 없음)
-  - 방·내용물·TV·시연자 들기(`camera_holder`) 줄은 정답 키워드에 없는 종류라 채점하지 않음(Y도 안 냄)
-  - 정답의 carrying·moving_up/down·looking_at은 Q가 쓸 수 없는 관계라서, 전체 잡음과 함께 «두 방식이 다 쓰는 관계(holding·mouth_on·placed_on·sitting_on·standing_at·not_visible)»의 잡음을 따로 낸다.
+- **Accuracy (main measure):** a signal of the same name within ±2 s of the answer time is right; other emitted signals are fakes (signals emitted by the app, `accuracy.py score`). Per run, the median of the 3 re-asks; in the table, the median and range over the 3 runs.
+- **Lateness:** time of the first decision emitting the signal + that run's median decision time − answer time. The same formula for both methods.
+- **Speed:** processing time per photo (Y: sum of the three photo AI models; Q: photo AI call time), photo lag (time taken → time the result came out), unprocessed photos (Y: photos dropped because they could not be fed every 0.5 s; Q: failed or dropped photos), time per decision (median and 95%), GPU memory peak and mean utilisation (nvidia-smi every 0.2 s).
+- **Wobble:** if the ranges over the 3 runs overlap, write "no difference".
+- **Keyword scores (reported first, decided 12-09):** answer keyword lines caught, false lines and time differences (`score_keywords.py`, the same scorer as the interval experiment). Y uses the remade keywords; Q uses the start, end and [ongoing] lines of the every-2-second texts gathered into events. Q word mapping (set before seeing Q results, `../code/pilot/yq.py` Q_MAP):
+  - `{object}{inside}{furniture}` → `placed_on` (the answers write a cup in the sink as `placed_on sink_counter`), furniture `table` → `dining_table`, `counter` → `sink_counter` (chair, sink and the object name cup_1 → cup are already aligned by the scorer)
+  - `{person}{standing_at}{X}` → `standing_at` without a target (the answers have no target)
+  - room, contents, TV and demonstrator-holding (`camera_holder`) lines are kinds not in the answer keywords and are not scored (Y does not emit them either)
+  - the answers' carrying, moving_up/down and looking_at are relations Q cannot use, so alongside the overall catch rate, the catch rate on "relations both methods use (holding, mouth_on, placed_on, sitting_on, standing_at, not_visible)" is reported separately.
 
-## 순서
+## Order
 
-1. 이 PC: 앱 묶음(666cefb9 + 패치 + 화면 빌드), 서버 글(준비·실행·다시 묻기), 2단계 도구를 만들고 시험(Q 실행기는 이 PC에서 kw-water2로 끝까지 도는 것 확인).
-2. 서버 켜기 → 준비(받은 파일 md5 확인, vLLM, 열쇠 확인, node·크롬·앱 확인).
-3. 1단계 실행(Y ×3, Q2 ×3, Q1 ×3). 첫 Q 실행에서 사진 AI 답이 절반 넘게 실패하면 멈추고 고친다.
-4. 이 PC로 받기.
-5. 이 PC: 시험지 → 판단 글 → 서버에 올림 → 3번 묻기 → 받기 → 채점.
-6. 서버 끄기(두 번 확인) → 짧은 결과 문서(한국어, 표만) → 커밋 → 실험 저장소에 올리고 끝. 긴 보고서(LaTeX)·그림은 만들지 않는다(12-09 결정, 시간 없음).
+1. This PC: build the app bundle (666cefb9 + patches + UI build), the server scripts (prep, run, re-ask) and the stage 2 tools, and test them (confirm the Q runner runs to the end on kw-water2 on this PC).
+2. Start the server → prep (md5 check of received files, vLLM, key check, node, Chrome and app check).
+3. Stage 1 runs (Y ×3, Q2 ×3, Q1 ×3). If more than half of the photo AI answers fail in the first Q run, stop and fix.
+4. Download to this PC.
+5. This PC: test sets → decision texts → upload to the server → ask 3 times → download → score.
+6. Stop the server (confirmed twice) → short results document (Korean, tables only) → commit → upload to the experiment repo and finish. No long report (LaTeX) or figures (decided 12-09, no time).
 
-## 시간·돈(어림)
+## Time and money (rough)
 
-- 서버: 준비 약 15분, 1단계 약 15분(한 번 약 1.5분 × 9), 시험지 만들기·2단계 약 15분 → 약 50분 ≈ $3(시간당 $2.75652). 한 번에 $25를 넘을 것 같으면 멈추고 말한다.
+- Server: prep about 15 min, stage 1 about 15 min (about 1.5 min × 9), test sets and stage 2 about 15 min → about 50 min ≈ $3 ($2.75652 per hour). Stop and report if a single run looks like exceeding $25.
 
-## 멈추는 때
+## When to stop
 
-- Q 실행기가 끝까지 못 돌거나 사진 AI 답의 절반 넘게가 실패면 고친 뒤 다시 돈다.
-- 한계로 적을 것: kw-water2는 YOLO 키워드 규칙을 맞춘 개발용 영상이라 YOLO 쪽에 유리할 수 있다. 영상 하나라 신호 13개뿐이다.
-- 판정 AI·사진 AI가 서버에서 실패하면 그 실행을 기록하고, 고칠 수 없으면 서버를 끈다.
+- If the Q runner cannot run to the end or more than half of the photo AI answers fail, fix and rerun.
+- To note as limits: kw-water2 is the development video the YOLO keyword rules were tuned on, so it may favour the YOLO side. With one video there are only 13 signals.
+- If the judge AI or photo AI fails on the server, record that run, and stop the server if it cannot be fixed.

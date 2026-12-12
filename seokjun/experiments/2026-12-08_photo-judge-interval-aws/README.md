@@ -1,6 +1,6 @@
 # Photo AI and judge AI on one GPU: the interval experiment (prepared 2026-12-08, run 2026-12-09)
 
-**Status: the interval experiment ran on one L40S GPU on 2026-12-09 and the results are in.** Report: [`report.pdf`](report.pdf) (English, 6 pages); Korean report: [`notes/간격실험-결과-2026-12-09.md`](notes/간격실험-결과-2026-12-09.md). Korean version of this page: [README.ko.md](README.ko.md).
+**Status: the interval experiment ran on one L40S GPU on 2026-12-09 and the results are in.** Report: [`report.pdf`](report.pdf) (English, 6 pages); Longer write-up: [`notes/interval-results-2026-12-09.md`](notes/interval-results-2026-12-09.md).
 
 A home robot watches a person through its camera. For each photo, a **photo AI** finds objects, body keypoints and gaze. **Rules** (no language model) turn these into keyword lines such as `{person}{sitting_on}{sofa}`, placed in a 3D map of the home. A **judge AI** reads the recent lines and tells the app what changed, as signals such as `sat down(sofa)` or `watching_tv started`. The interval experiment asks: when both AIs share one GPU, how often should photos be processed and when should the judge be called, so that changes are caught quickly and correctly?
 
@@ -44,7 +44,7 @@ Both AIs, the photo AI and the judge AI, must run on one GPU. How much do they s
   - signals were scored as above, plus their delay (from the correct time to the end of the judgment that first emitted the signal).
 - **Repeats:** each condition ran once on the GPU; two conditions (0.1 s back to back, 0.2 s every 2 s) ran a second time and differed by at most 1 correct and 1 fake signal.
 - **Actual time and cost:** the GPU was on for 5.33 h, about $14.7 (g6e.2xlarge in Seoul at $2.75652 per hour); OpenRouter for asking again and the post-hoc checks, $8.88.
-- The plan (`notes/interval-conditions.md`, Korean) and the selection rules and every decision (`notes/decisions.md`, Korean) were written before the runs they govern.
+- The plan (`notes/interval-conditions.md`) and the selection rules and every decision (`notes/decisions.md`, Korean) were written before the runs they govern.
 
 ## Results
 
@@ -164,18 +164,18 @@ What it showed, with photos every 0.1 s and the judge back to back on one GPU:
 | Path | What |
 |---|---|
 | `notes/decisions.md` | every decision, trial and error, with numbers (Korean) |
-| `notes/target-scores.md` | targets fixed before fixing (Korean) |
-| `notes/interval-conditions.md` | conditions, repeats, time and cost of the interval experiment, fixed before the run (Korean) |
-| `notes/간격실험-결과-2026-12-09.md` | interval experiment report (Korean) |
+| `notes/target-scores.md` | targets fixed before fixing |
+| `notes/interval-conditions.md` | conditions, repeats, time and cost of the interval experiment, fixed before the run |
+| `notes/interval-results-2026-12-09.md` | interval experiment write-up |
 | `report.pdf`, `report.tex` | English report |
 | `figures/` | 3 figures of the interval experiment |
-| `runs/tables/` | tables of the interval experiment (`표-*.md`) and the choice (`고르기.md`) |
+| `runs/tables/` | tables of the interval experiment (`표-*.md`, «tables») and the choice (`고르기.md`, «choosing») |
 | `code/interval-run/` | GPU server scripts, accuracy and post-hoc check runners |
-| `notes/final-prep-tasks.md` | preparation task list (Korean) |
-| other `notes/*.md` | earlier plans, rule designs and logs (Korean) |
+| `notes/final-prep-tasks.md` | preparation task list |
+| other `notes/*.md` | earlier plans, rule designs and logs |
 | `data/answers/` | correct keyword lines, states, rooms, signals and places to look, per video (kw-sink was dropped from scoring) |
 | `code/pilot/` | code and 256 tests: photo AI runner, keyword rules, judge test sheets, judge runner (TypeScript, runs against the app), scoring |
-| `notes/photo-yolo-keywords/` | the first YOLO keyword plan and the 12-05 photo pilot (notes and first pilot code, Korean), with their original commits |
+| `notes/photo-yolo-keywords/` | the first YOLO keyword plan and the 12-05 photo pilot (notes and first pilot code), with their original commits |
 | `code/pilot/judge-app.patch` | the judge changes as a patch for the app |
 | `code/speed-2026-12-08/scripts/` | scripts of the stopped speed test |
 | `runs/photo-ai/raw/` | photo AI output per photo (numbers only, no images) |

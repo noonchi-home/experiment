@@ -1,7 +1,5 @@
 # YOLO photo keyword improvements (2026-12-10)
 
-Korean version: `키워드-개선-2026-12-10.md`.
-
 ## Summary
 
 - Fixed the home map (living-room table position), three lines missing from the answer sheets, and added three common-sense rules.

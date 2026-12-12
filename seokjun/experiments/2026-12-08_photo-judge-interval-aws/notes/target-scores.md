@@ -1,60 +1,60 @@
-# 최종 간격 실험 전 목표 점수
+# Target scores before the final interval experiment
 
-2026-12-08 정함. 고치기 전에 정하고, 결과를 본 뒤에는 바꾸지 않는다.
+Set on 2026-12-08. Set before fixing, and not changed after seeing results.
 
-**요약:** 네 영상에서 아래 목표를 넘기면 «간격 실험 준비 끝»으로 본다.
-- 키워드: 12-06에 정한 통과선을 그대로 쓴다.
-- 판정 AI: 키워드가 정답일 때 신호를 95% 이상 맞혀야 한다. 우리 키워드로는 그 점수보다 10점 넘게 낮지 않아야 한다.
-- 가짜 신호: 우리 키워드로 1분에 1개 이하여야 한다.
+**Summary:** if the four videos beat the targets below, "interval experiment prep is done".
+- Keywords: the pass bar set on 12-06, as is.
+- Judge AI: must get 95% or more of the signals when the keywords are the answers. With our keywords, not more than 10 points below that score.
+- Fake signals: at most 1 per minute with our keywords.
 
-## 영상 (고정, 4개)
+## Videos (fixed, 4)
 
-| 영상 | 길이 | 장면 | 정답 신호 수 |
+| Video | Length | Scene | Answer signals |
 |---|---|---|---|
-| kw-water2 | 49.0초 | 식탁에 앉아 물병으로 컵에 따라 마시고, 컵을 싱크대에 둠(개발용 영상) | 13 |
-| kw-tv | 46.5초 | 소파에 앉아 리모컨으로 TV를 켜고 보다가 끄고 나감 | 8 |
-| kw-reenter | 92.9초 | 머그컵으로 마시다 방을 나갔다가 책을 들고 돌아와 다시 마심 | 27 |
-| kw-s3 | 116.3초 | TV를 보면서 물을 마심(가장 긴 영상, 꼭 넣음) | 16 |
+| kw-water2 | 49.0 s | sits at the table, pours from a water bottle into a cup and drinks, puts the cup in the sink (development video) | 13 |
+| kw-tv | 46.5 s | sits on the sofa, turns on the TV with the remote, watches, turns it off and leaves | 8 |
+| kw-reenter | 92.9 s | drinks from a mug, leaves the room, comes back with a book and drinks again | 27 |
+| kw-s3 | 116.3 s | drinks water while watching TV (the longest video, must be included) | 16 |
 
-- 정답 신호 수에서 영상 첫 초의 «사람 사라짐»은 셈에서 뺐다. 네 영상 합 64개.
-- 12-08 바로잡음: kw-water2 47초 «사람 사라짐»을 정답에 더했다(정답을 만드는 코드가 영상 끝에 빠뜨린 것, decisions.md). 이 표의 수도 실제로 세는 값으로 고쳤다(전에는 셋이 첫 초 사라짐을 넣은 수). 목표는 바꾸지 않았다.
-- 네 영상 모두 집 지도(트윈)와 카메라 길이 있다.
+- The "person disappeared" at the first second of a video is left out of the answer signal count. 64 in total over the four videos.
+- 12-08 correction: "person disappeared" at 47 s of kw-water2 was added to the answers (the answer-building code had missed it at the end of the video, decisions.md). The counts in this table were also corrected to the values actually counted (before, three of them included the first-second disappearance). The targets were not changed.
+- All four videos have a home map (twin) and a camera path.
 
-## 키워드 목표 (12-06 `final-plan.md` 통과선 그대로)
+## Keyword targets (the 12-06 `final-plan.md` pass bar, as is)
 
-영상마다 아래를 모두 넘어야 한다.
+Each video must beat all of the following.
 
-| 항목 | 목표 | 고치기 전 (kw-water2 / kw-tv / kw-reenter / kw-s3) |
+| Item | Target | Before fixing (kw-water2 / kw-tv / kw-reenter / kw-s3) |
 |---|---|---|
-| 잡음 (정답 줄과 절반 이상 겹친 우리 줄) | 80% 이상 | 84% / 44% / 75% / 64% |
-| 시각 차이 중간값 | 0.5초 이하 | 0.3 / 0.2 / 0.3 / 0.3 |
-| 헛줄 (정답과 안 겹친 줄) | 1분에 1.0개 이하 | 2.4 / 0.0 / 5.2 / 5.7 |
-| 정답 물건마다 짝 이름 | 있음 | 예 / 아니오 / 예 / 예 |
+| Caught (our lines overlapping half or more of an answer line) | 80% or more | 84% / 44% / 75% / 64% |
+| Median time difference | 0.5 s or less | 0.3 / 0.2 / 0.3 / 0.3 |
+| False lines (lines overlapping no answer) | at most 1.0 per minute | 2.4 / 0.0 / 5.2 / 5.7 |
+| A matched name for every answer object | yes | yes / no / yes / yes |
 
-## 판정 AI 목표
+## Judge AI targets
 
-신호 채점은 `judge-plan.md` 10.2와 같다. 같은 이름의 신호가 정답 시각 ±2초 안에 있으면 맞은 것이다.
+Signal scoring is the same as section 10.2 of `judge-plan.md`. A signal of the same name within ±2 s of the answer time is right.
 
-| 시험지 | 항목 | 목표 | 고치기 전 (kw-s3) |
+| Test set | Item | Target | Before fixing (kw-s3) |
 |---|---|---|---|
-| 정답 키워드 | 앱이 낸 신호 맞음 | 영상마다 95% 이상 | 15/16 (94%) |
-| 정답 키워드 | 판정 AI가 스스로 고른 신호 맞음 | 영상마다 90% 이상 | 11/16 (69%) |
-| 정답 키워드 | 가짜 신호 | 영상마다 0개 | 1개 |
-| 우리 키워드 | 앱이 낸 신호 맞음 | 정답 키워드 때보다 10점 넘게 낮지 않음 | 10/16 (62%) |
-| 우리 키워드 | 가짜 신호 | 1분에 1.0개 이하 | 10~11개 (1분에 약 5.4개) |
-| 둘 다 | 답 형식 실패(근거 칸 비움 포함) | 0번 | 1번 |
+| answer keywords | right signals emitted by the app | 95% or more per video | 15/16 (94%) |
+| answer keywords | right signals the judge AI picked itself | 90% or more per video | 11/16 (69%) |
+| answer keywords | fake signals | 0 per video | 1 |
+| our keywords | right signals emitted by the app | not more than 10 points below the answer keywords | 10/16 (62%) |
+| our keywords | fake signals | at most 1.0 per minute | 10–11 (about 5.4 per minute) |
+| both | answer format failures (including an empty basis field) | 0 | 1 |
 
-- «앱이 낸 신호»는 로봇이 실제로 받는 신호다. 판정 AI가 고른 신호에, 판정 AI가 고르지 않았을 때 앱 코드가 대신 낸 신호를 더한 것이다.
-- 판정 AI는 같은 설정이라도 실행마다 답이 조금 다르다. 그래서 3번 돌리고, 3번 모두 목표를 넘어야 한다.
+- "Signals emitted by the app" are what the robot actually receives: the signals the judge AI picked, plus those the app code emitted instead when the judge AI did not pick one.
+- The judge AI's answers vary a little from run to run even with the same settings. So it is run 3 times, and all 3 must beat the targets.
 
-## 멈춤 규칙
+## Stop rule
 
-- 같은 목표를 세 번 고쳐도 못 넘으면 «미달»로 적고 다음 일로 넘어간다. 예외 규칙을 끝없이 덧대지 않기 위해서다.
-- 미달인 목표와 그 까닭은 간격 실험 보고서에 그대로 적는다.
+- If the same target is not beaten after three fixes, record it as "falls short" and move on. This prevents endlessly patching on exception rules.
+- Targets that fall short and their reasons are written into the interval experiment report as they are.
 
-## 한계
+## Limits
 
-- 고칠 때 네 영상을 보면서 고친다. 그래서 여기 점수는 처음 보는 영상의 점수가 아니다.
-  - 집 지도가 있는 영상이 이 넷뿐이라, 따로 떼어 둘 시험 영상이 없다.
-- 판정 AI 시험은 OpenRouter(DeepInfra, 같은 모델의 FP8 판)로 한다.
-  - GPU 서버의 vLLM 답과 같은지는 짧은 GPU 시운전(15번 작업)에서 확인한다.
+- Fixes are made while watching the four videos, so these scores are not scores on unseen videos.
+  - Only these four videos have a home map, so there is no test video to set aside.
+- The judge AI test runs on OpenRouter (DeepInfra, the FP8 version of the same model).
+  - Whether it matches the GPU server's vLLM answers is checked in the short GPU trial run (task 15).

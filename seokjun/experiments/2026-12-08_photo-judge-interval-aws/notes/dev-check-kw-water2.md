@@ -1,65 +1,65 @@
-# 개발 영상 kw-water2 줄마다 검증 (2026-12-07, 1회차 얼림 태그 keywords-final-r1)
+# Line-by-line check of the development video kw-water2 (2026-12-07, round 1 freeze tag keywords-final-r1)
 
-- 검사 114개 통과. 얼린 뒤 코드 바뀐 것 없음(`git diff keywords-final-r1 HEAD -- pilot` 비어 있음).
-- 실제 실행 스크립트로 다시 돌림: `runtime/pilot-out/final-r1/keywords-3d/kw-water2.*`, 점수표 `runtime/pilot-out/final-r1/점수표.md`.
-- 합계: 정답 31줄 중 27줄 맞힘(87%), 시각 차이 중간값 0.3초, 헛줄 2개(1분당 2.4개), 정답 물건 이름 짝 있음(컵 cup_1, 물병 bottle_1) → 헛줄만으로 미달.
+- 114 tests passing. No code changes since the freeze (`git diff keywords-final-r1 HEAD -- pilot` is empty).
+- Rerun with the real run script: `runtime/pilot-out/final-r1/keywords-3d/kw-water2.*`, score sheet `runtime/pilot-out/final-r1/점수표.md` (score sheet).
+- Total: 27 of 31 answer lines caught (87%), median time difference 0.3 s, 2 false lines (2.4 per minute), matched names for the answer objects (cup cup_1, water bottle bottle_1) → fails on false lines alone.
 
-## 정답 줄 31개
+## The 31 answer lines
 
-| 키워드 | 주어 · 대상 | 정답(초) | 결과 | 시작 차이 | 끝 차이 |
+| Keyword | Subject · target | Answer (s) | Result | Start difference | End difference |
 |---|---|---|---|---|---|
-| 잡고 있음 | 컵 | 1.5~7.3 | 맞힘 | 0.5 | 0.3 |
-| 잡고 있음 | 컵 | 21.9~46.0 | 맞힘 | 0.3 | 1.1 |
-| 잡고 있음 | 물병 | 12.6~21.5 | 맞힘 | 0.3 | 0.5 |
-| 놓여 있음 | 컵 · 식탁 | 5.6~22.2 | 맞힘 | 1.6 | 0 |
-| 놓여 있음 | 컵 · 식탁 | 28.8~33.3 | 맞힘 | 0 | 0 |
-| 놓여 있음 | 컵 · 싱크대 | 44.8~49.0 | 맞힘 | 1.9 | 0 |
-| 놓여 있음 | 물병 · 식탁 | 5.4~13.1 | 맞힘 | 0 | 0.4 |
-| 놓여 있음 | 물병 · 식탁 | 21.0~49.0 | 맞힘 | 0 | 0 |
-| 올라감 | 물병 | 13.0~13.6 | **놓침** | | |
-| 올라감 | 물병 | 17.4~18.0 | **놓침** | | |
-| 올라감 | 컵 | 22.4~23.0 | 맞힘 | 0.3 | 0.5 |
-| 올라감 | 컵 | 33.0~33.4 | 맞힘 | 0 | 0.4 |
-| 내려감 | 컵 | 4.8~5.6 | 맞힘 | 0.6 | 0.5 |
-| 내려감 | 물병 | 15.0~15.4 | **놓침** | | |
-| 내려감 | 물병 | 20.4~21.0 | 맞힘 | 0.3 | 0 |
-| 내려감 | 컵 | 27.8~28.8 | 맞힘 | 0.3 | 0 |
-| 내려감 | 컵 | 43.6~44.8 | 맞힘 | 0 | 0 |
-| 옮김 | 컵 | 1.5~4.8 | 맞힘 | 1.2 | 2.4 |
-| 옮김 | 물병 | 13.0~13.6 | **놓침** | | |
-| 옮김 | 컵 | 35.8~43.6 | 맞힘 | 0.9 | 3.1 |
-| 입에 댐 | 컵 | 23.4~27.9 | 맞힘 | 0.9 | 0 |
-| 바라봄 | 물병 | 13.4~15.0 | 맞힘 | 1.3 | 0.7 |
-| 바라봄 | 컵 또는 물병 | 15.4~17.2 | 맞힘 | 0.4 | 0.6 |
-| 바라봄 | 물병 | 18.0~20.4 | 맞힘 | 0 | 0.6 |
-| 바라봄 | 컵 | 21.6~22.2 | 맞힘 | 0.9 | 7.3 (뒤는 채점 빼는 구간이라 헛줄 아님) |
-| 바라봄 | 컵 또는 싱크대 | 44.0~45.8 | 맞힘 | 0 | 0 |
-| 앉음 | 의자 | 11.4~31.6 | 맞힘 | 0 | 0 |
-| 서 있음 | | 1.0~9.8 | 맞힘 | 0 | 1.7 |
-| 서 있음 | | 32.4~47.0 | 맞힘 | 1.0 | 0 |
-| 사람 안 보임 | | 0.0~1.0 | 맞힘 | 0 | 0 |
-| 사람 안 보임 | | 47.0~49.0 | 맞힘 | 0 | 0 |
+| holding | cup | 1.5–7.3 | caught | 0.5 | 0.3 |
+| holding | cup | 21.9–46.0 | caught | 0.3 | 1.1 |
+| holding | bottle | 12.6–21.5 | caught | 0.3 | 0.5 |
+| placed on | cup · table | 5.6–22.2 | caught | 1.6 | 0 |
+| placed on | cup · table | 28.8–33.3 | caught | 0 | 0 |
+| placed on | cup · sink | 44.8–49.0 | caught | 1.9 | 0 |
+| placed on | bottle · table | 5.4–13.1 | caught | 0 | 0.4 |
+| placed on | bottle · table | 21.0–49.0 | caught | 0 | 0 |
+| moving up | bottle | 13.0–13.6 | **missed** | | |
+| moving up | bottle | 17.4–18.0 | **missed** | | |
+| moving up | cup | 22.4–23.0 | caught | 0.3 | 0.5 |
+| moving up | cup | 33.0–33.4 | caught | 0 | 0.4 |
+| moving down | cup | 4.8–5.6 | caught | 0.6 | 0.5 |
+| moving down | bottle | 15.0–15.4 | **missed** | | |
+| moving down | bottle | 20.4–21.0 | caught | 0.3 | 0 |
+| moving down | cup | 27.8–28.8 | caught | 0.3 | 0 |
+| moving down | cup | 43.6–44.8 | caught | 0 | 0 |
+| carrying | cup | 1.5–4.8 | caught | 1.2 | 2.4 |
+| carrying | bottle | 13.0–13.6 | **missed** | | |
+| carrying | cup | 35.8–43.6 | caught | 0.9 | 3.1 |
+| mouth on | cup | 23.4–27.9 | caught | 0.9 | 0 |
+| looking at | bottle | 13.4–15.0 | caught | 1.3 | 0.7 |
+| looking at | cup or bottle | 15.4–17.2 | caught | 0.4 | 0.6 |
+| looking at | bottle | 18.0–20.4 | caught | 0 | 0.6 |
+| looking at | cup | 21.6–22.2 | caught | 0.9 | 7.3 (the tail is in an excluded span, so not a false line) |
+| looking at | cup or sink | 44.0–45.8 | caught | 0 | 0 |
+| sitting | chair | 11.4–31.6 | caught | 0 | 0 |
+| standing | | 1.0–9.8 | caught | 0 | 1.7 |
+| standing | | 32.4–47.0 | caught | 1.0 | 0 |
+| person not visible | | 0.0–1.0 | caught | 0 | 0 |
+| person not visible | | 47.0–49.0 | caught | 0 | 0 |
 
-## 놓친 줄 4개: 원인 (사진마다 손 높이·물건 높이 추적)
+## The 4 missed lines: causes (hand height and object height traced photo by photo)
 
-| 놓친 줄 | 실제 값 | 원인 종류 |
+| Missed line | Actual values | Kind of cause |
 |---|---|---|
-| 물병 올라감 13.0~13.6 | 손 높이 1.01(13.0) → 1.11(13.5), 그런데 13.4초 한 장만 0.97로 튐 → 우리 줄 13.4~13.7, 겹침 0.2초(절반 0.3초 미만) | 모델(깊이 한 장 튐) |
-| 물병 옮김 13.0~13.6 | 13.4초 «식탁 위» 판정이 한 장 끼어 옮김 기준 자리가 13.5초로 다시 잡힘 → 그 뒤 손이 움직인 평면 거리 0.07~0.22m, 문턱 0.405m 미만. 잡은 곳(12.7초)부터 쟀으면 얼마인지는 확인 못 함 | 규칙(기준 자리가 놓임 한 장에 다시 잡힘) |
-| 물병 내려감 15.0~15.4 | 물건 높이 0.87 → 0.83(0.04m), 문턱 0.066m 미만 | 모델이 못 봄(손 높이로는 거의 안 내려감) |
-| 물병 올라감 17.4~18.0 | 물건 높이 0.85 → 0.84(변화 없음) | 정답과 판단 기준 차이(따르려고 병을 기울인 것으로 보임 — 손 높이는 그대로. 기울임 키워드는 뺐음) |
+| bottle up 13.0–13.6 | hand height 1.01 (13.0) → 1.11 (13.5), but a single photo at 13.4 s jumps to 0.97 → our line 13.4–13.7, overlap 0.2 s (under half, 0.3 s) | model (one-photo depth spike) |
+| bottle carrying 13.0–13.6 | a single "on the table" judgment at 13.4 s resets the carrying reference position to 13.5 s → afterwards the hand moves 0.07–0.22 m on the floor plane, under the 0.405 m threshold. How far it would be measured from the grab (12.7 s) was not checked | rule (reference position reset by one placed photo) |
+| bottle down 15.0–15.4 | object height 0.87 → 0.83 (0.04 m), under the 0.066 m threshold | the model cannot see it (by hand height it barely drops) |
+| bottle up 17.4–18.0 | object height 0.85 → 0.84 (no change) | difference in judging standards from the answers (looks like the bottle was tilted to pour — hand height unchanged. The tilting keyword was dropped) |
 
-## 헛줄 2개
+## The 2 false lines
 
-| 헛줄 | 실제 값 | 원인 종류 |
+| False line | Actual values | Kind of cause |
 |---|---|---|
-| 컵 올라감 36.6~37.3 | 들고 걸으며 손 높이 1.13 → 1.22(0.09m), 사진에도 팔이 조금 올라감 | 정답과 판단 기준 차이(작은 실제 움직임) |
-| 컵 올라감 45.5~45.7 | 싱크대 안 컵을 쥔 손 0.69 → 0.77(0.08m) | 정답과 판단 기준 차이(작은 실제 움직임) |
+| cup up 36.6–37.3 | while walking with it, hand height 1.13 → 1.22 (0.09 m); the arm rises slightly in the photos too | difference in judging standards from the answers (a small real movement) |
+| cup up 45.5–45.7 | the hand gripping the cup in the sink 0.69 → 0.77 (0.08 m) | difference in judging standards from the answers (a small real movement) |
 
-## 시각 차이가 1초 넘는 줄
+## Lines with time differences over 1 s
 
-- 옮김 끝 2.4초·3.1초 늦음: 옮김은 손을 뗄 때까지 이어짐(알려진 약점).
-- 컵 식탁 놓임 시작 1.6초 늦음: 처음부터 들고 들어온 컵이라 쥔 높이를 몰라 손을 뗀 뒤에야 놓임(원칙 10).
-- 컵 싱크대 놓임 시작 1.9초 늦음: 싱크볼 바닥이 도면 «싱크대» 윗면보다 낮아 손에 든 채 놓임을 못 알아봄. 손이 떠난 뒤(46.7초)에야 놓임.
-- 바라봄 시작 1.3초·끝 7.3초: 끝 쪽은 채점 빼는 구간(눈 안 보임) 안.
-- 서 있음 끝 1.7초 늦음, 잡고 있음 끝 1.1초 늦음.
+- Carrying ends 2.4 s and 3.1 s late: carrying lasts until the hand lets go (a known weak point).
+- Cup placed on the table starts 1.6 s late: the cup was carried in from the start, so the grip height is unknown and it is placed only after the hand lets go (principle 10).
+- Cup placed in the sink starts 1.9 s late: the sink bowl bottom is lower than the plan's "sink" top, so placing it while still in hand is not recognised. Placed only after the hand leaves (46.7 s).
+- Looking at starts 1.3 s and ends 7.3 s late: the end side is inside an excluded span (eyes not visible).
+- Standing ends 1.7 s late, holding ends 1.1 s late.

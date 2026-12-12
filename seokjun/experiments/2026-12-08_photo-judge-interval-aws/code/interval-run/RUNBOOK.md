@@ -1,33 +1,33 @@
-# 간격 실험 실행 순서서 (준비 작업 14번, 2026-12-08)
+# Interval experiment runbook (prep task 14, 2026-12-08)
 
-조건·반복·시간·돈은 `../../notes/interval-conditions.md`를 따른다. 시범(dry, 15번)은 자동, 본 실행(full, 18번)은 승인 뒤.
-명령은 모두 이 폴더(`interval-run/`)에서 Git Bash로 돌린다. `A="aws --profile team --region ap-northeast-2"`.
+Conditions, repeats, time and money follow `../../notes/interval-conditions.md`. The trial (dry, task 15) runs automatically; the main run (full, task 18) after approval.
+All commands run in Git Bash from this folder (`interval-run/`). `A="aws --profile team --region ap-northeast-2"`.
 
-## 순서
+## Order
 
-| 차례 | 할 일 | 명령 | 확인할 것 |
+| Step | Task | Command | Check |
 |---|---|---|---|
-| 0 | 판단 글 만들기(이 PC) | `JUDGE_APP=<앱 사본> bash make_prompts.sh` | speed-prompts-10-p0.1·p0.2·p0.5·p1.0.json 4개 |
-| 1 | 올려 두기 | `bash stage.sh` | 올림 16개(코드 4·서버 글 4·판단 글 4·영상 4) + md5 목록 |
-| 2 | 서버 켜기 | `$A ec2 start-instances --instance-ids i-04d9b669b52a354f3` → `$A ec2 wait instance-running …` | SSM 연결(`$A ssm describe-instance-information`의 PingStatus Online) |
-| 3 | 준비 | `python -I ssm.py server/setup.sh 1200 <안전 꺼짐 분>` (시범 40, 본 실행 300 — 멈춘 조건 다시 돌리기 몫 포함) | 마지막 줄 `SETUP-OK`, 열쇠 확인 401·200·0번 |
-| 4 | 띄우기 | `python -I ssm.py server/start.sh 120 dry` (본 실행은 `full`) | 첫 조건 «시작» 줄 |
-| 5 | 지켜보기 | `python -I ssm.py server/status.sh 60 dry` 몇 분마다 | rc 0, 판단 실패 0, GPU·디스크, «멈춤 → 한 번 더» 줄 |
-| 6 | 꺼짐 확인 | `$A ec2 describe-instances --instance-ids i-04d9b669b52a354f3 --query "Reservations[0].Instances[0].State.Name"` 두 번 | `stopped` |
-| 7 | 받기 | `$A s3 cp s3://judge-size-tmp-20261203212755/pilot/interval/out-dry ../../../../runtime/pilot-out/interval-dry --recursive`, 판정 AI 기록 `…/pilot/interval/vllm-dry.log` | 조건 폴더 수(redo- 포함) |
-| 8 | GPU 답 비교 | `../../../../runtime/pilot-venv/Scripts/python.exe ../pilot/compare_vllm.py <조건 폴더> ../../../../runtime/pilot-out/judge/speed-prompts-10-p<그 조건 사진 간격>.json` (사진 안 본 조건은 p0.1) | 고른 신호 같음 비율 |
-| 9 | 맞히는 정도 | `JUDGE_APP=<앱 사본> bash acc_run.sh <조건 폴더들>` | 답 모자람 0, judge.json |
-| 10 | 표 | `python ../pilot/speed_report.py <결과 폴더> <표.md>` | 조건마다 한 줄 |
-| 11 | 고르기 | `python ../pilot/pick_best.py <결과 폴더> <고르기.json>` (본 실행만, 반복 확인 2쌍 필요) | 단계마다 남은 조건, 고른 조건 |
+| 0 | make the decision texts (this PC) | `JUDGE_APP=<app copy> bash make_prompts.sh` | the 4 files speed-prompts-10-p0.1, p0.2, p0.5, p1.0.json |
+| 1 | upload | `bash stage.sh` | 16 uploads (4 code, 4 server texts, 4 decision texts, 4 videos) + md5 list |
+| 2 | start the server | `$A ec2 start-instances --instance-ids i-04d9b669b52a354f3` → `$A ec2 wait instance-running …` | SSM connection (PingStatus Online in `$A ssm describe-instance-information`) |
+| 3 | prepare | `python -I ssm.py server/setup.sh 1200 <safety shutdown minutes>` (trial 40, main run 300 — including time to rerun stalled conditions) | last line `SETUP-OK`, key checks 401, 200, 0 |
+| 4 | launch | `python -I ssm.py server/start.sh 120 dry` (main run: `full`) | the first condition's "start" line |
+| 5 | watch | `python -I ssm.py server/status.sh 60 dry` every few minutes | rc 0, 0 judge failures, GPU and disk, "stalled → once more" lines |
+| 6 | confirm shutdown | `$A ec2 describe-instances --instance-ids i-04d9b669b52a354f3 --query "Reservations[0].Instances[0].State.Name"` twice | `stopped` |
+| 7 | download | `$A s3 cp s3://judge-size-tmp-20261203212755/pilot/interval/out-dry ../../../../runtime/pilot-out/interval-dry --recursive`, judge AI log `…/pilot/interval/vllm-dry.log` | number of condition folders (including redo-) |
+| 8 | compare GPU answers | `../../../../runtime/pilot-venv/Scripts/python.exe ../pilot/compare_vllm.py <condition folder> ../../../../runtime/pilot-out/judge/speed-prompts-10-p<that condition's photo interval>.json` (p0.1 for conditions without photos) | share of identical chosen signals |
+| 9 | accuracy | `JUDGE_APP=<app copy> bash acc_run.sh <condition folders>` | 0 missing answers, judge.json |
+| 10 | table | `python ../pilot/speed_report.py <result folder> <table.md>` | one line per condition |
+| 11 | choose | `python ../pilot/pick_best.py <result folder> <choice.json>` (main run only; needs 2 repeat-check pairs) | conditions left at each step, the chosen condition |
 
-## 멈추는 때
+## When to stop
 
-- 조건 rc가 0이 아니거나 판단 실패가 나오면: `status.sh`로 그 조건 기록을 보고, 고칠 수 없으면 서버를 끈다(`$A ec2 stop-instances …`).
-- 돈: 한 번에 $25를 넘을 것 같으면 멈춘다. GPU 시간당 $2.75652.
-- 서버는 run.sh 끝에서 스스로 꺼지고, setup.sh가 건 안전 꺼짐도 있다. 꺼진 것은 6번으로 반드시 확인한다.
+- If a condition's rc is not 0 or a judge failure appears: look at that condition's log with `status.sh`; if it cannot be fixed, stop the server (`$A ec2 stop-instances …`).
+- Money: stop if a single run looks like it will exceed $25. GPU $2.75652 per hour.
+- The server shuts itself down at the end of run.sh, and setup.sh also sets a safety shutdown. Always confirm the shutdown with step 6.
 
-## 열쇠
+## Keys
 
-- vLLM 열쇠는 서버 안에서 만들어 파일로만 쓴다: `docker --env-file`(VLLM_API_KEY), curl은 `-H @파일`. 명령 인자·화면에 열쇠 글자가 나오지 않는다.
-- setup.sh가 «열쇠 없이 401, 열쇠로 200, vLLM 기록 속 열쇠 0번»을 확인하고, 아니면 멈춘다. run.sh 끝에서 열쇠 파일을 지운다.
-- OpenRouter 열쇠는 이 PC 환경변수(OPENROUTER_API_KEY)로만 쓴다.
+- The vLLM key is made inside the server and used only from files: `docker --env-file` (VLLM_API_KEY), and `-H @file` for curl. The key never appears in command arguments or on screen.
+- setup.sh checks "401 without the key, 200 with it, 0 occurrences of the key in the vLLM log" and stops otherwise. run.sh deletes the key file at the end.
+- The OpenRouter key is used only from this PC's environment variable (OPENROUTER_API_KEY).

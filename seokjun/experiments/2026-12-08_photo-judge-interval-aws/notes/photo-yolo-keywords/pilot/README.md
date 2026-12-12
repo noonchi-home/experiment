@@ -1,16 +1,16 @@
-# 새 모델 사전 시험 코드
+# New model pilot code
 
-계획: `../pilot-plan.md`, 정답: `answers.json`(= `../pilot-answers-draft.md`, 사용자 확인 전).
-영상은 `runtime/pilot-videos/`, 결과는 `runtime/pilot-out/`(둘 다 공유 안 함).
+Plan: `../pilot-plan.md`, answers: `answers.json` (= `../pilot-answers-draft.md`, not yet checked).
+Videos are in `runtime/pilot-videos/`, results in `runtime/pilot-out/` (neither shared).
 
-| 파일 | 하는 일 | 어디서 |
+| File | What it does | Where |
 |---|---|---|
-| `run_models.py` | 0.1초마다 사진에 YOLO26-l-seg+TrackTrack, RTMW, Gaze-LLE를 돌려 `raw/<영상>.jsonl`, 시간·메모리를 `run.json`, 세 모델 자기 그리기 함수로 그린 `overlay/<영상>.mp4`(더한 것은 눈→시선 화살표 하나) | GPU 서버 |
-| `score.py` | 정답과 비교해 `결과표.md` | 이 PC |
-| `fake_raw.py` | 모델 없이 가짜 결과를 만들어 채점 코드만 확인 | 이 PC |
+| `run_models.py` | runs YOLO26-l-seg + TrackTrack, RTMW and Gaze-LLE on a photo every 0.1 s; writes `raw/<video>.jsonl`, time and memory to `run.json`, and `overlay/<video>.mp4` drawn with each model's own drawing function (the only addition is one eye → gaze arrow) | GPU server |
+| `score.py` | compares with the answers and writes `결과표.md` (results table) | this PC |
+| `fake_raw.py` | makes fake results without the models, to check only the scoring code | this PC |
 
-## 순서
+## Order
 
-1. 서버: 영상과 이 폴더를 올리고 `pip install -r requirements.txt` 후 `python run_models.py --videos <영상 폴더> --out <결과 폴더> [--only <영상 이름>]`.
-2. 서버: `raw/`·`overlay/`·`run.json`을 내려받고 서버를 끈다.
-3. 이 PC: `python score.py`.
+1. Server: upload the videos and this folder, `pip install -r requirements.txt`, then `python run_models.py --videos <video folder> --out <result folder> [--only <video name>]`.
+2. Server: download `raw/`, `overlay/` and `run.json`, then stop the server.
+3. This PC: `python score.py`.

@@ -1,24 +1,24 @@
-# 사진 읽기 비교 — YOLO 대 지금 Qwen, 뽑은 키워드와 속도 (kw-water2, 49.1초, 2026-12-09)
+# Photo reading comparison — YOLO vs the current Qwen, extracted keywords and speed (kw-water2, 49.1 s, 2026-12-09)
 
-Qwen은 지금 앱 방식(최신 main 6f9b1761, 장면 그래프로 물음)으로 다시 쟀다. 앞서 낸 `사진읽기비교-결과-2026-12-09.md`의 Qwen은 옛 키워드 실험 모드(PR #6 답 꼴)로 돈 것이라 참고용이다. YOLO는 같은 결과를 그대로 쓴다(3번 키워드가 똑같음).
+Qwen was remeasured with the current app method (latest main 6f9b1761, asking for a scene graph). The Qwen in the earlier `photo-reading-results-2026-12-09.md` ran in the old keyword-experiment mode (PR #6 answer shape) and is for reference only. YOLO reuses the same results (the keywords were identical in all 3 runs).
 
-채점은 아직 하지 않았다. 같은 GPU 서버(L40S)에서 영상을 실제 빠르기로 흘리며 사진 읽기와 판정 AI(2초마다)를 함께 돌렸다. 조건마다 3번, 표는 가운데 값(가장 낮은 값~가장 높은 값).
+Not scored yet. On the same GPU server (L40S), the video was streamed at real speed with photo reading and the judge AI (every 2 s) running together. 3 runs per condition; tables show the median (lowest–highest).
 
-## 속도
+## Speed
 
-| 방식 | 사진 한 장 읽는 시간(ms) | 찍고 결과 나오기까지(초) | 읽은 사진(장) | 못 읽고 넘긴 사진(장) | 판정 AI 한 번(ms) | GPU 메모리 최대(MiB) | GPU 사용률 평균(%) |
+| Method | Time to read one photo (ms) | From capture to result (s) | Photos read | Photos skipped unread | One judge AI call (ms) | Peak GPU memory (MiB) | Mean GPU utilisation (%) |
 |---|---|---|---|---|---|---|---|
-| YOLO 0.5초마다 | 121.4 (120.6~122.2) | 0.12 | 99 | 0 | 1088.3 (1088~1088.6) | 41366 | 40.6 (38.9~41.6) |
-| Qwen 2초마다 | 2988 (2406.5~3134) | 3.92 (3.87~4.82) | 30 (28~30) | 0 (0~2) | 1031.7 (996.2~1032.8) | 39387 (39297~39401) | 86 (82.9~89.5) |
+| YOLO every 0.5 s | 121.4 (120.6~122.2) | 0.12 | 99 | 0 | 1088.3 (1088~1088.6) | 41366 | 40.6 (38.9~41.6) |
+| Qwen every 2 s | 2988 (2406.5~3134) | 3.92 (3.87~4.82) | 30 (28~30) | 0 (0~2) | 1031.7 (996.2~1032.8) | 39387 (39297~39401) | 86 (82.9~89.5) |
 
-- YOLO의 사진 한 장 = YOLOE(물건)·RTMW(몸 관절)·Gaze-LLE(시선) 합. Qwen의 사진 한 장 = Qwen에 사진 한 장을 보내고 답을 받기까지(main은 CPU의 작은 YOLO도 함께 돌림).
-- 판정 AI 한 번 = 같은 판단 글(YOLO 0.5초 키워드)을 2초마다 보낸 시간. 사진 읽기가 GPU를 얼마나 잡아먹는지 보려고 둘 다 같은 글을 보냈다.
+- One YOLO photo = YOLOE (objects) + RTMW (body keypoints) + Gaze-LLE (gaze) combined. One Qwen photo = sending one photo to Qwen until the answer comes back (main also runs a small YOLO on the CPU).
+- One judge AI call = the time for the same decision text (YOLO 0.5-second keywords) sent every 2 s. Both sent the same text to see how much of the GPU photo reading takes.
 
-뽑은 키워드 파일: `키워드/<실행>.jsonl`(실행마다, 한 줄에 주어 s·관계 r·대상 o·시작 초·끝 초). Qwen 실행의 2초마다 판단 글 그대로는 `<실행>/q-text.jsonl`.
+Extracted keyword files: `../runs/yq-2026-12-09/키워드/<run>.jsonl` (keywords folder; one per run, each line with subject s, relation r, target o, start seconds and end seconds). The every-2-second decision texts of the Qwen runs as they are: `../runs/yq-2026-12-09/<run>/q-text.jsonl`.
 
-## 뽑은 키워드 — YOLO 0.5초마다 (1회차, 낱말 그대로)
+## Extracted keywords — YOLO every 0.5 s (run 1, words as output)
 
-| 시작(초) | 끝(초) | 줄 |
+| Start (s) | End (s) | Line |
 |---|---|---|
 | 0.0 | 1.0 | `{person}{not_visible}` |
 | 2.0 | 3.5 | `{person}{standing_at}` |
@@ -64,9 +64,9 @@ Qwen은 지금 앱 방식(최신 main 6f9b1761, 장면 그래프로 물음)으�
 | 48.5 | 49.1 | `{bottle_4}{placed_on}{sink_counter}` |
 | 48.5 | 49.1 | `{cup_5}{placed_on}{sink_counter}` |
 
-## 뽑은 키워드 — Qwen 2초마다 (1회차, 낱말 그대로)
+## Extracted keywords — Qwen every 2 s (run 1, words as output)
 
-| 시작(초) | 끝(초) | 줄 |
+| Start (s) | End (s) | Line |
 |---|---|---|
 | 0.0 | 2.0 | `{person}{not_visible}` |
 | 2.0 | 34.0 | `{cup_1}{contents_unknown}{unknown}` |

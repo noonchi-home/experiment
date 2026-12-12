@@ -1,27 +1,27 @@
-# 사진 읽기 비교 — 뽑은 키워드와 속도 (kw-water2, 49.1초, 2026-12-09)
+# Photo reading comparison — extracted keywords and speed (kw-water2, 49.1 s, 2026-12-09)
 
-> **참고용:** 이 결과의 Qwen은 옛 키워드 실험 모드(PR #6 답 꼴)로 돌았다. 정리는 `사진읽기비교-정리-2026-12-09.md`.
+> **For reference:** the Qwen in these results ran in the old keyword-experiment mode (PR #6 answer shape). Summary: `yolo-vs-qwen-summary-2026-12-09.md`.
 
-채점은 아직 하지 않았다. 같은 GPU 서버(L40S)에서 영상을 실제 빠르기로 흘리며 사진 읽기와 판정 AI(2초마다)를 함께 돌렸다. 조건마다 3번, 표는 가운데 값(가장 낮은 값~가장 높은 값).
+Not scored yet. On the same GPU server (L40S), the video was streamed at real speed with photo reading and the judge AI (every 2 s) running together. 3 runs per condition; tables show the median (lowest–highest).
 
-## 속도
+## Speed
 
-| 방식 | 사진 한 장 읽는 시간(ms) | 찍고 결과 나오기까지(초) | 읽은 사진(장) | 못 읽고 넘긴 사진(장) | 판정 AI 한 번(ms) | GPU 메모리 최대(MiB) | GPU 사용률 평균(%) |
+| Method | Time to read one photo (ms) | From capture to result (s) | Photos read | Photos skipped unread | One judge AI call (ms) | Peak GPU memory (MiB) | Mean GPU utilisation (%) |
 |---|---|---|---|---|---|---|---|
-| YOLO 0.5초마다 | 121.4 (120.6~122.2) | 0.12 | 99 | 0 | 1088.3 (1088~1088.6) | 41366 | 40.6 (38.9~41.6) |
-| Qwen 2초마다 | 5753 (5567~6016) | 7.81 (7.41~7.82) | 21 (16~21) | 7 (6~11) | 1028.1 (1027.6~1035.7) | 39409 (39385~39429) | 94.3 (91.2~95.6) |
-| Qwen 1초마다 | 6536 (6287~6782) | 8.44 (8.18~8.49) | 25 (25~30) | 31 (25~31) | 1038 (1037.3~1040.5) | 39421 (39399~39429) | 95.8 (93.9~96.1) |
+| YOLO every 0.5 s | 121.4 (120.6~122.2) | 0.12 | 99 | 0 | 1088.3 (1088~1088.6) | 41366 | 40.6 (38.9~41.6) |
+| Qwen every 2 s | 5753 (5567~6016) | 7.81 (7.41~7.82) | 21 (16~21) | 7 (6~11) | 1028.1 (1027.6~1035.7) | 39409 (39385~39429) | 94.3 (91.2~95.6) |
+| Qwen every 1 s | 6536 (6287~6782) | 8.44 (8.18~8.49) | 25 (25~30) | 31 (25~31) | 1038 (1037.3~1040.5) | 39421 (39399~39429) | 95.8 (93.9~96.1) |
 
-- YOLO의 사진 한 장 = YOLOE(물건)·RTMW(몸 관절)·Gaze-LLE(시선) 합. Qwen의 사진 한 장 = Qwen에 사진 한 장을 보내고 답을 받기까지(main은 CPU의 작은 YOLO도 함께 돌림).
-- 판정 AI 한 번 = 같은 판단 글(YOLO 0.5초 키워드)을 2초마다 보낸 시간. 사진 읽기가 GPU를 얼마나 잡아먹는지 보려고 둘 다 같은 글을 보냈다.
-- Qwen이 못 읽고 넘긴 사진의 까닭(실행마다 «동시 4장 제한으로 안 보냄 / 10초 넘어 끊김 / 답 형식 깨짐»): 2초마다 5/3/3, 2/2/2, 3/3/1 · 1초마다 24/1/0, 28/2/1, 28/2/1. 동시 4장 제한과 10초 끊김은 main 기본값 그대로다.
-- 실행 3번의 결과 파일은 실험 저장소의 `../runs/yq-2026-12-09/`에 있다(정확도는 이 키워드 파일로 따로 잰다).
+- One YOLO photo = YOLOE (objects) + RTMW (body keypoints) + Gaze-LLE (gaze) combined. One Qwen photo = sending one photo to Qwen until the answer comes back (main also runs a small YOLO on the CPU).
+- One judge AI call = the time for the same decision text (YOLO 0.5-second keywords) sent every 2 s. Both sent the same text to see how much of the GPU photo reading takes.
+- Why Qwen skipped photos (per run, "not sent because of the 4-at-once limit / cut off after 10 s / broken answer format"): every 2 s 5/3/3, 2/2/2, 3/3/1 · every 1 s 24/1/0, 28/2/1, 28/2/1. The 4-at-once limit and the 10-second cutoff are main's defaults as they are.
+- The result files of the 3 runs are in `../runs/yq-2026-12-09/` in the experiment repo (accuracy is measured separately from these keyword files).
 
-뽑은 키워드 파일: `키워드/<실행>.jsonl`(실행마다, 한 줄에 주어 s·관계 r·대상 o·시작 초·끝 초). Qwen 실행의 2초마다 판단 글 그대로는 `<실행>/q-text.jsonl`.
+Extracted keyword files: `../runs/yq-2026-12-09/키워드/<run>.jsonl` (keywords folder; one per run, each line with subject s, relation r, target o, start seconds and end seconds). The every-2-second decision texts of the Qwen runs as they are: `../runs/yq-2026-12-09/<run>/q-text.jsonl`.
 
-## 뽑은 키워드 — YOLO 0.5초마다 (1회차, 낱말 그대로)
+## Extracted keywords — YOLO every 0.5 s (run 1, words as output)
 
-| 시작(초) | 끝(초) | 줄 |
+| Start (s) | End (s) | Line |
 |---|---|---|
 | 0.0 | 1.0 | `{person}{not_visible}` |
 | 2.0 | 3.5 | `{person}{standing_at}` |
@@ -67,9 +67,9 @@
 | 48.5 | 49.1 | `{bottle_4}{placed_on}{sink_counter}` |
 | 48.5 | 49.1 | `{cup_5}{placed_on}{sink_counter}` |
 
-## 뽑은 키워드 — Qwen 2초마다 (1회차, 낱말 그대로)
+## Extracted keywords — Qwen every 2 s (run 1, words as output)
 
-| 시작(초) | 끝(초) | 줄 |
+| Start (s) | End (s) | Line |
 |---|---|---|
 | 0.0 | 4.0 | `{person}{not_visible}` |
 | 1.0 | 49.1 | `{person}{unknown}` |
@@ -79,9 +79,9 @@
 | 12.0 | 29.0 | `{person}{sitting_on}{chair}` |
 | 31.0 | 49.1 | `{person}{holding}{cup_1}` |
 
-## 뽑은 키워드 — Qwen 1초마다 (1회차, 낱말 그대로)
+## Extracted keywords — Qwen every 1 s (run 1, words as output)
 
-| 시작(초) | 끝(초) | 줄 |
+| Start (s) | End (s) | Line |
 |---|---|---|
 | 0.0 | 4.0 | `{person}{not_visible}` |
 | 2.0 | 25.0 | `{cup_1}{contents_unknown}{unknown}` |
