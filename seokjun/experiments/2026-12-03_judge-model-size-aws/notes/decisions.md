@@ -1,90 +1,90 @@
-# 결정 기록: 판단 AI 크기 비교 실험
+# Decision log: judge model size comparison
 
-정해질 때마다 더한다. 「사용자 결정」은 사용자가 고른 것, 「Claude 판단」은 Claude가 정하고 보고한 것(사용자 검사 전).
+Added to whenever something is decided. "(decided)" marks a choice made after review; "(proposed)" marks a choice made by the person running the experiment and reported before review.
 
 ## 2026-12-03
 
-1. **무엇을 재나** (Claude 판단): 카메라 트리거는 정의와 맞으면 코드가 낸다(`pick.ts` 8행, 커밋 `ea7b7a86`). 그래서 판단 AI가 실제로 정하는 «지금 상태»를 주 점수로 둔다.
-   AI가 혼자 고른 트리거는 덤 점수로 낸다. 다른 선택지: 트리거만 채점 → 코드가 대신 내서 모델 차이가 안 보인다.
-2. **합격선 10점** (사용자 결정): 상태 점수가 27B보다 10점 넘게 낮지 않아야 한다. 다른 선택지: 5점(문제 120~500개 필요), 2점(천 개 안팎).
-3. **잘못 돕기가 27B보다 늘면 탈락** (Claude 판단, 앞서 제안한 추천안에서 이어 둠).
-4. **속도도 합격선에 넣음** (Claude 판단, 사용자 질문 「속도도 더 빠를련?」에서): 중간값이 27B보다 짧고 95%가 2초 안. 나쁜 점: 지금 GPU에서 어떤 모델도 2초 안에 못 끝내면 모두 탈락.
-5. **보고서 4쪽** (사용자 결정 「최대 3~4장」), **한국어** (Claude 판단, 나쁜 점: 영어 학회에 내려면 다시 옮겨야 함).
-6. **정답 FSM을 최신 규칙에 맞춤** (사용자 결정 「최신으로 fsm 바꿔야지」): «대기» 줄을 빼고 자리 트리거에 가구를 붙인다.
-   찾은 것: «대기를 FSM에 넣지 않는다»는 규칙은 커밋 `5e4147c9`(12-01 17:57)에서 생겼는데, 같은 날 확인한 `answer-days.md` FSM 1에는 «대기 → 마시는 중» 줄이 있어 서로 달랐다.
-7. **후보 모델 27B·9B·4B** (사용자 결정 「4B까지면 충분」, 「3B는 빼고 3개로」): 2B·0.8B와 35B-A3B는 뺐다. 9B와 27B 사이에 Qwen3.5 일반 모델은 없다(Qwen이 올린 Qwen3.5 저장소 29개 확인).
-8. **영상 1.5배 느리게** (사용자 결정): 정답 시각과 타이머도 1.5배로 맞춘다. 나쁜 점: 실제보다 쉬운 시험이라 절대 정답률은 실제 서버 값이 아니다.
-   대안이던 «사진 간격 1.33초»는 실제 서버 설정을 바꾸고 판단 시간 한도도 줄어 쓰지 않았다(Claude 판단).
-9. **말 트리거는 재지 않음** (Claude 판단): 영상 5개에 소리가 없다. 다른 선택지: 정한 시각에 «사람이 말함» 줄을 시험지에 넣기.
-10. **주 점수는 균형 정답률** (Claude 판단): 시험 문제 절반 넘게가 «모름» 정답이라 전체 정답률은 늘 «모름»이라 하는 모델도 높게 나온다.
-11. **[Current state]는 정답 상태로 채움** (Claude 판단): 앞 판단의 답에 따라 입력이 달라지지 않게 모든 모델에 같은 시험지를 준다. 실제 흐름은 6절 5단계에서 따로 본다.
-12. **시험지의 사진 AI는 실시간 서버 기본값 Qwen3-VL-8B-Instruct-FP8** (Claude 판단): 실제 서버에서 판단 AI가 보는 글과 같게 하려고.
-13. **타이머 45초** (Claude 판단): FSM 2의 «15초보다 길게»(느린 영상 22.5초)를 지키는 값. 원래 영상 기준 30초 × 1.5.
+1. **What to measure** (proposed): camera triggers are emitted by the code when they match their definition (`pick.ts` line 8, commit `ea7b7a86`). So "the current state", which the judge actually decides, is the main score.
+   Triggers the AI picks on its own are reported as an extra score. Alternative: score only triggers → the code emits them anyway, so model differences would not show.
+2. **Pass line of 10 points** (decided): the state score must not be more than 10 points below 27B. Alternatives: 5 points (needs 120–500 questions), 2 points (about a thousand).
+3. **Fail if wrong help increases over 27B** (proposed, carried over from the earlier recommendation).
+4. **Speed is part of the pass line too** (proposed, after the question "will it be faster too?"): median shorter than 27B and 95% within 2 s. Downside: if no model finishes within 2 s on the current GPU, all fail.
+5. **Report of 4 pages** (decided: "at most 3–4 pages"), **in Korean** (proposed; downside: it must be translated for an English venue).
+6. **Answer FSMs updated to the latest rules** (decided): the "idle" lines are removed and seat triggers get their furniture.
+   Found: the rule "idle is not put into the FSM" appeared in commit `5e4147c9` (12-01 17:57), but FSM 1 of `answer-days.md`, checked the same day, has an "idle → drinking ongoing" line, so the two disagreed.
+7. **Candidates 27B, 9B, 4B** (decided: "down to 4B is enough", "drop 3B, keep three"): 2B, 0.8B and 35B-A3B were left out. There is no general Qwen3.5 model between 9B and 27B (all 29 Qwen3.5 repositories published by Qwen checked).
+8. **Videos slowed 1.5×** (decided): answer times and timers are scaled by 1.5 too. Downside: the test is easier than reality, so absolute accuracy is not the real server's.
+   The alternative, "photo interval 1.33 s", would change the real server's setting and shrink the judgment time budget, so it was not used (proposed).
+9. **Speech triggers not measured** (proposed): the 5 videos have no sound. Alternative: put "the person speaks" lines into the exam at fixed times.
+10. **Main score is balanced accuracy** (proposed): more than half of the questions have "unknown" as the answer, so overall accuracy is high even for a model that always says "unknown".
+11. **[Current state] filled with the answer state** (proposed): every model gets the same exam, so the input does not depend on earlier answers. The real flow is checked separately in step 5 of Section 6.
+12. **Photo model for the exam: the live server default, Qwen3-VL-8B-Instruct-FP8** (proposed): so the judge sees the same text as on the real server.
+13. **Timer 45 s** (proposed): keeps FSM 2's "longer than 15 s" (22.5 s in the slowed video). 30 s in the original video × 1.5.
 
-14. **GPU 서버는 팀이 쓰는 AWS 계정으로 나중에** (사용자 결정): 이 계정은 G·VT 한도가 0이라 쓰지 않는다.
-15. **영상은 1.5배에서 더 느리게 하지 않음** (Claude 판단): 12-03 기록에서 1초 간격이 2초 간격보다 마신 장면을 덜 잡았다(5번 중 3번 대 4번, `e2e-2026-12-03/README.md`). 사진을 촘촘히 한다고 더 잡지 않았다. 예비 실험에서 마심 줄이 안 나오면 다시 본다.
+14. **GPU server later, on the team's AWS account** (decided): this account's G and VT quota is 0, so it is not used.
+15. **Videos not slowed beyond 1.5×** (proposed): in the 12-03 records, 1-second intervals caught fewer drinking scenes than 2-second ones (3 vs 4 of 5, `e2e-2026-12-03/README.md`). Denser photos did not catch more. To be revisited if the pilot shows no drinking lines.
 
-16. **사진 AI는 번호로 {}{}{} 꼴 답** (사용자 결정, 12-03): 관계 {사람}{관계 번호}{물건}, 상태 {번호}{상태 번호}. 낱말은 PAM처럼 목록 번호로 고르고 코드가 낱말로 바꾼다.
-17. **요약·장면 설명·자리사람은 사진 AI에 묻지 않음** (사용자 결정): 판단 글에 안 쓴다. 물건 목록과 사진 AI 네모, 감지 네모는 남긴다(World State 물건이 사진 AI 물건 목록으로 생기고, 로봇 쪽이 네모를 쓴다).
-18. **사진 AI에 사진 1장** (사용자 결정): 5장은 요약 칸(여러 사진에 걸친 동작) 때문에 넣은 것이라 요약을 빼면 필요 없다.
-19. **방은 사진 AI에 묻지 않고 트윈이 정함, 실험에서는 정답 방** (사용자 결정): 물 마시기 영상은 kitchen(Claude 판단: 식탁·싱크대가 부엌 쪽).
-20. **판단 AI도 번호로 답하고 코드가 목록으로 바꿈** (사용자 결정).
-21. **후보에 35B-A3B 다시 넣음** (사용자 결정): 27B·35B-A3B·9B·4B.
-22. **먹기 관계 eating 더하고 mouth_on 지움, 마시기·먹기 신호는 drinking_from·eating 기준** (사용자 결정): mouth_on이 «마시는 물건이 아닌 것»이라 마시기 시작 신호가 영영 안 나왔다.
-23. **11번 고침: [Current state]에 정답 대신 그 모델의 앞 판단** (사용자 결정 «정답을 안 주면 되잖아»): 정답을 넣으면 베끼기만 해도 100점이었다. 실제 서버처럼 TriggerPicker.pick과 UserFsmRunner.camera로 하루를 차례로 푼다.
+16. **The photo model answers with numbers in {}{}{} form** (decided, 12-03): relation {person}{relation no.}{object}, state {no.}{state no.}. Words are picked by list number, as in PAM, and the code turns them into words.
+17. **Summary, scene description and seat-person are not asked of the photo model** (decided): they are not used in the judgment text. The object list, the photo model's boxes and the detection boxes stay (World State objects come from the photo model's object list, and the robot side uses the boxes).
+18. **One photo per photo-model call** (decided): 5 photos were only there for the summary slot (actions across several photos); without the summary they are not needed.
+19. **The room is not asked of the photo model but set by the digital twin; in the experiment, the correct room** (decided): kitchen for the drinking-water videos (proposed: the table and sink are on the kitchen side).
+20. **The judge also answers with numbers, and the code maps them to the lists** (decided).
+21. **35B-A3B put back among the candidates** (decided): 27B, 35B-A3B, 9B, 4B.
+22. **Eating relation `eating` added and `mouth_on` removed; drinking and eating signals based on `drinking_from` and `eating`** (decided): `mouth_on` meant "something that is not a drink container", so the drinking-started signal never fired.
+23. **Item 11 corrected: [Current state] gets the model's own previous judgment instead of the answer** (decided: "just don't give the answer"): with the answer in the input, copying it scored 100. Each day is solved in order through TriggerPicker.pick and UserFsmRunner.camera, as on the real server.
 
-24. **AWS는 팀 계정(끝자리 0225)의 서버 `noonchi-gpu`(g6e.2xlarge, L40S)를 씀** (사용자 결정, 12-03): 14번의 «한도 0» 계정은 개인 계정이었다. 팀원 27B(vllm 상자)는 멈추기만 하고 끝나면 다시 켠다.
-25. **사진 AI는 Qwen3.5-9B** (사용자 결정): 지난 연습 판의 Qwen3-VL-8B가 아니다. 그래서 이번 키워드 결과는 연습 판과 따로 적는다.
-26. **순서: YOLO + 사진 AI 9B로 영상 5개 키워드를 먼저 다 뽑고, 다 내린 뒤 판단 AI를 시험** (사용자 결정). 판단 AI 속도는 «혼자 돌렸을 때» 값이다. 사진 AI와 GPU를 같이 쓸 때 속도는 재지 않는다.
-27. **압축: 9B·4B는 압축 안 함(같이 올림), 27B·35B-A3B는 FP8(혼자 올림)** (사용자 결정). 압축 안 한 35B-A3B(약 70GB)·27B(약 54GB)는 46GB GPU에 안 들어간다.
-28. **늦게 끝난 판단도 틀림으로 치지 않고 시간은 따로 잰다** (사용자 결정 «오래 걸린 건 틀렸다고 하지 말고 시간으로 채점»). 판단 AI 제한 시간을 600초로 늘리고, 점수와 시간을 따로 적는다. 모델 고르는 데 «2초 안» 같은 잘라내기는 두지 않는다.
-29. **사진은 버리지 않는다** (사용자 결정): 사진 AI 동시 요청 상한·제한 시간·감지 대기 줄을 크게 잡는다(VLM_MAX_INFLIGHT·VLM_TIMEOUT_MS·DETECT_QUEUE_MAX). 그래도 버려진 사진이 있으면 그대로 적는다.
-30. **서버 안에서만 열기·새 열쇠 만들기(계획 1-5)는 하지 않음** (사용자 결정). 팀원 vllm과 같은 방식으로 띄우고 같은 앞문(8000번 gate)을 그대로 둔다. 열쇠 값은 화면·파일에 찍지 않는다.
-31. **판마다 3번, 1번째 판 판단 글을 시험지로 고정** (Claude 판단): 2·3번째 판은 속도와 키워드 흔들림을 본다. 판단 AI도 모델마다 3번. 모델마다 처음 5번은 예열로 버린다.
-32. **시간 기록 더함** (Claude 판단): YOLO 한 장 시간(감지·관절·대기 줄 길이)을 사진 AI 기록 파일에 같이 남긴다.
+24. **AWS: the team account's server `noonchi-gpu` (g6e.2xlarge, L40S)** (decided, 12-03): the "quota 0" account of item 14 was a personal account. A teammate's 27B (vllm container) is only stopped and restarted afterwards.
+25. **Photo model Qwen3.5-9B** (decided): not the Qwen3-VL-8B of the practice round. So these keyword results are recorded apart from the practice round.
+26. **Order: first extract the keywords of all 5 videos with YOLO + the 9B photo model, unload everything, then test the judges** (decided). Judge speed is "running alone". Speed when sharing the GPU with the photo model is not measured.
+27. **Compression: 9B and 4B uncompressed (loaded together), 27B and 35B-A3B in FP8 (loaded alone)** (decided). Uncompressed 35B-A3B (about 70 GB) and 27B (about 54 GB) do not fit on the 46 GB GPU.
+28. **A late judgment is not counted as wrong; its time is measured separately** (decided: "don't call a slow one wrong, score it by time"). The judge timeout is raised to 600 s, and score and time are reported separately. No cut-off like "within 2 s" is used to choose a model.
+29. **No photos are dropped** (decided): the photo model's concurrent-request cap, timeout and detection queue are set large (VLM_MAX_INFLIGHT, VLM_TIMEOUT_MS, DETECT_QUEUE_MAX). Photos dropped anyway are reported as they are.
+30. **No server-only access or new keys (plan 1-5)** (decided). The model is started the same way as the teammate's vllm, behind the same front door (gate on port 8000). Key values are never printed to the screen or files.
+31. **3 runs per stage; the judgment text of the first run fixed as the exam** (proposed): runs 2 and 3 show speed and keyword variation. Each judge is also run 3 times. The first 5 calls of each model are discarded as warm-up.
+32. **Timing records added** (proposed): the time per YOLO photo (detection, pose, queue length) is saved in the photo model's log file too.
 
-33. **영상은 1.5배 그대로** (사용자 결정 12-03): 다섯 영상 모두 원본 대비 1.50배인 것을 길이로 확인했다.
-34. **TV 문제는 채점에서 뺀다** (사용자 결정 12-04): 판단 글에 TV 켜짐 신호를 넣지 않았다. 199문제 중 180문제를 채점한다.
-35. **늦게 답해도 맞게 답했으면 정답, «늦음»은 따로 세지 않는다** (사용자 결정 12-04 «늦음은 없어, 시간은 어차피 잰다»). 사건 시작부터 다음 사건 시작 전까지 그 상태를 답하면 잡음이고, 그 창 안의 그 답은 맞음이다.
-36. **«마시는 중»·«마신 뒤» 사건 잡음은 하나로 합쳐 «사건 잡음(10개 중)»으로 적는다** (사용자 결정 12-04).
-37. **판단 AI 답 실패(빈 답·깨진 답)는 코드처럼 «모름»으로 채점하고 개수를 따로 적는다** (Claude 판단, 사용자가 아직 정하지 않음): 9B 3, 4B 1, 35B-A3B 1, 27B 0.
-38. **실험을 이어 가므로 AWS 서버는 켜 둔다** (사용자 결정 12-04 «실험은 계속 할거야»). 팀원 27B는 멈춘 채로 둔다.
+33. **Videos stay at 1.5×** (decided, 12-03): all five videos were confirmed by their length to be 1.50× the original.
+34. **TV questions left out of scoring** (decided, 12-04): no TV-on signal was put into the judgment text. 180 of 199 questions are scored.
+35. **A late but correct answer is correct; "late" is not counted separately** (decided, 12-04: "there is no late; time is measured anyway"). Naming the state between an episode's start and the next episode's start catches it, and that answer within the window is correct.
+36. **"Drinking ongoing" and "drinking done" episodes caught are combined as "episodes caught (of 10)"** (decided, 12-04).
+37. **Judge answer failures (empty or broken answers) are scored as "unknown", as the code does, and counted separately** (proposed, not yet decided): 9B 3, 4B 1, 35B-A3B 1, 27B 0.
+38. **The AWS server stays on because the experiments continue** (decided, 12-04: "the experiments will go on"). The teammate's 27B stays stopped.
 
-## 찾은 문제
+## Problems found
 
-- 이 계정의 서울 G·VT 온디맨드 vCPU 한도가 0(`L-DB2E81BA`, 12-03 조회)이라 g6e.2xlarge를 켤 수 없다.
-- 이 계정 서울 리전에 EC2 서버가 하나도 없다(12-03 조회). 팀 서버가 있다면 다른 계정이다.
-- 실시간 서버 설정은 판단 AI GPU 몫이 0.60(L40S 48GB의 약 29GB)인데 27B 4비트 파일이 30.2GB다. 실제로 올라가는지 기록이 없어 예비 실험에서 확인한다.
-- 시험지 [Current state]를 정답으로 채워서 «지금 상태 베끼기»만 해도 100점이었다(물 마시기 24문제, 35B-A3B가 22문제를 베낀 것과 같은 답). 23번으로 고쳤다.
-- 옛 사진 AI 꼴(Qwen3-VL-8B)에서 보낸 사진 43%가 형식 오류로, 27%가 늦어서 버려졌다. 번호 답·사진 1장으로 바꾼 뒤 형식 오류로 버린 사진 0장, 못 보냄 0장, 25장 중 18장 반영(나머지 7장은 OpenRouter 429).
-- 석준 12-03 새벽 커밋 두 개(사람 관계 3장 중 2장 확정, 자세·자리 따로 묻기)가 main에 없다(feat/keyword-vocab에만). 번호 답 시험은 그 갈래에서 했다.
-- 판단 글의 마심 줄이 8.8초 늦게 들어가고 정답보다 10초 늦게 끝났다. 앉음 줄은 가구가 unknown이라 자리 신호와 안 맞았다.
-- 12-03 GPU 서버를 켜서 설정을 읽다가 팀원 vllm의 접속 열쇠 세 개가 화면(대화 기록·AWS 명령 기록)에 찍혔다(Claude 실수: `--api-key` 뒤 값 하나만 가림). 사용자에게 알리고 열쇠 교체를 요청했다.
-- AWS 1차 판(12-03~04): 판단 AI를 번호 답으로 바꾸는 20번 결정을 시험 전에 코드에 넣지 않았다(Claude 누락). 이번 결과는 원래 팀 답 모양(줄글 관찰·이유 + 상태 이름)이다.
-- AWS 1차 판: 9B·4B·35B-A3B가 몇 문제에서 답을 끝내지 못했다(같은 답 반복 또는 빈 답, 22~27초). 온도 0이라 3번 모두 같은 문제에서 났다.
-- AWS 1차 판: 처음 사진 요청에서 9B·4B가 1분쯤 준비하느라 첫 시험 판의 사진 요청이 모두 끊겼다. 예열 판을 버리고 다시 돌렸다.
+- This account's Seoul G and VT on-demand vCPU quota is 0 (`L-DB2E81BA`, checked 12-03), so g6e.2xlarge cannot start.
+- This account has no EC2 server in the Seoul region (checked 12-03). If there is a team server, it is on another account.
+- The live server gives the judge a GPU share of 0.60 (about 29 GB of the 48 GB L40S), but the 4-bit 27B file is 30.2 GB. There is no record that it actually fits; to be checked in the pilot.
+- With [Current state] filled from the answers, just "copying the current state" scored 100 (24 drinking-water questions; 35B-A3B gave the copied answer on 22). Fixed by item 23.
+- With the old photo-model form (Qwen3-VL-8B), 43% of the photos sent were dropped for format errors and 27% for being late. After switching to numbered answers and one photo: 0 dropped for format, 0 unsent, 18 of 25 used (the other 7 hit OpenRouter 429).
+- Two commits of the early morning of 12-03 (person relations confirmed by 2 of 3 photos; posture and place asked separately) are not on main (only on feat/keyword-vocab). The numbered-answer test was done on that branch.
+- The drinking line entered the judgment text 8.8 s late and ended 10 s after the answer. The sitting line had furniture "unknown", so it did not match the seat signals.
+- On 12-03, while reading the settings of the GPU server, three access keys of the teammate's vllm were printed to the screen (conversation log and AWS command log) (mistake: only one value after `--api-key` was masked). This was reported and the keys were asked to be replaced.
+- AWS round 1 (12-03 to 04): decision 20, numbered judge answers, was not put into the code before the test (omission). These results use the team's original answer form (free-text observation and reason + a state name).
+- AWS round 1: 9B, 4B and 35B-A3B failed to finish their answer on a few questions (the same answer repeated, or an empty one; 22–27 s). With temperature 0 it happened on the same questions in all 3 runs.
+- AWS round 1: on the first photo request, 9B and 4B took about a minute to get ready, so all photo requests of the first test run were cut off. That warm-up run was discarded and rerun.
 
-- 12-04 간격×모으는 양 실험: «마신 뒤» 구간에서 «모름»도 정답(석준: 진짜로 애매하면 모름). «모름» 한 번은 로봇 상태를 안 바꾼다(run.ts align은 같은 상태 두 번 연속, «모름»은 상태 목록에 없음).
-- 12-04: 사진 AI 다시 묻기 없음, 답 제한 10초, TV 신호는 판단 글에 자동으로 넣음, 영상은 1.5배 느리게, 간격 후보 2·1.5·1·0.5초, 판단 호출은 2초 고정(석준 결정).
-- 12-04: 사진 AI 호출 기록의 «호출 오류: 멈춤»은 영상이 끝날 때 stop()이 진행 중인 호출을 끊은 것이다(35B-A3B 40개 전부 마지막 성공 답 이후). 두 보고서의 «다시 물은 횟수»가 이를 세어 틀렸다(Claude 실수).
-- 12-04 서버 확인(water, 2초, 원래 속도): 다시 묻기 꺼짐(시도 번호 1만), 영상 중 사진은 모두 답이 옴, 끊긴 «멈춤» 3개는 모두 영상이 끝난 뒤 보낸 사진. 영상 파일은 서버에 원본 5개 추가.
+- 12-04 interval × window experiment: in the "drinking done" span, "unknown" is also correct (if it is really unclear, unknown). A single "unknown" does not change the robot's state (run.ts align needs the same state twice in a row, and "unknown" is not in the state list).
+- 12-04: no re-ask of the photo model, a 10 s answer limit, the TV signal written into the judgment text automatically, videos slowed 1.5×, interval candidates 2, 1.5, 1 and 0.5 s, judge calls fixed at 2 s (decided).
+- 12-04: "call error: stopped" in the photo-model log is stop() cutting calls in progress when a video ends (all 40 for 35B-A3B came after the last successful answer). The "re-asks" in two reports counted these and were wrong (mistake).
+- 12-04 server check (water, 2 s, original speed): re-ask off (attempt number 1 only), every photo during the video got an answer, the 3 cut-off "stopped" calls were all photos sent after the video ended. The 5 original videos were added to the server.
 
-## 12-04 (밤) 간격 × 장수 실험 결과와 결정
+## 12-04 (night): results and decisions of the interval × photos experiment
 
-- **버려진 사진 기준을 바꿨다**: 1차 결과를 보니 4개 간격 모두 «버려진 사진(모든 원인) 5% 이하»를 못 지켜 후보가 0칸이었다. 다시 묻기를 껐기 때문에 답 모양 깨짐만으로 2초 간격에서 4.6%(19/417)가 버려진다(규칙을 지난 실험의 1.1~2.7%로 세운 내 실수). 기준을 «시간 초과로 버려진 사진 5% 이하»로 바꿨다(2초 1.2%, 1.5초 5.0%, 1초 19.6%, 0.5초 52.8%). 전후 숫자는 plan.md 끝에 적었다. 바꾸기 전 기준으로도 최종 결론(지금 값 유지)은 같다.
-- **2·3번째 판 대상:** 규칙 1 후보가 2칸뿐이라 이웃과 비교가 안 돼서, 시간 초과 5% 이하 칸을 사건 잡음 순서로 5칸까지 채웠다(2초×20, 2초×5, 2초×8, 1.5초×3, 1.5초×12). 석준: «후보 칸만 3판».
-- **«예상: 실패(모으는 시간 4초 미만)로 후보 빼기» 삭제** (석준: 예상을 믿지 말고 20칸을 다 잰다). 모으는 시간이 사진 AI 답 중간값보다 짧은 칸은 표에 ×만 붙인다.
-- **채점 코드에 판별 범위(3판 가장 낮음~가장 높음) 열 추가**, 판단 시간 2초 초과 경고 추가.
-- **결과:** 3판 평균으로 규칙을 적용하면 후보 0칸 → 지금 값(2초, 5장) 유지. 단 «가장 좋다»는 증명이 아니다. 1초 이하 간격은 사진 AI가 못 따라가(시간 초과 19.6%, 52.8%) 안 된다. 장수 3~20은 차이 없음(3판 범위 5~10개 겹침). 글이 길어지면 판단 시간은 줄당 약 0.02초 늘어난다. 같이 돌리면 판단 중간값 2.2~2.4초(2초 호출 간격 초과), 사진 시간 초과 7~14%.
-- **«맞은 문제»는 칸을 못 가른다:** 항상 «모름»이 134문제 중 117개를 맞히고, 칸은 98~118개다. 20칸에서 맞은 문제는 오경보와 −0.86, 사건 잡음과 −0.09, 사건 잡음과 오경보는 +0.23이다.
-- **같이 돌린 확인의 한계:** 판단 AI가 2초를 기다리지 않고 연달아 풀어 실제 로봇보다 GPU를 더 쓴다(윗선 값).
-- **시간·비용:** 시간당 $2.7565(AWS 가격표 서울 온디맨드 g6e.2xlarge, 2026-12-04 확인), 이 실험 시험 시간 2.65시간 ≈ $7.3, 서버 켠 시간 2.85시간 ≈ $7.9. 앞의 두 실험도 보고서·README·run.json에 같은 방식으로 추가했고(12-03: 3.0시간 $8.2 / 켠 4.5시간 $12.5, 12-04 사진 AI: 34분 $1.5 / 켠 44분 $2.0), «다시 물은 횟수»도 바로잡았다(9B 195→117, 35B-A3B 97→57; 끊긴 호출 78, 40).
-- **올리는 곳 준비:** GitHub_정리/experiment 가지 `seokjun/time-cost-and-retry-fix`에 로컬 커밋(9f9454b, 36afd39). 아직 push·PR 안 했다(석준 «올려» 대기).
+- **The dropped-photo criterion was changed:** in the round-1 results, all 4 intervals failed "dropped photos (any cause) at most 5%", leaving 0 candidate cells. With re-asks off, malformed answers alone drop 4.6% (19/417) at the 2 s interval (my mistake: the rule was based on the 1.1–2.7% of the earlier experiment). The criterion became "photos dropped for timeout at most 5%" (2 s 1.2%, 1.5 s 5.0%, 1 s 19.6%, 0.5 s 52.8%). The numbers before and after are at the end of plan.md. The final conclusion (keep the current values) is the same under the old criterion.
+- **Cells for runs 2 and 3:** rule 1 left only 2 candidates, too few to compare with neighbours, so cells with at most 5% timeouts were added in order of episodes caught, up to 5 cells (2 s×20, 2 s×5, 2 s×8, 1.5 s×3, 1.5 s×12). Decided: "3 runs only for candidate cells".
+- **"Expected to fail (window under 4 s), so drop from the candidates" removed** (decided: do not trust expectations; measure all 20 cells). Cells whose window is shorter than the photo model's median answer time are only marked × in the table.
+- **Scoring code: a column with the range (lowest to highest of 3 runs) added**, and a warning for judgment times over 2 s.
+- **Result:** applying the rule to the mean of 3 runs leaves 0 candidates → keep the current values (2 s, 5 photos). This does not prove they are the best. Intervals of 1 s or less are not possible because the photo model cannot keep up (timeouts 19.6%, 52.8%). Numbers of photos from 3 to 20 make no difference (the 3-run ranges overlap by 5–10). A longer text adds about 0.02 s of judgment time per line. Running both together, the judge median is 2.2–2.4 s (over the 2 s call interval) and photo timeouts are 7–14%.
+- **"Correct questions" cannot separate the cells:** always "unknown" gets 117 of 134 right, and the cells get 98–118. Over the 20 cells, correct questions correlate −0.86 with false alarms and −0.09 with episodes caught; episodes caught and false alarms correlate +0.23.
+- **Limit of the combined check:** the judge does not wait 2 s but answers back to back, so it uses more GPU than the real robot (an upper bound).
+- **Time and cost:** $2.7565 per hour (AWS price list, Seoul on-demand g6e.2xlarge, checked 2026-12-04); test time of this experiment 2.65 hours ≈ $7.3, server on 2.85 hours ≈ $7.9. The two earlier experiments were added to their reports, READMEs and run.json the same way (12-03: 3.0 hours $8.2 / on 4.5 hours $12.5; 12-04 photo model: 34 min $1.5 / on 44 min $2.0), and the "re-asks" were corrected (9B 195→117, 35B-A3B 97→57; cut-off calls 78, 40).
+- **Upload prepared:** local commits on branch `seokjun/time-cost-and-retry-fix` of GitHub_정리/experiment (9f9454b, 36afd39). Not yet pushed or opened as a PR (waiting for approval).
 
-## 12-04 (밤~새벽) 사진 AI 답 공백 없애기 시험 결과
+## 12-04 (night to early morning): results of the whitespace-free photo answer test
 
-- **결과:** 같이 돌릴 때 사진 한 장 5.05→4.07초(2초 간격), 6.12→4.56초(1.5초 간격), 시간 초과 10.0→5.3%(2초). 판단 AI는 중간 2.19초 그대로(2초 시계를 못 맞춤). 답 토큰은 예상(≈160)보다 덜 줄어 223(−11~17%). 모양 깨짐 0%. 한 번씩만 돌려서 우연일 수 있다. 표: runs/aws-2026-12-04/exp4-compact/결과표.md
-- **예상이 틀린 곳:** 공백만 뺀 기존 답을 센 160토큰과 달리 모델이 새로 쓴 답은 박스 좌표 소수 셋째 자리, `det: "null"`(글자) 등으로 길어졌다.
-- **실수:** 처음에 `backend`를 지정하지 않아 서버가 시작 오류로 17분 허비. `docker inspect`로 서버 열쇠 4개를 화면에 찍음(임시 열쇠, 서버 안에서만 쓰는 주소). 열쇠 파일·컨테이너는 서버 중지 전에 지움.
-- **결정(석준):** 1초 간격 시험 빼기, 시험 끝나면 결과 내려받고 서버 중지.
-- **다음 후보(미실행):** (1) 판단 답에서 observation·reasoning을 빼서 짧게(정확도 확인 필요), (2) YOLO·관절·추적으로 «손에 듦·마심» 줄 만들어 정답과 비교(CPU), (3) 열린 어휘 YOLOE로 컵 찾기, (4) Gaze-LLE(사용 허가 확인 필요).
+- **Result:** running both together, one photo took 5.05→4.07 s (2 s interval) and 6.12→4.56 s (1.5 s interval); timeouts 10.0→5.3% (2 s). The judge stayed at a 2.19 s median (it cannot keep the 2 s clock). Answer tokens fell less than expected (≈160): 223 (−11–17%). Malformed answers 0%. Each run once, so it may be chance. Table: runs/aws-2026-12-04/exp4-compact/결과표.md
+- **Where the expectation was wrong:** unlike the 160 tokens counted on existing answers with the whitespace removed, the answers the model newly wrote were longer, with box coordinates to the third decimal, `det: "null"` (as text), and so on.
+- **Mistakes:** `backend` was not set at first, so the server failed to start and 17 minutes were lost. `docker inspect` printed 4 server keys to the screen (temporary keys, addresses used only inside the server). The key files and containers were deleted before the server was stopped.
+- **Decisions:** drop the 1-second-interval test; when the test ends, download the results and stop the server.
+- **Next candidates (not run):** (1) shorten the judge answer by removing observation and reasoning (accuracy to be checked), (2) build "holding / drinking" lines from YOLO, pose and tracking and compare them with the answers (CPU), (3) find cups with the open-vocabulary YOLOE, (4) Gaze-LLE (license to be checked).

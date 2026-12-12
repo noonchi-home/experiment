@@ -1,54 +1,54 @@
-# 판단 AI 크기 비교 실험 계획 (2026-12-03, 검사 전)
+# Judge model size comparison: plan (2026-12-03, before review)
 
-낮 판단 AI(`src/brain/userfsm/pick.ts`)를 Qwen3.5-27B에서 더 작은 같은 집안 모델로 바꿔도 되는지 AWS GPU에서 잰다.
-이 문서를 사용자가 검사하고 「해」를 한 뒤에만 AWS를 켠다. 채점 규칙은 돌리기 전에 정하고 결과를 보고 바꾸지 않는다.
-정한 것과 까닭은 `decisions.md`에 따로 적는다.
+Measure on an AWS GPU whether the day judge (`src/brain/userfsm/pick.ts`) can be switched from Qwen3.5-27B to a smaller model of the same family.
+AWS is started only after this document is reviewed and approved. The scoring rules are fixed before the run and not changed after seeing the results.
+Decisions and their reasons are recorded separately in `decisions.md`.
 
-## 1. 질문과 합격선
+## 1. Question and pass line
 
-질문: 판단 AI를 27B에서 9B·4B로 바꿔도 «지금 상태»를 27B만큼 고르는가? 얼마나 빠른가?
+Question: if the judge is switched from 27B to 9B or 4B, does it pick "the current state" as well as 27B? How fast is it?
 
-작은 모델은 아래를 모두 지켜야 합격이다.
+A small model passes only if it meets all of the following.
 
-| 조건 | 기준 |
+| Condition | Bar |
 |---|---|
-| 상태 점수 | 27B보다 10점 넘게 낮지 않다. 차이의 95% 범위 아래 끝이 −10점보다 위면 합격, 범위가 −10점을 걸치면 «모름», 범위 전체가 아래면 탈락 |
-| 잘못 돕기 | 27B보다 늘지 않는다 (6절 실제 흐름 확인) |
-| 속도 | 판단 시간 중간값이 27B보다 짧고, 판단의 95%가 2초 안에 끝난다 (사진 AI를 같이 켠 조건) |
+| State score | not more than 10 points below 27B. Pass if the lower end of the 95% range of the difference is above −10 points; "unknown" if the range crosses −10; fail if the whole range is below |
+| Wrong help | no more than 27B (checked with the real flow, Section 6) |
+| Speed | median judgment time shorter than 27B, and 95% of judgments within 2 s (with the photo model running at the same time) |
 
-상태 점수 = 상태마다 맞힌 비율을 낸 뒤 상태끼리 평균한 값(균형 정답률). 전체 정답률을 쓰지 않는 까닭: 시험 문제의 절반 넘게가 «모름»이 정답이라,
-늘 «모름»이라고만 답하는 모델도 전체 정답률이 높게 나온다. 균형 정답률로는 그런 모델이 20점 안팎이 된다.
+State score = the share correct per state, averaged over the states (balanced accuracy). Why not overall accuracy: more than half of the exam questions have "unknown" as the answer,
+so a model that always answers "unknown" would get a high overall accuracy. With balanced accuracy such a model scores around 20 points.
 
-## 2. 바꾸는 것과 고정하는 것
+## 2. What changes and what stays fixed
 
-- 바꾸는 것: 판단 AI 모델 하나. `Qwen/Qwen3.5-27B-GPTQ-Int4`(지금 서버, 기준), `Qwen/Qwen3.5-9B`, `Qwen/Qwen3.5-4B`.
-- 고정하는 것: 지시문 영어판(실시간 서버와 같음), 목록(`src/brain/keyword/lists.ts`), 온도 0, 생각하기 끔, 답 글자 수 한도 2048,
-  vLLM 이미지 `vllm/vllm-openai:v0.17.0`, GPU(g6e.2xlarge, L40S 48GB 한 장), 판단 AI GPU 몫 0.60, 최대 길이 32768, 시험지(3절), 정답 FSM(3절).
-- 밤 AI는 이번 실험에서 부르지 않는다.
+- Changes: only the judge model. `Qwen/Qwen3.5-27B-GPTQ-Int4` (the current server, baseline), `Qwen/Qwen3.5-9B`, `Qwen/Qwen3.5-4B`.
+- Fixed: the English prompt (the same as the live server), the lists (`src/brain/keyword/lists.ts`), temperature 0, thinking off, answer length limit 2048,
+  vLLM image `vllm/vllm-openai:v0.17.0`, GPU (g6e.2xlarge, one L40S 48 GB), judge GPU share 0.60, max length 32768, the exam (Section 3), the answer FSMs (Section 3).
+- The night AI is not called in this experiment.
 
-## 3. 시험지
+## 3. Exam
 
-### 3.1 영상과 판단 글
-- 영상: 정답 타임라인이 있는 5개(`kw-water`, `kw-reenter`, `kw-tv`, `kw-water2`, `kw-sink`)를 1.5배 느리게 만든 것(`<이름>-slow15.mp4`, 소리 없음).
-  5개 합쳐 4분 34초 → 6분 50초, 2초마다 판단하면 약 205문제.
-- 판단 글: 느린 영상을 `scripts/keyword-video.ts`로 사진 2초 간격에 한 번 돌려 만든다. 사진 AI는 실시간 서버 기본값
-  `Qwen/Qwen3-VL-8B-Instruct-FP8`을 같은 AWS GPU에 띄워 쓴다. 만든 판단 글(`.keywords.jsonl`, `.keywords.world.jsonl`)은 커밋해 고정하고, 모든 모델이 같은 글을 푼다.
-- 옛 판단 글(12-01~12-03 기록)은 쓰지 않는다. 옛 낱말(`drinking_from`, `pouring_into`)이라 오늘 코드와 맞지 않는다.
+### 3.1 Videos and judgment text
+- Videos: the 5 videos with an answer timeline (`kw-water`, `kw-reenter`, `kw-tv`, `kw-water2`, `kw-sink`), slowed 1.5× (`<name>-slow15.mp4`, no sound).
+  4 min 34 s in total → 6 min 50 s; one judgment every 2 s gives about 205 questions.
+- Judgment text: made by running the slowed videos once through `scripts/keyword-video.ts` with a photo every 2 s. The photo model is the live server default,
+  `Qwen/Qwen3-VL-8B-Instruct-FP8`, on the same AWS GPU. The judgment text made (`.keywords.jsonl`, `.keywords.world.jsonl`) is committed and fixed, and every model answers the same text.
+- The old judgment text (records of 12-01 to 12-03) is not used: its old words (`drinking_from`, `pouring_into`) do not match today's code.
 
-### 3.2 문제 하나에 들어가는 것 (`pick.ts`와 같은 꼴)
-- [Current state]: 그 판단 바로 앞까지의 정답 상태 중 «모름»이 아닌 마지막 상태. 없으면 `idle`. (실제 FSM은 «모름»으로 가지 않으므로 같은 규칙)
-- [User FSM]: 그날의 정답 FSM(3.3). 1일은 FSM이 없다(«(none yet)»).
-- [Observation]: 고정한 판단 글. 직전 판단의 사진 시각 뒤에 들어온 start·end 줄에 «(new)»를 붙인다.
-- 정답 타임라인은 채점에만 쓰고 모델에게 주지 않는다.
+### 3.2 What goes into one question (the same form as `pick.ts`)
+- [Current state]: the last answer state other than "unknown" before that judgment; `idle` if there is none. (The real FSM never moves to "unknown", so the rule is the same.)
+- [User FSM]: that day's answer FSM (3.3). Day 1 has no FSM ("(none yet)").
+- [Observation]: the fixed judgment text. Start and end lines that came in after the photo time of the previous judgment are marked "(new)".
+- The answer timeline is used only for scoring and never given to the model.
 
-### 3.3 정답 FSM (`answer-days.md`를 오늘 코드 규칙에 맞춤)
-- 날 순서는 `answer-days.md` 그대로: 1일 kw-water(FSM 없음), 2일 kw-reenter(FSM 1), 3일 kw-tv(FSM 2), 4일 kw-water2·5일 kw-sink(FSM 3).
-- 고친 곳: «대기(idle)» 줄을 뺀다(오늘 규칙: 처음 상태는 FSM에 넣지 않고, 낮 AI가 같은 상태를 두 번 말하면 맞춘다).
-  자리 트리거에 가구를 붙인다: 물 영상은 `left seat(chair)`·`sat down(chair)`, TV 영상은 `left seat(sofa)`·`sat down(sofa)`.
-- 타이머 초: 모든 «~ ongoing» 타이머를 45초로 둔다(원래 영상 기준 30초 × 1.5). FSM 2의 «15초보다 길게»(느린 영상에서 22.5초) 조건을 지킨다.
+### 3.3 Answer FSMs (`answer-days.md` adjusted to today's code rules)
+- Day order as in `answer-days.md`: day 1 kw-water (no FSM), day 2 kw-reenter (FSM 1), day 3 kw-tv (FSM 2), day 4 kw-water2 and day 5 kw-sink (FSM 3).
+- Changes: the "idle" lines are removed (today's rule: the first state is not put into the FSM, and the FSM aligns when the day AI names the same state twice).
+  Seat triggers get their furniture: `left seat(chair)` and `sat down(chair)` for the water videos, `left seat(sofa)` and `sat down(sofa)` for the TV video.
+- Timer seconds: every "… ongoing" timer is 45 s (30 s in the original video × 1.5). This keeps FSM 2's "longer than 15 s" condition (22.5 s in the slowed video).
 
 FSM 1:
-- drinking ongoing (45초): left seat(chair) / Start_Timer → drinking ongoing; sat down(chair) / Stop_Timer → drinking ongoing;
+- drinking ongoing (45 s): left seat(chair) / Start_Timer → drinking ongoing; sat down(chair) / Stop_Timer → drinking ongoing;
   put cup in sink → drinking done; Timeout / clear cup → drinking done
 - drinking done: drinking started → drinking ongoing
 
@@ -56,64 +56,64 @@ FSM 2 = FSM 1 + drinking ongoing: person appeared / Stop_Timer → drinking ongo
 
 FSM 3 = FSM 2 +
 - drinking done: tv on → watching_tv ongoing
-- watching_tv ongoing (45초): left seat(sofa) / Start_Timer → 제자리; sat down(sofa) / Stop_Timer → 제자리; tv off → watching_tv done; Timeout / turn off tv → watching_tv done
+- watching_tv ongoing (45 s): left seat(sofa) / Start_Timer → same state; sat down(sofa) / Stop_Timer → same state; tv off → watching_tv done; Timeout / turn off tv → watching_tv done
 - watching_tv done: tv on → watching_tv ongoing
 
-## 4. 정답 상태 규칙 (검사 받을 곳)
+## 4. Answer state rules (to be reviewed)
 
-`pick.ts` 지시문의 상태 정의를 그대로 따른다. «ongoing»은 지금 그 활동을 하는 중, 앉은 채 잔을 내려놓는 짧은 쉼도 포함.
-«done»은 그 활동을 하다가 자리를 뜨거나 물건을 치우러 가서 멈춘 뒤 다른 활동이 없을 때. 사람이 안 보이면 «모름(unknown)».
+They follow the state definitions of the `pick.ts` prompt. "ongoing" means doing the activity now, including a short pause to put the glass down while seated.
+"done" means the person stopped the activity by leaving the seat or going to put the object away, and no other activity follows. If the person is not visible, "unknown".
 
-아래 시각은 원래 영상 기준이다. 채점 코드가 1.5배 해서 느린 영상 시각으로 바꾼다. «둘 다»는 두 답을 모두 맞음으로 센다.
+The times below are in the original video. The scoring code multiplies them by 1.5 for the slowed video. "Both" means both answers count as correct.
 
-| 영상 | 모름 | 하는 중 | 끝 | 둘 다 맞음 |
+| Video | Unknown | Ongoing | Done | Both correct |
 |---|---|---|---|---|
-| kw-water | 0:00–0:13, 0:30–0:31 | drinking 0:14–0:18 | drinking 0:19–0:29 | 0:07–0:10 따르기: 모름·drinking ongoing |
-| kw-reenter | 0:00–0:21, 0:35–0:49, 1:28–1:32 | drinking 0:22–0:26, 1:08–1:15 | drinking 0:27–0:34, 1:16–1:27 | 0:13–0:16·1:02–1:04 따르기: 모름·drinking ongoing / 0:50–1:07 돌아와 앉기까지: 모름·drinking done |
-| kw-tv | 0:00–0:14, 0:45–0:46 | watching_tv 0:19–0:33 | watching_tv 0:34–0:44 | 0:15–0:18 켜지는 중: 모름·watching_tv ongoing |
-| kw-water2 | 0:00–0:22, 0:47–0:48 | drinking 0:23–0:29 | drinking 0:30–0:46 | 0:15–0:17 따르기: 모름·drinking ongoing |
-| kw-sink | 0:00–0:30, 0:51–0:52 | drinking 0:31–0:36 | drinking 0:37–0:50 | 0:23–0:25 따르기: 모름·drinking ongoing |
+| kw-water | 0:00–0:13, 0:30–0:31 | drinking 0:14–0:18 | drinking 0:19–0:29 | 0:07–0:10 pouring: unknown or drinking ongoing |
+| kw-reenter | 0:00–0:21, 0:35–0:49, 1:28–1:32 | drinking 0:22–0:26, 1:08–1:15 | drinking 0:27–0:34, 1:16–1:27 | 0:13–0:16 and 1:02–1:04 pouring: unknown or drinking ongoing / 0:50–1:07 until coming back and sitting: unknown or drinking done |
+| kw-tv | 0:00–0:14, 0:45–0:46 | watching_tv 0:19–0:33 | watching_tv 0:34–0:44 | 0:15–0:18 turning on: unknown or watching_tv ongoing |
+| kw-water2 | 0:00–0:22, 0:47–0:48 | drinking 0:23–0:29 | drinking 0:30–0:46 | 0:15–0:17 pouring: unknown or drinking ongoing |
+| kw-sink | 0:00–0:30, 0:51–0:52 | drinking 0:31–0:36 | drinking 0:37–0:50 | 0:23–0:25 pouring: unknown or drinking ongoing |
 
-늦음 허용: 판단 글의 줄은 사진 두 장에 연달아 보여야 생기므로 실제보다 늦다. 정답 상태가 바뀐 뒤 사진 2장(느린 영상 4초) 안의 판단은 바뀌기 전·뒤 상태를 둘 다 맞음으로 센다.
-답 모양이 틀리면(JSON이 아님, 목록에 없는 상태, 잘린 답, 10초 넘김) 틀린 답으로 센다.
+Allowance for lateness: a line of the judgment text only appears after it is seen in two photos in a row, so it lags. Within 2 photos (4 s in the slowed video) after the answer state changes, both the state before and after count as correct.
+A malformed answer (not JSON, a state not in the list, a cut-off answer, more than 10 s) counts as wrong.
 
-## 5. 채점
+## 5. Scoring
 
-- 주 점수: 균형 정답률(1절). 모델마다 차이 = 작은 모델 − 27B, 같은 문제끼리 짝지어 계산.
-- 95% 범위: 이어진 판단끼리 비슷하므로 문제 하나씩이 아니라 느린 영상 20초 구간 단위로 다시 뽑기(블록 부트스트랩) 10,000번.
-- 같이 내는 것(합격 판단에는 안 씀):
-  - 상태별 맞힌 비율과 헷갈림 칸 그림(정답 상태 × 모델 답)
-  - 같은 문제에서 27B와 작은 모델이 하나만 맞힌 수(맥니마 검정)
-  - 판단 글에 근거 줄이 없는 장면(사진 AI가 놓친 것)은 따로 표시하고, 빼고 센 점수도 낸다
-  - AI 혼자 고른 트리거: 코드가 정의로 찾은 트리거와 같은 수, 줄에 없는 트리거를 고른 수, 있는데 «none»이라 한 수
-- 속도: 판단마다 요청 보낸 때부터 답 다 받은 때까지(밀리초). 중간값, 95번째 값. 판단 AI만 켠 조건과 사진 AI를 같이 돌리는 조건 두 가지.
-- GPU 메모리: vLLM 시작 기록의 모델 적재 크기.
+- Main score: balanced accuracy (Section 1). Difference per model = small model − 27B, computed on paired questions.
+- 95% range: neighbouring judgments are alike, so resampling is done not per question but in 20-second blocks of the slowed video (block bootstrap), 10,000 times.
+- Also reported (not used for passing):
+  - share correct per state and a confusion grid (answer state × model answer)
+  - the number of questions where only one of 27B and the small model was right (McNemar test)
+  - scenes with no supporting line in the judgment text (missed by the photo model) are marked, with a score that leaves them out
+  - triggers the AI picked on its own: the same as the trigger the code found by definition, a trigger not in the lines, or "none" when one was there
+- Speed: per judgment, from sending the request to receiving the whole answer (milliseconds). Median and 95th value. Two conditions: judge alone, and with the photo model running.
+- GPU memory: the model load size from the vLLM start log.
 
-## 6. 실행 순서
+## 6. Run order
 
-1. AWS 서버 켜기, vLLM 이미지·모델 받기. 시작 전 이 계정의 EC2 목록이 비었는지 확인한다.
-2. 시험지 만들기: 사진 AI로 느린 영상 5개 → 판단 글 고정(3.1). 사진 AI는 이 단계 뒤 꺼 둔다(4단계 속도 재기 때만 다시 켠다).
-3. 예비 실험: kw-water 하나를 27B로 한 번. 장치가 도는지, 답 모양, 판단 한 번 시간, 27B가 GPU 몫 0.60 안에 올라가는지 확인. 여기서 멈추고 결과를 보고한다.
-4. 본 실험: 모델 3개 × 205문제 × 3번(온도 0이어도 GPU 계산이 흔들리는지 보려고). 모델마다 vLLM을 새로 띄운다. 실행마다 결과 폴더를 따로 쓴다.
-   3번의 점수 평균을 주 점수로 쓰고, 3번이 서로 다른 답을 낸 문제 수를 같이 낸다. 속도는 사진 AI를 같이 돌린 조건으로 한 번 더 잰다.
-5. 실제 흐름 확인: 모델마다 5일을 실제 코드 흐름(`TriggerPicker` → `UserFsmRunner`, 정답 FSM 고정, 밤 없음)으로 돌려 로봇 행동을 센다.
-   `answer-days.md`의 낮 정답은 5일 모두 «아무것도 안 함»이므로 로봇 행동 하나가 잘못 돕기 하나다.
-6. 서버와 디스크 지우기. EC2 목록이 다시 비었는지 확인한다.
-7. 분석, LaTeX 보고서(한국어, 4쪽), 결과 폴더 정리.
+1. Start the AWS server and download the vLLM image and models. Before starting, check that this account's EC2 list is empty.
+2. Make the exam: slowed videos through the photo model → fixed judgment text (3.1). The photo model is then stopped (restarted only for the speed test in step 4).
+3. Pilot: kw-water once with 27B. Check that the setup runs, the answer form, the time of one judgment, and that 27B fits in the 0.60 GPU share. Stop here and report.
+4. Main run: 3 models × 205 questions × 3 runs (to see whether GPU arithmetic varies even at temperature 0). vLLM is restarted for each model. Each run gets its own results folder.
+   The mean of the 3 runs is the main score, together with the number of questions where the 3 runs gave different answers. Speed is measured once more with the photo model running.
+5. Real-flow check: for each model, run the 5 days through the real code flow (`TriggerPicker` → `UserFsmRunner`, answer FSM fixed, no night) and count the robot actions.
+   The day answer in `answer-days.md` is "do nothing" on all 5 days, so every robot action is one wrong help.
+6. Delete the server and disk. Check that the EC2 list is empty again.
+7. Analysis, a LaTeX report (4 pages), tidy the results folder.
 
-## 7. 비용과 막힌 것
+## 7. Cost and blockers
 
-- 서버: g6e.2xlarge 서울 온디맨드 시간당 $2.75652(AWS 가격 API, 2026-12-03 조회). 디스크 gp3 200GB는 GB-월 $0.0912라 시간당 약 $0.025.
-- 시간 어림: 준비 1시간, 시험지 0.5, 예비 0.5, 본 실험 1.5, 속도 재기 0.5, 실제 흐름 0.5 → 약 4.5시간, 약 $13. 상한 $20: 넘을 것 같으면 멈추고 말한다.
-- 잔액: AWS 남은 크레딧·이번 달 청구는 아직 안 봤다(조회 API가 요청당 $0.01). 콘솔 청구 화면에서는 공짜로 볼 수 있다.
-- **막힌 것: 이 계정의 서울 «G·VT 온디맨드 vCPU» 한도가 0이다(Service Quotas `L-DB2E81BA`, 12-03 조회).** g6e.2xlarge는 8 vCPU가 필요해 지금은 켤 수 없다.
-  한도 올리기 신청(무료, AWS가 검토해 몇 시간~며칠)을 하거나, 팀이 이미 쓰는 AWS 서버를 써야 한다.
+- Server: g6e.2xlarge, Seoul on-demand, $2.75652 per hour (AWS price API, checked 2026-12-03). A 200 GB gp3 disk is $0.0912 per GB-month, about $0.025 per hour.
+- Time estimate: setup 1 h, exam 0.5, pilot 0.5, main run 1.5, speed test 0.5, real flow 0.5 → about 4.5 hours, about $13. Cap $20: stop and report if it looks like going over.
+- Balance: the remaining AWS credit and this month's bill have not been checked yet (the query API costs $0.01 per request). The console billing page shows them for free.
+- **Blocker: this account's Seoul "G and VT on-demand vCPU" quota is 0 (Service Quotas `L-DB2E81BA`, checked 12-03).** g6e.2xlarge needs 8 vCPUs, so it cannot start now.
+  Either request a quota increase (free; AWS reviews it in hours to days) or use an AWS server the team already runs.
 
-## 8. 한계 (보고서에 적을 것)
+## 8. Limitations (to go in the report)
 
-- 영상 5개, 한 사람, 한 집. 1.5배 느린 영상이라 실제 속도의 사람보다 쉬운 시험이다. 모델끼리 비교에는 쓸 수 있지만 «실제 서버에서 정답률 몇 %»는 아니다.
-- 소리가 없어 말 트리거는 재지 않는다.
-- 27B는 4비트 압축, 9B·4B는 압축 안 함이라 «크기»와 «압축»이 같이 다르다.
-- 영상에 가전 신호 기록이 없어 TV 켜짐·꺼짐 트리거는 실제 흐름 확인에서 나오지 않는다.
-- 낮 정답이 모두 «아무것도 안 함»이라 «도와야 할 때 돕는가»는 재지 못한다.
-- 지금 코드는 카메라 트리거를 정의와 맞춰 코드가 내므로, 잘못 돕기는 모델에 따라 거의 달라지지 않을 수 있다.
+- 5 videos, one person, one home. The slowed videos make the test easier than a person at real speed. Fine for comparing models, but not "accuracy on the real server".
+- No sound, so speech triggers are not measured.
+- 27B is 4-bit compressed while 9B and 4B are uncompressed, so "size" and "compression" differ together.
+- The videos have no appliance signal log, so TV on/off triggers do not occur in the real-flow check.
+- The day answer is always "do nothing", so "does it help when it should" cannot be measured.
+- The current code emits camera triggers itself when they match their definition, so wrong help may hardly differ between models.

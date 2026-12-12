@@ -79,6 +79,8 @@ Rebuild the tables and figures: `python code/scripts/aws_tables.py runs <output 
 | `runs/warmup/` | Two warm-up runs of the photo stage. The first failed while the photo model was still loading and was discarded. |
 | `code/scripts/` | `build_exam.py` (exam from the photo-stage output), `judge-closed.ts` (closed-loop judge), `aws_tables.py` (scoring, tables and figures), `server/` (run order and run scripts) |
 | `runs/run.json` | Models, settings, code commits and cost |
-| `README.ko.md` | Korean summary |
+| `notes/plan.md`, `notes/decisions.md` | The plan reviewed before the run, and every decision with its reason |
+| `notes/aws-round1/` | The first write-up of these results, with its own report and tables (`표3-사진AI-YOLO-시간.csv` = table 3, photo model and YOLO time) |
+| `notes/answer-fsm.json`, `notes/gt-spans.json` | Answer FSMs and answer state spans used by the exam |
 
 No video frames or photos are included: the videos show a team member's face. Model keys were read from files on the server and appear in no file here.
