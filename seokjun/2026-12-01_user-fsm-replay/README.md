@@ -142,7 +142,7 @@ No photos or videos are included.
 - Code: `src/brain/userfsm/` and `scripts/userfsm-replay.ts` in [noonchi PR #7](https://github.com/noonchi-home/noonchi/pull/7) and [#8](https://github.com/noonchi-home/noonchi/pull/8), merged into main.
 - The code changed slightly between runs.
   - The commit of each run was not recorded at run time.
-  - The in-between commits are not on GitHub; they were squashed into one commit (9253a655).
+  - The 14 in-between commits (11-30 to 12-02) are in [`code/app/`](code/app/) of this folder, with their original dates. They add new files on top of noonchi commit `c70b760f`. In noonchi main they were squashed into one commit (`9253a655`), whose `scripts/userfsm-replay.ts` and `src/brain/userfsm/pick.ts` differ slightly from the last commit here.
   - The "What was run" table lists what differed.
 - Rerun with the current code:
 
