@@ -1,7 +1,5 @@
 # Adoption Criteria Realism Test — Do the 80% Rule and the Chance Test Hold Up in a World with Mistakes? (2026-11-12)
 
-## Summary
-
 I tested the rule adoption criteria (the 80% rate and the chance test) with a computational simulation in which 200 virtual people each live for 12 weeks. At the "moderate" realism level, the robot did 52.0% of habit actions before the person did, but 71.5% of people still had false rules in week 12. I found two holes in the criteria. No model was called, so it cost nothing.
 
 ## Why I ran this experiment
@@ -84,7 +82,7 @@ Fixes (moderate realism, 80% threshold)
 | Rules without conditions also only after 10+ opportunities | 72.8 | 42.0% | 6.5 | 35.0% |
 | Count the person's reaction | 70.9 | 40.9% | 3.6 | 9.5% |
 
-## What I found digging into the results
+### What I found digging into the results
 
 1. **Rules without conditions skip the chance test, so false rules remained.** The chance test applies only to rules with conditions. Adding it cut the share of people who got a false rule with a condition from 100.0% to 8.0%, but the share who got a false rule without a condition was 70.5%, almost the same as without the test (71.5%). The more often a random action was done, the more people got a rule for it (15% actions: 0.5% and 3.5%; 60% actions: 32.0% and 40.0%).
 2. **Because days the robot stepped in were left out of the calculation, wrong rules were never corrected.** Under the design, days the robot acts are dropped from the rate calculation. When I counted the person's reaction, the share of people who ever got a false rule stayed the same at 72.5%, but the share whose false rule remained in week 12 fell from 71.5% to 9.5%. On the other hand, the help rate also fell from 52.0% to 40.9%.
@@ -101,7 +99,7 @@ Fixes (moderate realism, 80% threshold)
 
 4. **Lowering the rate threshold increased wrong interventions more than help.** At moderate realism, lowering the threshold from 80% to 70% raised times helped from 90.2 to 98.4 (up 8.2), while wrong interventions rose from 50.4 to 69.3 (up 18.9).
 
-## Limitations and next steps
+### Limitations and next steps
 
 - All numbers come from assumptions set in this test (how often habits are kept, observation errors, number of trips away, and so on), not from measurements.
 - The design document gives no numbers for counting the person's reaction, so I ran it with assumptions set in this test.
@@ -109,6 +107,10 @@ Fixes (moderate realism, 80% threshold)
 - I kept things simple: one trigger per day and one weather value per day. Indoor temperature in 2-degree steps and 3 public holidays are also assumptions of this test.
 
 In the next design (November 14), I simplified the criteria. I dropped context conditions such as day of week and who is present from this version, kept the paper's method as it is, and decided to filter only the trigger candidates produced by nightly self-reflection (the step where, after the day ends, the AI updates the habit memory from that day's log) using the 80% rate and a p-value below 0.001. The p-value applies to the trigger itself, not to a condition.
+
+## How to rerun
+
+From the [`code/`](code/) folder: `python -X utf8 sim.py` (200 simulated people by default; give another number as the first argument). `python -X utf8 sim.py 검사` only checks that the calculation examples of the design document come out the same. No AI calls.
 
 ## Files
 

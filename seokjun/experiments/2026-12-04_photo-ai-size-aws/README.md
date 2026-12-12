@@ -4,6 +4,18 @@
 
 The robot's photo model answers one numbered scene graph per photo. With Qwen3.5-9B it needed 7.2 s per photo, far more than the 2-second photo interval. We ran the same five home videos three times with Qwen3.5-35B-A3B (FP8) as the photo model on one AWS L40S GPU and compared speed and keyword accuracy with the 9B runs of 12-03.
 
+## Why I ran this experiment
+
+With Qwen3.5-9B the photo model needed 7.2 s per photo, far longer than the 2-second photo interval. Does the larger Qwen3.5-35B-A3B, which also served as a judge, make the photo stage faster or more accurate, so that one model could serve both stages?
+
+## What I did
+
+### Setup
+
+- **Same for both:** five home videos slowed 1.5×, a photo every 2 s, thinking off, YOLO26s-seg and YOLO26n-pose on the server CPU, same code (`noonchi` branch `exp/kw-numbered`, commit `8d7f73e6`, now in this repository as `5648694` under [`2026-12-03_video-to-fsm-end-to-end/code/app/`](../2026-12-03_video-to-fsm-end-to-end/code/app/)), three runs per video.
+- **Different:** the photo model and its GPU memory share. 9B (BF16) used 55% of the GPU while Qwen3.5-4B sat idle; 35B-A3B (FP8) ran alone with 92%. 9B ran on 12-03, 35B-A3B on 12-04, so the speed ratio is not a pure model comparison.
+- **Scoring:** [plan.md](notes/plan.md), written before the 35B-A3B run. For four kinds of line, the time span the line was present is compared with the author-checked answer timeline (±3 s margin).
+
 ## Results
 
 **35B-A3B answers 1.8× faster. Keyword accuracy is similar, with small differences in its favour that could be chance.**
@@ -27,13 +39,7 @@ The robot's photo model answers one numbered scene graph per photo. With Qwen3.5
 - **Cup in sink is decided at the very end.** Both models set the cup's place to `in_sink` only at the last photos, because the cup is in the sink for only the last 4 seconds of the original video.
 - **One scoring rule was changed after the first results.** *Cup in sink* was first scored from the judgment text and gave 0 for both models, because the judgment-text code never writes an object's place except "in hand". It is now scored from the recorded place value. The change and the earlier numbers are in [plan.md](notes/plan.md).
 
-## Setup
-
-- **Same for both:** five home videos slowed 1.5×, a photo every 2 s, thinking off, YOLO26s-seg and YOLO26n-pose on the server CPU, same code (`noonchi` branch `exp/kw-numbered`, commit `8d7f73e6`, now in this repository as `5648694` under [`2026-12-03_video-to-fsm-end-to-end/code/app/`](../2026-12-03_video-to-fsm-end-to-end/code/app/)), three runs per video.
-- **Different:** the photo model and its GPU memory share. 9B (BF16) used 55% of the GPU while Qwen3.5-4B sat idle; 35B-A3B (FP8) ran alone with 92%. 9B ran on 12-03, 35B-A3B on 12-04, so the speed ratio is not a pure model comparison.
-- **Scoring:** [plan.md](notes/plan.md), written before the 35B-A3B run. For four kinds of line, the time span the line was present is compared with the author-checked answer timeline (±3 s margin).
-
-## Time and cost
+### Time and cost
 
 | | Time | Estimated cost |
 |---|---|---|
@@ -42,11 +48,15 @@ The robot's photo model answers one numbered scene graph per photo. With Qwen3.5
 
 Cost = hours × $2.7565 per hour (AWS on-demand price list for `g6e.2xlarge`, Seoul, checked 2026-12-04). It is an estimate, not read from the bill, and leaves out disk and data transfer.
 
-## Limitations
+### Limitations
 
 - Few episodes, one person, five videos.
 - GPU share and run day differ between the two models.
 - The judge was not re-run on 35B-A3B's own judgment text, so "one model for both stages" is untested.
+
+## How to rerun
+
+Rebuild the tables: `python code/scripts/score_photo.py <output folder> 9B=../2026-12-03_judge-model-size-aws/runs/kw 35B-A3B=runs/kw35`.
 
 ## Files
 
@@ -60,7 +70,5 @@ Cost = hours × $2.7565 per hour (AWS on-demand price list for `g6e.2xlarge`, Se
 | `code/scripts/` | `score_photo.py` (scoring and tables), `server/` (run scripts) |
 | `runs/run.json` | Models, settings, code commit |
 | `README.ko.md` | Korean summary |
-
-Rebuild the tables: `python scripts/score_photo.py <output folder> 9B=../2026-12-03_judge-model-size-aws/runs/kw 35B-A3B=runs/kw35`.
 
 No video frames or photos are included: the videos show a team member's face. Model keys were read from files on the server and appear in no file here.

@@ -1,7 +1,5 @@
 # Composing the Robot's Atomic Actions — Can Nine Actions Break Down Household Tasks Correctly? (2026-11-11)
 
-## Summary
-
 I designed a comparison of three ways to compose the robot's nine atomic actions into tasks such as "bring the beer from the fridge to the sofa table" (asking the AI directly / having the AI write a rule table first / a classical planner), using the same 49 problems. I ran only the classical planner, and it solved all 49 (2.4 seconds). I stopped without running the two AI methods.
 
 ## Why I ran this experiment
@@ -72,7 +70,7 @@ I built the house from the 9 observed locations and the 16 signal-sending applia
 
 I never called the two AI methods, so there is no result comparing the three methods.
 
-## What I found digging into the results
+### What I found digging into the results
 
 1. **4 of the 25 robot actions from the rule list in the 4-week data could not be done with the nine actions.**
    - Fill a cup with water from the water purifier and put it on the dining table: the water purifier is not an operable appliance, and there is no action for filling a cup with water.
@@ -80,7 +78,7 @@ I never called the two AI methods, so there is no result comparing the three met
 2. **Only two problems took long.** Taking a mat out of a locked storage cabinet took 1.46 seconds, because the planner judged it impossible only after searching the whole house. A 16-step problem that moves four utensils one at a time took 0.70 seconds. The other 47 each took under 0.15 seconds.
 3. **One problem had an underspecified goal.** In the problem where a side-dish container is stuck in the fridge door gap (C09), the example answer is 4 steps: move the container into the fridge, then close the door. The classical planner gave a 3-step answer that closes the door while still holding the container, and it was scored correct because the goal did not say where the container should be.
 
-## Limitations and next steps
+### Limitations and next steps
 
 - I did not run the two AI methods, so I could not compare the three methods.
 - The classical planner and the scorer use the same rule code (`world.py`). 49/49 means the planner does not contradict the condition table; it does not mean the condition table matches the real robot.
@@ -89,6 +87,16 @@ I never called the two AI methods, so there is no result comparing the three met
 - Some problems, like C09, have underspecified goal states.
 
 I stopped here and decided to spend the remaining time on habit-based judgment.
+
+## How to rerun
+
+From the [`code/`](code/) folder:
+
+- Rule-based planner: `python -X utf8 planner.py 본` (or `연습` for the practice problems).
+- AI planner, for example: `python -X utf8 run_llm.py --방법 바로 --판 설명 --문제 연습 --반복 1 --모델 deepseek-flash --생각 켬`. It reads `DEEPSEEK_API_KEY` from the environment.
+- Scoring: `python -X utf8 score.py 본` writes `data/결과표_본.md`.
+
+The problems and the house are in [`data/problems/`](data/problems/), the answer key in [`data/answer-key/`](data/answer-key/).
 
 ## Files
 

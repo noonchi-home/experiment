@@ -4,6 +4,19 @@
 
 The robot takes a photo every *T* seconds; a photo model turns each photo into keywords; code writes the keywords of the last *N* photos into a judgment text; the judge reads that text every 2 s. Today *T* = 2 s and *N* = 5. With Qwen3.5-35B-A3B (FP8) as both photo model and judge on one L40S GPU, we tried 4 intervals × 5 numbers of photos (20 cells) on five home videos at original speed.
 
+## Why I ran this experiment
+
+The photo interval *T* and the number of photos *N* the judge reads were chosen by hand (2 s and 5 photos). Which values give the most correct answers at a speed the hardware can keep up with? Too long an interval may miss a short act; too short an interval may overload the photo model. Too few photos may drop evidence; too many make the text long.
+
+## What I did
+
+### Setup
+
+- **Pipeline:** video → YOLO26s-seg + YOLO26n-pose (CPU) → photo model (one photo per call, no re-ask when the answer is malformed, answers later than 10 s dropped) → World State (a value must appear twice in a row) → judgment text of the last *N* photos → judge every 2 s.
+- **Cells:** interval 2, 1.5, 1, 0.5 s (real interval about 0.07 s longer) × *N* = 3, 5, 8, 12, 20. The photo stage ran once per interval and run; the text was rebuilt for each *N* from the same records. Round 1 solved all 20 cells once; the five best by episodes caught were solved in runs 2 and 3.
+- **Exam:** 134 decision points with 12 episodes (10 drinking, 2 TV). TV on/off comes from the appliance signal. After a drinking episode, "unknown" is also correct.
+- **Choice rule:** fixed before the run in [plan.md](notes/plan.md) (Korean). One limit was changed after round 1 (all dropped photos → timeouts only), with the before and after numbers at the end of `notes/plan.md` and in the report. The result is the same under both.
+
 ## Results
 
 **No cell was better than the current setting (2 s, 5 photos), and we cannot show that it is the best either.**
@@ -31,14 +44,7 @@ The robot takes a photo every *T* seconds; a photo model turns each photo into k
 | 1.57 s × 3 | 8.0 (7–9) | 19.3 (17–21) | 1.42 / 1.96 s |
 | 1.57 s × 12 | 6.7 (5–8) | 10.0 (9–11) | 1.57 / 2.08 s |
 
-## Setup
-
-- **Pipeline:** video → YOLO26s-seg + YOLO26n-pose (CPU) → photo model (one photo per call, no re-ask when the answer is malformed, answers later than 10 s dropped) → World State (a value must appear twice in a row) → judgment text of the last *N* photos → judge every 2 s.
-- **Cells:** interval 2, 1.5, 1, 0.5 s (real interval about 0.07 s longer) × *N* = 3, 5, 8, 12, 20. The photo stage ran once per interval and run; the text was rebuilt for each *N* from the same records. Round 1 solved all 20 cells once; the five best by episodes caught were solved in runs 2 and 3.
-- **Exam:** 134 decision points with 12 episodes (10 drinking, 2 TV). TV on/off comes from the appliance signal. After a drinking episode, "unknown" is also correct.
-- **Choice rule:** fixed before the run in [plan.md](notes/plan.md) (Korean). One limit was changed after round 1 (all dropped photos → timeouts only), with the before and after numbers at the end of `notes/plan.md` and in the report. The result is the same under both.
-
-## Time and cost
+### Time and cost
 
 | | Time | Estimated cost |
 |---|---|---|
@@ -51,7 +57,7 @@ The robot takes a photo every *T* seconds; a photo model turns each photo into k
 
 Cost = hours × $2.7565 per hour (AWS on-demand price list for `g6e.2xlarge`, Seoul, checked 2026-12-04). It is an estimate, not read from the bill, and leaves out disk and data transfer. The server had been on for 10.9 h since its launch (about $30); the rest was setup and idle time between the three studies.
 
-## Follow-up: whitespace-free photo answers (4 December, UTC)
+### Follow-up: whitespace-free photo answers (4 December, UTC)
 
 The model server was restarted with whitespace forbidden in JSON answers (`--structured-outputs-config '{"backend":"xgrammar","disable_any_whitespace":true}'`). Photo model and judge ran together, the judge on a 2-second clock as on the robot; one run per setting. Plan: [plan-compact.md](notes/plan-compact.md) (Korean).
 
@@ -64,13 +70,19 @@ The model server was restarted with whitespace forbidden in JSON answers (`--str
 
 Photos got 19–25% faster and timeouts fell, but the judge stayed at 2.19 s and fell 47–114 s behind its clock by the end of a run. Answers shrank less than the 161 tokens expected. No malformed answers. Measured runs 31 min (≈ $1.4); the server was stopped at 03:12 UTC after 15.5 h on in total (≈ $42.6).
 
-## Limitations
+### Limitations
 
 - 12 episodes, one person, five videos; one run varies by about ±2 episodes.
 - Only five cells were repeated; the other 15 are single runs.
 - The judge read fixed exams built from the photo-stage records. The two stages shared the GPU only in two checks (one run each).
 - Photo model times are cut at 10 s, so they are underestimated at 1 s and 0.5 s.
 - One rule was changed after round 1 (see Setup).
+
+## How to rerun
+
+Code: the photo stage ran on branch `exp/kw-numbered` (commit `e23aa86a`) and the judge on `exp/judge-model-size` (commit `bf3d922a`) of the `noonchi` repository. The photo-stage commit is now in this repository as `8f68474` under [`2026-12-03_video-to-fsm-end-to-end/code/app/`](../2026-12-03_video-to-fsm-end-to-end/code/app/). The judge commit is now in this repository as `a764fa7`; the history of the scripts in [`code/scripts/`](code/scripts/) comes with it.
+
+Rebuild the tables and figures: `python code/scripts/score_cells.py runs <output folder>` (the experiment folder holds `kw/` and `cells/`; here `runs/`), then `python code/scripts/make_figures_interval.py <output folder> <figure folder>`.
 
 ## Files
 
@@ -88,9 +100,5 @@ Photos got 19–25% faster and timeouts fell, but the judge stayed at 2.19 s and
 | `code/scripts/` | Cell maker, exam maker, judge runner, scoring, figures, table maker, server run scripts |
 | `runs/run.json` | Models, settings, code commits, time and cost |
 | `README.ko.md` | Korean summary |
-
-Rebuild the tables and figures: `python scripts/score_cells.py <experiment folder> <output folder>` (the experiment folder holds `kw/` and `cells/`; here `runs/`), then `python scripts/make_figures_interval.py <output folder> <figure folder>`.
-
-Code: the photo stage ran on branch `exp/kw-numbered` (commit `e23aa86a`) and the judge on `exp/judge-model-size` (commit `bf3d922a`) of the `noonchi` repository. The photo-stage commit is now in this repository as `8f68474` under [`2026-12-03_video-to-fsm-end-to-end/code/app/`](../2026-12-03_video-to-fsm-end-to-end/code/app/). The judge commit is now in this repository as `a764fa7`; the history of the scripts in [`code/scripts/`](code/scripts/) comes with it.
 
 No video frames or photos are included: the videos show a team member's face. Model keys were read from files on the server and appear in no file here.

@@ -135,31 +135,40 @@ I went back over my experiments with fixed criteria. Original numbers are kept; 
 
 ## Experiment list
 
+### Main experiments (15)
+
+Each has the same layout: `README.md` (why → what → results → how to rerun → files), `code/`, `data/`, `runs/`, and where present `report.pdf`, `figures/` and `notes/`.
+
 | Date | Experiment | Inputs | One-line result | Folder |
 |---|---|---|---|---|
-| **Real videos** | | | | |
 | 11-04 | Does memory help? | 4 days of routine videos I recorded myself | With memory 0.41 / without 0.04 (day 2); single runs, reruns planned | [2026-11-04_four-day-routine-videos](experiments/2026-11-04_four-day-routine-videos/) |
+| 11-06 | Inferring what the person wanted | 15 text scenes | Reading the whole log 10 > state changes 8 > inverse planning 6 (pilot: AI-written, AI-graded; 10 vs 6 not significant, p = 0.27) | [2026-11-06_intent-inference-comparison](experiments/2026-11-06_intent-inference-comparison/) |
+| 11-11 | Combining atomic robot actions | 49 problems | Only the classical planner was run: 49/49 | [2026-11-11_atomic-action-composition](experiments/2026-11-11_atomic-action-composition/) |
+| 11-12 | Adoption criteria realism test | Numerical simulation (200 people × 12 weeks) | Found 2 holes | [2026-11-12_adoption-criteria-realism-test](experiments/2026-11-12_adoption-criteria-realism-test/) |
+| 11-16 | Synthetic logs, 1 morning hour | Text logs + real AI | Filtered out 10 weak signals; 3 of 6 → 4 of 6 + 1 half | [2026-11-16_synthetic-logs-morning-1-hour](experiments/2026-11-16_synthetic-logs-morning-1-hour/) |
+| 11-18 | Real-video cup clearing | 4 real videos recorded by teammate Junhyeong Kim at my request + synthetic log | Grouping into chunks: 2 of 4 → 3 of 4 | [2026-11-18_real-video-cup-clearing](experiments/2026-11-18_real-video-cup-clearing/) |
+| 11-22–25 | Saturday evening, TV and beer (weekday/time context) | 3 weeks of synthetic evening logs + real AI (Qwen3.5-27B) | 2 of 12 runs learned both rules for Saturday 18–21h; chunking failed in every run. Rerun ×3 with fixed code (12-03): 1 of 3 | [2026-11-22_beer-saturday-context](experiments/2026-11-22_beer-saturday-context/) |
 | 12-01–02 | User FSM replay (day and night AI) | 5 real videos as 1–5 days, World State judgment text, DeepSeek | Best run learned 10 of 12 answer arrows and kept them; 0 wrong help in every five-day run | [2026-12-01_user-fsm-replay](experiments/2026-12-01_user-fsm-replay/) |
+| 12-02 | Can one photo tell drinking, holding, pouring, typing, watching? | 115 public and own photos, 5 vision models (Qwen3-VL-8B to GPT-5.5) | 76–82% correct for every model; false "drinking" 0–4 per model; pouring never taken for drinking | [2026-12-02_photo-relation-single-photo](experiments/2026-12-02_photo-relation-single-photo/) |
 | 12-03–04 | Can a smaller judge model replace Qwen3.5-27B? | Judgment text from 5 real videos (photo AI Qwen3.5-9B), 4 Qwen3.5 judges on one AWS L40S, 3 runs each | 35B-A3B (FP8) judges 4.7× faster than 27B (1.31 s vs 6.22 s) and is as accurate (134 vs 132 of 180) | [2026-12-03_judge-model-size-aws](experiments/2026-12-03_judge-model-size-aws/) |
+| 12-01–03 | Video to user FSM, end to end (photo AI → judgment text → user FSM) | 5 real videos, photo AI gpt-5.4-mini, FSM day judge DeepSeek | 7 of 10 drinking scenes caught with 0 false drinking lines after two fixes; seated seconds 27 → 102 of 109. Also holds the 12-01–02 keyword judgment-text runs (pouring never written as drinking; 1 of 6 drinks missed) | [2026-12-03_video-to-fsm-end-to-end](experiments/2026-12-03_video-to-fsm-end-to-end/) |
+| 12-03 | Where should the robot keep a year of records? (graph DB benchmark) | One generated year (729,622 lines), 8 questions, SQLite events table vs SQLite graph vs Neo4j on one laptop | The current SQLite events table was fastest on 6 of 8 questions; Neo4j held about 2.7 GiB against 15–20 MiB, with the shortest question code | [2026-12-03_graph-db-benchmark](experiments/2026-12-03_graph-db-benchmark/) |
 | 12-04 | Can Qwen3.5-35B-A3B replace 9B as the photo model? | Same 5 real videos, photo stage run 3 times on one AWS L40S | 35B-A3B answers 1.8× faster (4.02 s vs 7.18 s per photo); accuracy similar, differences within chance | [2026-12-04_photo-ai-size-aws](experiments/2026-12-04_photo-ai-size-aws/) |
 | 12-04 | How often should photos be taken and how many read by the judge? | Same 5 real videos at original speed, 4 intervals × 5 window sizes = 20 cells, Qwen3.5-35B-A3B for both stages on one AWS L40S | No cell beat the current setting (2 s, 5 photos); intervals of 1 s or less overload the photo model (20–53% of photos timed out); window size 3–20 made no clear difference. Follow-up: forbidding whitespace in photo answers made photos 19–25% faster but not the judge | [2026-12-04_photo-interval-window-aws](experiments/2026-12-04_photo-interval-window-aws/) |
-| 12-01–02 | Keyword judgment text from videos (scored against answer timelines) | 5 real videos, photo AI gpt-5.4-mini | Single-photo facts: pouring never written as drinking (was 4 of 4 videos before); 1 of 6 drinks missed | [noonchi docs/experiments](https://github.com/noonchi-home/noonchi/tree/main/docs/experiments) |
-| 11-18 | Real-video cup clearing | 4 real videos recorded by teammate Junhyeong Kim at my request + synthetic log | Grouping into chunks: 2 of 4 → 3 of 4 | [2026-11-18_real-video-cup-clearing](experiments/2026-11-18_real-video-cup-clearing/) |
-| **Single photos** | | | | |
-| 12-02 | Can one photo tell drinking, holding, pouring, typing, watching? | 115 public and own photos, 5 vision models (Qwen3-VL-8B to GPT-5.5) | 76–82% correct for every model; false "drinking" 0–4 per model; pouring never taken for drinking | [2026-12-02_photo-relation-single-photo](experiments/2026-12-02_photo-relation-single-photo/) |
-| **Text-based experiments** | | | | |
-| 11-06 | Inferring what the person wanted | 15 text scenes | Reading the whole log 10 > state changes 8 > inverse planning 6 (pilot: AI-written, AI-graded; 10 vs 6 not significant, p = 0.27) | [2026-11-06_intent-inference-comparison](experiments/2026-11-06_intent-inference-comparison/) |
+| 12-08–09 | Photo AI and judge AI on one GPU: the interval experiment | 4 real videos, YOLO, RTMW and Gaze-LLE with rule-based keywords, Qwen3.5 judge on one AWS L40S, 21 conditions | Both AIs fit on one L40S; chosen: photos every 0.2 s, judge every 2 s, 2 photos to accept a start (56–57 of 64 correct signals, 18–19 fake) | [2026-12-08_photo-judge-interval-aws](experiments/2026-12-08_photo-judge-interval-aws/) |
+
+### Preliminary experiments (6)
+
+Short pilots and prepared inputs that were not taken further.
+
+| Date | Experiment | Inputs | One-line result | Folder |
+|---|---|---|---|---|
+| 11-02 | Drink-handoff reaction videos (for inverse planning) | 10 videos I designed and filmed | Stopped before the video experiment because inverse planning scored lowest in the text-scene comparison | Only the video list file is included (videos not uploaded) |
 | 11-06–07 | How to write a rule's "action" | Hand-written evening log | A fixed template loses the order of the steps | [2026-11-06_task-planner-pilot](preliminary/2026-11-06_task-planner-pilot/) |
 | 11-08 | Two fridge-door-open scenes | 2 text scenes | The rule was missing the "person has left" condition | [2026-11-08_fridge-door-two-scenes](preliminary/2026-11-08_fridge-door-two-scenes/) |
-| 11-12 | Adoption criteria realism test | Numerical simulation (200 people × 12 weeks) | Found 2 holes | [2026-11-12_adoption-criteria-realism-test](experiments/2026-11-12_adoption-criteria-realism-test/) |
+| 11-10 | Appliance signals, 4 weeks | 28 days of logs and an answer key | Not yet run through the model | [2026-11-10_appliance-signals-4-weeks](preliminary/2026-11-10_appliance-signals-4-weeks/) |
 | 11-14 | Synthetic logs, 7 days | Text logs | All 84 cells from the calculation code matched the answer key (code check: answer key fed in place of the AI) | [2026-11-14_synthetic-logs-7-days](preliminary/2026-11-14_synthetic-logs-7-days/) |
 | 11-15 | Synthetic logs, 5 weekdays | Text logs | All 60 cells matched the answer key (code check) | [2026-11-15_synthetic-logs-5-weekdays](preliminary/2026-11-15_synthetic-logs-5-weekdays/) |
-| 11-16 | Synthetic logs, 1 morning hour | Text logs + real AI | Filtered out 10 weak signals; 3 of 6 → 4 of 6 + 1 half | [2026-11-16_synthetic-logs-morning-1-hour](experiments/2026-11-16_synthetic-logs-morning-1-hour/) |
-| 11-22–25 | Saturday evening, TV and beer (weekday/time context) | 3 weeks of synthetic evening logs + real AI (Qwen3.5-27B) | 2 of 12 runs learned both rules for Saturday 18–21h; chunking failed in every run. Rerun ×3 with fixed code (12-03): 1 of 3 | [2026-11-22_beer-saturday-context](experiments/2026-11-22_beer-saturday-context/) |
-| **Prepared but stopped** | | | | |
-| 11-02 | Drink-handoff reaction videos (for inverse planning) | 10 videos I designed and filmed | Stopped before the video experiment because inverse planning scored lowest in the text-scene comparison | Only the video list file is included (videos not uploaded) |
-| 11-10 | Appliance signals, 4 weeks | 28 days of logs and an answer key | Not yet run through the model | [2026-11-10_appliance-signals-4-weeks](preliminary/2026-11-10_appliance-signals-4-weeks/) |
-| 11-11 | Combining atomic robot actions | 49 problems | Only the classical planner was run: 49/49 | [2026-11-11_atomic-action-composition](experiments/2026-11-11_atomic-action-composition/) |
 
 ## Also included
 

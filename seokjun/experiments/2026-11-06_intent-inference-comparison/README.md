@@ -1,7 +1,5 @@
 # Reading User Intent from Reactions After Help — Comparing Three Methods (2026-11-06)
 
-## Summary
-
 I compared three methods for inferring what the user wanted at a given moment from the observation log after the robot helped, using 15 text scenes written by an AI. Reading the whole log and answering directly did best, getting 10 right. Inverse planning was lowest at 6, so I dropped it.
 
 ## Why I ran this experiment
@@ -58,7 +56,7 @@ I put the last two methods into the 15-scene test together (default setting and 
 - Reading the whole log got the most scenes fully right and was also the cheapest. Summarizing as state changes had no wrong scenes.
 - I dropped inverse planning. Later experiments give the model the full observation log and have it judge directly. I also decided not to use the step that converts the log into state changes.
 
-## What I found digging into the results
+### What I found digging into the results
 
 1. **Inverse planning missed scenes where the clue comes after the robot's action.** I attributed this to the candidates being generated only from the log up to just before the robot's action. In the medicine-water scene, the top candidate was "may have wanted to drink water," which leaves out why the water was needed. It also got the "grateful but too warm (blanket)," "desk lamp too bright," and "tried to hold back but drank anyway" scenes wrong.
 2. **Candidate regeneration never kicked in.** The top score fell below the threshold in 0 scenes.
@@ -66,7 +64,7 @@ I put the last two methods into the 15-scene test together (default setting and 
 4. **Each candidate held only one state of mind.** In the scene where the user didn't see the cup (hidden answer: wanted water but didn't know it had been set down), "wants water to be there" (19.4%) and "doesn't know the robot brought water" (8.7%) became separate candidates.
 5. **Answers based on the state-change summary were more cautious ("it may be that…").** In the scene where the user didn't see the cup, only this method pointed out "may not have seen the water being set down." On the other hand, in the "tried to hold back but drank anyway" scene, the robot's action got buried as an observation inside one state instead of being an event that moves between states. The effect of the summary format and the information lost in the conversion are mixed together.
 
-## Limitations
+### Limitations
 
 - The 15 scenes are text written by an AI (Claude) with the answers fixed in advance. The clues are clear, so they may be easier than logs extracted from real videos.
 - I did not test on real user videos.
@@ -77,6 +75,15 @@ I put the last two methods into the 15-scene test together (default setting and 
 
 Based on this result I dropped inverse planning and did not run the experiment on the drink videos (2026-11-02).
 
+### Re-evaluation (2026-12-03)
+
+- This was a pilot, not evidence. The 15 scenes were written by an AI and graded by an AI.
+- 10 vs 6 correct out of 15 is not a significant difference (Fisher's exact test, two-sided p = 0.27). The decision to drop inverse planning therefore rested on a weak result. It is kept as recorded, with this note.
+
+## How to rerun
+
+Each test is one script in [`code/`](code/) (`ip_run.py` is the main comparison; the other scripts are the follow-up tests). Run a script with Python from the `code/` folder. It reads `OPENAI_API_KEY` from the environment. The raw answers of the original runs are in [`data/`](data/).
+
 ## Files
 
 | File / folder | Contents |
@@ -86,8 +93,3 @@ Based on this result I dropped inverse planning and did not run the experiment o
 | `data/` | Raw model responses (JSON), inverse planning run logs, Korean translations of the scenes, and a review page for the English prompts (`ip_test_texts_review.html`) |
 
 Rerunning the code makes paid model calls, and running it in the same folder overwrites the original results.
-
-## Re-evaluation (2026-12-03)
-
-- This was a pilot, not evidence. The 15 scenes were written by an AI and graded by an AI.
-- 10 vs 6 correct out of 15 is not a significant difference (Fisher's exact test, two-sided p = 0.27). The decision to drop inverse planning therefore rested on a weak result. It is kept as recorded, with this note.

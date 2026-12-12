@@ -1,7 +1,5 @@
 # Video to User FSM, End to End — Can the Robot Notice Drinking? (2026-12-03)
 
-## Summary
-
 For the first time, I ran real home videos through the whole chain: photo AI → judgment text (scene-graph lines) → user FSM. Before the fixes, the water video never produced a drinking line in 4 runs. After two fixes, 7 of 10 drinking scenes were caught with 0 false drinking lines, and the FSM's day judge started picking "drinking started → drinking ongoing". Asking posture and place separately raised seated time from 27 to 102 of 109 truly seated seconds.
 
 ## Why I ran this experiment
@@ -64,18 +62,18 @@ Seconds with a sitting line, compared with the true seated spans (109 s in total
 - Drinking with the same scoring: 4 of 5 (only water missed), 0 false, the same as before at 2 s.
 - The seated target is still `{unknown}`: the photo AI gave the seated person's place as "at table" or "at TV", which does not fit sitting, and the place answer came and went, so it was never confirmed.
 
-## Cost
+### Cost
 
 - OpenRouter $1.68, DeepSeek $0.04.
 - Each setting was run once. Photo AI answers change from run to run (water at 2 s was missed both before and after the fixes), so the numbers can move.
 
-## Next steps
+### Next steps
 
 - Count drinking as "the person drinks from something" instead of per object, so that one cup written under two ids does not split the votes.
 - The seated target (chair, sofa) comes out as `{unknown}`.
 - The night FSM needs a start arrow into drinking.
 
-## Code and rerunning
+## How to rerun
 
 - [`code/app/`](code/app/) holds the noonchi files this work changed, with their history. The first commit adds the 13 original app files as they were at noonchi commit `c70b760f`; the following 58 commits (11-30 to 12-04) are the original work, moved here with their original dates.
 - The last commits there are also the code of two later experiments: the photo stage of [12-03 judge model size](../2026-12-03_judge-model-size-aws/) and [12-04 photo AI size](../2026-12-04_photo-ai-size-aws/) (moved commit `5648694`), and the cell maker of [12-04 interval and window](../2026-12-04_photo-interval-window-aws/) (moved commit `8f68474`).

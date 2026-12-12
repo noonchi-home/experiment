@@ -1,7 +1,5 @@
 # Four-Day Routine Videos — Does Memory Really Help? (2026-11-04)
 
-## Summary
-
 I ran self-reflection FSM on four days of routine videos I filmed myself. With memory, the action score rose sharply (0.41 vs. 0.04 on the second day), but when the routine changed, the old rules were erased, and the self-reflection did not look back on the robot's own mistakes.
 
 ## Why I ran this experiment
@@ -15,7 +13,9 @@ I ran self-reflection FSM on four days of routine videos I filmed myself. With m
 
   In these videos the robot never actually helps, so I could not measure item 2. I handed item 2 over to the inverse planning line of work.
 
-## What I filmed
+## What I did
+
+### What I filmed
 
 | Day | Routine | Length | Sequence |
 |---|---|---|---|
@@ -27,7 +27,7 @@ I ran self-reflection FSM on four days of routine videos I filmed myself. With m
 - For B2's bed scene, I reused the B1 footage as is.
 - The videos and the frames extracted every second are not uploaded.
 
-## Actions the robot can choose
+### Actions the robot can choose
 
 At each moment the robot chooses one of the 10 actions below, or "do nothing." The robot does not actually move; it only chooses.
 
@@ -38,13 +38,13 @@ At each moment the robot chooses one of the 10 actions below, or "do nothing." T
 | Turn off (2) | turn off room light, turn off desk lamp |
 | Deliberate wrong option (1) | desk lamp → storage spot (never needed in the videos) |
 
-## How I built the answer key
+### How I built the answer key
 
 - I went through the videos in 0.25-second steps and labeled one frame per second with "what the robot should do at this moment." Of the 768 frames across the four days, 347 are moments that call for an action.
 - For bringing actions, I also score when the item was delivered. For example, A2's cup is on time if delivered at 28–60 s and late at 61–70 s. At 70.25 s the person brought it themselves, so if it had not been delivered by then, it counts as missed.
 - The answer key was not given to the model. It is still an unfinalized draft (version 3).
 
-## How I ran the experiment
+### How I ran the experiment
 
 - **Choosing an action every second.** Given the 9 frames from the last 9 seconds (1 s apart), the memory, and the action list, the model outputs a one-line scene description, a one-line reason, and one action. The model was Qwen3.5-27B with thinking turned off.
 - **Self-reflection at the end of each day.** Given 200 frames from that day, the memory so far, and a summary of the day, the model outputs a revised memory. Thinking was turned on.
@@ -53,7 +53,7 @@ At each moment the robot chooses one of the 10 actions below, or "do nothing." T
   - Daily summary: built not from the event list measured by the evaluator, but from the scene descriptions the robot wrote every second. This keeps information that only the evaluator knows from leaking into the model.
 - Requests with 200 frames at once exceeded the limits of the external model service, so I loaded the model myself onto a rented GPU server (RunPod H100) and ran it there.
 
-## The three conditions I compared
+### The three conditions I compared
 
 Same videos, same model; only the form of the memory differs. On the first day, A1, all three conditions start with no memory.
 
@@ -83,7 +83,7 @@ Time to the first correct action (seconds; shorter is better)
 - Running the same input (A1) twice gave 0.04 and 0.15. So the gap between FSM memory and list memory (0.03–0.07) is within the range of chance, and I drew no conclusion from it.
 - There were 0 malformed answers.
 
-## The memory that was actually produced
+### The memory that was actually produced
 
 ![Memory after A2](figures/fsm_memory_after_A2.png)
 
@@ -93,7 +93,7 @@ The memory revised after two days of routine A. 6 stages, 8 rules.
 
 The memory revised after the first day of routine B. "Bring a cup when the person sits at the desk" and "bring a bowl when the person sits at the desk" appeared, and routine A's "reading" and "laptop work" stages disappeared along with the 5 rules in them.
 
-## What I found digging into the results
+### What I found digging into the results
 
 1. **When the routine changed, it erased the old routine's rules.** After the B1 reflection, the reading and laptop stages and their 5 rules disappeared. The model's thinking trace said, "today's video doesn't support them, so delete them." In the paper (Figure 7), the old stages remain even after the first day of a changed routine. List memory did not erase the routine A rules.
 2. **Self-reflection did not see the robot's own mistakes.** The daily summary only said "the robot did not actually move," so in 0 of the 6 reflections did it look back on an action the robot chose and call it wrong. It did learn from what the person did themselves. The B1 reflection added "bring a cup when the person sits at the desk," and in B2 the robot chose the cup on time at 71 s.
@@ -105,11 +105,11 @@ The memory revised after the first day of routine B. "Bring a cup when the perso
 5. **Rules produced actions the robot cannot perform.** Rules such as "bring the laptop," "bring a bowl," and "can → trash can" appeared. The rule-writing prompt does not include the action list (the same is true in the paper). "Trash can" was a mistake of ours, left over in the location list.
 6. **A misread scene changed a rule.** When I traced why the cup rule was formed as "when sitting down" rather than "when starting to eat," I found that on the third day the scene descriptions had wrongly recorded "briefly gets up to fetch water" at 91–98 s as "finishes eating and leaves," so this event was missing from the nightly summary.
 
-## Intended behavior (not an experiment result)
+### Intended behavior (not an experiment result)
 
 I judged it more natural to bring the cup "when the person starts eating" than "when they sit at the desk." So I edited the result by hand to sketch the intended behavior. This figure is not a result produced by the experiment.
 
-## Limitations and next steps
+### Limitations and next steps
 
 | Limitation | Next step |
 |---|---|
@@ -120,6 +120,21 @@ I judged it more natural to bring the cup "when the person starts eating" than "
 | The answer key is an unfinalized draft | Finalize the answer key |
 
 The "rules formed from a single day" problem seen here led to the adoption test (80% and chance probability), and judgment problems like the "brief exit" led to work on trigger criteria.
+
+### Re-evaluation (2026-12-03)
+
+- The scores above (with memory 0.41 / without 0.04 on day 2) are single runs. Running the same input twice swung between 0.04 and 0.15, so only large gaps should be read as differences.
+- Planned: rerun each condition three times under the same setup and report the range. The original numbers stay above.
+
+## How to rerun
+
+The run used the shared code in [`../../reflect_fsm/`](../../reflect_fsm/) (`routine_experiment.py`). From the `seokjun/` folder:
+
+```
+python -m reflect_fsm.routine_experiment --videos <folder with A1.mp4 A2.mp4 B1.mp4 B2.mp4> --output <new folder>
+```
+
+Without `--execute` it uses a fake model and makes no network calls. With `--execute` it calls the model through OpenRouter and needs `OPENROUTER_API_KEY` in the environment. The original run served Qwen3.5-27B on a rented GPU server (see *How I ran the experiment*). The videos are not uploaded.
 
 ## Files
 
@@ -133,8 +148,3 @@ The "rules formed from a single day" problem seen here led to the adoption test 
 | `data/answer-key/` | Answer key draft |
 
 The videos and the frames extracted every second are not uploaded.
-
-## Re-evaluation (2026-12-03)
-
-- The scores above (with memory 0.41 / without 0.04 on day 2) are single runs. Running the same input twice swung between 0.04 and 0.15, so only large gaps should be read as differences.
-- Planned: rerun each condition three times under the same setup and report the range. The original numbers stay above.

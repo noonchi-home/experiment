@@ -1,7 +1,5 @@
 # Saturday Evening, TV and Beer — Learning a Weekday/Time Context with a Real AI (2026-11-22 to 11-25)
 
-## Summary
-
 I gave the nightly learning steps of our team server (noonchi) three weeks of synthetic evening logs in which the person drinks beer while watching TV only on Saturday evenings, and let a real AI (Qwen3.5-27B through OpenRouter) do the reflection, the meaning check and the timestamp finding. Of the 12 runs, 2 learned both Saturday rules ("bring a beer when the person sits down to watch TV" and "clear the can after the TV goes off") with the context **Saturday 18:00–21:00**: one with the real AI finding the timestamps, one with timestamps taken from the synthetic log. A third run learned only "clear the can", also for Saturday 18:00–21:00. Most of the other runs stopped on network or provider errors, or on the meaning check rejecting the memory.
 
 These runs were made **before** the fixes of 2026-11-25 (see "Code"). I will rerun the experiment with the fixed code and add the results here.
@@ -57,7 +55,7 @@ These runs were made **before** the fixes of 2026-11-25 (see "Code"). I will rer
 
 Total about $2.4. Costs are the runner's estimate, or the value OpenRouter reported when the log has it. A full night with real timestamp finding took 41–45 AI calls and 1.3–1.4 hours.
 
-## What I found digging into the results
+### What I found digging into the results
 
 - **Activity chunking failed on every day of every run.** Each `copies/marks-<day>.json` has an empty chunk list. The code saved the failure silently for past days, and the runner did not print the failure line for the current day, so I only noticed in the review on 11-25. The reflection therefore always read the plain day summary instead of chunks. The adoption test never used chunks. I removed the chunking step afterwards.
 - **The meaning check rejected the team's own seed memory.** The seed state "eating or drinking" lists two camera values (eating, drinking). The check read that as two activities at once. Its prompt now says a state's activity list means "any one of them".
@@ -65,14 +63,36 @@ Total about $2.4. Costs are the runner's estimate, or the value OpenRouter repor
 - **"Turn off the TV → clear the can" sat next to the seed "ask the user" arrow for the same moment.** The reflection never saw the seed arrows that carry a robot action, so it could not reuse their exact trigger text. The seed arrows are now shown to the reflection as already adopted.
 - **Network and provider errors were the most common failure.** Long nights (1–7 hours, about 40 calls) are fragile: one dropped connection fails the whole night.
 
-## Limitations and next steps
+### Limitations and next steps
 
 - One synthetic household and only three Saturdays. Every learned rule rests on 3 follow-throughs.
 - The context search tries up to 72 weekday/slot combinations per candidate, each at a 1% chance threshold, so a coincidence can pass more easily than 1%. I keep the threshold for now and note it here.
 - Each configuration ran once or twice, so I cannot say how often a real-AI night succeeds.
 - Next: rerun three times with the fixed code (below) and add the results to this folder.
 
-## Code
+### Re-evaluation (2026-12-03)
+
+- These runs used the branch `feat/context-rules`, where the chance threshold was lowered from 0.1% to 1% on 11-22 (commit 703e8087). noonchi `main` still uses 0.1%. The branch is not merged.
+- The activity-chunking step was removed only on this branch (11-26); `main` still has it.
+- The configuration changed between runs, and most runs stopped on errors, so the success rate of a real-AI night could not be estimated from those 12 runs.
+
+#### Three reruns with the fixed code (2026-12-03)
+
+Same setup for all three, started at the same time: branch `feat/context-rules` at f84f3e2e (all fixes of 11-25 and 11-26), Qwen3.5-27B on OpenRouter (all 22 or 4 calls served by Alibaba), night 10-31 only, real timestamp finding (no ground-truth marking). Price checked on 12-03: $0.26 input / $2.60 output per million tokens.
+
+| Run | Outcome | Time | Cost (reported by OpenRouter) |
+|---|---|---|---|
+| `rerun-2026-12-03-1` | Learned **both** rules with **Saturday 18–21h**: "sits on the sofa and turns on the TV → bring a beer" and "turns off the TV → clear the can" (3 of 3 each, chance 0.25%) | 69 min | $0.255 |
+| `rerun-2026-12-03-2` | Ran through, nothing learned. The beer candidate was "gets up and walks to the fridge" (followed 0 of 3: this is the person already fetching the beer). The can candidate "turns off the TV and stands up" was followed 2 of 22 (chance 2%) and no context passed | 69 min | $0.248 |
+| `rerun-2026-12-03-3` | Failed: the meaning check rejected the candidate "getting ready to rest" twice as not an observable fact, so the night stopped before timestamp finding | 17 min | $0.052 |
+
+- **Success rate is still 1 of 3**, the same as the three real-marking runs before the fixes (realmark-1 to 3).
+- **What the fixes did change:** no connection failures (two HTTP 429 answers were retried and went through), and each full night took 69 minutes instead of 1.3–7 hours.
+- **What still fails:** the reflection sometimes writes a candidate that is not an observable fact (run 3) or that is the task itself (run 2). Both happen before the adoption test, which then correctly rejects or never sees them.
+- Total reported cost $0.555. The OpenRouter balance fell from $31.89 to $29.59 during these runs, but other sessions were using the same key at the time.
+- Records: `runs/rerun-2026-12-03-1` to `-3`, each with a `run.json` (commit, command, model, price, cost).
+
+## How to rerun
 
 - Server code: [noonchi, branch `feat/context-rules`](https://github.com/noonchi-home/noonchi/tree/feat/context-rules). Runner: `scripts/beer-experiment.ts`; synthetic logs and ground-truth marking: `scripts/beer-experiment-records.ts`.
 - The exact commit of each run was not recorded. All runs predate commit `30c5b3d2` (2026-11-25).
@@ -92,25 +112,3 @@ Each run folder under `runs/` holds what the runner wrote:
 | `copies/check-<day>.json` | Adoption-check results of a successful night |
 | `copies/old-marks-thinking-off/` | (`-e` only) timestamp finding with the model's thinking off, kept for comparison: it attached taking out the beer to "clear the can" |
 | `check-inputs.jsonl` | The candidate memories sent to the meaning check, kept even when rejected |
-
-## Re-evaluation (2026-12-03)
-
-- These runs used the branch `feat/context-rules`, where the chance threshold was lowered from 0.1% to 1% on 11-22 (commit 703e8087). noonchi `main` still uses 0.1%. The branch is not merged.
-- The activity-chunking step was removed only on this branch (11-26); `main` still has it.
-- The configuration changed between runs, and most runs stopped on errors, so the success rate of a real-AI night could not be estimated from those 12 runs.
-
-### Three reruns with the fixed code (2026-12-03)
-
-Same setup for all three, started at the same time: branch `feat/context-rules` at f84f3e2e (all fixes of 11-25 and 11-26), Qwen3.5-27B on OpenRouter (all 22 or 4 calls served by Alibaba), night 10-31 only, real timestamp finding (no ground-truth marking). Price checked on 12-03: $0.26 input / $2.60 output per million tokens.
-
-| Run | Outcome | Time | Cost (reported by OpenRouter) |
-|---|---|---|---|
-| `rerun-2026-12-03-1` | Learned **both** rules with **Saturday 18–21h**: "sits on the sofa and turns on the TV → bring a beer" and "turns off the TV → clear the can" (3 of 3 each, chance 0.25%) | 69 min | $0.255 |
-| `rerun-2026-12-03-2` | Ran through, nothing learned. The beer candidate was "gets up and walks to the fridge" (followed 0 of 3: this is the person already fetching the beer). The can candidate "turns off the TV and stands up" was followed 2 of 22 (chance 2%) and no context passed | 69 min | $0.248 |
-| `rerun-2026-12-03-3` | Failed: the meaning check rejected the candidate "getting ready to rest" twice as not an observable fact, so the night stopped before timestamp finding | 17 min | $0.052 |
-
-- **Success rate is still 1 of 3**, the same as the three real-marking runs before the fixes (realmark-1 to 3).
-- **What the fixes did change:** no connection failures (two HTTP 429 answers were retried and went through), and each full night took 69 minutes instead of 1.3–7 hours.
-- **What still fails:** the reflection sometimes writes a candidate that is not an observable fact (run 3) or that is the task itself (run 2). Both happen before the adoption test, which then correctly rejects or never sees them.
-- Total reported cost $0.555. The OpenRouter balance fell from $31.89 to $29.59 during these runs, but other sessions were using the same key at the time.
-- Records: `runs/rerun-2026-12-03-1` to `-3`, each with a `run.json` (commit, command, model, price, cost).

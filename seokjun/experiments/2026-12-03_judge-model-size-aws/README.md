@@ -4,6 +4,22 @@
 
 The robot's judge reads a short text of scene-graph lines every 2 seconds and decides the person's state (for example *drinking ongoing* or *drinking done*). It runs on Qwen3.5-27B today. We tested three alternatives on one AWS L40S GPU using the same exam: 199 decision points from five home videos, three runs per model.
 
+## Why I ran this experiment
+
+The robot's judge runs on Qwen3.5-27B. Can a smaller or sparser Qwen3.5 model do the same job, and how much time does it save on the GPU the robot will actually use?
+
+## What I did
+
+### Setup
+
+- **Pipeline:** video frame every 2 s → YOLO26s-seg + YOLO26n-pose (CPU) → photo model Qwen3.5-9B (numbered scene-graph answer) → judgment text → judge → state and trigger.
+- **Hardware:** AWS `g6e.2xlarge` with an NVIDIA L40S (46 GB), Seoul region. vLLM 0.17.0 ran on the same machine, so no network time is included.
+- **Judges:** 27B and 35B-A3B in FP8, each alone on the GPU. 9B and 4B unquantized, loaded together and asked one at a time.
+- **Judge settings:** thinking off, temperature 0, 600 s time limit. The first 5 questions after loading are discarded as warm-up.
+- **Closed loop:** as on the robot, the judge sees its own previous state, never the reference answer.
+- **Videos:** five home videos of one person, slowed 1.5×. The photo stage ran three times; run 1 is the exam.
+- **Scoring:** 180 drinking decision points with 10 drinking episodes. An episode counts as caught if the judge names its state at least once before the next episode starts; a late answer is still correct. Judge time is measured separately.
+
 ## Results
 
 **Qwen3.5-35B-A3B (FP8) can replace 27B. It judges 4.7× faster and is at least as accurate.**
@@ -26,17 +42,7 @@ The robot's judge reads a short text of scene-graph lines every 2 seconds and de
 
 ![Speed and accuracy](figures/fig1-speed-accuracy.png)
 
-## Setup
-
-- **Pipeline:** video frame every 2 s → YOLO26s-seg + YOLO26n-pose (CPU) → photo model Qwen3.5-9B (numbered scene-graph answer) → judgment text → judge → state and trigger.
-- **Hardware:** AWS `g6e.2xlarge` with an NVIDIA L40S (46 GB), Seoul region. vLLM 0.17.0 ran on the same machine, so no network time is included.
-- **Judges:** 27B and 35B-A3B in FP8, each alone on the GPU. 9B and 4B unquantized, loaded together and asked one at a time.
-- **Judge settings:** thinking off, temperature 0, 600 s time limit. The first 5 questions after loading are discarded as warm-up.
-- **Closed loop:** as on the robot, the judge sees its own previous state, never the reference answer.
-- **Videos:** five home videos of one person, slowed 1.5×. The photo stage ran three times; run 1 is the exam.
-- **Scoring:** 180 drinking decision points with 10 drinking episodes. An episode counts as caught if the judge names its state at least once before the next episode starts; a late answer is still correct. Judge time is measured separately.
-
-## Time and cost
+### Time and cost
 
 | | Time | Estimated cost |
 |---|---|---|
@@ -48,12 +54,18 @@ The robot's judge reads a short text of scene-graph lines every 2 seconds and de
 
 Cost = hours × $2.7565 per hour (AWS on-demand price list for `g6e.2xlarge`, Seoul, checked 2026-12-04). It is an estimate, not read from the bill, and leaves out disk and data transfer. In `runs/tables/table3-photo-stage-time.csv` the retry column now counts only photos asked again after a malformed answer (117 for the 15 runs); an earlier version also counted 78 calls cut off when a run ended.
 
-## Limitations
+### Limitations
 
 - Differences between models are small: at most 6 of 180 decision points and 3 of 10 episodes.
 - Temperature 0 gives one sample per question. The live server uses 0.3.
 - One person and five videos.
 - Judge time was measured with the judge alone on the GPU. On the robot it shares the GPU with the photo model.
+
+## How to rerun
+
+Code: `judge-closed.ts` runs inside the `noonchi` repository (branch `exp/judge-model-size`, commit `482970aa`). The 128 commits of that branch (12-03 to 12-05) are now in this repository with their original dates, and `482970aa` is `e1152e2`. The app files they changed are in [`code/app/`](code/app/) and the planning notes in [`notes/`](notes/); the later history of `judge-closed.ts`, `build_exam.py` and the server scripts is in [`2026-12-04_photo-interval-window-aws/code/scripts/`](../2026-12-04_photo-interval-window-aws/code/scripts/). The photo stage ran on branch `exp/kw-numbered` (commit `8d7f73e6`); that commit is now in this repository as `5648694` under [`2026-12-03_video-to-fsm-end-to-end/code/app/`](../2026-12-03_video-to-fsm-end-to-end/code/app/).
+
+Rebuild the tables and figures: `python code/scripts/aws_tables.py runs <output folder>`.
 
 ## Files
 
@@ -68,9 +80,5 @@ Cost = hours × $2.7565 per hour (AWS on-demand price list for `g6e.2xlarge`, Se
 | `code/scripts/` | `build_exam.py` (exam from the photo-stage output), `judge-closed.ts` (closed-loop judge), `aws_tables.py` (scoring, tables and figures), `server/` (run order and run scripts) |
 | `runs/run.json` | Models, settings, code commits and cost |
 | `README.ko.md` | Korean summary |
-
-Code: `judge-closed.ts` runs inside the `noonchi` repository (branch `exp/judge-model-size`, commit `482970aa`). The 128 commits of that branch (12-03 to 12-05) are now in this repository with their original dates, and `482970aa` is `e1152e2`. The app files they changed are in [`code/app/`](code/app/) and the planning notes in [`notes/`](notes/); the later history of `judge-closed.ts`, `build_exam.py` and the server scripts is in [`2026-12-04_photo-interval-window-aws/scripts/`](../2026-12-04_photo-interval-window-aws/code/scripts/). The photo stage ran on branch `exp/kw-numbered` (commit `8d7f73e6`); that commit is now in this repository as `5648694` under [`2026-12-03_video-to-fsm-end-to-end/code/app/`](../2026-12-03_video-to-fsm-end-to-end/code/app/).
-
-Rebuild the tables and figures: `python scripts/aws_tables.py runs <output folder>`.
 
 No video frames or photos are included: the videos show a team member's face. Model keys were read from files on the server and appear in no file here.

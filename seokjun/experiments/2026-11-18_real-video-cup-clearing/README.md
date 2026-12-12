@@ -1,7 +1,5 @@
 # Real Video, Cup Clearing — Activity Chunks and the Adoption Test (2026-11-18)
 
-## Summary
-
 I turned 4 real videos, recorded by teammate Junhyeong Kim at my request, into text, appended them after synthetic scenes, and ran the adoption test on logs of about 5 minutes per day × 4 days. Using the per-second log as it is, 2 of 4 robot tasks came out right; grouping the log into activity chunks first gave 3 of 4.
 
 ## Why I ran this experiment
@@ -53,17 +51,27 @@ Robot rules after night 4
 - Candidates the test blocked (with chunks): "looks at the phone with the empty bowl nearby" (1 of 1) and "looks at the phone with the empty glass nearby" (1 of 1) appeared on only one day and were blocked by the chance probability (p-value). "Comes back to the desk empty-handed" → clearing the cup was 1 of 5, so it was blocked because the action did not follow.
 - All 12 action times the timestamp-finding AI pinpointed (3 tasks × 4 days) matched the answer key exactly or within 1 second.
 
-## What I found digging into the results
+### What I found digging into the results
 
 1. **The empty can failed because the same moment was counted several times, then passed with chunks.** In reality, the coffee is finished once a day. Without chunks, the empty-can candidate passed on night 2 at 2 of 2, but failed on night 3 at 3 of 5–6, and on night 4 stood at 4 of 18, 4 of 7, and 4 of 16. After chunking, it passed on night 4 at 3 of 3 and 3 of 4.
 2. **The real-video part (the glass) was right both with and without chunks.** Even in sentences transcribed from video, the signal of working with the empty glass nearby passed as a rule, and the time the glass was picked up matched the answer key exactly or within 1 second on all 4 days.
 3. **The timestamp-finding AI never found the coffee delivery in all four days.** The log contains "sits down at the desk and puts the coffee can on the desk," but the AI did not treat this as "putting the can next to the person." My guess is that this is because the can is taken out off-screen. Timestamp finding ran with thinking turned off, so there is no record of its reasoning.
 
-## Limitations and next steps
+### Limitations and next steps
 
 - With 4 videos and 5 minutes per day, this is a small test. Most of each day's log is synthetic.
 - The timestamp-finding AI never found the coffee delivery in all four days.
 - Chunked logs and the adoption test (the action follows within 5 minutes of the signal at least 75% of the time, with a chance probability below 0.1%) went into habit learning in the final product (noonchi).
+
+## How to rerun
+
+From the [`code/`](code/) folder:
+
+- Day records from the video timeline: `python make_days.py --days 1 [--out ../data]`.
+- Activity chunks by the AI: `python make_chunks.py --days 1 2 3 4`, then `python make_chunk_records.py --days 1 2 3 4`.
+- Video-to-text run: `python run_video_text.py <video> <new output folder>`.
+
+The AI steps read their key from the environment. The code uses the shared `reflect_fsm` package of the `seokjun/` folder. The videos are not uploaded.
 
 ## Files
 
