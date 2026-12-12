@@ -141,10 +141,10 @@ Without `--execute` it uses a fake model and makes no network calls. With `--exe
 | Folder | Contents |
 |---|---|
 | `figures/` | Figures of the habit memory (FSM) actually produced (after A2, after B1) |
-| `notes/results.ko.md` | Original Korean results notes |
-| `runs/memory/` | Raw memory text produced each day (FSM memory, list memory) |
-| `runs/frame-analysis/` | Logs of the judgment made every second (four days) |
+| `notes/results.md` | Full results notes: scores, span by span, how the rules changed, run log |
+| `runs/memory/` | Raw memory text produced each day (FSM memory, list memory); `fsm_A1뒤.json` = FSM memory after A1 (`뒤` = "after") |
+| `runs/frame-analysis/` | Logs of the judgment made every second (four days); `공부` = study, `밤일과` = evening routine, `첫날`/`둘째날` = first/second day |
 | `runs/scores/` | Scores by condition |
-| `data/answer-key/` | Answer key draft |
+| `data/answer-key/` | Answer key draft (`4일_정답_초안` = four-day answer key, draft) |
 
 The videos and the frames extracted every second are not uploaded.
