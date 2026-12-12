@@ -138,7 +138,7 @@ Pass the key only through the environment. The current code reads the final judg
 | Path | Contents |
 |---|---|
 | `report.pdf`, `report.tex` | 2-page summary report (LaTeX) |
-| `notes/scoring.md` | scoring criteria (Korean), fixed and reviewed before scoring |
+| `notes/scoring.md` | scoring criteria, fixed and reviewed before scoring |
 | `code/score.mjs` | scoring script. `node code/score.mjs` rebuilds `runs/scores.json` and `runs/scores.md`. No AI calls |
 | `runs/scores.json`, `runs/scores.md` | all scores: arrows per day, missing answer arrows, made-up help, unmapped names |
 | `runs/1-water-two-days/*/day1-2.json` | water video as two days, 7 runs |
@@ -146,7 +146,6 @@ Pass the key only through the environment. The current code reads the final judg
 | `runs/3-five-days-scene-graph/{ko-1,ko-2,en-1}/day1-5.json` | five videos as five days, scene-graph text |
 | `runs/3-five-days-scene-graph/inputs/` | the judgment text group 3 read (one `{"t", "text"}` per 2 s) |
 | `data/lists/` | state, trigger and action lists. They were not saved at run time, so they were rebuilt from the keyword list code (`src/brain/keyword/lists.ts`) as it was when each run happened. `lists-12-02-old-text.json` is identical to the file saved at the time |
-| `README.ko.md` | the Korean original of this README |
 
 Each `dayN.json` holds one day:
 - `input`: the judgment text file it read.
