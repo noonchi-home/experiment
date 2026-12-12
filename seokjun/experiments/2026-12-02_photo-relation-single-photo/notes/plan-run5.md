@@ -1,64 +1,62 @@
-# 실험 계획: 5차, 활동마다 «들고만 있음» 짝을 넣고 «모르겠음» 있는 판과 없는 판을 견줌 (검사 받기 전, 2026-12-02)
+# Test plan: test 5, an "only holding" pair for every activity, comparing versions with and without "unknown" (before review, 2026-12-02)
 
-사용자 지시: 「들고있다랑 마신다는 헷갈리잖아 나머지도 헷갈리는 목록 넣어둔거 있니?」, 「모르겟음 도 넣어서 해볼까?」(→ 두 판 견주기 「그래」), 「너무 애매한거는 빼고 tv 보는거는 다른 데이터 사진 있을거야 그런거 가져와」.
+## Why
 
-## 왜 하나
+In test 4 only drinking had an "only holding" pair, so the scores for eating, phone call, reading and laptop (80–100%) may look better than they are. This time every activity gets a pair: "holds or only looks at the object but does not do the activity". The test also checks whether adding "unknown" reduces the risky errors (especially "drinking" when not drinking).
 
-4차 시험에서 «들고만 있음» 짝은 마심에만 있었다. 그래서 먹음·통화·읽음·노트북 점수(80~100%)가 실제보다 좋게 나왔을 수 있다. 이번에는 활동마다 «그 물건을 들거나 보기만 하고 그 일은 안 함» 짝을 넣는다. 그리고 «모르겠음»을 넣으면 위험한 오답(특히 안 마시는데 «마심»)이 줄어드는지 본다.
+## 115 photos (13 groups)
 
-## 사진 115장 (무리 13개)
-
-| 정답 | 장수 | 어디서 |
+| Answer | Photos | Source |
 |---|---|---|
-| drinking 마심 | 10 | 4차 사진(V-COCO)을 다시 씀 |
-| holding_drink 음료 들고만 있음 | 10 | 4차 사진(V-COCO) |
-| pouring 따름 | 10 | **우리 영상 5개**의 따르는 시각(정답 타임라인 `../keyword-video-2026-12-01/answer-timeline.md`). 사진은 이 컴퓨터에만 둠(사용자 얼굴) |
-| eating 먹음 | 10 | 4차 사진(V-COCO) |
-| holding_food 음식 들고만 있음 | 7 | V-COCO 새로 (hold + 음식, eat 아님) |
-| talking_on_phone 통화 | 10 | 4차 사진(V-COCO) |
-| holding_phone 휴대폰 들고만 있음 | 6 | V-COCO 새로 (hold + 휴대폰, 통화 아님) |
-| reading 읽음 | 10 | 4차 사진(V-COCO) |
-| holding_book 책 들고만 있음 | 6 | V-COCO 새로 (hold + 책, read 아님) |
-| using_laptop 노트북 씀 | 11 | 4차 사진(V-COCO) 10 + 사용자 사진 1(133, 타이핑) |
-| looking_at_laptop 노트북 보고만 있음 | 5 | V-COCO 새로 (look·hold 노트북, work_on_computer 아님) |
-| watching_tv TV 봄 | 10 | **Stanford 40 Actions**(사진마다 행동 하나를 사람이 붙인 공개 정답)의 watching_TV 223장 가운데, 사람이 TV를 보고 TV가 보이는 10장을 keyword 세션이 골랐다. V-COCO의 «TV를 봄» 표시는 대부분 서서 게임을 하는 사람이라 뺐다 |
-| just_sitting 그냥 앉아 있음 | 10 | 4차 사진(V-COCO) |
+| drinking | 10 | test-4 photos (V-COCO) reused |
+| holding_drink (only holding a drink) | 10 | test-4 photos (V-COCO) |
+| pouring | 10 | the pouring moments of **our 5 videos** (answer timeline [`answer-timeline.md`](../../2026-12-03_video-to-fsm-end-to-end/notes/keyword-video-2026-12-01/answer-timeline.md)). The frames stay on the local computer (they show a face) |
+| eating | 10 | test-4 photos (V-COCO) |
+| holding_food (only holding food) | 7 | new from V-COCO (hold + food, not eat) |
+| talking_on_phone | 10 | test-4 photos (V-COCO) |
+| holding_phone (only holding a phone) | 6 | new from V-COCO (hold + phone, not a call) |
+| reading | 10 | test-4 photos (V-COCO) |
+| holding_book (only holding a book) | 6 | new from V-COCO (hold + book, not read) |
+| using_laptop | 11 | test-4 photos (V-COCO) 10 + 1 of my own photos (133, typing) |
+| looking_at_laptop (only looking at a laptop) | 5 | new from V-COCO (look at or hold a laptop, not work_on_computer) |
+| watching_tv | 10 | from the 223 watching_TV photos of **Stanford 40 Actions** (one hand-labelled action per photo), 10 photos where the person is watching and the TV is visible, picked by eye. The V-COCO "looking at TV" marks were left out because most show people standing and playing games |
+| just_sitting | 10 | test-4 photos (V-COCO) |
 
-- 4차에서 사용자가 뺀 사진과 «애매함»으로 걸러 둔 21장은 다시 쓰지 않았다.
-- 새로 받은 V-COCO 짝 50장 가운데 애매한 16장을 keyword 세션이 뺐다(사용자 「너무 애매한거는 빼고」): 음식 103·107·109, 휴대폰 082·085·086·087, 책 111·114·115·119, 노트북 071·072·076·077·079. 사용자가 074·075를 «노트북 들고 있음»이라 보고 빼라고 해서 뺐다(사용자 「74,75 빼고 노트북 보고있음 더 찾아」). V-COCO 학습 묶음까지 찾았으나 «혼자 화면만 보는» 사진이 없어, 사용자가 찍은 사진 2장(131·132, 노트북을 보고만 있음)을 더했다. 노트북 보고만 있음 = V-COCO 073·078·080 + 사용자 131·132.
-- 이번에는 남은 115장을 모두 센다(따로 걸러 두는 사진 없음).
-- 사진 목록과 출처: `../data/run5-set-labels.json`, 만든 스크립트: `../code/run5-build-set.py`.
+- The photos removed in test 4 and the 21 filtered as unclear were not reused.
+- Of the 50 new V-COCO pair photos, 16 unclear ones were removed by eye: food 103, 107, 109; phone 082, 085, 086, 087; book 111, 114, 115, 119; laptop 071, 072, 076, 077, 079. 074 and 075 were also removed as "holding a laptop". The V-COCO training split was searched too, but it had no photo of someone alone just looking at a screen, so 2 of my own photos were added (131, 132, only looking at the laptop). Only looking at a laptop = V-COCO 073, 078, 080 + my 131, 132.
+- This time all 115 remaining photos are counted (no separately filtered photos).
+- Photo list and sources: `../data/run5-set-labels.json`; built by `../code/run5-build-set.py`.
 
-## 묻는 말 (두 판, 같은 사진)
+## The question (two versions, same photos)
 
-**A판 (모르겠음 없음)**, 영어 원문을 옮김:
-> 이 사진 한가운데 있는 사람이 지금 하고 있는 것을 가장 잘 나타내는 것 하나만 이 목록에서 골라라: drinking, holding_drink, pouring, eating, holding_food, talking_on_phone, holding_phone, reading, holding_book, using_laptop, looking_at_laptop, watching_tv, just_sitting, other. JSON으로만 답하라.
+**Version A (no "unknown")**, in English:
+> Pick the one item from this list that best describes what the person in the middle of this photo is doing now: drinking, holding_drink, pouring, eating, holding_food, talking_on_phone, holding_phone, reading, holding_book, using_laptop, looking_at_laptop, watching_tv, just_sitting, other. Answer with JSON only.
 
-**B판 (모르겠음 있음)**: 목록 끝에 unknown을 더하고 한 줄을 붙인다.
-> other는 사람이 목록에 없는 일을 하는 것이 보일 때, unknown은 이 사진만으로는 무엇을 하는지 가릴 수 없을 때 고른다.
+**Version B (with "unknown")**: unknown is added at the end of the list, with one more line:
+> Pick other when the person is visibly doing something not in the list, and unknown when this photo alone cannot tell what the person is doing.
 
-- 정답 힌트 없음, 온도 0, 생각하기 끔.
-- 모델 5개(Qwen3-VL-8B, 30B-A3B, 235B-A22B, gpt-5.4-mini, gpt-5.5), 사진마다 판마다 한 번씩.
-- 제공처 접속 오류(HTTP)는 같은 질문을 다시 보낸다(모델 답은 다시 묻지 않음).
+- No answer hints, temperature 0, thinking off.
+- 5 models (Qwen3-VL-8B, 30B-A3B, 235B-A22B, gpt-5.4-mini, gpt-5.5), each photo once per version.
+- Provider connection errors (HTTP) are sent again with the same question (answers already given are not asked again).
 
-## 채점 (돌리기 전에 정함, 결과를 보고 바꾸지 않음)
+## Scoring (fixed before the run, not changed after seeing the results)
 
-1. 답을 «맞음 / 틀림 / 모르겠음(B판만)»으로 나눈다. other는 틀림이다.
-2. 모델·판마다:
-   - 전체 맞음 비율(115장)
-   - **답했을 때 맞은 비율**: 모르겠음을 뺀 답 가운데 맞음
-   - 모르겠음 비율(B판)
-   - 무리별 맞음 수
-   - **잘못 고른 «마심»**: 정답이 drinking이 아닌데 drinking을 고른 수, 정답 무리별로(특히 음료 들고만 있음·따름·먹음)
-3. 헷갈림 표: 판마다 정답 무리 × 고른 것(모델 다섯 개 합).
-4. «들고만 있음» 짝마다: 짝 사진에서 «그 일을 함»으로 잘못 고른 수(예: 음식 들고만 있음 → 먹음, 휴대폰 들고만 있음 → 통화, 책 들고만 있음 → 읽음, 노트북 보기만 → 노트북 씀, 따름 → 마심).
+1. Each answer is "correct", "wrong" or "unknown" (version B only). other counts as wrong.
+2. Per model and version:
+   - share correct overall (115 photos)
+   - **share correct when answered**: correct among the answers other than unknown
+   - share unknown (version B)
+   - correct per group
+   - **wrong "drinking"**: picks of drinking when the answer is not drinking, per answer group (especially only holding a drink, pouring, eating)
+3. Confusion table per version: answer group × pick (five models summed).
+4. For each "only holding" pair: the number of pair photos taken for "doing it" (e.g. only holding food → eating, only holding a phone → phone call, only holding a book → reading, only looking at a laptop → using a laptop, pouring → drinking).
 
-## 비용
+## Cost
 
-사진 115장 × 모델 5개 × 2판 = 1,150번. 4차(580번, 26.5센트)로 보면 약 55센트. 돌리기 전과 뒤에 OpenRouter 잔액을 잰다(지금 약 32.80달러).
+115 photos × 5 models × 2 versions = 1,150 calls. Judging by test 4 (580 calls, 26.5 cents), about 55 cents. The OpenRouter balance is read before and after the run (now about $32.80).
 
-## 한계
+## Limitations
 
-- 따름은 우리 영상(한 사람, 한 집)에서만 나왔고, TV는 Stanford 40, 나머지는 V-COCO라 무리마다 사진 출처가 다르다. 모델이 사진 분위기로 답을 짐작할 수는 없지만(사진 출처를 모름), 무리 사이 난이도가 출처 때문에 다를 수 있다.
-- 짝 무리(음식·휴대폰·책·노트북 보기만)는 4~7장으로 적다.
-- 실제로 쓸 Qwen3-VL-4B는 없다.
+- Pouring comes only from our videos (one person, one home), TV from Stanford 40 and the rest from V-COCO, so the photo source differs by group. The models cannot guess the answer from the source (they do not know it), but the difficulty of a group may differ because of its source.
+- The pair groups (food, phone, book, only looking at a laptop) are small, 4–7 photos.
+- Qwen3-VL-4B, which we will actually use, is not available.

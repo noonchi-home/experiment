@@ -44,7 +44,8 @@ Each test is one script in [`code/`](code/), for example `python -I code/run5-pi
 | `code/run*.py`, `code/score*.py`, `code/vcoco-*.py` | Scripts that run and score each test |
 | `runs/answers-run*.json` | Raw model answers |
 | `data/vcoco-set-labels.json`, `data/run5-set-labels.json` | Photo lists, sources and labels |
-| `README.ko.md`, `notes/plan-vcoco.md`, `notes/plan-run5.md` | Original Korean notes and the plans reviewed before each run |
+| `notes/results-detail.md` | Every test with all its tables (tests 1–5, cost, limitations) |
+| `notes/plan-vcoco.md`, `notes/plan-run5.md` | The plans reviewed before tests 4 and 5 |
 
 The scripts read the API key only from the `OPENROUTER_API_KEY` environment variable.
 

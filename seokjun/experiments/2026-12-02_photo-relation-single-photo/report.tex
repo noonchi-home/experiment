@@ -235,7 +235,7 @@ GPT-5.5 & 82/95 (86\%) & 7/12 & 8/11 & 13/13 & 14/14 & 14/15 & 13/15 & 13/15 & 0
 \end{center}
 \noindent On all 116 photos: 8B 88 (76\%), 30B 93 (80\%), 235B 90 (78\%), GPT-5.4-mini 87 (75\%), GPT-5.5 90 (78\%) correct; false drinking 6 / 5 / 2 / 4 / 2.
 
-\noindent Photos where the models disagreed with the public label (e.g. a mug held out but not at the mouth, a beer bottle in one hand while eating with the other) are listed in \texttt{README.ko.md}.
+\noindent Photos where the models disagreed with the public label (e.g. a mug held out but not at the mouth, a beer bottle in one hand while eating with the other) are listed in \texttt{notes/results-detail.md}.
 \noindent Most missed ``drinking'' answers are photos where the cup is not at the mouth: the models read ``drinking'' narrowly as ``cup at the mouth''. For us this is the safer direction.
 The one false drinking on photo 56 came from a second person in the photo who was drinking.
 
@@ -266,11 +266,11 @@ Four photos taken by a team member at a desk (not published: face visible): two 
 
 \section{Files in this folder}
 \begin{itemize}[leftmargin=*]\raggedright
-\item \texttt{report.tex}, \texttt{report.pdf}, and the tables \texttt{confusion-run5-A/B.tex} (confusion matrices) and \texttt{examples-run5.tex} (per-class photo examples), which are kept in this folder but not included in the PDF.
-\item Scripts: \texttt{run1-three-prompts.py}, \texttt{run2-one-list.py}, \texttt{run3-pick-one.py}, \texttt{run4-vcoco-pick-one.py}, \texttt{run4-retry-connection-errors.py}, \texttt{score4-vcoco.py}, \texttt{run5-build-set.py}, \texttt{run5-pick-one-unknown.py}, \texttt{score5.py}, \texttt{vcoco-pools.py}, \texttt{vcoco-sample.py}, \texttt{vcoco-sample2.py}. The API key is read only from the \texttt{OPENROUTER\_API\_KEY} environment variable; the photo folder is passed on the command line.
-\item Raw answers: \texttt{answers-run1.json} \ldots\ \texttt{answers-run5.json} (no photos).
-\item Photo lists and labels: \texttt{vcoco-set-labels.json} (COCO image ids and addresses), \texttt{run5-set-labels.json}.
-\item Original Korean notes: \texttt{README.ko.md}, \texttt{plan-vcoco.md}, \texttt{plan-run5.md}.
+\item \texttt{report.tex}, \texttt{report.pdf}, and the tables \texttt{runs/confusion-run5-A/B.tex} (confusion matrices) and \texttt{runs/examples-run5.tex} (per-class photo examples), which are kept in this folder but not included in the PDF.
+\item Scripts in \texttt{code/}: \texttt{run1-three-prompts.py}, \texttt{run2-one-list.py}, \texttt{run3-pick-one.py}, \texttt{run4-vcoco-pick-one.py}, \texttt{run4-retry-connection-errors.py}, \texttt{score4-vcoco.py}, \texttt{run5-build-set.py}, \texttt{run5-pick-one-unknown.py}, \texttt{score5.py}, \texttt{vcoco-pools.py}, \texttt{vcoco-sample.py}, \texttt{vcoco-sample2.py}. The API key is read only from the \texttt{OPENROUTER\_API\_KEY} environment variable; the photo folder is passed on the command line.
+\item Raw answers: \texttt{runs/answers-run1.json} \ldots\ \texttt{answers-run5.json} (no photos).
+\item Photo lists and labels: \texttt{data/vcoco-set-labels.json} (COCO image ids and addresses), \texttt{data/run5-set-labels.json}.
+\item Full results of every test: \texttt{notes/results-detail.md}; plans reviewed before each run: \texttt{notes/plan-vcoco.md}, \texttt{notes/plan-run5.md}.
 \end{itemize}
 
 \section*{Data sources}
