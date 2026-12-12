@@ -29,7 +29,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-TASKS_PATH = Path(__file__).resolve().parents[2] / "scenarios" / "routine" / "tasks.json"
+TASKS_PATH = Path(__file__).resolve().parents[3] / "scenarios" / "routine" / "tasks.json"
 TASKS: tuple[str, ...] = tuple(json.loads(TASKS_PATH.read_text(encoding="utf-8")))
 
 STATES = {

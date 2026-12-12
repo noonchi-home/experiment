@@ -19,7 +19,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 EXP = HERE.parent
-AI = EXP.parent  # the seokjun/ folder (reflect_fsm package)
+AI = EXP.parent.parent  # the seokjun/ folder (reflect_fsm package)
 sys.path.insert(0, str(AI))
 from reflect_fsm.daily_run import read_record  # noqa: E402
 from reflect_fsm.inference import infer_text_bundle  # noqa: E402

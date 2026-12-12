@@ -338,7 +338,7 @@ def build_day(day: int, video: int) -> tuple[list[tuple[str, str]], dict]:
     key["video_starts_at"] = clip_start
     for second, en, ko in video_lines(video):
         lines.append((en, ko))
-    vk = json.loads((EXP / "answer_key.json").read_text(encoding="utf-8"))["videos"][f"video{video}"]
+    vk = json.loads((EXP / "data" / "answer_key.json").read_text(encoding="utf-8"))["videos"][f"video{video}"]
     shift = clip_start - VIDEO_FIRST_LINE
     key["video_events"] = {name: ([[a + shift, b + shift] for a, b in v] if name == "sips"
                                   else [v[0] + shift, v[1] + shift] if name == "last_drink" else v + shift)

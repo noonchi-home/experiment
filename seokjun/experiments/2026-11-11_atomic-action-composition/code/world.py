@@ -6,7 +6,7 @@ import json
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-PROB_DIR = ROOT / "problems"
+PROB_DIR = ROOT / "data" / "problems"
 ACTIONS = {"go": 1, "look": 2, "open": 1, "close": 1, "pick": (1, 2), "place": 2, "set": (2, 3), "read": 2, "wait": 3}
 
 

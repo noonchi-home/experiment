@@ -16,7 +16,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")
-AI = Path(__file__).resolve().parents[2]  # the ai repository
+AI = Path(__file__).resolve().parents[3]  # the ai repository
 sys.path.insert(0, str(AI))
 from reflect_fsm.inference import infer_bundle  # noqa: E402
 from reflect_fsm.messages import build_predictor_messages, read_json  # noqa: E402

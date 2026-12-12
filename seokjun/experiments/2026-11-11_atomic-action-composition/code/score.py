@@ -9,7 +9,7 @@ import sys
 
 from world import ROOT, Home, execute, load_home, load_problems
 
-ANS_DIR = ROOT / "answer-key"
+ANS_DIR = ROOT / "data" / "answer-key"
 DATA = pathlib.Path(__file__).resolve().parents[1] / "data"
 # DeepSeek 단가(달러/100만 토큰). 돌리기 전에 공식 단가 페이지에서 확인한 값으로 채운다.
 PRICE = {  # 피크 시간 단가(2026-11-11 확인, https://api-docs.deepseek.com/quick_start/pricing). 비피크는 절반이라 이 값은 최대치다.
