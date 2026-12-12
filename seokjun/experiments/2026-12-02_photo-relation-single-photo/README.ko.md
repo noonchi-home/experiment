@@ -124,7 +124,7 @@
 | | gpt-5.4-mini | 노트북 보고 있음, 의자에 앉아 있음 | - | - |
 | | gpt-5.5 | 노트북 보고 있음, 의자에 앉아 있음 | - | - |
 
-8B의 12번은 처음에 제공처 접속 오류(HTTP)가 나서 그 한 건만 다시 보냈다(`answers-run2.json`의 `retried`).
+8B의 12번은 처음에 제공처 접속 오류(HTTP)가 나서 그 한 건만 다시 보냈다(`runs/answers-run2.json`의 `retried`).
 
 ### 모델별 요약
 
@@ -145,7 +145,7 @@
 
 ## 5차 시험: 활동마다 «들고만 있음» 짝, «모르겠음» 없는 판과 있는 판 (사진 115장)
 
-계획: `plan-run5.md` (사용자 「해」 받고 돌림). 사진 목록·출처: `run5-set-labels.json`. 답 원문: `answers-run5.json`.
+계획: `notes/plan-run5.md` (사용자 「해」 받고 돌림). 사진 목록·출처: `data/run5-set-labels.json`. 답 원문: `runs/answers-run5.json`.
 
 ### 무엇을 했나
 
@@ -303,14 +303,14 @@
 
 ## 4차 시험: 공개 사진(V-COCO) 116장, 활동 하나만 고르기
 
-계획: `plan-vcoco.md`(돌리기 전에 정한 사진, 걸러 둔 21장, 채점 규칙). 사용자 지시 「너가 알아서 dataset 가져오고 알아서 목록 헷갈리게 만들면되잖아」, 「한 50개만 더」, 「해」.
+계획: `notes/plan-vcoco.md`(돌리기 전에 정한 사진, 걸러 둔 21장, 채점 규칙). 사용자 지시 「너가 알아서 dataset 가져오고 알아서 목록 헷갈리게 만들면되잖아」, 「한 50개만 더」, 「해」.
 
 ### 무엇을 했나
 
-- 사진: V-COCO(COCO 2014 사진에 사람마다 동작을 사람이 표시한 공개 정답) 시험 묶음에서 무리마다 뽑아 그 사람 둘레로 잘랐다. 처음 70장 가운데 사용자가 말이 안 되는 4장을 빼고, 50장을 더해 116장이다. 사진은 저장소에 넣지 않았다(`vcoco-set-labels.json`에 COCO 주소와 정답만).
+- 사진: V-COCO(COCO 2014 사진에 사람마다 동작을 사람이 표시한 공개 정답) 시험 묶음에서 무리마다 뽑아 그 사람 둘레로 잘랐다. 처음 70장 가운데 사용자가 말이 안 되는 4장을 빼고, 50장을 더해 116장이다. 사진은 저장소에 넣지 않았다(`data/vcoco-set-labels.json`에 COCO 주소와 정답만).
 - 목록 8개(하나만 고름): drinking(마심), holding_cup(마실 것을 들고만 있음), eating(먹음), using_laptop(노트북·컴퓨터), talking_on_phone(통화), reading(읽음), just_sitting(그냥 앉아 있음), other(그 밖).
 - 묻는 말(영어 원문을 옮김): «이 사진 한가운데 있는 사람이 지금 하고 있는 것을 가장 잘 나타내는 것 하나만 이 목록에서 골라라. JSON으로만 답하라.» 정답 힌트 없음, 온도 0, 생각하기 끔.
-- 모델 5개에 사진마다 한 번씩, 580번. 8B는 제공처 접속 오류(HTTP)가 9건 나서 그 9건만 나중에 다시 보냈다(모델 답을 다시 물은 것은 아님, `answers-run4-vcoco.json`의 `retried_later`).
+- 모델 5개에 사진마다 한 번씩, 580번. 8B는 제공처 접속 오류(HTTP)가 9건 나서 그 9건만 나중에 다시 보냈다(모델 답을 다시 물은 것은 아님, `runs/answers-run4-vcoco.json`의 `retried_later`).
 
 ### 점수 (계획에 미리 정한 규칙 그대로)
 
@@ -446,5 +446,5 @@
 
 ## 파일
 
-- `run1-three-prompts.py`, `run2-one-list.py`, `run3-pick-one.py`, `run4-vcoco-pick-one.py`, `run4-retry-connection-errors.py`, `score4-vcoco.py`, `run5-pick-one-unknown.py`, `score5.py`: 시험·채점 스크립트. 5차 사진 모음 만들기는 `run5-build-set.py`. V-COCO 사진 만들기는 `vcoco-pools.py`, `vcoco-sample.py`, `vcoco-sample2.py`. 열쇠는 환경변수 `OPENROUTER_API_KEY`에서만 읽는다. 사진 폴더는 실행할 때 준다.
-- `answers-run1.json`, `answers-run2.json`, `answers-run3.json`, `answers-run4-vcoco.json`, `answers-run5.json`: 모델 답 원문과 채점(사진은 없음). `run5-set-labels.json`: 5차 사진 출처·정답(우리 영상·석준님 사진은 이 컴퓨터에만 둠). `vcoco-set-labels.json`: V-COCO 사진 번호·주소·정답.
+- `code/run1-three-prompts.py`, `code/run2-one-list.py`, `code/run3-pick-one.py`, `code/run4-vcoco-pick-one.py`, `code/run4-retry-connection-errors.py`, `code/score4-vcoco.py`, `code/run5-pick-one-unknown.py`, `code/score5.py`: 시험·채점 스크립트. 5차 사진 모음 만들기는 `code/run5-build-set.py`. V-COCO 사진 만들기는 `code/vcoco-pools.py`, `code/vcoco-sample.py`, `code/vcoco-sample2.py`. 열쇠는 환경변수 `OPENROUTER_API_KEY`에서만 읽는다. 사진 폴더는 실행할 때 준다.
+- `runs/answers-run1.json`, `runs/answers-run2.json`, `runs/answers-run3.json`, `runs/answers-run4-vcoco.json`, `runs/answers-run5.json`: 모델 답 원문과 채점(사진은 없음). `data/run5-set-labels.json`: 5차 사진 출처·정답(우리 영상·석준님 사진은 이 컴퓨터에만 둠). `data/vcoco-set-labels.json`: V-COCO 사진 번호·주소·정답.

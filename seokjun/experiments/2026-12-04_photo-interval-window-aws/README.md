@@ -36,7 +36,7 @@ The robot takes a photo every *T* seconds; a photo model turns each photo into k
 - **Pipeline:** video → YOLO26s-seg + YOLO26n-pose (CPU) → photo model (one photo per call, no re-ask when the answer is malformed, answers later than 10 s dropped) → World State (a value must appear twice in a row) → judgment text of the last *N* photos → judge every 2 s.
 - **Cells:** interval 2, 1.5, 1, 0.5 s (real interval about 0.07 s longer) × *N* = 3, 5, 8, 12, 20. The photo stage ran once per interval and run; the text was rebuilt for each *N* from the same records. Round 1 solved all 20 cells once; the five best by episodes caught were solved in runs 2 and 3.
 - **Exam:** 134 decision points with 12 episodes (10 drinking, 2 TV). TV on/off comes from the appliance signal. After a drinking episode, "unknown" is also correct.
-- **Choice rule:** fixed before the run in [plan.md](plan.md) (Korean). One limit was changed after round 1 (all dropped photos → timeouts only), with the before and after numbers at the end of `plan.md` and in the report. The result is the same under both.
+- **Choice rule:** fixed before the run in [plan.md](notes/plan.md) (Korean). One limit was changed after round 1 (all dropped photos → timeouts only), with the before and after numbers at the end of `notes/plan.md` and in the report. The result is the same under both.
 
 ## Time and cost
 
@@ -53,7 +53,7 @@ Cost = hours × $2.7565 per hour (AWS on-demand price list for `g6e.2xlarge`, Se
 
 ## Follow-up: whitespace-free photo answers (4 December, UTC)
 
-The model server was restarted with whitespace forbidden in JSON answers (`--structured-outputs-config '{"backend":"xgrammar","disable_any_whitespace":true}'`). Photo model and judge ran together, the judge on a 2-second clock as on the robot; one run per setting. Plan: [plan-compact.md](plan-compact.md) (Korean).
+The model server was restarted with whitespace forbidden in JSON answers (`--structured-outputs-config '{"backend":"xgrammar","disable_any_whitespace":true}'`). Photo model and judge ran together, the judge on a 2-second clock as on the robot; one run per setting. Plan: [plan-compact.md](notes/plan-compact.md) (Korean).
 
 | Interval | Whitespace | Photo median | Photo tokens | Photos timed out | Judge median | Judge over 2 s |
 |---|---|---|---|---|---|---|
@@ -77,20 +77,20 @@ Photos got 19–25% faster and timeouts fell, but the judge stayed at 2.19 s and
 | File | Contents |
 |---|---|
 | `report.pdf`, `report.tex` | The report |
-| `plan.md` | Plan, scoring and choice rules fixed before the run, and the change made afterwards (Korean) |
-| `plan-compact.md` | Plan of the whitespace follow-up, fixed before its run (Korean) |
-| `tables/` | Table 1 (photo stage by interval), Table 2 (all 20 cells), Table 4 (photo model and judge together), Table 5 (whitespace follow-up) as CSV; the choice results (`selection-*.md`) |
+| `notes/plan.md` | Plan, scoring and choice rules fixed before the run, and the change made afterwards (Korean) |
+| `notes/plan-compact.md` | Plan of the whitespace follow-up, fixed before its run (Korean) |
+| `runs/tables/` | Table 1 (photo stage by interval), Table 2 (all 20 cells), Table 4 (photo model and judge together), Table 5 (whitespace follow-up) as CSV; the choice results (`selection-*.md`) |
 | `figures/` | Cell grid, photo stage, judge time against text length, three-run ranges |
 | `runs/kw/i<interval>/r<1-3>/<video>/` | Photo stage: `raw.jsonl` (every YOLO and photo-model call with timing), keyword lines, World State, GPU log |
 | `runs/cells/i<interval>/n<N>/r<run>/` | The exam (`exam.json`), every judge answer with time (`judge.jsonl`), log; `sequential.flag` marks runs measured with one cell at a time |
 | `runs/live/` | The two checks with photo model and judge at the same time |
 | `runs/compact/` | Follow-up: photo stage (`photo/<off|on|on2>/i<interval>/`), judge answers on the 2-second clock (`judge/…/judge.jsonl`, with `lagMs`), warm-up, logs; `on/i2000` is the warm-up-affected run, `on2/i2000` its repeat |
-| `scripts/` | Cell maker, exam maker, judge runner, scoring, figures, table maker, server run scripts |
-| `run.json` | Models, settings, code commits, time and cost |
+| `code/scripts/` | Cell maker, exam maker, judge runner, scoring, figures, table maker, server run scripts |
+| `runs/run.json` | Models, settings, code commits, time and cost |
 | `README.ko.md` | Korean summary |
 
 Rebuild the tables and figures: `python scripts/score_cells.py <experiment folder> <output folder>` (the experiment folder holds `kw/` and `cells/`; here `runs/`), then `python scripts/make_figures_interval.py <output folder> <figure folder>`.
 
-Code: the photo stage ran on branch `exp/kw-numbered` (commit `e23aa86a`) and the judge on `exp/judge-model-size` (commit `bf3d922a`) of the `noonchi` repository. The photo-stage commit is now in this repository as `8f68474` under [`2026-12-03_video-to-fsm-end-to-end/code/app/`](../2026-12-03_video-to-fsm-end-to-end/code/app/). The judge commit is now in this repository as `a764fa7`; the history of the scripts in [`scripts/`](scripts/) comes with it.
+Code: the photo stage ran on branch `exp/kw-numbered` (commit `e23aa86a`) and the judge on `exp/judge-model-size` (commit `bf3d922a`) of the `noonchi` repository. The photo-stage commit is now in this repository as `8f68474` under [`2026-12-03_video-to-fsm-end-to-end/code/app/`](../2026-12-03_video-to-fsm-end-to-end/code/app/). The judge commit is now in this repository as `a764fa7`; the history of the scripts in [`code/scripts/`](code/scripts/) comes with it.
 
 No video frames or photos are included: the videos show a team member's face. Model keys were read from files on the server and appear in no file here.

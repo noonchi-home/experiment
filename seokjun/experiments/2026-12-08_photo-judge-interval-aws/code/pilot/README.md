@@ -1,6 +1,6 @@
 # 새 모델 사전 시험 코드
 
-계획: `../pilot-plan.md`, 정답: `answers.json`(= `../pilot-answers-draft.md`, 확인 전).
+계획: `../../notes/pilot-plan.md`, 정답: `answers.json`(= `../../notes/pilot-answers-draft.md`, 확인 전).
 영상은 `runtime/pilot-videos/`, 결과는 `runtime/pilot-out/`(둘 다 공유 안 함).
 
 | 파일 | 하는 일 | 어디서 |
@@ -20,5 +20,5 @@
 1. 서버: 영상과 이 폴더를 올리고 `pip install -r requirements.txt` 후 `python run_models.py --videos <영상 폴더> --out <결과 폴더> [--only <영상 이름>]`.
 2. 서버: `raw/`·`overlay/`·`run.json`을 내려받고 서버를 중지한다.
 3. 이 PC: `python score.py`.
-4. 이 PC: `python keywords.py --out <결과 폴더>`, 그림은 `runtime/pilot-venv/Scripts/python.exe draw_names.py --out <결과 폴더> --video <영상 이름>`. 계획: `../plan-keyword-rules.md`.
+4. 이 PC: `python keywords.py --out <결과 폴더>`, 그림은 `runtime/pilot-venv/Scripts/python.exe draw_names.py --out <결과 폴더> --video <영상 이름>`. 계획: `../../notes/plan-keyword-rules.md`.
 5. 카메라 자리가 없는 영상: 서버 `vggt_cam.py --video <영상> --every 0.25 --out <폴더>` → 이 PC `vggt_align.py --res <폴더> --slow 1` → `keywords.py --out <결과 폴더> --world <폴더>`(→ `keywords-3d/`), 그림은 `draw_names.py ... --world <폴더>`.

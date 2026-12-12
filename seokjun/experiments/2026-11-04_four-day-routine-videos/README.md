@@ -126,11 +126,11 @@ The "rules formed from a single day" problem seen here led to the adoption test 
 | Folder | Contents |
 |---|---|
 | `figures/` | Figures of the habit memory (FSM) actually produced (after A2, after B1) |
-| `results.ko.md` | Original Korean results notes |
-| `memory/` | Raw memory text produced each day (FSM memory, list memory) |
-| `frame-analysis/` | Logs of the judgment made every second (four days) |
-| `scores/` | Scores by condition |
-| `answer-key/` | Answer key draft |
+| `notes/results.ko.md` | Original Korean results notes |
+| `runs/memory/` | Raw memory text produced each day (FSM memory, list memory) |
+| `runs/frame-analysis/` | Logs of the judgment made every second (four days) |
+| `runs/scores/` | Scores by condition |
+| `data/answer-key/` | Answer key draft |
 
 The videos and the frames extracted every second are not uploaded.
 

@@ -106,7 +106,7 @@ I stopped here and decided to spend the remaining time on habit-based judgment.
 | `data/계획기_본_실행기록.txt` (planner run log) | Per-problem decision, number of steps, and time taken |
 | `data/미리보기_글.txt` (text preview) | Preview of the text to be given to the AI methods. The model was not called |
 
-**Problems (seen by all three methods).** In `seokjun/2026-11-11_atomic-action-composition/problems/`.
+**Problems (seen by all three methods).** In `seokjun/experiments/2026-11-11_atomic-action-composition/data/problems/`.
 
 | File | Contents |
 |---|---|
@@ -116,7 +116,7 @@ I stopped here and decided to spend the remaining time on habit-based judgment.
 | `원자행동_설명.md` (action descriptions) | Descriptions of the nine actions only |
 | `원자행동_조건표.md` (condition table) | The frozen condition table |
 
-**Answer key (scoring only).** In `seokjun/2026-11-11_atomic-action-composition/answer-key/`.
+**Answer key (scoring only).** In `seokjun/experiments/2026-11-11_atomic-action-composition/data/answer-key/`.
 
 | File | Contents |
 |---|---|

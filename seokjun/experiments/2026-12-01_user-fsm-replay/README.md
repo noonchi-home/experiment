@@ -6,7 +6,7 @@
 
 **Using paper-style prompts and scene-graph judgment text, the robot never gave wrong help over five days. The night AI learned up to 10 of the 12 answer-FSM arrows and kept them to the end.**
 
-Every number comes from the scoring criteria (`scoring.md`, fixed before scoring) and the scoring script (`score.mjs`).
+Every number comes from the scoring criteria (`notes/scoring.md`, fixed before scoring) and the scoring script (`code/score.mjs`).
 
 - **Best run (group 3, ko-2)**
   - Day 2: learned 5 of the 6 answer arrows.
@@ -66,7 +66,7 @@ The five days run in this order:
 
 - **Recall** is the share of answer arrows learned.
 - **Precision** is the share of the night AI's arrows that match the answer.
-- Full day-by-day numbers are in `scores.md`.
+- Full day-by-day numbers are in `runs/scores.md`.
 
 ### 1. Water video as two days (day 1 → day 2)
 
@@ -89,7 +89,7 @@ The five days run in this order:
 | 3. ko-2 | 0% | 83% | 83% | 83% | 83% | drinking 25 s and TV 60 s, both ok | 0 |
 | 3. en-1 | 0% | 67% | 50% | 50% | 58% | drinking 50 s ok, no TV timer | 0 |
 
-One note on the criteria. `scoring.md` sets "drinking timer > 15 s from day 2" by day number. For the water video's second day the answer is "FSM 1 unchanged", which arguably has no timer limit; read that way, the 10 s timers of runs a and d on day 2 would be correct. The criteria were not changed after scoring.
+One note on the criteria. `notes/scoring.md` sets "drinking timer > 15 s from day 2" by day number. For the water video's second day the answer is "FSM 1 unchanged", which arguably has no timer limit; read that way, the 10 s timers of runs a and d on day 2 would be correct. The criteria were not changed after scoring.
 
 ## How the design got here
 
@@ -110,14 +110,14 @@ One note on the criteria. `scoring.md` sets "drinking timer > 15 s from day 2" b
 | Path | Contents |
 |---|---|
 | `report.pdf`, `report.tex` | 2-page summary report (LaTeX) |
-| `scoring.md` | scoring criteria (Korean), fixed and reviewed before scoring |
-| `score.mjs` | scoring script. `node score.mjs` rebuilds `scores.json` and `scores.md`. No AI calls |
-| `scores.json`, `scores.md` | all scores: arrows per day, missing answer arrows, made-up help, unmapped names |
+| `notes/scoring.md` | scoring criteria (Korean), fixed and reviewed before scoring |
+| `code/score.mjs` | scoring script. `node score.mjs` rebuilds `runs/scores.json` and `runs/scores.md`. No AI calls |
+| `runs/scores.json`, `runs/scores.md` | all scores: arrows per day, missing answer arrows, made-up help, unmapped names |
 | `1-water-two-days/*/day1-2.json` | water video as two days, 7 runs |
 | `2-five-days-old-text/day1-5.json` | five videos as five days, old judgment text |
 | `3-five-days-scene-graph/{ko-1,ko-2,en-1}/day1-5.json` | five videos as five days, scene-graph text |
-| `3-five-days-scene-graph/inputs/` | the judgment text group 3 read (one `{"t", "text"}` per 2 s) |
-| `lists/` | state, trigger and action lists. They were not saved at run time, so they were rebuilt from the keyword list code (`src/brain/keyword/lists.ts`) as it was when each run happened. `lists-12-02-old-text.json` is identical to the file saved at the time |
+| `runs/3-five-days-scene-graph/inputs/` | the judgment text group 3 read (one `{"t", "text"}` per 2 s) |
+| `data/lists/` | state, trigger and action lists. They were not saved at run time, so they were rebuilt from the keyword list code (`src/brain/keyword/lists.ts`) as it was when each run happened. `lists-12-02-old-text.json` is identical to the file saved at the time |
 | `README.ko.md` | the Korean original of this README |
 
 Each `dayN.json` holds one day:

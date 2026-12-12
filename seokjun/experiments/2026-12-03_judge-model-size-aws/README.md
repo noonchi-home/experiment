@@ -46,7 +46,7 @@ The robot's judge reads a short text of scene-graph lines every 2 seconds and de
 | **Test run in total** (12:58–15:58 UTC) | **3.0 h** | **$8.2** |
 | Server on, from launch to the first results download (11:44–16:16 UTC) | 4.5 h | $12.5 |
 
-Cost = hours × $2.7565 per hour (AWS on-demand price list for `g6e.2xlarge`, Seoul, checked 2026-12-04). It is an estimate, not read from the bill, and leaves out disk and data transfer. In `tables/table3-photo-stage-time.csv` the retry column now counts only photos asked again after a malformed answer (117 for the 15 runs); an earlier version also counted 78 calls cut off when a run ended.
+Cost = hours × $2.7565 per hour (AWS on-demand price list for `g6e.2xlarge`, Seoul, checked 2026-12-04). It is an estimate, not read from the bill, and leaves out disk and data transfer. In `runs/tables/table3-photo-stage-time.csv` the retry column now counts only photos asked again after a malformed answer (117 for the 15 runs); an earlier version also counted 78 calls cut off when a run ended.
 
 ## Limitations
 
@@ -60,16 +60,16 @@ Cost = hours × $2.7565 per hour (AWS on-demand price list for `g6e.2xlarge`, Se
 | File | Contents |
 |---|---|
 | `report.pdf`, `report.tex` | The report |
-| `tables/` | Table 1 (judges), Table 2 (each episode), Table 3 (photo-stage time per video) as CSV |
+| `runs/tables/` | Table 1 (judges), Table 2 (each episode), Table 3 (photo-stage time per video) as CSV |
 | `figures/` | Speed–accuracy, judge-time distribution, photo-stage time, episodes caught (Korean labels) |
 | `runs/judge/` | `exam.json` (199 questions), every judge answer per run (`<model>-r<1-3>.jsonl`, with raw model output and time), warm-up answers, GPU logs |
 | `runs/kw/r<1-3>/<video>/` | Photo stage: `raw.jsonl` (every YOLO and photo-model call with timing), keyword lines, World State, GPU log |
 | `runs/warmup/` | Two warm-up runs of the photo stage. The first failed while the photo model was still loading and was discarded. |
-| `scripts/` | `build_exam.py` (exam from the photo-stage output), `judge-closed.ts` (closed-loop judge), `aws_tables.py` (scoring, tables and figures), `server/` (run order and run scripts) |
-| `run.json` | Models, settings, code commits and cost |
+| `code/scripts/` | `build_exam.py` (exam from the photo-stage output), `judge-closed.ts` (closed-loop judge), `aws_tables.py` (scoring, tables and figures), `server/` (run order and run scripts) |
+| `runs/run.json` | Models, settings, code commits and cost |
 | `README.ko.md` | Korean summary |
 
-Code: `judge-closed.ts` runs inside the `noonchi` repository (branch `exp/judge-model-size`, commit `482970aa`). The 128 commits of that branch (12-03 to 12-05) are now in this repository with their original dates, and `482970aa` is `e1152e2`. The app files they changed are in [`code/app/`](code/app/) and the planning notes in [`notes/`](notes/); the later history of `judge-closed.ts`, `build_exam.py` and the server scripts is in [`2026-12-04_photo-interval-window-aws/scripts/`](../2026-12-04_photo-interval-window-aws/scripts/). The photo stage ran on branch `exp/kw-numbered` (commit `8d7f73e6`); that commit is now in this repository as `5648694` under [`2026-12-03_video-to-fsm-end-to-end/code/app/`](../2026-12-03_video-to-fsm-end-to-end/code/app/).
+Code: `judge-closed.ts` runs inside the `noonchi` repository (branch `exp/judge-model-size`, commit `482970aa`). The 128 commits of that branch (12-03 to 12-05) are now in this repository with their original dates, and `482970aa` is `e1152e2`. The app files they changed are in [`code/app/`](code/app/) and the planning notes in [`notes/`](notes/); the later history of `judge-closed.ts`, `build_exam.py` and the server scripts is in [`2026-12-04_photo-interval-window-aws/scripts/`](../2026-12-04_photo-interval-window-aws/code/scripts/). The photo stage ran on branch `exp/kw-numbered` (commit `8d7f73e6`); that commit is now in this repository as `5648694` under [`2026-12-03_video-to-fsm-end-to-end/code/app/`](../2026-12-03_video-to-fsm-end-to-end/code/app/).
 
 Rebuild the tables and figures: `python scripts/aws_tables.py runs <output folder>`.
 

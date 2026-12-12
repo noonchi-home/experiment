@@ -38,12 +38,12 @@ photo (every 0.2 s)
 | 2 | Merge tracked and untracked boxes | `pilot/objects.py:merge_dets` (67-75) |
 | 3 | Home position | `pilot/world3d.py:World.at`, `Cam.place` (77-94); `pilot/depth3d.py:Depth.patch`, `point` |
 | 4 | Object memory | `pilot/objects.py:Memory.step` (132-152) |
-| 5 | Hands, posture, seat | `pilot/hands.py`, `pilot/body.py:Body.step` (60-75), `_seat` (77-91) |
+| 5 | Hands, posture, seat | `../code/pilot/hands.py`, `pilot/body.py:Body.step` (60-75), `_seat` (77-91) |
 | 6 | Carrying, height | `pilot/motion.py:Carry.step` (50-63), `height_lines` (18-42) |
 | 7 | Atoms and filter | `pilot/keywords.py:photo_atoms` (35-60), `Debounce.step` (166-191), `run` (216-268) |
 | 8 | Judge text | `pilot/judge_text.py:all_spans` (211-220), `render` (163-172), `live_sheet` (239-261) |
-| 9 | Judge prompt and call | `pilot/judge_prompt.ts:signalOnly`, `pilot/judge_run.ts`, live `pilot/live_speed.py:judge_loop` (113-167) |
-| 10 | Signals | app `src/brain/userfsm/pick.ts` with `pilot/judge-app-main.patch` |
+| 9 | Judge prompt and call | `pilot/judge_prompt.ts:signalOnly`, `../code/pilot/judge_run.ts`, live `pilot/live_speed.py:judge_loop` (113-167) |
+| 10 | Signals | app `src/brain/userfsm/pick.ts` with `../code/pilot/judge-app-main.patch` |
 
 ## 2. What the app has to supply
 
@@ -53,8 +53,8 @@ In this folder some inputs were prepared per video. In the app they come from th
 |---|---|---|
 | Camera pose per photo | `twin_pose.npz` (VGGT fitted to the twin floor plan, every 0.1 s) | The robot's camera pose in twin coordinates (same frame as `twin/data/homes/mokryeon_180b`) |
 | Depth per photo | `depth.npz` (VGGT, 518×294, VGGT units; metres = depth × scale `s`) | A depth source per photo: VGGT on the GPU, or a depth sensor. Without depth the rules still run, but there is no 3D hand position, so no `carrying`, no height (`moving_up`/`moving_down`) and no walking check |
-| Furniture rectangles | `twin/data/homes/mokryeon_180b` (`placement.json`, `catalog/`, `drawn_fixtures.json`) | Same twin data (already in the app repo) — apply `pilot/twin-coffee-table.patch` (living-room table moved to its measured position) |
-| Person room | `answers/rooms.json` | World State / twin rooms |
+| Furniture rectangles | `twin/data/homes/mokryeon_180b` (`placement.json`, `catalog/`, `drawn_fixtures.json`) | Same twin data (already in the app repo) — apply `../code/pilot/twin-coffee-table.patch` (living-room table moved to its measured position) |
+| Person room | `../data/answers/rooms.json` | World State / twin rooms |
 | TV on/off | answer events in `answers/<video>.json` | Appliance API |
 | `moving_up` / `moving_down` | `height_lines` runs once after the whole video | Run the same rule on a sliding window (`HEIGHT_WIN` 0.5 s) so it streams with about 0.5 s delay |
 | Judge text at time T | Built ahead (`judge_dump.ts`) from keywords known by T | Built live from the keyword events known so far |
@@ -65,18 +65,18 @@ In this folder some inputs were prepared per video. In the app they come from th
 
 | File | Role |
 |---|---|
-| `pilot/common.py` | Class lists, thresholds, mouth/lips helpers, `read_raw` |
-| `pilot/run_models.py` | Model loading and `photo_row` |
-| `pilot/live_speed.py` | Real-time photo loop and judge loop on one GPU |
-| `pilot/keywords_rules.py` | All rule constants |
-| `pilot/keywords.py` | Atoms, filter, events (imports the next six) |
-| `pilot/objects.py`, `hands.py`, `body.py`, `motion.py`, `world3d.py`, `depth3d.py` | Rules and 3D |
-| `pilot/judge_text.py` | Judge text |
-| `pilot/judge_prompt.ts`, `judge_dump.ts`, `judge_run.ts` | Judge prompt, prompt dump, re-ask runner |
-| `pilot/judge-app-main.patch` | Judge-side app changes for main `6f9b1761` |
-| `pilot/requirements.txt` | Python packages |
+| `../code/pilot/common.py` | Class lists, thresholds, mouth/lips helpers, `read_raw` |
+| `../code/pilot/run_models.py` | Model loading and `photo_row` |
+| `../code/pilot/live_speed.py` | Real-time photo loop and judge loop on one GPU |
+| `../code/pilot/keywords_rules.py` | All rule constants |
+| `../code/pilot/keywords.py` | Atoms, filter, events (imports the next six) |
+| `../code/pilot/objects.py`, `hands.py`, `body.py`, `motion.py`, `world3d.py`, `depth3d.py` | Rules and 3D |
+| `../code/pilot/judge_text.py` | Judge text |
+| `../code/pilot/judge_prompt.ts`, `judge_dump.ts`, `judge_run.ts` | Judge prompt, prompt dump, re-ask runner |
+| `../code/pilot/judge-app-main.patch` | Judge-side app changes for main `6f9b1761` |
+| `../code/pilot/requirements.txt` | Python packages |
 
-**Experiment only:** scoring (`score*.py`, `judge_score.py`, `accuracy.py`, `filter_sheet.py`, `yq.py`, `pick_best.py`), interval and speed analysis (`interval_*.py`, `speed_*.py`, `stalls.py`, `change_sim.py`, `compare_vllm.py`, `gpu_replay.py`), VGGT camera path makers (`vggt_*.py`), Qwen comparison (`qwen_rules.py`, `q_text.ts`, `qwen-*.patch`), drawing (`draw_names.py`), tests (`pilot/tests/`).
+**Experiment only:** scoring (`score*.py`, `judge_score.py`, `accuracy.py`, `filter_sheet.py`, `yq.py`, `pick_best.py`), interval and speed analysis (`interval_*.py`, `speed_*.py`, `stalls.py`, `change_sim.py`, `compare_vllm.py`, `gpu_replay.py`), VGGT camera path makers (`vggt_*.py`), Qwen comparison (`qwen_rules.py`, `q_text.ts`, `qwen-*.patch`), drawing (`draw_names.py`), tests (`../code/pilot/tests/`).
 
 ## 4. Models and environment
 
@@ -88,9 +88,9 @@ In this folder some inputs were prepared per video. In the app they come from th
 | Judge AI | `Qwen/Qwen3.5-35B-A3B-FP8`, served as `q35` | vLLM | 0.8–0.9 s per call (median, every 2 s) |
 
 - Versions used: ultralytics 8.4.227, torch 2.11.0+cu128 (server); Python 3.11, rtmlib 0.0.16, onnxruntime 1.32.0, numpy 2.4.6 (PC).
-- Packages: `pilot/requirements.txt` (torch, torchvision, ultralytics ≥ 8.4.63, lap ≥ 0.5.12, rtmlib, onnxruntime-gpu, timm, matplotlib, scikit-learn, opencv-python-headless, pillow, numpy). If rtmlib installs CPU onnxruntime, remove it so onnxruntime-gpu is used. VGGT needs the `vggt` package.
+- Packages: `../code/pilot/requirements.txt` (torch, torchvision, ultralytics ≥ 8.4.63, lap ≥ 0.5.12, rtmlib, onnxruntime-gpu, timm, matplotlib, scikit-learn, opencv-python-headless, pillow, numpy). If rtmlib installs CPU onnxruntime, remove it so onnxruntime-gpu is used. VGGT needs the `vggt` package.
 - vLLM: docker `vllm/vllm-openai:v0.17.0`, `--model Qwen/Qwen3.5-35B-A3B-FP8 --served-model-name q35 --max-model-len 16384 --gpu-memory-utilization 0.86 --max-num-seqs 16 --max-num-batched-tokens 8192 --reasoning-parser qwen3`. Requests: temperature 0, `max_tokens` 600, `chat_template_kwargs.enable_thinking=false`. `--max-num-batched-tokens 8192` removed a one-time 14 s stall at the first long prompt.
-- Server scripts that set all of this up: `interval-run/server/setup.sh`, `yq-run/server/setup.sh` (the key is made on the server and handled only as files).
+- Server scripts that set all of this up: `../code/interval-run/server/setup.sh`, `../code/yq-run/server/setup.sh` (the key is made on the server and handled only as files).
 
 ## 5. Settings
 
@@ -144,7 +144,7 @@ import keywords, objects                  # now they see the values above
 [ongoing] {person}{holding}{cup_1} since 00:00:21 (3s)
 ```
 
-## 7. Judge side: `pilot/judge-app-main.patch`
+## 7. Judge side: `../code/pilot/judge-app-main.patch`
 
 Made for app main `6f9b1761` (applies cleanly, `tsc --noEmit` passes). Apply with `patch -p1 < judge-app-main.patch` in the app root.
 
@@ -172,11 +172,11 @@ The app already chooses perception with `PERCEPTION_MODE` (`legacy` | `local-cpu
 
 | What | Where |
 |---|---|
-| Code, answers, results | GitHub `noonchi-home/experiment`, `seokjun/2026-12-08_photo-judge-interval-aws/` |
+| Code, answers, results | GitHub `noonchi-home/experiment`, `seokjun/experiments/2026-12-08_photo-judge-interval-aws/` |
 | Photo-AI raw results of the GPU runs (all intervals, gzip) | `runs/interval-2026-12-09/full/<condition>/raw/*.jsonl.gz` (chosen: `p0.2-fixed2`) |
-| Keywords and scores after the fixes | `runs/keyword-fix-2026-12-10/` (`keywords-3d/`, score tables) |
-| Keywords, judge sheets and answers with end filters of 1 / 2 photos (signal scores) | `runs/interval-2026-12-09/recheck/p0.2-fixed2-two/acc/` (`keywords-3d/`, `sheet-ours.jsonl`, `answers-ours-*.jsonl`) |
-| Answer sheets | `answers/` (`kw-*.json`, `rooms.json`, `signals.json`, `states.json`, `fsm.json`) |
+| Keywords and scores after the fixes | `../runs/keyword-fix-2026-12-10/` (`keywords-3d/`, score tables) |
+| Keywords, judge sheets and answers with end filters of 1 / 2 photos (signal scores) | `../runs/interval-2026-12-09/recheck/p0.2-fixed2-two/acc/` (`keywords-3d/`, `sheet-ours.jsonl`, `answers-ours-*.jsonl`) |
+| Answer sheets | `../data/answers/` (`kw-*.json`, `rooms.json`, `signals.json`, `states.json`, `fsm.json`) |
 | Camera paths, depth maps (4 videos) | S3 (team account, private) `s3://judge-size-tmp-20261203212755/share/photo-keywords-2026-12-10/worlds/<video>/` — `twin_pose.npz`, `depth.npz`, `camera_path.json` (kw-water2 79 MB, kw-tv 111 MB, kw-reenter 202 MB, kw-s3 221 MB) |
 | Videos (kw-water2, kw-tv, kw-reenter, kw-s3, kw-sink) | same S3 folder, `videos/` |
 | Twin home | app repo `twin/data/homes/mokryeon_180b` |
@@ -185,7 +185,7 @@ Array layout: `twin_pose.npz` — `t` (s), `center` (x, y, camera height, m), `a
 
 ## 10. Check a port
 
-**Folder placement.** `pilot/world3d.py` finds the twin home as `parents[4] / "twin/data/homes/mokryeon_180b"`, so copy this experiment folder into the app repo as `docs/experiments/photo-yolo-keywords/` (where it was developed). Then `pilot/` resolves the twin in the app repo's `twin/data/homes/mokryeon_180b`. Install `pilot/requirements.txt` (CPU is enough for this check).
+**Folder placement.** `../code/pilot/world3d.py` finds the twin home as `parents[4] / "twin/data/homes/mokryeon_180b"`, so copy this experiment folder into the app repo as `docs/experiments/photo-yolo-keywords/` (where it was developed). Then `../code/pilot/` resolves the twin in the app repo's `twin/data/homes/mokryeon_180b`. Install `../code/pilot/requirements.txt` (CPU is enough for this check).
 
 **Without a GPU** — rebuild the keywords of the chosen setting from the stored photo-AI results:
 
@@ -210,4 +210,4 @@ python score_keywords.py --answers ../answers --results work/kw-water2/keywords-
 
 ## 11. If Qwen photo reading is used in the app instead
 
-See `yolo-vs-qwen-summary-2026-12-09.md` section 5: add carrying, looking_at, moving_up/moving_down to the scene-graph relations and answer standing_at without furniture; `scripts/keyword-video.ts` always sets `VLM_FACTS_ONLY=1` (old answer format), remove that line to use the scene graph (`pilot/qwen-scene.patch`). Qwen takes 2.99–3.92 s per photo.
+See `yolo-vs-qwen-summary-2026-12-09.md` section 5: add carrying, looking_at, moving_up/moving_down to the scene-graph relations and answer standing_at without furniture; `scripts/keyword-video.ts` always sets `VLM_FACTS_ONLY=1` (old answer format), remove that line to use the scene graph (`../code/pilot/qwen-scene.patch`). Qwen takes 2.99–3.92 s per photo.

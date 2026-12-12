@@ -88,9 +88,9 @@ I reran the same 5-day log (pass threshold 80%, $0.288; the results were appende
 
 ## Sources
 
-- `seokjun/2026-11-16_synthetic-logs-morning-1-hour/README.md` ("Remaining problems and causes," "2026-11-18 addendum")
-- `seokjun/2026-11-16_synthetic-logs-morning-1-hour/runs/model/night-1`–`night-5/check_results.json` (check numbers for the first run)
-- `seokjun/2026-11-16_synthetic-logs-morning-1-hour/runs/model_start/night-1`–`night-5/check_results.json`, `night-5/predictor_fsm.json` (the rerun)
+- `seokjun/experiments/2026-11-16_synthetic-logs-morning-1-hour/README.md` ("Remaining problems and causes," "2026-11-18 addendum")
+- `seokjun/experiments/2026-11-16_synthetic-logs-morning-1-hour/runs/model/night-1`–`night-5/check_results.json` (check numbers for the first run)
+- `seokjun/experiments/2026-11-16_synthetic-logs-morning-1-hour/runs/model_start/night-1`–`night-5/check_results.json`, `night-5/predictor_fsm.json` (the rerun)
 - `seokjun/prompts/text/marking.txt` (time-marking prompt), `seokjun/prompts/text/README.md` ("Finding tasks" item)
 - `seokjun/prompts/text/reflector_text_update.txt` (self-reflection prompt, from day 2 on)
 - `seokjun/notes/sources/설계문서/2026-11-09_가전_관찰에서_도움_규칙_만들기.md` line 45 (making help rules from appliance observations: do not define it as a fixed number of seconds)

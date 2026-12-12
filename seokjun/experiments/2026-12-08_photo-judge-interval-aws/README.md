@@ -1,12 +1,12 @@
 # Photo AI and judge AI on one GPU: the interval experiment (prepared 2026-12-08, run 2026-12-09)
 
-**Status: the interval experiment ran on one L40S GPU on 2026-12-09 and the results are in.** Report: [`interval-results/report.pdf`](interval-results/report.pdf) (English, 6 pages); Korean report: [`간격실험-결과-2026-12-09.md`](간격실험-결과-2026-12-09.md). Korean version of this page: [README.ko.md](README.ko.md).
+**Status: the interval experiment ran on one L40S GPU on 2026-12-09 and the results are in.** Report: [`report.pdf`](report.pdf) (English, 6 pages); Korean report: [`notes/간격실험-결과-2026-12-09.md`](notes/간격실험-결과-2026-12-09.md). Korean version of this page: [README.ko.md](README.ko.md).
 
 A home robot watches a person through its camera. For each photo, a **photo AI** finds objects, body keypoints and gaze. **Rules** (no language model) turn these into keyword lines such as `{person}{sitting_on}{sofa}`, placed in a 3D map of the home. A **judge AI** reads the recent lines and tells the app what changed, as signals such as `sat down(sofa)` or `watching_tv started`. The interval experiment asks: when both AIs share one GPU, how often should photos be processed and when should the judge be called, so that changes are caught quickly and correctly?
 
-**YOLO keyword improvements (2026-12-10):** [`keyword-improvements-2026-12-10.md`](keyword-improvements-2026-12-10.md) — fixing the map, the answer sheets and three common-sense rules raised recall from 70.8% to 73.1%, precision from 84.4% to 86.4% and F1 from 77.0% to 79.2% (4 videos, 130 answer keyword lines).
+**YOLO keyword improvements (2026-12-10):** [`notes/keyword-improvements-2026-12-10.md`](notes/keyword-improvements-2026-12-10.md) — fixing the map, the answer sheets and three common-sense rules raised recall from 70.8% to 73.1%, precision from 84.4% to 86.4% and F1 from 77.0% to 79.2% (4 videos, 130 answer keyword lines).
 
-**Porting into the app:** [`porting-guide-2026-12-10.md`](porting-guide-2026-12-10.md) — pipeline, files, models, settings, data formats, the judge-side patch (`pilot/judge-app-main.patch`, for main 6f9b1761), where the data is (camera paths, depth maps and videos on the team S3), and how to check a port.
+**Porting into the app:** [`notes/porting-guide-2026-12-10.md`](notes/porting-guide-2026-12-10.md) — pipeline, files, models, settings, data formats, the judge-side patch (`code/pilot/judge-app-main.patch`, for main 6f9b1761), where the data is (camera paths, depth maps and videos on the team S3), and how to check a port.
 
 ## Results of the interval experiment (2026-12-09)
 
@@ -28,7 +28,7 @@ A home robot watches a person through its camera. For each photo, a **photo AI**
 - **0.5 s + two photos: 51 hits, 5 false signals, 3.72 s** — the same as the earlier OpenRouter scores.
 - 0.2 s finds 5–6 more signals and signals 1.0 s sooner. When false signals must be lowest, use 0.5 s. Files: `runs/interval-2026-12-09/recheck/`.
 
-### YOLO vs Qwen photo reading (water video) — summary: `yolo-vs-qwen-summary-2026-12-09.md`
+### YOLO vs Qwen photo reading (water video) — summary: `notes/yolo-vs-qwen-summary-2026-12-09.md`
 - **On the water video, given the same keyword definitions and the same photos (99 photos, every 0.5 s), accuracy was the same:** of 31 answer lines, Qwen 18 (6 false lines), YOLO 18 (4 false lines), median time error 0.4 s for both.
 - **YOLO is 25–33 times faster:** 0.12 s per photo vs 2.99–3.92 s for Qwen → YOLO for real-time keywords every 0.5 s.
 - What to align when using Qwen in the app (words, photo interval, runner) is in the summary.
@@ -40,7 +40,7 @@ A home robot watches a person through its camera. For each photo, a **photo AI**
 - **With correct keywords, the judge is perfect:** 64/64 signals and 0 fake signals in each of 3 runs.
 - **With our keywords:** 58/64 signals, 11 fake signals (2.2 per minute; target ≤ 1.0), 0 broken answers, identical in all 3 runs.
 - **No video meets every keyword target.**
-- Keyword fixing stopped after three rounds, as fixed in advance in `target-scores.md`. These four videos are the only ones with a home map, so further tuning would fit them.
+- Keyword fixing stopped after three rounds, as fixed in advance in `notes/target-scores.md`. These four videos are the only ones with a home map, so further tuning would fit them.
 
 ### Judge AI
 
@@ -96,7 +96,7 @@ Final version `prep-r7`. Targets fixed on 2026-12-06, before any fixing.
 The kw-tv keywords made on 12-08 used an older camera path, which puts the camera in another room. The decided path joins three separately computed parts. After the correction:
 - kw-tv lines caught went from 6/16 to 7/16, and false lines from 1 to 0.
 - The judge went from 59/64 and 12 fake signals to 58/64 and 11.
-- All numbers on this page are after the correction. Earlier 12-08 numbers in `decisions.md` used the old path.
+- All numbers on this page are after the correction. Earlier 12-08 numbers in `notes/decisions.md` used the old path.
 
 ## Pipeline
 
@@ -105,13 +105,13 @@ The kw-tv keywords made on 12-08 used an older camera path, which puts the camer
   - RTMW whole-body keypoints;
   - Gaze-LLE gaze.
 - **Home map:** each video's camera path comes from VGGT and is aligned to the digital twin of the home. VGGT depth maps place hands and objects in the home.
-- **Keyword rules** (`pilot/keywords.py`, `pilot/keywords_rules.py`):
+- **Keyword rules** (`code/pilot/keywords.py`, `code/pilot/keywords_rules.py`):
   - keywords: holding, carrying, moving up or down, placed on, mouth on, sitting, standing, looking at, not visible;
   - a line starts after 0.5 s of agreeing photos and ends after 0.5 s without them (1.0 s for lines other than "looking at").
 - **Judge AI:**
   - Qwen3.5-35B-A3B is given the app's user state machine (the allowed states and changes);
   - it may return several signals per judgment, each with a copied keyword line marked "(new)" as evidence;
-  - the changes are in `pilot/judge-app.patch`.
+  - the changes are in `code/pilot/judge-app.patch`.
 
 ## Interval experiment method
 
@@ -128,7 +128,7 @@ The kw-tv keywords made on 12-08 used an older camera path, which puts the camer
   - signals were scored as above, plus their delay (from the correct time to the end of the judgment that first emitted the signal).
 - **Repeats:** each condition ran once on the GPU; two conditions (0.1 s back to back, 0.2 s every 2 s) ran a second time and differed by at most 1 correct and 1 fake signal.
 - **Actual time and cost:** the GPU was on for 5.33 h, about $14.7 (g6e.2xlarge in Seoul at $2.75652 per hour); OpenRouter for asking again and the post-hoc checks, $8.88.
-- The plan (`interval-conditions.md`, Korean) and the selection rules and every decision (`decisions.md`, Korean) were written before the runs they govern.
+- The plan (`notes/interval-conditions.md`, Korean) and the selection rules and every decision (`notes/decisions.md`, Korean) were written before the runs they govern.
 
 ## Stopped speed test (not valid for conclusions)
 
@@ -148,19 +148,19 @@ What it showed, with photos every 0.1 s and the judge back to back on one GPU:
 
 | Path | What |
 |---|---|
-| `decisions.md` | every decision, trial and error, with numbers (Korean) |
-| `target-scores.md` | targets fixed before fixing (Korean) |
-| `interval-conditions.md` | conditions, repeats, time and cost of the interval experiment, fixed before the run (Korean) |
-| `간격실험-결과-2026-12-09.md` | interval experiment report (Korean) |
+| `notes/decisions.md` | every decision, trial and error, with numbers (Korean) |
+| `notes/target-scores.md` | targets fixed before fixing (Korean) |
+| `notes/interval-conditions.md` | conditions, repeats, time and cost of the interval experiment, fixed before the run (Korean) |
+| `notes/간격실험-결과-2026-12-09.md` | interval experiment report (Korean) |
 | `interval-results/` | English report (`report.pdf`, `report.tex`), 4 tables, 3 figures |
-| `interval-run/` | GPU server scripts, accuracy and post-hoc check runners |
-| `final-prep-tasks.md` | preparation task list (Korean) |
+| `code/interval-run/` | GPU server scripts, accuracy and post-hoc check runners |
+| `notes/final-prep-tasks.md` | preparation task list (Korean) |
 | other `*.md` | earlier plans, rule designs and logs (Korean) |
-| `answers/` | correct keyword lines, states, rooms, signals and places to look, per video (kw-sink was dropped from scoring) |
-| `pilot/` | code and 256 tests: photo AI runner, keyword rules, judge test sheets, judge runner (TypeScript, runs against the app), scoring |
+| `data/answers/` | correct keyword lines, states, rooms, signals and places to look, per video (kw-sink was dropped from scoring) |
+| `code/pilot/` | code and 256 tests: photo AI runner, keyword rules, judge test sheets, judge runner (TypeScript, runs against the app), scoring |
 | `notes/photo-yolo-keywords/` | the first YOLO keyword plan and the 12-05 photo pilot (notes and first pilot code, Korean), with their original commits |
-| `pilot/judge-app.patch` | the judge changes as a patch for the app |
-| `speed-2026-12-08/scripts/` | scripts of the stopped speed test |
+| `code/pilot/judge-app.patch` | the judge changes as a patch for the app |
+| `code/speed-2026-12-08/scripts/` | scripts of the stopped speed test |
 | `runs/photo-ai/raw/` | photo AI output per photo (numbers only, no images) |
 | `runs/camera/` | camera path per video, aligned to the home map |
 | `runs/keywords/prep-r7/` | final keywords and their scores |

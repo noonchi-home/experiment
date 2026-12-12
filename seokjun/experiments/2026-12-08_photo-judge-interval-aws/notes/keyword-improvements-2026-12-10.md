@@ -20,7 +20,7 @@ Korean version: `키워드-개선-2026-12-10.md`.
 - **False line:** a line that does not overlap any answer line of the same meaning.
 - Answer lines = caught + missed, and produced lines = correct + false, each adding up to 100%.
 - This is not object-detection mAP50: mAP50 needs ground-truth boxes per photo and confidence scores, while we score time lines of "what happened when". Precision, recall and F1 at 50% time overlap are what temporal action detection uses.
-- Scorer: `pilot/score_keywords.py`.
+- Scorer: `../code/pilot/score_keywords.py`.
 
 ## 2. Results
 
@@ -57,7 +57,7 @@ Korean version: `키워드-개선-2026-12-10.md`.
 ### 3-1. Home map: living-room table position
 
 - The 3D position of the remote resting on the table (YOLO box + depth) was measured in two videos: kw-tv x 8.02–8.36 (165 photos), kw-s3 x 8.40–8.64 (47 photos). The twin living-room table spanned x 8.92–9.54.
-- The table centre moved from x 9.23 to **8.35** (app repo `twin/data/homes/mokryeon_180b/placement.json`, patch `pilot/twin-coffee-table.patch`).
+- The table centre moved from x 9.23 to **8.35** (app repo `twin/data/homes/mokryeon_180b/placement.json`, patch `../code/pilot/twin-coffee-table.patch`).
 - The two armchairs and the TV stand stay: in three videos (kw-s3, kw-water2, kw-reenter) their 3D points sit on the twin positions.
 - Effect: kw-tv's two "remote on the table" lines are caught and two false "carrying" lines are gone.
 
@@ -74,7 +74,7 @@ Added after watching the video every 0.2 s.
 - This matches kw-reenter's answers, which record the lowering and lifting around pouring.
 - Tilting the cup while drinking is not recorded as moving up or down in any of the four videos.
 
-### 3-3. Common-sense rules (`pilot/objects.py`, `pilot/keywords.py`, 263 tests pass)
+### 3-3. Common-sense rules (`../code/pilot/objects.py`, `../code/pilot/keywords.py`, 263 tests pass)
 
 | Rule | Content | Effect |
 |---|---|---|
@@ -105,8 +105,8 @@ The 50 remaining lines (35 missed + 15 false) were checked against the video and
 
 | What | Where |
 |---|---|
-| Changed code and tests | `pilot/objects.py`, `pilot/keywords.py`, `pilot/tests/test_objects.py`, `pilot/tests/test_keywords.py` |
-| Map patch | `pilot/twin-coffee-table.patch` |
-| Answer sheets | `answers/kw-reenter.json`, `answers/kw-reenter.md`, `answers/kw-s3.json` |
-| Keywords and scores after the fixes | `runs/keyword-fix-2026-12-10/` |
+| Changed code and tests | `../code/pilot/objects.py`, `../code/pilot/keywords.py`, `../code/pilot/tests/test_objects.py`, `../code/pilot/tests/test_keywords.py` |
+| Map patch | `../code/pilot/twin-coffee-table.patch` |
+| Answer sheets | `../data/answers/kw-reenter.json`, `../data/answers/kw-reenter.md`, `../data/answers/kw-s3.json` |
+| Keywords and scores after the fixes | `../runs/keyword-fix-2026-12-10/` |
 | Decision log | `decisions.md` (12-10 rows) |

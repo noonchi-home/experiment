@@ -114,6 +114,6 @@ In the next design (November 14), I simplified the criteria. I dropped context c
 
 | Folder / file | Contents |
 |---|---|
-| `결과표.md` (results tables) | All results tables (by realism level and rate threshold, with and without the chance test, by habit, fixes, and by rate threshold when reactions are counted) |
+| `runs/결과표.md` (results tables) | All results tables (by realism level and rate threshold, with and without the chance test, by habit, fixes, and by rate threshold when reactions are counted) |
 | `code/sim.py` | Simulation code. Contains the adoption criteria, the virtual people, and the realism-level settings. Running it with `검사` (check) only verifies that it reproduces the worked calculation examples in the design document |
 | `data/결과.json` (results) | All numbers for each setting |

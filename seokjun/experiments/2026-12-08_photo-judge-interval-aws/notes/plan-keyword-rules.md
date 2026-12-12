@@ -41,15 +41,15 @@
 
 | 파일 | 하는 일 |
 |---|---|
-| `pilot/keywords_rules.py` (새로) | 위 설정 숫자 |
-| `pilot/hands.py` (새로) | 손 보임, 손 가운데, 손가락 끝 닿은 수, 상자·점 거리 |
-| `pilot/objects.py` (새로) | 사진마다 감지를 물건 이름에 잇는 기억(`Memory`) |
-| `pilot/keywords.py` (새로) | 사진마다 키워드, 5장 규칙(`Debounce`), 파일 쓰기, 실행 명령 |
-| `pilot/draw_names.py` (새로) | 원본 영상에 우리 이름·든 손 선·지나온 길·지금 키워드를 그린 영상 |
-| `pilot/tests/` (새로) | 단위 시험 3개 파일 + 실제 결과 회귀 시험 |
-| `pilot/run_models.py` (고침) | 약한 결과(`yolo_low`)에도 윤곽 저장 (다음 GPU 실행용) |
-| `pilot/.gitignore` (새로), `pilot/__pycache__/*.pyc` (추적 해제) | 실수로 올라간 컴파일 파일 정리 |
-| `pilot/README.md` (고침) | 실행 순서에 키워드 단계 더함 |
+| `../code/pilot/keywords_rules.py` (새로) | 위 설정 숫자 |
+| `../code/pilot/hands.py` (새로) | 손 보임, 손 가운데, 손가락 끝 닿은 수, 상자·점 거리 |
+| `../code/pilot/objects.py` (새로) | 사진마다 감지를 물건 이름에 잇는 기억(`Memory`) |
+| `../code/pilot/keywords.py` (새로) | 사진마다 키워드, 5장 규칙(`Debounce`), 파일 쓰기, 실행 명령 |
+| `../code/pilot/draw_names.py` (새로) | 원본 영상에 우리 이름·든 손 선·지나온 길·지금 키워드를 그린 영상 |
+| `../code/pilot/tests/` (새로) | 단위 시험 3개 파일 + 실제 결과 회귀 시험 |
+| `../code/pilot/run_models.py` (고침) | 약한 결과(`yolo_low`)에도 윤곽 저장 (다음 GPU 실행용) |
+| `../code/pilot/.gitignore` (새로), `pilot/__pycache__/*.pyc` (추적 해제) | 실수로 올라간 컴파일 파일 정리 |
+| `../code/pilot/README.md` (고침) | 실행 순서에 키워드 단계 더함 |
 
 ## 시험이 꼭 잡아야 할 경우
 
@@ -63,7 +63,7 @@
 
 ### 작업 1: 정리와 설정 숫자
 
-**파일:** 만들기 `pilot/.gitignore`(`__pycache__/`), `pilot/keywords_rules.py`; 추적 해제 `pilot/__pycache__/*.pyc`
+**파일:** 만들기 `../code/pilot/.gitignore`(`__pycache__/`), `../code/pilot/keywords_rules.py`; 추적 해제 `pilot/__pycache__/*.pyc`
 
 - [x] `git rm --cached` 로 pyc 2개 추적 해제, `.gitignore` 작성
 - [x] `keywords_rules.py` 에 위 표의 이름·값을 그대로 적음

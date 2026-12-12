@@ -27,7 +27,7 @@
 
 ## 3. 시험용 앱 사본: 우리 낱말을 살리고 앱이 읽게 고친다 (12-07 결정)
 
-앱 main(666cefb9)을 받아 아래만 고친 사본을 쓴다. 고친 곳 전체 = `pilot/judge-app.patch`(받은 그대로와의 차이).
+앱 main(666cefb9)을 받아 아래만 고친 사본을 쓴다. 고친 곳 전체 = `../code/pilot/judge-app.patch`(받은 그대로와의 차이).
 
 | 고친 곳 | 내용 | 사용자 말 |
 |---|---|---|
@@ -47,7 +47,7 @@
 
 ## 4. 시험지
 
-| 영상 | 길이 | 판단 수(2초마다) | 그날 FSM | 정답 상태(원래 영상 초, `answers/states.json`) |
+| 영상 | 길이 | 판단 수(2초마다) | 그날 FSM | 정답 상태(원래 영상 초, `../data/answers/states.json`) |
 |---|---|---|---|---|
 | kw-water2 | 49초 | 24 | FSM 3 | 모름 0–22, 마시는 중 23–44, 마시기 끝 45–46, 모름 47–48 |
 | kw-tv | 46.6초 | 23 | FSM 2 | 모름 0–18, TV 보는 중 19–33, TV 보기 끝 34–44, 모름 45–46 |
@@ -72,7 +72,7 @@
 
 ## 6. 실행 순서
 
-1. 변환기(`pilot/judge_text.py`)·채점기(`pilot/judge_score.py`)·실행기(`pilot/judge_run.ts`, 앱 main TriggerPicker·FsmLlm 그대로) 만들기. 시험 먼저.
+1. 변환기(`../code/pilot/judge_text.py`)·채점기(`../code/pilot/judge_score.py`)·실행기(`../code/pilot/judge_run.ts`, 앱 main TriggerPicker·FsmLlm 그대로) 만들기. 시험 먼저.
 2. (없앰) 지시문은 안 바꾼다(3절).
 3. 예비: kw-water2를 정답 키워드로 한 번(24번 호출). 답 모양·생각하기 끔·서버 회사 고정이 되는지, 한 번 토큰 수를 보고 멈춰서 보고한다.
 4. 본 실험: 키워드 2가지 × 3영상(93판단) × 3번 = 558번. 실행마다 결과 폴더를 따로 쓴다(`runtime/pilot-out/judge/<키워드>-run<번호>/`).
@@ -131,7 +131,7 @@
 
 ### 10.2 신호 채점 (주 채점)
 
-- 신호 정답 = `answers/signals.json`: 정답 키워드에 시험용 앱의 신호 코드를 돌린 것. kw-water2 13개, kw-tv 9개, kw-reenter 28개 = 50개.
+- 신호 정답 = `../data/answers/signals.json`: 정답 키워드에 시험용 앱의 신호 코드를 돌린 것. kw-water2 13개, kw-tv 9개, kw-reenter 28개 = 50개.
 - 실행기는 앱처럼 신호 시각 = 그 변화가 적힌 줄의 시각으로 받는다(TriggerPicker offsetMinutes 0).
 - 맞음 = 같은 이름의 신호가 정답 시각 ±2초 안(정답 신호 하나에 하나만). 정답에 짝이 없는 신호 = 가짜 신호.
 - 점수: 잡음 = 맞은 정답 신호 ÷ 50, 가짜 신호 수. 두 가지로 따로 낸다:

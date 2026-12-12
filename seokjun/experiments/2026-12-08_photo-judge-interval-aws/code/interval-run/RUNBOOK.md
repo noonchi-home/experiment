@@ -1,6 +1,6 @@
 # 간격 실험 실행 순서서 (준비 작업 14번, 2026-12-08)
 
-조건·반복·시간·돈은 `../interval-conditions.md`를 따른다. 시범(dry, 15번)은 자동, 본 실행(full, 18번)은 승인 뒤.
+조건·반복·시간·돈은 `../../notes/interval-conditions.md`를 따른다. 시범(dry, 15번)은 자동, 본 실행(full, 18번)은 승인 뒤.
 명령은 모두 이 폴더(`interval-run/`)에서 Git Bash로 돌린다. `A="aws --profile team --region ap-northeast-2"`.
 
 ## 순서

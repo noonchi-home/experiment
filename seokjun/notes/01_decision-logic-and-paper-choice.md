@@ -116,7 +116,7 @@ From the cup experiment design Codex wrote, I adopted the following principles. 
 
 - Note [2. Self-reflection FSM reproduction](02_reflect-fsm-reproduction.md): the process of porting the chosen self-reflection FSM as is. The question of layering a POMDP on top of self-reflection FSM also continued there.
 - Notes [3. Intrusiveness and personal preference](03_intrusiveness-and-personal-preference.md) and [4. Inverse planning](04_inverse-planning.md): the principle of not treating user reactions directly as marks of a misjudgment carried over.
-- Experiment [2026-11-04_four-day-routine-videos](../2026-11-04_four-day-routine-videos/): the first comparison of with and without memory, on videos I recorded myself.
+- Experiment [2026-11-04_four-day-routine-videos](../experiments/2026-11-04_four-day-routine-videos/): the first comparison of with and without memory, on videos I recorded myself.
 
 ## Sources
 

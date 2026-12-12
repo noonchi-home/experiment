@@ -81,7 +81,7 @@ Based on this result I dropped inverse planning and did not run the experiment o
 
 | File / folder | Contents |
 |---|---|
-| `장면별_답변과_채점.md` (per-scene answers and grading) | Hidden answer for each scene, the three methods' answers (translated into Korean) and grades, observation logs, and the actual English inputs and responses |
+| `runs/장면별_답변과_채점.md` (per-scene answers and grading) | Hidden answer for each scene, the three methods' answers (translated into Korean) and grades, observation logs, and the actual English inputs and responses |
 | `code/` | The 11 scripts that were run, and how to run them (`code/README.md`). Scene and answer definitions (`ip_scenes.py`), runners for the three methods (`direct_ask.py`, `fsm_test.py`, `ip_run.py`), and the scoring-method pilot tests |
 | `data/` | Raw model responses (JSON), inverse planning run logs, Korean translations of the scenes, and a review page for the English prompts (`ip_test_texts_review.html`) |
 

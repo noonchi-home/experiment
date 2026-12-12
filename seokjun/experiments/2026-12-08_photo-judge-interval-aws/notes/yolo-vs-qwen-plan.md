@@ -6,10 +6,10 @@
 
 | 방식 | 사진 읽기 | 판정 |
 |---|---|---|
-| YOLO 방식 | YOLOE-26l-seg(물건, 추적 + 한 번 더) · RTMW(몸 관절) · Gaze-LLE(시선) + 키워드 규칙(`pilot/keywords.py`) | Qwen3.5-35B-A3B FP8 |
+| YOLO 방식 | YOLOE-26l-seg(물건, 추적 + 한 번 더) · RTMW(몸 관절) · Gaze-LLE(시선) + 키워드 규칙(`../code/pilot/keywords.py`) | Qwen3.5-35B-A3B FP8 |
 | Qwen 방식 | Qwen3.5-35B-A3B FP8이 사진 한 장을 보고 사실을 답함(main 앱 `scripts/keyword-video.ts`, `VLM_FACTS_ONLY=1`). main 그대로 작은 YOLO(yolo26s-seg·yolo26n-pose, CPU) 감지 목록·관절을 참고로 받고, World State가 줄을 만들고, main의 글 만들기(`KeywordGraph`)가 판단 글을 만든다 | 같은 서버의 같은 Qwen |
 
-- 앱은 두 방식 모두 **main 666cefb9 + `pilot/judge-app.patch`**(판정 AI 시험용 사본과 `src`가 한 글자도 안 다름을 확인) 하나를 쓴다. Qwen 방식 실행기에는 사진 AI 간격(`VLM_FRAME_MS`)을 셸에서 받는 한 줄만 더한다(`pilot/qwen-app.patch`). 그 밖의 사진 AI 설정은 main 기본값(동시 4장, 답 제한 10초, 다시 묻기 없음, 사진 창 1장).
+- 앱은 두 방식 모두 **main 666cefb9 + `../code/pilot/judge-app.patch`**(판정 AI 시험용 사본과 `src`가 한 글자도 안 다름을 확인) 하나를 쓴다. Qwen 방식 실행기에는 사진 AI 간격(`VLM_FRAME_MS`)을 셸에서 받는 한 줄만 더한다(`../code/pilot/qwen-app.patch`). 그 밖의 사진 AI 설정은 main 기본값(동시 4장, 답 제한 10초, 다시 묻기 없음, 사진 창 1장).
 - **영상은 kw-water2 하나**(물 따라 마시기, 49.1초, 정답 신호 13개). 4개는 너무 길고 정확도·속도만 보면 된다는 결정(12-09)에 따라 줄였다.
 - «YOLO + 애매할 때만 Qwen»은 이 비교가 끝난 뒤 따로 한다.
 
@@ -53,7 +53,7 @@
 - **늦음:** 신호를 처음 낸 판단 시각 + 그 실행의 판단 한 번 가운데 시간 − 정답 시각. 두 방식에 같은 식.
 - **속도:** 사진 한 장 처리 시간(Y: 사진 AI 세 모델 합, Q: 사진 AI 호출 시간), 사진 늦음(찍은 때 → 결과가 나온 때), 처리 못 한 사진(Y: 0.5초마다 넣지 못하고 버린 사진, Q: 실패·버린 사진), 판단 한 번 시간(가운데·95%), GPU 메모리 최대·사용률 평균(nvidia-smi 0.2초마다).
 - **흔들림:** 실행 3번의 범위가 겹치면 «차이 없음»이라 쓴다.
-- **키워드 점수(먼저 낸다, 12-09 결정):** 정답 키워드 줄 중 잡은 줄·헛줄·시각 차이(`score_keywords.py`, 간격 실험과 같은 채점기). Y는 다시 만든 키워드, Q는 2초마다 글의 start·end·[ongoing] 줄을 모아 사건으로 바꾼 것. Q 낱말 짝(Q 결과를 보기 전에 정함, `pilot/yq.py` Q_MAP):
+- **키워드 점수(먼저 낸다, 12-09 결정):** 정답 키워드 줄 중 잡은 줄·헛줄·시각 차이(`score_keywords.py`, 간격 실험과 같은 채점기). Y는 다시 만든 키워드, Q는 2초마다 글의 start·end·[ongoing] 줄을 모아 사건으로 바꾼 것. Q 낱말 짝(Q 결과를 보기 전에 정함, `../code/pilot/yq.py` Q_MAP):
   - `{물건}{inside}{가구}` → `placed_on`(정답은 싱크대 안 컵을 `placed_on sink_counter`로 적음), 가구 `table` → `dining_table`, `counter` → `sink_counter`(chair·sink·물건 이름 cup_1 → 컵은 채점기가 이미 맞춤)
   - `{person}{standing_at}{X}` → 대상 없는 `standing_at`(정답이 대상 없음)
   - 방·내용물·TV·시연자 들기(`camera_holder`) 줄은 정답 키워드에 없는 종류라 채점하지 않음(Y도 안 냄)

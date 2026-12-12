@@ -123,7 +123,7 @@
 
 ### 작업 2: 정답표 초안 3개 (채점 영상 결과를 보기 전에)
 
-**파일:** `docs/experiments/photo-yolo-keywords/answers/{kw-sink,kw-tv,kw-reenter}.md`·`.json`, `water2-answers-draft.md`를 `answers/kw-water2.md`·`.json`으로 옮김
+**파일:** `docs/experiments/photo-yolo-keywords/answers/{kw-sink,kw-tv,kw-reenter}.md`·`.json`, `water2-answers-draft.md`를 `../data/answers/kw-water2.md`·`.json`으로 옮김
 
 - [x] 영상마다 0.5초·0.2초 사진판을 만들어 보고 초안을 쓴다(이전 `pilot-answers-draft.md`의 대략 구간을 출발점으로 쓰되 0.2초로 다시 본다)
 - [x] 결정 1 반영(올라가는 중·내려가는 중 구간도 적는다)
@@ -131,7 +131,7 @@
 
 ### 작업 3: 채점 코드
 
-**파일:** `pilot/score_keywords.py` 새로, 시험 `pilot/tests/test_score_keywords.py`
+**파일:** `../code/pilot/score_keywords.py` 새로, 시험 `../code/pilot/tests/test_score_keywords.py`
 
 **만드는 것:** `score(answer: dict, result: dict) -> dict` (키워드마다 잡은 수·정답 수·시작 차이·끝 차이·헛줄 수·헛줄 초, 물건마다 이름 쪼개짐), `main --answers <폴더> --out <결과 폴더>` → `<결과 폴더>/점수표.md`
 
@@ -141,7 +141,7 @@
 
 ### 작업 4: 서버 한 번 (결정 4)
 
-**파일:** `pilot/vggt_cam.py` 고침(사진마다 깊이 지도와 깊이 확신을 `depth.npz`에 16비트로 저장)
+**파일:** `../code/pilot/vggt_cam.py` 고침(사진마다 깊이 지도와 깊이 확신을 `depth.npz`에 16비트로 저장)
 
 - [x] 이 PC에서 고치고 문법 확인 → 커밋 (12-06: 사진 고르기 통일·장 번호 저장, 깊이 저장 `depth3d.save_depth`. 시험 43개 통과)
 - [x] 서버에 보낼 파일에 `common.py`·`depth3d.py`도 넣는다(`vggt_cam.py`가 불러 씀)
@@ -160,7 +160,7 @@
 
 ### 작업 6: 최종안 구현 (개발 영상 kw-water2에서만)
 
-**파일:** `pilot/depth3d.py` 새로(`Depth(folder).point(t, u, v) -> 집 안 (x, y, 높이) 또는 None`), `pilot/body.py` 새로(자세: 앉음·서 있음·누움), `pilot/world3d.py`·`pilot/keywords.py`·`pilot/keywords_rules.py` 고침, 시험은 같은 이름 `tests/test_*.py`
+**파일:** `../code/pilot/depth3d.py` 새로(`Depth(folder).point(t, u, v) -> 집 안 (x, y, 높이) 또는 None`), `../code/pilot/body.py` 새로(자세: 앉음·서 있음·누움), `../code/pilot/world3d.py`·`../code/pilot/keywords.py`·`../code/pilot/keywords_rules.py` 고침, 시험은 같은 이름 `tests/test_*.py`
 
 - [x] 높이 확인 먼저(12-06): kw-water2 싱크대에 넣은 컵(44.8초~)의 집 안 높이가 싱크대 높이(0.9m) 근처로 나오는지. 틀리면 멈추고 보고(위 방향 추정 문제, decisions.md 12-06)
   - 결과(12-06): 조리대 윗면 0.75~0.92m(5cm 칸 중 가장 많은 곳 0.80~0.85m, 도면 0.9m), 싱크볼 바닥 약 0.60m, 싱크볼 안 컵 바닥 0.74m, 컵에 댄 손 0.72m. 높이 계산은 크게 안 틀렸지만, 컵이 싱크볼 안이라 도면 윗면 0.9m보다 0.2~0.3m 낮음 → 지금 규칙(잡은 물건: «손 높이 − 쥔 높이» = 윗면 높이 ± 놓임 허용)으로는 44.8~46.0초 «싱크대에 놓임»이 안 나옴. 멈추고 결정 기다림 → 12-06: 그대로 둠. 싱크볼에 넣은 컵은 손을 뗀 뒤(원칙 10)부터 놓임

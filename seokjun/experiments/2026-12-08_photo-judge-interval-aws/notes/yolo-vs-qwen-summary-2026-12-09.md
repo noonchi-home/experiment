@@ -19,7 +19,7 @@ Korean version: `사진읽기비교-정리-2026-12-09.md`.
 | Furniture | From the 3D home map | Chosen from a list (dining table, dining chair, sink counter, refrigerator, couch, coffee table, TV) |
 | Line building | Full rules in `keywords.py` | `qwen_rules.py`: a line starts after 2 photos in a row and ends after 1 missing photo (looking_at) or 2 (others), the same photo counts as YOLO |
 | Run | Real time, with the judge AI running alongside, 3 runs | Not real time, 1 run |
-| Scoring | `pilot/score_keywords.py` | Same |
+| Scoring | `../code/pilot/score_keywords.py` | Same |
 
 The 10 words: holding, placed_on, moving_up, moving_down, carrying, mouth_on, looking_at, sitting_on, standing_at, not_visible.
 
@@ -70,7 +70,7 @@ Without the home map, from the photos alone, Qwen found 5 of 5 placed_on lines a
 
 - **Words:** the app's scene graph has 7 relations (holding, mouth_on, placed_on, inside, sitting_on, lying_on, standing_at). Adding carrying, looking_at, moving_up and moving_down, and answering standing_at without furniture, gives the same words as the answer keywords.
 - **Photo interval:** the app default is 2 s. Using only every 2 s photo, YOLO also drops to 11 of 31 lines.
-- **Runner:** `scripts/keyword-video.ts` always sets `VLM_FACTS_ONLY=1` (keyword experiment mode), which asks in the old answer format instead of the scene graph. To measure with the scene graph, remove that line (`pilot/qwen-scene.patch`).
+- **Runner:** `scripts/keyword-video.ts` always sets `VLM_FACTS_ONLY=1` (keyword experiment mode), which asks in the old answer format instead of the scene graph. To measure with the scene graph, remove that line (`../code/pilot/qwen-scene.patch`).
 - As the app runs now (scene graph, every 2 s), Qwen keywords found 3, 5 and 8 of 31 lines.
 
 ## 6. Photo interval: 0.2 s is the chosen interval (YOLO, 4 videos, 64 answer signals, two photos in a row to accept, judge every 2 s)
@@ -89,8 +89,8 @@ Without the home map, from the photos alone, Qwen found 5 of 5 placed_on lines a
 | What | Where |
 |---|---|
 | Plan | `yolo-vs-qwen-plan.md` |
-| Qwen with the same definitions: code and results | `pilot/qwen_rules.py`, `runs/qwen-rules-2026-12-09/` |
-| App scene graph Qwen results (speed, keywords) | `사진읽기비교-결과-지금Qwen-2026-12-09.md`, `runs/yq-scene-2026-12-09/` |
-| App runner patch | `pilot/qwen-scene.patch` |
+| Qwen with the same definitions: code and results | `../code/pilot/qwen_rules.py`, `../runs/qwen-rules-2026-12-09/` |
+| App scene graph Qwen results (speed, keywords) | `사진읽기비교-결과-지금Qwen-2026-12-09.md`, `../runs/yq-scene-2026-12-09/` |
+| App runner patch | `../code/pilot/qwen-scene.patch` |
 | Keyword scoring sheet | `키워드-채점표-지금Qwen-2026-12-09.md` |
-| 0.2 s re-check | `runs/interval-2026-12-09/recheck/` |
+| 0.2 s re-check | `../runs/interval-2026-12-09/recheck/` |

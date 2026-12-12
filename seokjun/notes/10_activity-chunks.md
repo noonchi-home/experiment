@@ -92,10 +92,10 @@ It went into habit learning in the README of the final product (noonchi). Once a
 
 ## Sources
 
-- `seokjun/2026-11-18_real-video-cup-clearing/README.md`
-- `seokjun/2026-11-18_real-video-cup-clearing/data/day3.txt`, `data/day3_ko.txt` (lines 20:02:37–41)
-- `seokjun/2026-11-18_real-video-cup-clearing/data/chunks/day1`–`day4.txt` (the chunking AI's answers)
-- `seokjun/2026-11-18_real-video-cup-clearing/runs/model/` (without chunks: the three recorded times in `night-3/marks/day3.json`; `night-1`–`night-4/check_results.json`)
-- `seokjun/2026-11-18_real-video-cup-clearing/runs/model_chunks/night-1`–`night-4/check_results.json` (with chunks)
+- `seokjun/experiments/2026-11-18_real-video-cup-clearing/README.md`
+- `seokjun/experiments/2026-11-18_real-video-cup-clearing/data/day3.txt`, `data/day3_ko.txt` (lines 20:02:37–41)
+- `seokjun/experiments/2026-11-18_real-video-cup-clearing/data/chunks/day1`–`day4.txt` (the chunking AI's answers)
+- `seokjun/experiments/2026-11-18_real-video-cup-clearing/runs/model/` (without chunks: the three recorded times in `night-3/marks/day3.json`; `night-1`–`night-4/check_results.json`)
+- `seokjun/experiments/2026-11-18_real-video-cup-clearing/runs/model_chunks/night-1`–`night-4/check_results.json` (with chunks)
 - `seokjun/prompts/text/chunking.txt` (chunking prompt), `seokjun/prompts/text/marking.txt` (time-marking prompt)
 - README of the final product (noonchi repository), section "III-F. Habit Learning"

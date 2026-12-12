@@ -1,6 +1,6 @@
 # Preparation runs (2026-12-05 to 2026-12-09)
 
-Before the interval experiment, the photo stage (YOLO detector, RTMW body points, Gaze-LLE gaze, VGGT camera path) and the keyword rules were tuned on the home videos. These are the outputs of those runs, one folder per run, with the folder names used at the time. Line numbers refer to [`../../decisions.md`](../../decisions.md) (Korean), where every run's purpose, numbers and choice are written.
+Before the interval experiment, the photo stage (YOLO detector, RTMW body points, Gaze-LLE gaze, VGGT camera path) and the keyword rules were tuned on the home videos. These are the outputs of those runs, one folder per run, with the folder names used at the time. Line numbers refer to [`../../notes/decisions.md`](../../notes/decisions.md) (Korean), where every run's purpose, numbers and choice are written.
 
 | Group | Folders | What the runs were for | decisions.md lines |
 |---|---|---|---|

@@ -29,11 +29,11 @@ One question is still open. Tests 3–5 asked for one label per photo, while the
 | File | Contents |
 |---|---|
 | `report.pdf`, `report.tex` | The report, with many per-photo examples |
-| `confusion-run5-*.tex`, `examples-run5.tex` | Tables generated for the report |
+| `confusion-run5-*.tex`, `runs/examples-run5.tex` | Tables generated for the report |
 | `run*.py`, `score*.py`, `vcoco-*.py` | Scripts that run and score each test |
 | `answers-run*.json` | Raw model answers |
-| `vcoco-set-labels.json`, `run5-set-labels.json` | Photo lists, sources and labels |
-| `README.ko.md`, `plan-vcoco.md`, `plan-run5.md` | Original Korean notes and the plans reviewed before each run |
+| `data/vcoco-set-labels.json`, `data/run5-set-labels.json` | Photo lists, sources and labels |
+| `README.ko.md`, `notes/plan-vcoco.md`, `notes/plan-run5.md` | Original Korean notes and the plans reviewed before each run |
 
 The scripts read the API key only from the `OPENROUTER_API_KEY` environment variable.
 

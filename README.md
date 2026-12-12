@@ -18,7 +18,7 @@ Each folder has its own README that lists that person's experiments.
 
 ## Layout of an experiment folder
 
-Folders are named `date_experiment-name`. Example: `seokjun/2026-11-18_real-video-cup-clearing/`
+Folders are named `date_experiment-name`. Example: `seokjun/experiments/2026-11-18_real-video-cup-clearing/`
 
 ```
 date_experiment-name/

@@ -219,5 +219,5 @@ The points below are not the authors' words; they are observations based on the 
 
 - [README.md](README.md): my research overview
 - [notes/02_reflect-fsm-reproduction.md](notes/02_reflect-fsm-reproduction.md): how the paper's method was reproduced from the paper and its appendix
-- [2026-11-04_four-day-routine-videos/](2026-11-04_four-day-routine-videos/): the first run, on real video, of the full loop of deciding during the day, nightly self-reflection, and using the revised memory the next day
+- [2026-11-04_four-day-routine-videos/](experiments/2026-11-04_four-day-routine-videos/): the first run, on real video, of the full loop of deciding during the day, nightly self-reflection, and using the revised memory the next day
 - [notes/08_adoption-test.md](notes/08_adoption-test.md): the adoption test, which accepts a trigger candidate as a rule only if the task follows it often enough and it is unlikely to be chance

@@ -109,7 +109,7 @@ The division of roles proposed in the survey document was: self-reflection FSM r
 
 - Note [1. Decision logic and choosing a paper](01_decision-logic-and-paper-choice.md): why I chose self-reflection FSM and the limitations I noted at the time.
 - Note [3. Intrusiveness and personal preference](03_intrusiveness-and-personal-preference.md): dealt with "asking" and "degree of disruption," which the paper left out of scope. The POMDP comes up there again only as a way to frame the theory.
-- Experiment [2026-11-04_four-day-routine-videos](../2026-11-04_four-day-routine-videos/): ran the reproduced code on four days of videos I recorded myself. I reset the decision interval to 1 second to match the shortest signal.
+- Experiment [2026-11-04_four-day-routine-videos](../experiments/2026-11-04_four-day-routine-videos/): ran the reproduced code on four days of videos I recorded myself. I reset the decision interval to 1 second to match the shortest signal.
 - Final product: the paper's 7 decision and reflection prompts were moved to the team server (noonchi).
 
 ## Sources

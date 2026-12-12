@@ -25,13 +25,13 @@ The robot's photo model answers one numbered scene graph per photo. With Qwen3.5
 - **Speed is the clear result.** Every video was faster; YOLO on the CPU stays at 0.33 s.
 - **Accuracy differences are small.** With 4–10 episodes per line, 35B-A3B's lead on *drinking* and *cup in sink* cannot be told from chance.
 - **Cup in sink is decided at the very end.** Both models set the cup's place to `in_sink` only at the last photos, because the cup is in the sink for only the last 4 seconds of the original video.
-- **One scoring rule was changed after the first results.** *Cup in sink* was first scored from the judgment text and gave 0 for both models, because the judgment-text code never writes an object's place except "in hand". It is now scored from the recorded place value. The change and the earlier numbers are in [plan.md](plan.md).
+- **One scoring rule was changed after the first results.** *Cup in sink* was first scored from the judgment text and gave 0 for both models, because the judgment-text code never writes an object's place except "in hand". It is now scored from the recorded place value. The change and the earlier numbers are in [plan.md](notes/plan.md).
 
 ## Setup
 
 - **Same for both:** five home videos slowed 1.5×, a photo every 2 s, thinking off, YOLO26s-seg and YOLO26n-pose on the server CPU, same code (`noonchi` branch `exp/kw-numbered`, commit `8d7f73e6`, now in this repository as `5648694` under [`2026-12-03_video-to-fsm-end-to-end/code/app/`](../2026-12-03_video-to-fsm-end-to-end/code/app/)), three runs per video.
 - **Different:** the photo model and its GPU memory share. 9B (BF16) used 55% of the GPU while Qwen3.5-4B sat idle; 35B-A3B (FP8) ran alone with 92%. 9B ran on 12-03, 35B-A3B on 12-04, so the speed ratio is not a pure model comparison.
-- **Scoring:** [plan.md](plan.md), written before the 35B-A3B run. For four kinds of line, the time span the line was present is compared with the author-checked answer timeline (±3 s margin).
+- **Scoring:** [plan.md](notes/plan.md), written before the 35B-A3B run. For four kinds of line, the time span the line was present is compared with the author-checked answer timeline (±3 s margin).
 
 ## Time and cost
 
@@ -53,12 +53,12 @@ Cost = hours × $2.7565 per hour (AWS on-demand price list for `g6e.2xlarge`, Se
 | File | Contents |
 |---|---|
 | `report.pdf`, `report.tex` | Short report |
-| `plan.md` | Scoring rules fixed before the run, and the two changes made afterwards (Korean) |
-| `tables/` | Table 1 (speed) and Table 2 (accuracy) as CSV |
+| `notes/plan.md` | Scoring rules fixed before the run, and the two changes made afterwards (Korean) |
+| `runs/tables/` | Table 1 (speed) and Table 2 (accuracy) as CSV |
 | `runs/kw35/r<1-3>/<video>/` | Every YOLO and photo-model call with timing (`raw.jsonl`), keyword lines, world-state record, GPU log |
 | `runs/warmup35/` | The discarded warm-up run |
-| `scripts/` | `score_photo.py` (scoring and tables), `server/` (run scripts) |
-| `run.json` | Models, settings, code commit |
+| `code/scripts/` | `score_photo.py` (scoring and tables), `server/` (run scripts) |
+| `runs/run.json` | Models, settings, code commit |
 | `README.ko.md` | Korean summary |
 
 Rebuild the tables: `python scripts/score_photo.py <output folder> 9B=../2026-12-03_judge-model-size-aws/runs/kw 35B-A3B=runs/kw35`.

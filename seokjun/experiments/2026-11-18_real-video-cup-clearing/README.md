@@ -71,7 +71,7 @@ Robot rules after night 4
 |---|---|
 | `runs/videoN/record.txt` | Real-video transcript (English, reviewed and finalized by hand) |
 | `runs/videoN/record_ko.txt` | Korean reading copy of the same text |
-| `runs/videoN/scenario.json`, `tasks.json` | The prompt changes and task list used when transcribing the video |
+| `runs/videoN/scenario.json`, `data/tasks.json` | The prompt changes and task list used when transcribing the video |
 | `code/run_video_text.py` | Turns one video into text (calls the AI; costs money) |
 | `code/make_days.py` | Builds the daily logs (no cost) |
 | `code/make_chunks.py` | Groups daily logs into chunks (calls the AI; costs money) |
@@ -81,7 +81,7 @@ Robot rules after night 4
 | `data/chunked/` | Chunked logs read by the nightly steps |
 | `runs/chunks/` | Call records for chunking |
 | `runs/model/`, `runs/model_chunks/` | The two 4-night runs (without chunks, with chunks) |
-| `answer_key.json`, `data/answer_key_days.json` | Answer keys (moment times for each video; moment times within each daily log) |
-| `tasks.json` | The 4 robot tasks |
+| `data/answer_key.json`, `data/answer_key_days.json` | Answer keys (moment times for each video; moment times within each daily log) |
+| `data/tasks.json` | The 4 robot tasks |
 
 The videos and the frames extracted from them show a face, so they are not uploaded.
