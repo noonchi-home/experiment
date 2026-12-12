@@ -1,0 +1,453 @@
+kw-reenter 0.0039 - none 
+kw-reenter 0.2398 - none 
+kw-reenter 0.4982 - none 
+kw-reenter 0.7703 - none 
+kw-reenter 1.0241 - none 
+kw-reenter 1.2683 - person appeared(llm), picked up cup(llm) 
+kw-reenter 1.4987 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 end {person}{not_visible} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:01 start {person}{holding}{cup_1}
+kw-reenter 1.7462 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 end {person}{not_visible} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:01 start {person}{holding}{cup_1}
+kw-reenter 2.7516 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 end {person}{not_visible} | 새 줄이 아닌 줄로 고른 «picked up cup»: {person}{holding}{cup_1}
+kw-reenter 3.408 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 end {person}{not_visible} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:01 start {person}{holding}{cup_1}
+kw-reenter 3.6911 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 end {person}{not_visible} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:01 start {person}{holding}{cup_1}
+kw-reenter 4.5834 - none 
+kw-reenter 5.5386 - none 거절 줄이 «put down cup» 정의와 안 맞음: 00:00:05 end {person}{carrying}{cup_1}
+kw-reenter 6.8014 - none 거절 줄이 «put down cup» 정의와 안 맞음: 00:00:05 start {cup_1}{placed_on}{dining_table}
+kw-reenter 7.8691 - put down cup(llm) 
+kw-reenter 8.9811 - none 거절 줄이 «put down cup» 정의와 안 맞음: 00:00:08 end {person}{standing_at}
+kw-reenter 10.072 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:07 end {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «put cup in sink»: 00:00:05 start {cup_1}{placed_on}{dining_table}
+kw-reenter 10.7643 - sat down(chair)(llm) 
+kw-reenter 11.8584 - picked up cup(llm) 
+kw-reenter 12.5511 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:07 end {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «sat down(chair)»: 00:00:10 start {person}{sitting_on}{chair} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:10 start {person}{holding}{bottle_1}
+kw-reenter 13.7199 - none 거절 줄이 «put down cup» 정의와 안 맞음: 00:00:12 start {bottle_1}{moving_down} | 줄이 «reading stopped» 정의와 안 맞음: 00:00:12 end {person}{looking_at}{bottle_1} | 줄이 «reading started» 정의와 안 맞음: 00:00:13 start {person}{looking_at}{cup_1}
+kw-reenter 14.8248 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:07 end {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «sat down(chair)»: 00:00:10 start {person}{sitting_on}{chair}
+kw-reenter 15.1374 - none 거절 새 줄이 아닌 줄로 고른 «sat down(chair)»: 00:00:10 start {person}{sitting_on}{chair} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:10 start {person}{holding}{bottle_1}
+kw-reenter 16.1652 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:07 end {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «sat down(chair)»: 00:00:10 start {person}{sitting_on}{chair} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:10 start {person}{holding}{bottle_1}
+kw-reenter 17.1913 - none 
+kw-reenter 18.2131 - none 거절 줄이 «drinking started» 정의와 안 맞음: 00:00:17 start {person}{looking_at}{bottle_1}
+kw-reenter 18.4769 - none 거절 새 줄이 아닌 줄로 고른 «sat down(chair)»: 00:00:10 start {person}{sitting_on}{chair} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:10 start {person}{holding}{bottle_1}
+kw-reenter 19.2848 - none 
+kw-reenter 19.9859 - none 거절 줄이 «drinking started» 정의와 안 맞음: 00:00:19 start {bottle_1}{moving_down}
+kw-reenter 20.698 - none 거절 줄이 «put down cup» 정의와 안 맞음: 00:00:20 start {bottle_1}{placed_on}{dining_table}
+kw-reenter 21.4132 - put down cup(llm), picked up cup(llm) 
+kw-reenter 22.5048 - drinking started(llm) 
+kw-reenter 23.6157 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:20 end {person}{holding}{bottle_1} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:21 start {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «drinking started»: 00:00:22 start {person}{mouth_on}{cup_1}
+kw-reenter 24.2957 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:20 end {person}{holding}{bottle_1} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:21 start {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «drinking started»: 00:00:22 start {person}{mouth_on}{cup_1}
+kw-reenter 24.5703 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:20 end {person}{holding}{bottle_1} | 새 줄이 아닌 줄로 고른 «drinking started»: 00:00:22 start {person}{mouth_on}{cup_1}
+kw-reenter 25.9513 - drinking stopped(llm) 
+kw-reenter 27.0583 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:20 end {person}{holding}{bottle_1} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:21 start {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «drinking started»: 00:00:22 start {person}{mouth_on}{cup_1} | 새 줄이 아닌 줄로 고른 «drinking stopped»: 00:00:25 end {person}{mouth_on}{cup_1}
+kw-reenter 28.2013 - put down cup(llm) 
+kw-reenter 28.8706 - left seat(chair)(llm) 
+kw-reenter 30.9905 - none 거절 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:00:28 end {person}{sitting_on}{chair} | 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:27 end {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «drinking stopped»: 00:00:25 end {person}{mouth_on}{cup_1}
+kw-reenter 32.1241 - none 거절 새 줄이 아닌 줄로 고른 «drinking stopped»: 00:00:25 end {person}{mouth_on}{cup_1} | 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:27 end {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:00:28 end {person}{sitting_on}{chair}
+kw-reenter 32.7715 - none 거절 새 줄이 아닌 줄로 고른 «drinking stopped»: 00:00:25 end {person}{mouth_on}{cup_1} | 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:27 end {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:00:28 end {person}{sitting_on}{chair}
+kw-reenter 33.7862 - none 거절 새 줄이 아닌 줄로 고른 «drinking stopped»: 00:00:25 end {person}{mouth_on}{cup_1} | 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:27 end {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:00:28 end {person}{sitting_on}{chair}
+kw-reenter 34.4573 - none 거절 새 줄이 아닌 줄로 고른 «drinking stopped»: 00:00:25 end {person}{mouth_on}{cup_1} | 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:27 end {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:00:28 end {person}{sitting_on}{chair}
+kw-reenter 35.1156 - none 거절 새 줄이 아닌 줄로 고른 «drinking stopped»: 00:00:25 end {person}{mouth_on}{cup_1} | 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:27 end {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:00:28 end {person}{sitting_on}{chair}
+kw-reenter 36.1861 - person disappeared(llm) 
+kw-reenter 37.4836 - none 거절 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:00:28 end {person}{sitting_on}{chair} | 새 줄이 아닌 줄로 고른 «person disappeared»: 00:00:35 start {person}{not_visible}
+kw-reenter 38.9808 - none 거절 새 줄이 아닌 줄로 고른 «person disappeared»: 00:00:35 start {person}{not_visible}
+kw-reenter 40.2482 - none 거절 새 줄이 아닌 줄로 고른 «person disappeared»: 00:00:35 start {person}{not_visible}
+kw-reenter 41.1542 - none 거절 새 줄이 아닌 줄로 고른 «person disappeared»: 00:00:35 start {person}{not_visible}
+kw-reenter 42.1222 - none 거절 새 줄이 아닌 줄로 고른 «person disappeared»: 00:00:35 start {person}{not_visible}
+kw-reenter 43.0893 - none 거절 새 줄이 아닌 줄로 고른 «person disappeared»: 00:00:35 start {person}{not_visible}
+kw-reenter 44.048 - none 거절 새 줄이 아닌 줄로 고른 «person disappeared»: 00:00:35 start {person}{not_visible}
+kw-reenter 44.9397 - none 거절 새 줄이 아닌 줄로 고른 «person disappeared»: 00:00:35 end {person}{living_room}
+kw-reenter 45.841 - none 
+kw-reenter 46.0994 - none 
+kw-reenter 46.3398 - none 
+kw-reenter 46.5966 - none 
+kw-reenter 46.8331 - none 
+kw-reenter 47.0858 - none 
+kw-reenter 47.322 - none 
+kw-reenter 47.5734 - none 
+kw-reenter 47.8111 - none 
+kw-reenter 48.0584 - none 
+kw-reenter 48.299 - none 
+kw-reenter 48.5433 - none 
+kw-reenter 48.7884 - none 
+kw-reenter 49.0317 - none 
+kw-reenter 49.2774 - none 
+kw-reenter 49.5176 - none 
+kw-reenter 49.7675 - none 
+kw-reenter 50.0035 - none 
+kw-reenter 50.256 - person appeared(llm) 
+kw-reenter 50.498 - none 
+kw-reenter 50.7571 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:50 end {person}{not_visible} | 새 줄이 아닌 줄로 고른 «reading started»: 00:00:50 start {person}{holding}{book_1}
+kw-reenter 51.7256 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:50 end {person}{not_visible} | 새 줄이 아닌 줄로 고른 «reading started»: 00:00:50 start {person}{holding}{book_1}
+kw-reenter 52.7846 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:50 end {person}{not_visible} | 새 줄이 아닌 줄로 고른 «reading started»: 00:00:50 start {person}{holding}{book_1}
+kw-reenter 53.9048 - reading started(llm) 
+kw-reenter 55.2384 - none 거절 새 줄이 아닌 줄로 고른 «reading started»: 00:00:53 start {person}{looking_at}{book_1} | 줄이 «put down cup» 정의와 안 맞음: 00:00:54 start {book_1}{placed_on}{dining_table}
+kw-reenter 55.903 - reading stopped(llm) 
+kw-reenter 56.6055 - none 거절 새 줄이 아닌 줄로 고른 «reading started»: 00:00:53 start {person}{looking_at}{book_1} | 새 줄이 아닌 줄로 고른 «reading stopped»: 00:00:55 end {person}{looking_at}{book_1}
+kw-reenter 56.8767 - none 거절 새 줄이 아닌 줄로 고른 «reading started»: 00:00:53 start {person}{looking_at}{book_1} | 새 줄이 아닌 줄로 고른 «reading stopped»: 00:00:55 end {person}{looking_at}{book_1}
+kw-reenter 58.8694 - none 
+kw-reenter 59.1796 - sat down(chair)(llm) 
+kw-reenter 59.8644 - picked up cup(llm) 
+kw-reenter 60.9379 - none 거절 새 줄이 아닌 줄로 고른 «reading stopped»: 00:00:55 end {person}{looking_at}{book_1} | 새 줄이 아닌 줄로 고른 «sat down(chair)»: 00:00:59 start {person}{sitting_on}{chair} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:59 start {person}{holding}{bottle_1} | 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:59 end {bottle_1}{placed_on}{dining_table} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:59 start {bottle_1}{moving_up} | 줄이 «reading started» 정의와 안 맞음: 00:01:00 start {person}{looking_at}{bottle_1}
+kw-reenter 61.2556 - none 거절 줄이 «reading stopped» 정의와 안 맞음: 00:01:01 end {person}{looking_at}{bottle_1}
+kw-reenter 61.9096 - none 거절 새 줄이 아닌 줄로 고른 «reading stopped»: 00:01:01 end {person}{looking_at}{book_1} | 줄이 «picked up cup» 정의와 안 맞음: 00:01:01 start {person}{looking_at}{cup_1}
+kw-reenter 62.9465 - none 거절 새 줄이 아닌 줄로 고른 «reading stopped»: 00:00:55 end {person}{looking_at}{book_1} | 새 줄이 아닌 줄로 고른 «sat down(chair)»: 00:00:59 start {person}{sitting_on}{chair} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:59 start {person}{holding}{bottle_1}
+kw-reenter 63.7051 - none 거절 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:00:57 end {person}{standing_at} | 새 줄이 아닌 줄로 고른 «sat down(chair)»: 00:00:59 start {person}{sitting_on}{chair} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:59 start {person}{holding}{bottle_1}
+kw-reenter 63.9676 - none 거절 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:00:57 end {person}{standing_at} | 새 줄이 아닌 줄로 고른 «sat down(chair)»: 00:00:59 start {person}{sitting_on}{chair} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:59 start {person}{holding}{bottle_1}
+kw-reenter 64.99 - none 거절 줄이 «reading stopped» 정의와 안 맞음: 00:01:04 end {person}{looking_at}{cup_1} | 줄이 «picked up cup» 정의와 안 맞음: 00:01:04 start {bottle_1}{moving_up}
+kw-reenter 65.2977 - none 거절 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:00:55 end {person}{holding}{book_1} | 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:00:55 end {person}{looking_at}{book_1} | 새 줄이 아닌 줄로 고른 «sat down(chair)»: 00:00:59 start {person}{sitting_on}{chair} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:59 start {person}{holding}{bottle_1}
+kw-reenter 65.5792 - none 거절 새 줄이 아닌 줄로 고른 «sat down(chair)»: 00:00:59 start {person}{sitting_on}{chair} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:59 start {person}{holding}{bottle_1}
+kw-reenter 66.6274 - none 거절 줄이 «drinking started» 정의와 안 맞음: 00:01:06 start {bottle_1}{moving_down}
+kw-reenter 67.738 - picked up cup(llm), put down cup(llm) 
+kw-reenter 68.421 - none 거절 줄이 «picked up cup» 정의와 안 맞음: 00:01:08 start {cup_1}{moving_up}
+kw-reenter 69.157 - drinking started(llm) 
+kw-reenter 69.8478 - none 거절 새 줄이 아닌 줄로 고른 «drinking started»: 00:01:09 start {person}{mouth_on}{cup_1}
+kw-reenter 70.5039 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:01:07 end {person}{holding}{bottle_1} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:01:07 start {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «drinking started»: 00:01:09 start {person}{mouth_on}{cup_1}
+kw-reenter 71.2016 - none 거절 새 줄이 아닌 줄로 고른 «drinking started»: 00:01:09 start {person}{mouth_on}{cup_1}
+kw-reenter 71.4747 - drinking stopped(llm) 
+kw-reenter 72.1769 - put down cup(llm) 
+kw-reenter 73.3084 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:01:07 end {person}{holding}{bottle_1} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:01:07 start {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «drinking started»: 00:01:09 start {person}{mouth_on}{cup_1} | 새 줄이 아닌 줄로 고른 «drinking stopped»: 00:01:11 end {person}{mouth_on}{cup_1} | 새 줄이 아닌 줄로 고른 «put down cup»: 00:01:12 end {person}{holding}{cup_1}
+kw-reenter 74.4361 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:01:07 end {person}{holding}{bottle_1} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:01:07 start {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «drinking started»: 00:01:09 start {person}{mouth_on}{cup_1} | 새 줄이 아닌 줄로 고른 «drinking stopped»: 00:01:11 end {person}{mouth_on}{cup_1} | 새 줄이 아닌 줄로 고른 «put down cup»: 00:01:12 end {person}{holding}{cup_1}
+kw-reenter 76.3363 - picked up cup(llm) 
+kw-reenter 77.4219 - left seat(chair)(llm) 거절 줄이 «picked up cup» 정의와 안 맞음: 00:01:17 start {person}{carrying}{cup_1}
+kw-reenter 78.9272 - none 거절 새 줄이 아닌 줄로 고른 «drinking stopped»: 00:01:11 end {person}{mouth_on}{cup_1} | 새 줄이 아닌 줄로 고른 «put down cup»: 00:01:12 end {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:01:16 start {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:01:16 end {person}{sitting_on}{chair}
+kw-reenter 80.0253 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:01:12 end {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «sat down(chair)»: 00:01:16 end {person}{sitting_on}{chair} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:01:16 start {person}{holding}{cup_1}
+kw-reenter 81.5769 - none 거절 줄이 «person appeared» 정의와 안 맞음: 00:01:21 start {person}{kitchen} | 말한 줄이 아닌 줄로 고른 «other request»: 00:01:21 start {cup_1}{kitchen}
+kw-reenter 82.7297 - none 거절 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:01:16 end {person}{sitting_on}{chair} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:01:16 start {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «person appeared»: 00:01:21 start {person}{kitchen}
+kw-reenter 83.8023 - none 거절 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:01:16 end {person}{sitting_on}{chair} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:01:16 start {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «person appeared»: 00:01:21 start {person}{kitchen}
+kw-reenter 84.1435 - none 거절 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:01:16 end {person}{sitting_on}{chair} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:01:16 start {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «put down cup»: 00:01:16 end {cup_1}{placed_on}{dining_table}
+kw-reenter 86.3115 - none 거절 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:01:16 end {person}{sitting_on}{chair} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:01:17 start {person}{carrying}{cup_1}
+kw-reenter 86.6563 - none 거절 줄이 «put down cup» 정의와 안 맞음: 00:01:26 end {person}{carrying}{cup_1}
+kw-reenter 87.3864 - put cup in sink(llm) 
+kw-reenter 88.5762 - put down cup(llm), person disappeared(llm) 
+kw-reenter 89.7005 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:01:27 end {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «put cup in sink»: 00:01:27 start {cup_1}{inside}{sink} | 새 줄이 아닌 줄로 고른 «person disappeared»: 00:01:28 start {person}{not_visible}
+kw-reenter 90.4116 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:01:27 end {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «put cup in sink»: 00:01:27 start {cup_1}{inside}{sink} | 새 줄이 아닌 줄로 고른 «person disappeared»: 00:01:28 start {person}{not_visible}
+kw-reenter 90.8013 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:01:27 end {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «put cup in sink»: 00:01:27 start {cup_1}{inside}{sink} | 새 줄이 아닌 줄로 고른 «person disappeared»: 00:01:28 start {person}{not_visible}
+kw-reenter 92.2113 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:01:27 end {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «put cup in sink»: 00:01:27 start {cup_1}{inside}{sink} | 새 줄이 아닌 줄로 고른 «person disappeared»: 00:01:28 start {person}{not_visible}
+kw-reenter 92.591 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:01:27 end {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «put cup in sink»: 00:01:27 start {cup_1}{inside}{sink} | 새 줄이 아닌 줄로 고른 «person disappeared»: 00:01:28 start {person}{not_visible}
+kw-reenter 92.9513 - none 거절 줄이 «person appeared» 정의와 안 맞음: 00:01:32 end {person}{not_visible}
+kw-s3 0.0113 - none 
+kw-s3 0.2587 - none 
+kw-s3 0.521 - none 
+kw-s3 0.7976 - none 
+kw-s3 1.0619 - person appeared(llm), picked up cup(llm) 
+kw-s3 1.6456 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:00 end {person}{not_visible} | 새 줄이 아닌 줄로 고른 «picked up cup»: {person}{holding}{cup_1} | 목록에 없는 트리거: carrying cup
+kw-s3 2.2511 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:00 end {person}{not_visible} | 새 줄이 아닌 줄로 고른 «picked up cup»: {person}{holding}{cup_1} | 목록에 없는 트리거: carrying cup
+kw-s3 3.164 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:00 end {person}{not_visible} | 새 줄이 아닌 줄로 고른 «picked up cup»: {person}{holding}{cup_1}
+kw-s3 3.7919 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:00 end {person}{not_visible} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:00 start {person}{holding}{cup_1}
+kw-s3 4.8104 - none 거절 줄이 «person appeared» 정의와 안 맞음: 00:00:04 start {person}{living_room}
+kw-s3 5.7782 - none 거절 줄이 «put down cup» 정의와 안 맞음: 00:00:05 end {person}{carrying}{cup_1}
+kw-s3 7.024 - none 거절 줄이 «put down cup» 정의와 안 맞음: 00:00:06 start {cup_1}{placed_on}{dining_table}
+kw-s3 7.7294 - put down cup(llm) 
+kw-s3 9.2079 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:00 end {person}{not_visible} | 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:07 end {person}{holding}{cup_1}
+kw-s3 9.8872 - none 거절 줄이 «put down cup» 정의와 안 맞음: 00:00:09 end {person}{standing_at}
+kw-s3 10.5516 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:00 end {person}{not_visible} | 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:07 end {person}{holding}{cup_1}
+kw-s3 11.2409 - sat down(chair)(llm) 
+kw-s3 12.3372 - picked up cup(llm) 
+kw-s3 13.4374 - none 거절 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:00:09 end {person}{standing_at} | 새 줄이 아닌 줄로 고른 «sat down(chair)»: 00:00:11 start {person}{sitting_on}{chair} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:11 start {person}{holding}{bottle_1}
+kw-s3 14.4845 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:07 end {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «sat down(chair)»: 00:00:11 start {person}{sitting_on}{chair} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:11 start {person}{holding}{bottle_1}
+kw-s3 15.6601 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:07 end {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:11 start {person}{holding}{bottle_1}
+kw-s3 15.9365 - none 거절 새 줄이 아닌 줄로 고른 «sat down(chair)»: 00:00:11 start {person}{sitting_on}{chair} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:11 start {person}{holding}{bottle_1}
+kw-s3 17.0572 - none 거절 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:00:07 end {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «sat down(chair)»: 00:00:11 start {person}{sitting_on}{chair} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:11 start {person}{holding}{bottle_1}
+kw-s3 17.3605 - none 거절 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:00:07 end {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «sat down(chair)»: 00:00:11 start {person}{sitting_on}{chair} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:11 start {person}{holding}{bottle_1}
+kw-s3 17.6764 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:07 end {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «sat down(chair)»: 00:00:11 start {person}{sitting_on}{chair} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:11 start {person}{holding}{bottle_1}
+kw-s3 17.9491 - none 
+kw-s3 19.071 - put down cup(llm) 
+kw-s3 19.3672 - picked up cup(llm) 
+kw-s3 20.0634 - drinking started(llm) 
+kw-s3 21.1858 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:18 end {person}{holding}{bottle_1} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:19 start {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «drinking started»: 00:00:19 start {person}{mouth_on}{cup_1}
+kw-s3 22.2807 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:18 end {person}{holding}{bottle_1} | 새 줄이 아닌 줄로 고른 «drinking started»: 00:00:19 start {person}{mouth_on}{cup_1}
+kw-s3 22.5657 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:18 end {person}{holding}{bottle_1} | 새 줄이 아닌 줄로 고른 «drinking started»: 00:00:19 start {person}{mouth_on}{cup_1}
+kw-s3 23.6813 - drinking stopped(llm) 
+kw-s3 24.3903 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:18 end {person}{holding}{bottle_1} | 새 줄이 아닌 줄로 고른 «drinking started»: 00:00:19 start {person}{mouth_on}{cup_1} | 새 줄이 아닌 줄로 고른 «drinking stopped»: 00:00:23 end {person}{mouth_on}{cup_1}
+kw-s3 25.1089 - put down cup(llm) 
+kw-s3 26.1503 - left seat(chair)(llm) 
+kw-s3 26.8229 - none 거절 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:00:25 end {person}{sitting_on}{chair} | 말한 줄이 아닌 줄로 고른 «other request»: 00:00:26 start {person}{standing_at}
+kw-s3 27.848 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:24 end {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:00:25 end {person}{sitting_on}{chair}
+kw-s3 28.5378 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:24 end {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:00:25 end {person}{sitting_on}{chair}
+kw-s3 29.2632 - none 거절 새 줄이 아닌 줄로 고른 «drinking stopped»: 00:00:23 end {person}{mouth_on}{cup_1} | 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:24 end {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:00:25 end {person}{sitting_on}{chair}
+kw-s3 30.9352 - none 거절 새 줄이 아닌 줄로 고른 «drinking stopped»: 00:00:23 end {person}{mouth_on}{cup_1} | 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:24 end {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:00:25 end {person}{sitting_on}{chair}
+kw-s3 31.5648 - none 거절 새 줄이 아닌 줄로 고른 «drinking stopped»: 00:00:23 end {person}{mouth_on}{cup_1} | 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:24 end {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:00:25 end {person}{sitting_on}{chair}
+kw-s3 32.6673 - none 거절 새 줄이 아닌 줄로 고른 «drinking stopped»: 00:00:23 end {person}{mouth_on}{cup_1} | 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:24 end {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:00:25 end {person}{sitting_on}{chair}
+kw-s3 33.6533 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:24 end {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:00:25 end {person}{sitting_on}{chair}
+kw-s3 34.9545 - none 거절 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:00:25 end {person}{sitting_on}{chair}
+kw-s3 35.9119 - none 
+kw-s3 36.5539 - none 거절 줄이 «person disappeared» 정의와 안 맞음: 00:00:36 end {person}{standing_at}
+kw-s3 37.3707 - sat down(sofa)(llm) 
+kw-s3 38.0564 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:37 start {person}{sitting_on}{sofa} | 줄이 «watching_tv started» 정의와 안 맞음: 00:00:38 start {tv_living}{turned_on}{living_room}
+kw-s3 38.7614 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:37 start {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:38 start {tv_living}{turned_on}{living_room}
+kw-s3 39.8733 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:37 start {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:38 start {tv_living}{turned_on}{living_room}
+kw-s3 40.1675 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:37 start {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:38 start {tv_living}{turned_on}{living_room}
+kw-s3 40.4192 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:37 start {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:38 start {tv_living}{turned_on}{living_room}
+kw-s3 40.7126 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:37 start {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:38 start {tv_living}{turned_on}{living_room}
+kw-s3 40.9642 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:37 start {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:38 start {tv_living}{turned_on}{living_room}
+kw-s3 41.2601 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:37 start {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:38 start {tv_living}{turned_on}{living_room}
+kw-s3 41.5136 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:37 start {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:38 start {tv_living}{turned_on}{living_room}
+kw-s3 41.8042 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:37 start {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:38 start {tv_living}{turned_on}{living_room}
+kw-s3 42.0745 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:37 start {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:38 start {tv_living}{turned_on}{living_room}
+kw-s3 42.3543 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:37 start {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:38 start {tv_living}{turned_on}{living_room}
+kw-s3 42.651 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:37 start {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:38 start {tv_living}{turned_on}{living_room}
+kw-s3 42.9069 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:37 start {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:38 start {tv_living}{turned_on}{living_room}
+kw-s3 43.2055 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:37 start {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:38 start {tv_living}{turned_on}{living_room}
+kw-s3 43.4613 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:37 start {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:38 start {tv_living}{turned_on}{living_room}
+kw-s3 43.7617 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:37 start {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:38 start {tv_living}{turned_on}{living_room}
+kw-s3 44.024 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:37 start {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:38 start {tv_living}{turned_on}{living_room}
+kw-s3 44.3166 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:37 start {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:38 start {tv_living}{turned_on}{living_room}
+kw-s3 44.6044 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:37 start {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:38 start {tv_living}{turned_on}{living_room}
+kw-s3 44.8682 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:37 start {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:38 start {tv_living}{turned_on}{living_room}
+kw-s3 45.1653 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:37 start {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:38 start {tv_living}{turned_on}{living_room}
+kw-s3 45.4214 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:37 start {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:38 start {tv_living}{turned_on}{living_room}
+kw-s3 45.7205 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:37 start {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:38 start {tv_living}{turned_on}{living_room}
+kw-s3 45.9759 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:37 start {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:38 start {tv_living}{turned_on}{living_room}
+kw-s3 46.2758 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:37 start {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:38 start {tv_living}{turned_on}{living_room}
+kw-s3 46.9591 - none 
+kw-s3 48.0463 - none 
+kw-s3 48.7296 - none 
+kw-s3 49.7708 - none 
+kw-s3 51.1479 - none 
+kw-s3 52.1444 - none 
+kw-s3 53.07 - none 
+kw-s3 53.9841 - none 
+kw-s3 55.7617 - none 
+kw-s3 56.0166 - none 
+kw-s3 56.9382 - none 
+kw-s3 57.4945 - none 
+kw-s3 58.0651 - none 
+kw-s3 58.9765 - none 
+kw-s3 59.9023 - none 
+kw-s3 60.4906 - none 
+kw-s3 61.1487 - none 
+kw-s3 61.7596 - none 
+kw-s3 62.9578 - none 
+kw-s3 63.2572 - none 
+kw-s3 64.4597 - none 
+kw-s3 64.7573 - none 
+kw-s3 65.9562 - none 
+kw-s3 66.2556 - none 
+kw-s3 66.5139 - none 
+kw-s3 66.8069 - none 
+kw-s3 67.0815 - none 
+kw-s3 67.3548 - none 
+kw-s3 67.6502 - none 
+kw-s3 67.9031 - none 
+kw-s3 68.1973 - none 
+kw-s3 68.4502 - none 
+kw-s3 68.7479 - none 
+kw-s3 68.999 - none 
+kw-s3 69.2956 - none 
+kw-s3 69.8752 - none 
+kw-s3 70.4554 - none 
+kw-s3 71.0476 - none 
+kw-s3 71.6073 - none 
+kw-s3 71.8603 - none 
+kw-s3 72.1287 - none 
+kw-s3 72.7195 - none 
+kw-s3 73.279 - none 
+kw-s3 73.896 - none 
+kw-s3 74.1934 - none 
+kw-s3 74.4462 - none 
+kw-s3 74.7178 - none 
+kw-s3 74.9701 - none 
+kw-s3 75.2425 - none 
+kw-s3 75.8324 - none 
+kw-s3 76.6937 - none 
+kw-s3 77.5468 - none 
+kw-s3 78.4023 - none 
+kw-s3 78.6754 - none 
+kw-s3 79.2326 - none 
+kw-s3 79.7896 - none 
+kw-s3 80.3458 - none 
+kw-s3 80.619 - none 
+kw-s3 81.4669 - none 
+kw-s3 82.3326 - none 
+kw-s3 82.6083 - none 
+kw-s3 82.8697 - none 
+kw-s3 83.4348 - none 
+kw-s3 83.712 - none 
+kw-s3 83.9696 - none 
+kw-s3 84.2447 - none 
+kw-s3 84.5015 - none 
+kw-s3 84.7707 - none 
+kw-s3 85.0735 - none 
+kw-s3 85.3585 - none 
+kw-s3 85.6693 - none 
+kw-s3 85.9672 - none 
+kw-s3 86.2826 - none 
+kw-s3 86.6007 - none 
+kw-s3 86.9035 - none 
+kw-s3 87.2228 - watching_tv started(llm) 
+kw-s3 87.5326 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:01:27 start {person}{looking_at}{tv}
+kw-s3 87.8431 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:01:27 start {person}{looking_at}{tv}
+kw-s3 88.8678 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:01:27 start {person}{looking_at}{tv}
+kw-s3 89.8522 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:01:27 start {person}{looking_at}{tv}
+kw-s3 90.8358 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:01:27 start {person}{looking_at}{tv}
+kw-s3 91.7925 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:01:27 start {person}{looking_at}{tv}
+kw-s3 92.4327 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:01:27 start {person}{looking_at}{tv}
+kw-s3 93.7236 - none 
+kw-s3 95.1947 - none 
+kw-s3 96.342 - none 
+kw-s3 97.4901 - none 
+kw-s3 98.6794 - left seat(sofa)(llm), watching_tv stopped(llm) 
+kw-s3 99.3974 - none 거절 새 줄이 아닌 줄로 고른 «left seat(sofa)»: 00:01:38 end {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:01:38 end {person}{looking_at}{tv}
+kw-s3 100.8144 - none 거절 새 줄이 아닌 줄로 고른 «left seat(sofa)»: 00:01:38 end {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:01:38 end {person}{looking_at}{tv}
+kw-s3 101.5422 - none 거절 새 줄이 아닌 줄로 고른 «left seat(sofa)»: 00:01:38 end {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:01:38 end {person}{looking_at}{tv}
+kw-s3 102.2931 - none 거절 새 줄이 아닌 줄로 고른 «left seat(sofa)»: 00:01:38 end {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:01:38 end {person}{looking_at}{tv}
+kw-s3 102.6566 - none 거절 새 줄이 아닌 줄로 고른 «left seat(sofa)»: 00:01:38 end {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:01:38 end {person}{looking_at}{tv}
+kw-s3 105.0475 - none 거절 새 줄이 아닌 줄로 고른 «left seat(sofa)»: 00:01:38 end {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:01:38 end {person}{looking_at}{tv}
+kw-s3 107.4925 - person disappeared(llm) 
+kw-s3 108.1576 - none 거절 새 줄이 아닌 줄로 고른 «left seat(sofa)»: 00:01:38 end {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «person disappeared»: 00:01:45 start {person}{not_visible}
+kw-s3 109.138 - none 거절 새 줄이 아닌 줄로 고른 «person disappeared»: 00:01:45 start {person}{not_visible}
+kw-s3 109.4429 - none 거절 새 줄이 아닌 줄로 고른 «person disappeared»: 00:01:45 start {person}{not_visible}
+kw-s3 110.0667 - none 거절 새 줄이 아닌 줄로 고른 «person disappeared»: 00:01:45 start {person}{not_visible}
+kw-s3 111.2736 - none 
+kw-s3 111.5944 - none 거절 새 줄이 아닌 줄로 고른 «person disappeared»: 00:01:45 start {person}{not_visible}
+kw-s3 112.2022 - none 거절 줄이 «watching_tv stopped» 정의와 안 맞음: 00:01:52 end {tv_living}{turned_on}{living_room}
+kw-s3 112.8083 - none 거절 새 줄이 아닌 줄로 고른 «person disappeared»: 00:01:45 start {person}{not_visible} | 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:01:52 end {tv_living}{turned_on}{living_room}
+kw-s3 113.5295 - none 거절 새 줄이 아닌 줄로 고른 «person disappeared»: 00:01:45 start {person}{not_visible} | 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:01:52 end {tv_living}{turned_on}{living_room}
+kw-s3 114.2595 - none 거절 새 줄이 아닌 줄로 고른 «person disappeared»: 00:01:45 start {person}{not_visible} | 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:01:52 end {tv_living}{turned_on}{living_room}
+kw-s3 114.58 - none 거절 새 줄이 아닌 줄로 고른 «person disappeared»: 00:01:45 start {person}{not_visible} | 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:01:52 end {tv_living}{turned_on}{living_room}
+kw-s3 115.2649 - none 
+kw-s3 115.5863 - none 
+kw-s3 116.2709 - none 
+kw-tv 0.0052 - none 거절 줄이 «person appeared» 정의와 안 맞음: 00:00:00 start {person}{not_visible}
+kw-tv 0.2424 - none 
+kw-tv 0.4999 - none 
+kw-tv 0.7704 - none 
+kw-tv 1.0276 - none 
+kw-tv 1.2836 - none 
+kw-tv 1.5403 - person appeared(llm) 
+kw-tv 1.7965 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 end {person}{not_visible}
+kw-tv 2.3816 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 end {person}{not_visible}
+kw-tv 2.973 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 end {person}{not_visible}
+kw-tv 3.248 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 start {person}{living_room}
+kw-tv 3.5036 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 start {person}{living_room} | 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 end {person}{not_visible}
+kw-tv 4.0773 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 start {person}{living_room}
+kw-tv 4.335 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 end {person}{not_visible}
+kw-tv 4.9206 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 end {person}{not_visible}
+kw-tv 5.5104 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 start {person}{living_room} | 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 end {person}{not_visible}
+kw-tv 6.0818 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 start {person}{living_room}
+kw-tv 6.6688 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 start {person}{living_room} | 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 end {person}{not_visible}
+kw-tv 7.2541 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 start {person}{living_room}
+kw-tv 7.8397 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 start {person}{living_room} | 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 end {person}{not_visible}
+kw-tv 8.4249 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 start {person}{living_room}
+kw-tv 9.0158 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 end {person}{not_visible}
+kw-tv 9.6397 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 end {person}{not_visible} | 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 start {person}{living_room}
+kw-tv 10.3023 - none 거절 줄이 «left seat(chair)» 정의와 안 맞음: 00:00:10 end {person}{standing_at}
+kw-tv 10.963 - none 거절 줄이 «picked up cup» 정의와 안 맞음: 00:00:10 start {person}{holding}{remote_1}
+kw-tv 12.0673 - sat down(sofa)(llm), watching_tv started(llm) 
+kw-tv 13.0997 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:11 start {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:11 start {person}{looking_at}{tv}
+kw-tv 15.1692 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:11 start {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:11 start {person}{looking_at}{tv}
+kw-tv 16.2453 - none 
+kw-tv 17.6879 - none 거절 줄이 «put down cup» 정의와 안 맞음: 00:00:17 start {remote_1}{placed_on}{coffee_table}
+kw-tv 18.3532 - none 거절 줄이 «put down cup» 정의와 안 맞음: 00:00:18 end {person}{holding}{remote_1}
+kw-tv 19.3687 - none 거절 새 줄이 아닌 줄로 고른 «sat down(sofa)»: 00:00:11 start {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:11 start {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:18 end {person}{holding}{remote_1}
+kw-tv 20.3847 - none 
+kw-tv 21.4009 - none 
+kw-tv 21.6894 - none 
+kw-tv 21.9351 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:18 end {person}{holding}{remote_1}
+kw-tv 22.2247 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: [new] 00:00:18 end {person}{holding}{remote_1}
+kw-tv 22.4704 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: [new] 00:00:18 end {person}{holding}{remote_1}
+kw-tv 22.7616 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: [new] 00:00:18 end {person}{holding}{remote_1}
+kw-tv 23.0102 - watching_tv stopped(llm) 
+kw-tv 23.2971 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv}
+kw-tv 23.5515 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv}
+kw-tv 23.8315 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv}
+kw-tv 24.1106 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv}
+kw-tv 24.3615 - watching_tv started(llm) 
+kw-tv 24.6486 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 24.8943 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 25.182 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 25.4279 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 25.7172 - none 
+kw-tv 25.9623 - none 
+kw-tv 26.2514 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 26.8781 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 27.1643 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 27.4054 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 27.6886 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 27.9295 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 28.2127 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 28.4536 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 28.7396 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 28.9807 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 29.2664 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 29.5102 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 29.7921 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 30.041 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 30.3188 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 30.5795 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 30.8428 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 31.1196 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 31.3713 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 31.656 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 31.8997 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 32.1863 - none 거절 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:23 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «watching_tv started»: 00:00:24 start {person}{looking_at}{tv}
+kw-tv 32.43 - none 거절 줄이 «picked up cup» 정의와 안 맞음: 00:00:32 start {person}{holding}{remote_1}
+kw-tv 32.7173 - none 거절 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:32 start {person}{holding}{remote_1}
+kw-tv 32.9616 - none 거절 줄이 «picked up cup» 정의와 안 맞음: 00:00:32 end {remote_1}{placed_on}{coffee_table}
+kw-tv 33.2486 - none 
+kw-tv 33.4925 - none 
+kw-tv 33.7787 - none 
+kw-tv 34.4413 - none 거절 줄이 «watching_tv stopped» 정의와 안 맞음: 00:00:34 end {tv_living}{turned_on}{living_room}
+kw-tv 35.1465 - none 
+kw-tv 35.8309 - none 
+kw-tv 36.4942 - none 
+kw-tv 37.2 - watching_tv stopped(llm) 거절 줄이 «put down cup» 정의와 안 맞음: 00:00:36 end {person}{holding}{remote_1}
+kw-tv 38.2411 - left seat(sofa)(llm) 
+kw-tv 39.2863 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:36 end {person}{holding}{remote_1} | 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:37 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «left seat(sofa)»: 00:00:37 end {person}{sitting_on}{sofa}
+kw-tv 39.9406 - none 거절 새 줄이 아닌 줄로 고른 «left seat(sofa)»: 00:00:37 end {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:36 end {person}{holding}{remote_1}
+kw-tv 41.6928 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:36 end {person}{holding}{remote_1} | 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:37 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «left seat(sofa)»: 00:00:37 end {person}{sitting_on}{sofa}
+kw-tv 42.3682 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:36 end {person}{holding}{remote_1} | 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:37 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «left seat(sofa)»: 00:00:37 end {person}{sitting_on}{sofa}
+kw-tv 44.4058 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:36 end {person}{holding}{remote_1} | 새 줄이 아닌 줄로 고른 «watching_tv stopped»: 00:00:37 end {person}{looking_at}{tv} | 새 줄이 아닌 줄로 고른 «left seat(sofa)»: 00:00:37 end {person}{sitting_on}{sofa}
+kw-tv 45.4207 - person disappeared(llm) 
+kw-tv 45.6901 - none 거절 새 줄이 아닌 줄로 고른 «left seat(sofa)»: 00:00:37 end {person}{sitting_on}{sofa} | 새 줄이 아닌 줄로 고른 «person disappeared»: 00:00:45 start {person}{not_visible}
+kw-water2 0.0004 - none 
+kw-water2 0.2458 - none 
+kw-water2 0.5095 - none 
+kw-water2 0.7804 - none 
+kw-water2 1.0429 - person appeared(llm) 거절 말한 줄이 아닌 줄로 고른 «other request»: 00:00:01 start {person}{standing_at}
+kw-water2 1.2907 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 end {person}{not_visible}
+kw-water2 1.5382 - picked up cup(llm) 
+kw-water2 1.7864 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 end {person}{not_visible} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:01 start {person}{holding}{cup_1}
+kw-water2 2.7527 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 end {person}{not_visible} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:01 start {person}{holding}{cup_1}
+kw-water2 3.4038 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 end {person}{not_visible} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:01 start {person}{holding}{cup_1}
+kw-water2 4.4175 - none 거절 줄이 «person appeared» 정의와 안 맞음: 00:00:04 start {person}{living_room} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:04 start {person}{holding}{cup_1}
+kw-water2 6.0616 - none 거절 줄이 «put down cup» 정의와 안 맞음: 00:00:04 end {person}{carrying}{cup_1}
+kw-water2 7.1665 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 end {person}{not_visible} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:01 start {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:05 start {cup_1}{placed_on}{dining_table}
+kw-water2 8.2371 - put down cup(llm) 
+kw-water2 9.3023 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 start {person}{kitchen} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:01 start {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:07 end {person}{holding}{cup_1}
+kw-water2 9.985 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:07 end {person}{holding}{cup_1}
+kw-water2 10.2873 - none 거절 새 줄이 아닌 줄로 고른 «person appeared»: 00:00:01 end {person}{not_visible} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:01 start {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:07 end {person}{holding}{cup_1}
+kw-water2 12.3954 - sat down(chair)(llm) 
+kw-water2 13.473 - picked up cup(llm) 
+kw-water2 14.6395 - none 
+kw-water2 14.9224 - none 거절 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:00:09 end {person}{standing_at} | 새 줄이 아닌 줄로 고른 «sat down(chair)»: 00:00:11 start {person}{sitting_on}{chair} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:12 start {person}{holding}{bottle_1}
+kw-water2 15.2441 - none 거절 줄이 «put down cup» 정의와 안 맞음: 00:00:15 end {person}{looking_at}{bottle_1}
+kw-water2 15.5297 - none 거절 줄이 «reading started» 정의와 안 맞음: 00:00:15 start {person}{looking_at}{cup_1}
+kw-water2 16.6756 - none 거절 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:00:07 end {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «sat down(chair)»: 00:00:11 start {person}{sitting_on}{chair} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:12 start {person}{holding}{bottle_1}
+kw-water2 16.9522 - none 거절 새 줄이 아닌 줄로 고른 «sat down(chair)»: 00:00:11 start {person}{sitting_on}{chair} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:12 start {person}{holding}{bottle_1}
+kw-water2 18.0815 - none 
+kw-water2 19.1468 - none 거절 새 줄이 아닌 줄로 고른 «sat down(chair)»: 00:00:11 start {person}{sitting_on}{chair} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:12 start {person}{holding}{bottle_1}
+kw-water2 19.4217 - none 거절 새 줄이 아닌 줄로 고른 «sat down(chair)»: 00:00:11 start {person}{sitting_on}{chair} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:12 start {person}{holding}{bottle_1}
+kw-water2 20.1191 - none 
+kw-water2 20.3947 - none 
+kw-water2 21.4335 - none 거절 줄이 «put down cup» 정의와 안 맞음: 00:00:21 start {bottle_1}{placed_on}{dining_table}
+kw-water2 22.2061 - picked up cup(llm), put down cup(llm) 
+kw-water2 22.8886 - none 거절 줄이 «picked up cup» 정의와 안 맞음: 00:00:22 start {cup_1}{moving_up}
+kw-water2 23.9893 - drinking started(llm) 
+kw-water2 24.7171 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:21 end {person}{holding}{bottle_1} | 새 줄이 아닌 줄로 고른 «drinking started»: 00:00:23 start {person}{mouth_on}{cup_1}
+kw-water2 25.4122 - none 거절 새 줄이 아닌 줄로 고른 «drinking started»: 00:00:23 start {person}{mouth_on}{cup_1}
+kw-water2 26.1109 - none 거절 새 줄이 아닌 줄로 고른 «drinking started»: 00:00:23 start {person}{mouth_on}{cup_1}
+kw-water2 27.2132 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:21 end {person}{holding}{bottle_1} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:21 start {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «drinking started»: 00:00:23 start {person}{mouth_on}{cup_1}
+kw-water2 27.8683 - none 
+kw-water2 28.5306 - drinking stopped(llm) 
+kw-water2 29.2319 - none 거절 줄이 «put down cup» 정의와 안 맞음: 00:00:28 start {cup_1}{placed_on}{dining_table}
+kw-water2 30.3579 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:21 end {person}{holding}{bottle_1} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:21 start {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «drinking started»: 00:00:23 start {person}{mouth_on}{cup_1} | 새 줄이 아닌 줄로 고른 «drinking stopped»: 00:00:27 end {person}{mouth_on}{cup_1} | 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:28 start {cup_1}{placed_on}{dining_table}
+kw-water2 31.4822 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:21 end {person}{holding}{bottle_1} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:21 start {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «drinking started»: 00:00:23 start {person}{mouth_on}{cup_1} | 새 줄이 아닌 줄로 고른 «drinking stopped»: 00:00:27 end {person}{mouth_on}{cup_1}
+kw-water2 33.0367 - left seat(chair)(llm) 거절 줄이 «put down cup» 정의와 안 맞음: 00:00:33 start {cup_1}{moving_up}
+kw-water2 34.1846 - none 거절 줄이 «put down cup» 정의와 안 맞음: 00:00:33 end {cup_1}{placed_on}{dining_table} | 줄이 «left seat(chair)» 정의와 안 맞음: 00:00:33 end {cup_1}{moving_up}
+kw-water2 34.8914 - none 거절 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:28 start {cup_1}{placed_on}{dining_table} | 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:00:31 end {person}{sitting_on}{chair}
+kw-water2 39.5753 - none 거절 줄이 «picked up cup» 정의와 안 맞음: 00:00:35 start {person}{carrying}{cup_1} | 줄이 «person appeared» 정의와 안 맞음: 00:00:39 start {person}{kitchen}
+kw-water2 40.6525 - none 거절 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:00:31 end {person}{sitting_on}{chair} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:35 start {person}{carrying}{cup_1}
+kw-water2 41.3408 - none 거절 새 줄이 아닌 줄로 고른 «left seat(chair)»: 00:00:31 end {person}{sitting_on}{chair} | 새 줄이 아닌 줄로 고른 «picked up cup»: 00:00:35 start {person}{carrying}{cup_1}
+kw-water2 43.9415 - none 거절 줄이 «put down cup» 정의와 안 맞음: 00:00:43 end {person}{carrying}{cup_1}
+kw-water2 45.1034 - put cup in sink(llm) 
+kw-water2 46.2509 - put down cup(llm) 거절 새 줄이 아닌 줄로 고른 «put cup in sink»: 00:00:44 start {cup_1}{inside}{sink}
+kw-water2 47.3716 - person disappeared(llm) 거절 새 줄이 아닌 줄로 고른 «put cup in sink»: 00:00:44 start {cup_1}{inside}{sink} | 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:46 end {person}{holding}{cup_1}
+kw-water2 48.4355 - none 거절 새 줄이 아닌 줄로 고른 «put cup in sink»: 00:00:44 start {cup_1}{inside}{sink} | 새 줄이 아닌 줄로 고른 «put down cup»: 00:00:46 end {person}{holding}{cup_1} | 새 줄이 아닌 줄로 고른 «person disappeared»: 00:00:47 start {person}{not_visible}
+429 기다림 30번
