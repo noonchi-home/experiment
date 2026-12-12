@@ -1,0 +1,17 @@
+# 빌드에 필요 없는 것: 저장소 맨 위 폴더에서 빌드한다(BuildKit이 Dockerfile 옆의 이 파일을 읽는다)
+**/node_modules
+**/.git
+.git
+.superpowers
+.env
+runs
+web
+ui
+twin
+docs
+dist
+coverage
+runtime
+runtime-3d
+.matter
+**/*.log
