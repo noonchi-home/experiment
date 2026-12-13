@@ -1,5 +1,7 @@
 # Saturday Evening, TV and Beer — Learning a Weekday/Time Context with a Real AI (2026-11-22 to 11-25)
 
+**Report: [report.pdf](report.pdf)** (3 pages)
+
 I gave the nightly learning steps of our team server (noonchi) three weeks of synthetic evening logs in which the person drinks beer while watching TV only on Saturday evenings, and let a real AI (Qwen3.5-27B through OpenRouter) do the reflection, the meaning check and the timestamp finding. Of the 12 runs, 2 learned both Saturday rules ("bring a beer when the person sits down to watch TV" and "clear the can after the TV goes off") with the context **Saturday 18:00–21:00**: one with the real AI finding the timestamps, one with timestamps taken from the synthetic log. A third run learned only "clear the can", also for Saturday 18:00–21:00. Most of the other runs stopped on network or provider errors, or on the meaning check rejecting the memory.
 
 These runs were made **before** the fixes of 2026-11-25 (see "Code"). I will rerun the experiment with the fixed code and add the results here.
@@ -101,6 +103,8 @@ Same setup for all three, started at the same time: branch `feat/context-rules` 
 - Fixes made after these runs, from the review of 11-25: `30c5b3d2` and `c6d8fc49` … `f20474fe` (keep passed candidates, Saturday-only rules narrowed to their 3-hour slot, re-mark when the marking prompt or a state description changes, posture allowed as a condition, seed action arrows shown to the reflection, spacing-insensitive triggers, chunking removed, leftover "video" words removed from the prompt, unused habit filter removed).
 
 ## Files
+
+`report.tex` and `report.pdf` are the report; `code/make_report_figures.py` draws its figure `figures/report_runs.pdf` from `runs/*/nights.jsonl`.
 
 Each run folder under `runs/` holds what the runner wrote:
 
