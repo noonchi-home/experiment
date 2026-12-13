@@ -1,0 +1,126 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{caption}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
+\setlist{itemsep=1pt,topsep=3pt}
+\captionsetup{font=small,labelfont=bf}
+\makeatletter\setlength{\@fptop}{0pt}\makeatother
+\newcommand{\rel}[1]{\texttt{#1}}
+
+\title{\vspace{-1.2cm}Video to user FSM, end to end: can the robot notice drinking?\\[2pt]
+\large Photo AI $\rightarrow$ scene-graph lines $\rightarrow$ user FSM on five home videos}
+\author{Seokjun Park \quad (noonchi team)}
+\date{Experiment run 30 November -- 3 December 2026 \quad Report written 13 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.6cm}
+
+\section*{Summary}
+\textbf{Before the fixes, the water video never produced a drinking line in 4 runs.} After two fixes (a clearer description of
+\rel{mouth\_on} and confirming a person relation when it appears in 2 of the last 3 answers), \textbf{7 of 10 drinking scenes were caught
+across the 2-second and 1-second runs, with 0 false drinking lines}, and the FSM's day judge began moving from ``drinking started'' to
+``drinking ongoing''. Asking posture and place separately raised the seated time shown as sitting from 27 to 102 of 109 truly seated
+seconds. Each setting was run once, and photo AI answers change between runs. Cost: OpenRouter \$1.68, DeepSeek \$0.04.
+
+\section{Why we ran this}
+The photo AI's scene graph and the user FSM had each been tested alone on the team server. We wanted to see whether they work together on
+real videos: does a drinking scene in the video become a drinking line in the judgment text, and does the FSM follow it?
+
+\section{What we did}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Videos.} Five home videos: water, water 2, sink, leave and re-enter, TV (no drinking). No photos or videos are published.
+\item \textbf{Pipeline.} Photo AI: OpenRouter gpt-5.4-mini, thinking off (one run Qwen3.5-9B), one photo every 2\,s (or every 1\,s). Its answers
+become scene-graph lines such as \rel{\{person\}\{drinking\_from\}\{cup\_1\}} with start and end times. FSM day judge: DeepSeek
+deepseek-flash, one day at a time.
+\item \textbf{Scoring}, fixed before the runs against an answer timeline made beforehand: a drinking scene is caught if a
+\rel{\{person\}\{drinking\_from\}\{\dots\}} line starts within the true drinking span (2\,s before to 4\,s after). Any other drinking line
+is false.
+\item \textbf{Fix 1, \rel{mouth\_on}.} Changed from ``mouth on something, not drinking'' to ``lips on something that is not a drink container''.
+Whether someone is drinking cannot be told from one photo, so the photo AI is no longer asked that.
+\item \textbf{Fix 2, confirming person relations.} \rel{contact} and \rel{posture\_rel} are confirmed when the same value appears in 2 of the last
+3 answers, instead of twice in a row.
+\item \textbf{Fix 3, posture and place asked separately} (run 7). Instead of one of 12 combined words such as ``sitting on chair'', the photo AI
+answers posture (standing, sitting, lying) and place separately, and the judgment text joins them.
+\end{itemize}
+
+\section{Results}
+\textbf{Before the fixes} (water video): no drinking line with gpt-5.4-mini at 2\,s (twice); Qwen3.5-9B at 2\,s wrote no cup-held or
+pouring line and a phone that is not in the video; at 1\,s drinking was split into ``drinking'' at 0:15 and ``mouth on'' at 0:16, so no
+line. The photo AI did see drinking, but in only one photo (2\,s) or split across two answers (1\,s), so it never passed ``same value twice
+in a row''. In one run the FSM picked the end of pouring as ``drinking stopped'' 3 times.
+
+\begin{table}[h]\centering\small
+\caption{Drinking scenes after fixes 1 and 2. Times are when the drinking line started (video time).}
+\label{tab:drinking}
+\begin{tabular}{llll}
+\toprule
+Video & True drinking & 2\,s (\rel{run5-vote-2s}) & 1\,s (\rel{run6-vote-1s}) \\
+\midrule
+Water & 0:14--0:16 & missed & caught at 0:15 \\
+Water 2 & 0:23--0:27 & caught at 0:24 & caught at 0:24 \\
+Sink & 0:31--0:34 & caught at 0:31 & missed \\
+Leave and re-enter & 0:22--0:25, 1:08--1:11 & both caught (0:22, 1:08) & only 1:10 caught \\
+TV (no drinking) & --- & no false drinking & no false drinking \\
+\midrule
+Total & 5 & \textbf{4}, 0 false & \textbf{3}, 0 false \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.9\textwidth]{figures/report_drinking.pdf}
+\caption{True drinking spans and the start of each drinking line after the fixes. Line times are recomputed from the keyword logs in
+\texttt{notes/e2e-2026-12-03/} by \texttt{code/make\_report\_figures.py}.}
+\label{fig:drinking}
+\end{figure}
+
+\begin{table}[!ht]\centering\small
+\caption{Sitting: seconds with a sitting line, against the true seated spans (109\,s in total).}
+\label{tab:sitting}
+\begin{tabular}{lcc}
+\toprule
+Run & Seated seconds shown as sitting & Sitting shown while not seated \\
+\midrule
+Before fix 3, 2\,s (\rel{run5-vote-2s}) & 27\,s & 11\,s \\
+Before fix 3, 1\,s (\rel{run6-vote-1s}) & 35\,s & 12\,s \\
+After fix 3, 2\,s (\rel{run7-split-posture-2s}) & \textbf{102\,s} & 16\,s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+With fix 3, drinking scored the same as before at 2\,s: 4 of 5 (only water missed), 0 false.
+
+\section{What we found}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{One cup under two names split the votes.} In the sink video at 1\,s, the same mug was \rel{cup\_1} in one photo and \rel{bottle\_1} in
+the next, so drinking was never confirmed for either.
+\item \textbf{Short drinking shows in only one photo.} Water at 2\,s and the first scene of leave and re-enter at 1\,s were missed this way.
+\item \textbf{The FSM followed.} For water at 1\,s, water 2 at 2\,s and sink at 2\,s, the day judge entered ``drinking ongoing'' through ``drinking
+started''. The night FSM still has no arrow from idle into drinking.
+\item \textbf{Sitting lines end late.} The 16 wrong seconds after fix 3 are sitting lines that ended 2--4\,s after the person stood up (a line ends
+only after the value is missing twice in a row).
+\item \textbf{The seated target stays unknown.} The photo AI gave the seated person's place as ``at table'' or ``at TV'', which does not fit sitting,
+and the place answer came and went, so it was never confirmed.
+\end{enumerate}
+
+\section{Limitations}
+\begin{itemize}[leftmargin=*]
+\item Each setting was run once. Photo AI answers change from run to run (water at 2\,s was missed both before and after the fixes), so the
+numbers can move.
+\item Five short videos of one home and one person.
+\end{itemize}
+
+\section{Next steps}
+\begin{enumerate}[leftmargin=*]
+\item Count drinking as ``the person drinks from something'' instead of per object, so that one cup under two ids does not split the votes.
+\item Fix the seated target (chair, sofa), which comes out as unknown.
+\item Add a start arrow into drinking in the night FSM.
+\end{enumerate}
+
+\end{document}
