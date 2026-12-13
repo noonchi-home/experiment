@@ -1,220 +1,220 @@
-# Codex 독립 의견 — 선제적 가정 AI의 행동 의사결정
+# Codex independent opinion — action decision-making for a proactive home AI
 
-작성일: 2026-10-23  
-상태: **Claude 의견을 받기 전에 작성한 독립 초안. 최종 설계 확정 아님.**  
-검증: 논문·공식 수상 자료·API 문서를 조사했다. 실제 DeepSeek 추론, 학습, 가전 제어 실험은 하지 않았다.
+Written: 2026-10-23  
+Status: **independent draft written before receiving Claude's opinion. Not a settled final design.**  
+Checking: papers, official award material and API documents were researched. No actual DeepSeek inference, training or appliance control experiments were done.
 
-## 1. 내가 판단한 문제의 성격
+## 1. The nature of the problem as I judge it
 
-이 과제는 ‘관찰된 상황에 맞는 행동 이름을 출력하는 분류기’보다 넓다. **불완전한 관찰로 현재 상황을 추정하고, 먼저 할 일을 발견하고, 추가 관찰과 실제 행동을 비교하며, 여러 작업의 우선순위와 실행 결과를 관리하는 순차 의사결정**이다.
+This task is broader than "a classifier that outputs an action name fitting the observed situation". It is **sequential decision-making that estimates the current situation from incomplete observations, discovers what to do first, compares further observation with actual action, and manages the priorities and execution results of several tasks**.
 
-이를 다루는 연구는 충분히 있다. 중요한 출발점은 최신 LLM 논문뿐 아니라 POMDP, 능동적 인지, 시간적 행동 추상화, 목표 관리 연구다. 특히 POMDP 대표논문과 options 논문은 각각 2021·2019 AIJ Classic Paper Award 수상작이다. [AIJ 공식 수상 기록](https://aij.ijcai.org/aij-awards-list-of-previous-winners/)
+There is plenty of research dealing with this. Important starting points are not only recent LLM papers but research on POMDPs, active perception, temporal action abstraction and goal management. In particular, the representative POMDP paper and the options paper won the 2021 and 2019 AIJ Classic Paper Awards respectively. [AIJ official award record](https://aij.ijcai.org/aij-awards-list-of-previous-winners/)
 
-내 우선 제안은 **명시적으로 관리하는 상태·기억 + 하나의 API 판단기 + 관찰/실행 도구 + 실행 관리**를 첫 비교 대상으로 삼는 것이다. 멀티에이전트나 미세조정은 배제하지 않는다. 어느 오류가 병목인지 확인한 뒤 추가했을 때의 이득을 측정해야 한다. 이 우선순위는 나의 설계 제안이며, 논문에서 우리 집 전체 시스템을 그대로 검증한 결과가 아니다.
+My primary proposal is to make **explicitly managed state and memory + one API judge + observation/execution tools + execution management** the first comparison target. Multi-agent setups and fine-tuning are not ruled out. Which error is the bottleneck must be confirmed, and then the gain from adding them measured. This priority is my design proposal, not a result in which papers validated our whole home system as is.
 
-## 2. 사용자 예시가 드러내는 핵심 난점
+## 2. The core difficulties the examples reveal
 
-| 상황 | 쉽게 빠지는 단정 | 실제로 구분해야 하는 정보 | 가능한 판단 방향 |
+| Situation | Easy assumption to fall into | Information that actually must be distinguished | Possible direction of judgement |
 | --- | --- | --- | --- |
-| 비가 오고 창문이 열림 | 무조건 모든 창문 닫기 | 어느 창문인지, 빗물 유입·노출 여부, 관찰 시각, 개폐 가능 상태, 다른 목적과의 충돌 | 조건이 충분한 창문 조치, 필요한 관찰, 대기 |
-| 가스 관련 장치 ON, 조리 활동 미관찰 | 사람 안 보임 = 요리 안 함 | 밸브·버너·불꽃의 의미, 조리 도구, 최근 활동, 경과 시간, 기기 상태 | 정상 조리와 방치 가능성 구분, 필요 정보 획득, 정해진 장치 정책 적용 |
-| 요리 중이고 가스 ON | ON만 보고 끄기 / 요리 중이면 항상 유지 | 정상 조리의 근거, 진행 상태, 이상 신호, 관찰의 신뢰성 | 정상 활동 유지, 상태 변화 감시, 이상 시 별도 판단 |
-| 안방에 먼지가 많음 | 먼지 = 즉시 로봇청소기 | 바닥 먼지인지 공기 중 입자인지, 사람이 자는지, 바닥 상태·접근 가능성, 청소기 상태 | 청소, 실행 시점 조정, 다른 종류의 대응, 추가 관찰 |
+| raining and a window is open | always close every window | which window, whether rain gets in or things are exposed, observation time, whether it can be opened or closed, conflicts with other goals | act on windows where conditions suffice, needed observations, wait |
+| gas-related device ON, no cooking activity observed | no one visible = not cooking | meaning of valve, burner and flame, cooking utensils, recent activity, elapsed time, device state | distinguish normal cooking from possible neglect, obtain needed information, apply the given device policy |
+| cooking and gas ON | turn off just from ON / always keep while cooking | evidence of normal cooking, progress, abnormal signals, reliability of observations | keep normal activity, watch for state changes, judge separately if abnormal |
+| lots of dust in the master bedroom | dust = robot vacuum immediately | floor dust or airborne particles, whether someone is sleeping, floor condition and accessibility, vacuum state | clean, adjust timing, a different kind of response, further observation |
 
-이 표는 실제 가스 설비의 제어 절차가 아니라 합성 실험의 상태 구분 제안이다. ‘요리 중’이라는 말도 관찰을 해석한 결과다. 처음부터 입력에 정답처럼 넣으면 중요한 판단을 이미 사람이 대신해 준 셈이다.
+This table is a proposal for state distinctions in synthetic experiments, not a control procedure for real gas equipment. "Cooking" is itself the result of interpreting observations. Putting it into the input as an answer from the start means a person has already made the important judgement.
 
-세 가지 어려움이 특히 크다.
+Three difficulties are especially large.
 
-1. **관찰만으로 구분되지 않는 상황이 있다.** 현재 사진이 같아도 과거 사건이 다르면 올바른 행동이 달라진다. 이력까지 같고 숨은 의도만 다르면 관찰만으로 정답을 하나로 좁힐 수 없는 경우도 있다.
-2. **유용한 행동이 다른 목적을 방해할 수 있다.** 청소는 필요하지만 수면을 방해할 수 있다. 창문·환기·실내 환경처럼 여러 목적이 연결될 수 있다.
-3. **판단 중에도 집은 바뀐다.** 사용자가 돌아오고, 기기 상태가 바뀌고, 작업이 이미 시작된다. 단일 응답의 정확도만으로 전체 시스템을 평가하기 어렵다.
+1. **Some situations cannot be told apart by observation alone.** Even if the current photo is the same, the right action differs if past events differ. If even the history is the same and only hidden intent differs, there are cases where observation alone cannot narrow the answer to one.
+2. **A useful action can obstruct another goal.** Cleaning is needed but can disturb sleep. Several goals can be linked, as with windows, ventilation and indoor environment.
+3. **The home changes even during judgement.** The user returns, device states change, tasks have already started. The whole system is hard to evaluate by the accuracy of single responses alone.
 
-## 3. 어떤 정보를 판단기에 주어야 하나
+## 3. What information to give the judge
 
-‘가능한 모든 데이터를 매번 긴 프롬프트로 보낸다’는 구현에 먼저 고정할 필요는 없다. 저장할 정보와 이번 결정에 꺼내 쓸 정보를 나눈다.
+There is no need to fix first on an implementation that "sends all possible data every time in a long prompt". Separate information to store from information to retrieve for this decision.
 
-### 관찰 기록
+### Observation records
 
-각 기록에 대상 ID, 장소, 측정값·단위, 관찰 시각, 도착 시각, 출처, 관찰 가능 여부를 붙인다. 센서가 측정한 신뢰도가 있으면 함께 보관하되, 언어모델이 쓴 자신감과 구분한다.
+Attach to each record the target ID, place, measured value and unit, observation time, arrival time, source, and whether it was observable. If there is confidence measured by the sensor, keep it too, but separate it from confidence written by a language model.
 
-예: 창문 접촉 센서는 열림을 측정하고, 카메라는 특정 창문 주변의 물방울을 관찰하고, 날씨 서비스는 일정 지역의 강수를 알려 준다. 세 정보는 같은 사실의 복사본이 아니다. 중복된 동일 센서 기록을 여러 개의 독립 증거로 세어 확신을 키우지 않도록 한다.
+Example: a window contact sensor measures open; a camera observes water drops around a particular window; a weather service reports precipitation for an area. The three are not copies of the same fact. Make sure duplicate records from the same sensor are not counted as several independent pieces of evidence to inflate confidence.
 
-### 상태와 관계
+### State and relations
 
-집 → 방 → 가구·기기 → 물체의 관계, 물체의 위치·소유·사용 관계, 현재 기기 상태를 관리한다. 꼭 그래프 데이터베이스를 설치할 필요는 없다. JSON으로 시작해도 관계가 명시되어 있으면 된다.
+Manage relations home → room → furniture and devices → objects, objects' location, ownership and usage relations, and current device states. There is no need to install a graph database. Starting with JSON is fine as long as relations are explicit.
 
-‘관찰됨’, ‘관찰되지 않음’, ‘가려져 모름’, ‘오래되어 현재 상태 불명’, ‘관찰끼리 충돌’을 구분한다.
+Distinguish "observed", "not observed", "unknown because hidden", "current state unknown because old", and "observations conflict".
 
-### 시간과 활동
+### Time and activity
 
-최근 사건 순서, 상태가 지속된 기간, 활동의 시작·중단·재개, 반복 사용 패턴을 저장한다. ‘사람이 잠깐 주방 밖으로 나감’과 ‘조리 종료 후 장시간 활동 없음’을 같은 상태로 압축하지 않는다.
+Store the order of recent events, how long states lasted, the start, pause and resumption of activities, and repeated usage patterns. Do not compress "the person stepped out of the kitchen briefly" and "no activity for a long time after cooking ended" into the same state.
 
-처음부터 모든 활동에 정확한 확률을 붙일 필요는 없다. 확인된 사실, 가능한 해석, 지지·반박 근거, 미확인 조건을 구조화하는 방식으로 시작할 수 있다. 이것이 정식 베이지안 확률 추정을 구현했다는 뜻은 아니다.
+There is no need to attach exact probabilities to every activity from the start. It can begin by structuring confirmed facts, possible interpretations, supporting and contradicting evidence, and unconfirmed conditions. This does not mean formal Bayesian probability estimation has been implemented.
 
-### 목표·정책·능력
+### Goals, policies and capabilities
 
-집 상태만으로 무엇이 ‘좋은 결과’인지 자동으로 정해지지는 않는다. 시스템이 유지할 목적, 방해를 줄일 조건, 우선순위, 허용된 기기 행동이 필요하다. 매 상황마다 사용자에게 물어볼 필요는 없고, 시스템 정책과 이미 얻은 설정·기록으로 제공할 수 있다.
+What counts as a "good outcome" is not determined automatically from the home state alone. The goals the system maintains, conditions for reducing disturbance, priorities and allowed device actions are needed. There is no need to ask the user in each situation; they can be provided through system policy and settings and records already obtained.
 
-센서가 실제로 제공할 수 없는 정보를 요구하거나, 장치가 할 수 없는 행동을 고르지 않도록 관찰·행동 목록과 전제조건도 입력한다.
+Also input observation and action lists and preconditions, so it does not demand information sensors cannot actually provide or choose actions devices cannot do.
 
-### 진행 중 작업과 결과
+### Ongoing tasks and results
 
-활성 목표, 실행 요청, 실행 중/완료/실패/취소, 그 판단에 사용한 근거, 재판단 조건을 관리한다. ‘명령 전송 성공’과 ‘현실에서 목적 달성’을 구분한다.
+Manage active goals, execution requests, running/completed/failed/cancelled, the evidence used for that judgement, and conditions for re-judgement. Distinguish "command sent successfully" from "goal achieved in reality".
 
-기억 모듈과 행동 선택을 시스템 차원에서 다루는 설명 틀로는 CoALA가 특히 직접적이다. CoALA는 기억, 내부·외부 행동, 후보 제안·평가·선택·실행의 순환을 정리한다. 개념적 프레임워크이며 가정 자동제어 성능을 입증한 연구는 아니다. [CoALA §4, TMLR 2024](https://arxiv.org/html/2309.02427#S4)
+As an explanatory frame treating memory modules and action selection at the system level, CoALA is especially direct. CoALA organises memory, internal and external actions, and the cycle of candidate proposal, evaluation, selection and execution. It is a conceptual framework, not research proving home automation performance. [CoALA §4, TMLR 2024](https://arxiv.org/html/2309.02427#S4)
 
-## 4. 내부 의사결정을 어떻게 구체화할까
+## 4. How to make the internal decision concrete
 
-다음은 초기 실험용 가설이다. 각 칸을 서로 다른 LLM으로 만들 필요는 없다.
+The following is a hypothesis for initial experiments. Each box need not be a different LLM.
 
 ```text
-새 관찰·의미 있는 사건·재평가 시점
+new observation · meaningful event · re-evaluation time
              ↓
-현재 사실·이력·진행 중 작업 갱신
+update current facts · history · ongoing tasks
              ↓
-지금 방치했을 때 생길 문제 / 도움 될 목표 후보
+problems that would arise if left alone now / candidate goals that would help
              ↓
-후보 행동과 필요한 전제조건
+candidate actions and needed preconditions
              ↓
-실행 / 추가 관찰 / 대기 / 작업 유지·변경·취소 비교
+compare execute / observe more / wait / keep, change or cancel a task
              ↓
-실행 조건·최신성·충돌 검사
+check execution conditions · freshness · conflicts
              ↓
-도구 실행과 결과 기록
-             └──── 상태 갱신 후 다음 판단
+run tools and record results
+             └──── update state, then next judgement
 ```
 
-여기서 내가 가장 중요하게 보는 출력은 행동명 하나가 아니라 다음의 **결정 계약**이다.
+The output I consider most important here is not a single action name but the following **decision contract**.
 
-- 어떤 목표 후보를 왜 고려했는가.
-- 어떤 관찰을 근거로 삼았는가.
-- 어느 미확인 조건이 결정을 바꿀 수 있는가.
-- 지금 선택한 행동은 무엇이며 대상·시점·종료 조건은 무엇인가.
-- 무엇이 바뀌면 이 결정을 무효화하거나 재검토하는가.
+- Which candidate goals were considered and why.
+- Which observations were used as grounds.
+- Which unconfirmed conditions could change the decision.
+- What action is chosen now, and its target, timing and end condition.
+- What change would invalidate or trigger review of this decision.
 
-후보 비교는 ‘해도 되는가’와 ‘하는 것이 좋은가’를 구분한다. 전제조건이 안 맞는 행동은 제외하고, 남은 행동의 목적 적합성·지연 손실·사용자 활동 방해·자원 비용을 비교한다. 단순히 LLM이 0~1 점수를 쓰게 했다는 이유로 점수가 보정된 성공 확률이라고 해석하지 않는다.
+Candidate comparison separates "is it allowed" from "is it good to do". Actions whose preconditions do not hold are excluded, and the remaining actions are compared on fit to the goal, loss from delay, disturbing user activity and resource cost. Just because an LLM was made to write a 0–1 score, the score is not interpreted as a calibrated probability of success.
 
-실행 전 검사는 별도 코드로 할 수 있지만, 코드로 작성했다는 사실만으로 내용까지 옳아지는 것은 아니다. 검사의 범위·가정·누락을 시험해야 한다. 학습 시스템의 행동을 별도 실행 계층에서 검사한다는 발상은 shielding과 연결되지만, 형식적인 보장은 명세와 환경 모델의 조건 안에서만 성립한다. [Safe Reinforcement Learning via Shielding, AAAI 2018](https://ojs.aaai.org/index.php/AAAI/article/view/11797)
+Pre-execution checks can be done in separate code, but having been written in code does not make the content right. The checks' scope, assumptions and omissions must be tested. The idea of checking a learning system's actions in a separate execution layer connects to shielding, but formal guarantees hold only within the conditions of the specification and environment model. [Safe Reinforcement Learning via Shielding, AAAI 2018](https://ojs.aaai.org/index.php/AAAI/article/view/11797)
 
-## 5. ‘더 봐야 하나?’를 결정하는 핵심
+## 5. The key to deciding "should it look more?"
 
-정보가 부족하다고 항상 추가 관찰하는 정책은 좋지 않을 수 있다. 중요한 질문은 **그 정보를 알면 최선의 행동이 달라질 수 있는가**다.
+A policy of always observing more whenever information is lacking may not be good. The important question is **whether knowing that information could change the best action**.
 
-예를 들어 청소 여부를 정할 때 바닥의 청소 가능 상태는 중요하지만, 무관한 물체 색깔을 더 정확히 알아내는 것은 도움이 적다. 반대로 현재 가능한 모든 해석에서 같은 행동이 타당하다면, 불확실성을 전부 없앨 필요는 없다.
+For example, when deciding whether to clean, whether the floor can be cleaned matters, but finding out the colour of an unrelated object more precisely helps little. Conversely, if the same action is reasonable under every currently possible interpretation, there is no need to remove all uncertainty.
 
-판단에 필요한 추가 정보는 세 종류로 나누어 비교한다.
+Further information needed for judgement is compared in three kinds.
 
-1. **이미 저장된 정보를 다시 꺼내기:** 최근 활동·기기 이력·과거 사건 검색.
-2. **새 관찰을 얻기:** 카메라 방향·센서 조회·현재 상태 재확인.
-3. **시간을 두고 다시 보기:** 지금은 정보가 생기지 않지만 다음 사건이 구분에 도움이 되는 경우.
+1. **Retrieving already stored information:** searching recent activity, device history, past events.
+2. **Getting new observations:** camera direction, sensor queries, rechecking the current state.
+3. **Looking again after some time:** cases where no information arises now but the next event helps tell things apart.
 
-관찰 요청에는 대상, 확인할 속성, 가능한 결과, 결과별로 달라질 결정, 시간·횟수 제한이 필요하다. 같은 질문을 같은 센서에 반복해서 답이 생긴다고 가정하면 안 된다.
+An observation request needs the target, the attribute to check, possible results, the decision that would change per result, and time and count limits. Do not assume that asking the same sensor the same question repeatedly produces an answer.
 
-좁은 합성 세계에서는 다음 식을 계산 기준선으로 사용할 수 있다.
+In a narrow synthetic world, the following formula can be used as a computational baseline.
 
 ```text
-관찰의 순가치
-= 관찰 후 결과별로 가장 좋은 행동을 골랐을 때의 평균 가치
-  - 지금 가장 좋은 행동의 가치
-  - 관찰 비용
-  - 지연 때문에 발생하는 손실
+net value of an observation
+= average value when choosing the best action for each result after observing
+  - value of the best action now
+  - cost of observing
+  - loss caused by the delay
 ```
 
-이는 정지 환경에 가까운 한 단계 근사다. 관찰 중 환경이 변하거나 여러 단계가 이어지면 더 일반적인 순차 모델이 필요하다. POMDP는 관찰 이력에 대한 믿음 상태와 미래 관찰을 고려해 행동을 선택하는 대표적인 틀이다. [Kaelbling·Littman·Cassandra 1998, §3~4](https://people.csail.mit.edu/lpk/papers/aij98-pomdp.pdf)
+This is a one-step approximation close to a static environment. If the environment changes during observation or several steps follow, a more general sequential model is needed. A POMDP is the representative framework for choosing actions considering a belief state over the observation history and future observations. [Kaelbling, Littman, Cassandra 1998, §3–4](https://people.csail.mit.edu/lpk/papers/aij98-pomdp.pdf)
 
-첫 API 실험에서는 이 수식을 집 전체에 정확히 풀 필요는 없다. 대신 모델이 ‘부족한 조건 → 가능한 관찰 → 결과에 따라 달라질 행동’을 일관되게 제안하는지 확인하고, 작은 합성 문제에서 명시적 계산과 비교할 수 있다. 사용자의 확인을 기본 경로로 삼지 않는다.
+In the first API experiment there is no need to solve this formula exactly for the whole home. Instead, check whether the model consistently proposes "missing condition → possible observation → action that would differ by result", and compare with explicit calculation on small synthetic problems. Confirmation from the user is not made the default path.
 
-## 6. 여러 일을 동시에 다루는 부분
+## 6. Handling several things at once
 
-창문·주방·안방을 각각 잘 판단해도 집 전체에서 잘 행동한다는 보장은 없다. 최소한 다음은 별도 비교가 필요하다.
+Judging the window, kitchen and master bedroom well each on its own does not guarantee acting well across the whole home. At least the following need separate comparison.
 
-- 여러 후보 중 무엇을 먼저 실행할지.
-- 동시에 실행 가능한지, 장치·공간·목적이 충돌하는지.
-- 진행 중인 작업을 계속할지, 잠시 멈출지, 취소할지.
-- 새 관찰이 기존 결정의 어떤 근거를 깨뜨리는지.
-- 같은 명령을 중복 전송하거나 반대 명령을 번갈아 내리지 않는지.
+- Which of several candidates to execute first.
+- Whether they can run at the same time, and whether devices, spaces or goals conflict.
+- Whether to continue, pause or cancel an ongoing task.
+- Which grounds of an existing decision a new observation breaks.
+- Whether it sends the same command twice or alternates opposite commands.
 
-모든 집 상태가 조금 바뀔 때마다 모든 결정을 취소할 필요는 없다. 결정이 의존하는 대상·조건을 기록해 관련 변화에 재평가하는 방식이 후보가 된다.
+There is no need to cancel every decision whenever any home state changes slightly. Recording the targets and conditions a decision depends on and re-evaluating on relevant changes is a candidate approach.
 
-청소는 한 순간의 행동이 아니라 지속되는 작업이다. 시작 가능한 상태, 진행 정책, 종료 조건을 가진 행동 단위로 보는 options의 발상이 도움이 된다. 다만 원래 연구는 강화학습의 시간 추상화 틀이며, 우리 실행 관리에 적용한다고 그 학습 알고리즘을 재현하는 것은 아니다. [Sutton·Precup·Singh 1999](https://www.sciencedirect.com/science/article/pii/S0004370299000521)
+Cleaning is not a one-moment action but an ongoing task. The idea of options, which treats it as an action unit with startable states, a policy while running and an end condition, helps. But the original research is a temporal abstraction framework for reinforcement learning; applying it to our execution management does not reproduce its learning algorithm. [Sutton, Precup, Singh 1999](https://www.sciencedirect.com/science/article/pii/S0004370299000521)
 
-## 7. 멀티에이전트·미세조정·모델 수정 중 무엇이 필요할까
+## 7. Which of multi-agent, fine-tuning or model changes is needed
 
-현재 근거만으로 어느 하나가 반드시 필요하다고 결론내릴 수 없다.
+On current evidence alone, it cannot be concluded that any one is necessary.
 
-| 접근 | 해결하려는 문제 | 해결해 주지 못하는 것 | 도입을 검토할 증거 |
+| Approach | Problem it addresses | What it cannot solve | Evidence to consider adopting |
 | --- | --- | --- | --- |
-| 상태·기억·도구를 갖춘 단일 API 판단기 | 판단 과정을 먼저 측정하고 오류 위치 찾기 | 입력에 없는 사실을 알게 하지는 못함 | 첫 기준 구조 |
-| 같은 모델의 추가 검토 호출 | 후보의 누락·상충·순서 오류 탐지 | 같은 오해를 공유할 수 있음 | 정해진 비용 안에서 오류를 실제 줄임 |
-| 여러 역할의 LLM 에이전트 | 독립적으로 처리할 영역·전문성·관찰을 분담 | 공유 상태·최종 우선순위 문제는 남음 | 동일 예산의 단일 구조보다 순이득이 있음 |
-| 로컬 모델 SFT/LoRA | 반복되는 판단·도구 선택·출력 방식 특화 | 잘못된 정책·레이블·누락 센서를 해결하지 못함 | 충분한 교정 기록, 별도 평가에서 반복적 실패 |
-| 시뮬레이션 기반 강화학습 | 여러 단계 결과와 관찰 비용을 고려한 정책 학습 | 잘못된 보상·세계 모델 문제 | 신뢰할 시뮬레이터와 명시적 목표·실패 평가 확보 |
-| 모델 구조 자체 변경 | 기존 모델·시스템으로 못 푸는 확인된 병목 | 연구·학습 비용이 매우 큼 | 더 단순한 방법의 실패와 대안의 실증 근거 |
+| single API judge with state, memory and tools | measure the judgement process first and locate errors | cannot reveal facts not in the input | first baseline structure |
+| additional review calls by the same model | detect omissions, conflicts and ordering errors in candidates | can share the same misunderstanding | actually reduces errors within a fixed cost |
+| LLM agents in several roles | divide areas, expertise and observations that can be handled independently | shared state and final priority problems remain | net gain over the single structure at the same budget |
+| local model SFT/LoRA | specialise repeated judgement, tool choice and output format | cannot fix wrong policies, labels or missing sensors | enough correction records, repeated failures in separate evaluation |
+| simulation-based reinforcement learning | learn policies considering multi-step outcomes and observation costs | wrong reward or world model problems | a trustworthy simulator and explicit goals and failure evaluation |
+| changing the model architecture itself | confirmed bottlenecks existing models and systems cannot solve | very high research and training cost | failure of simpler methods and empirical grounds for the alternative |
 
-**모듈을 나누는 것과 여러 독립 에이전트를 두는 것은 다른 선택**이다. 인지·기억·판단·실행 관리가 나뉘어 있어도 핵심 판단 모델은 하나일 수 있다.
+**Splitting modules and having several independent agents are different choices.** Even if perception, memory, judgement and execution management are split, the core judgement model can be one.
 
-최신 비교 연구도 멀티에이전트의 이득이 과제 구조에 따라 달라짐을 보고한다. 2026년 4월 수정본은 260개 구성·6개 벤치마크를 비교하며, 병렬 분해와 순차 의존성에 따른 차이를 분석한다. 집안 판단을 직접 시험한 결과는 아니므로, 이를 ‘멀티에이전트는 항상 좋다/나쁘다’로 일반화하지 않는다. [Towards a Science of Scaling Agent Systems, v3](https://arxiv.org/html/2512.08296v3)
+Recent comparison studies also report that multi-agent gains depend on task structure. The April 2026 revision compares 260 configurations across 6 benchmarks and analyses differences by parallel decomposition and sequential dependency. It does not directly test home judgement, so it is not generalised to "multi-agent is always good/bad". [Towards a Science of Scaling Agent Systems, v3](https://arxiv.org/html/2512.08296v3)
 
-미세조정의 가능성은 PARTNR에서 볼 수 있다. 다만 미세조정 8B가 70B와 비슷하다는 validation 결과(.70/.73)와 test 결과(.51/.63)를 구분해야 한다. 실제로 검증된 기록을 작은 모델에 학습시키는 방향은 후보지만, 우리 합성 가정 데이터에서의 효과는 아직 미확인이다. [PARTNR §4.2·부록 A.10~A.11](https://arxiv.org/html/2411.00081)
+The potential of fine-tuning can be seen in PARTNR. But the validation result that a fine-tuned 8B is similar to 70B (.70/.73) must be distinguished from the test result (.51/.63). Training a small model on actually validated records is a candidate direction, but its effect on our synthetic home data is not yet confirmed. [PARTNR §4.2, Appendix A.10–A.11](https://arxiv.org/html/2411.00081)
 
-## 8. 첫 DeepSeek 실험에서 무엇을 분리할까
+## 8. What to separate in the first DeepSeek experiment
 
-현재 공식 문서는 DeepSeek의 사고 모드, 도구 호출, JSON 출력을 지원한다고 명시한다. 이 기능으로 관찰 요청→도구 결과→재판단 순환을 구현할 수 있다는 것은 확인되지만, 우리 과제 성능은 아직 측정하지 않았다. 실행 시점의 실제 모델 ID·버전·effort·도구 규격을 기록해야 한다. [모델 문서](https://api-docs.deepseek.com/quick_start/pricing/), [도구 호출](https://api-docs.deepseek.com/guides/tool_calls/)
+Current official documentation states that DeepSeek supports thinking mode, tool calls and JSON output. It is confirmed that these features can implement an observation request → tool result → re-judgement loop, but performance on our task has not been measured. The actual model ID, version, effort and tool spec at run time must be recorded. [Model docs](https://api-docs.deepseek.com/quick_start/pricing/), [Tool calls](https://api-docs.deepseek.com/guides/tool_calls/)
 
-한 번에 모든 구조를 비교하기보다 다음을 분리한다.
+Rather than comparing every structure at once, separate the following.
 
-1. **현재 관찰만 / 이력 포함:** 시간이 주는 정보의 효과.
-2. **직접 행동 선택 / 상태·후보·미확인 조건을 구조화:** 판단 형식의 효과.
-3. **추가 관찰 불가 / 선택 가능:** 능동적 관찰의 효과.
-4. **실행 결과 미반영 / 반영:** 재판단의 효과.
-5. **단일 판단 / 추가 검토 / 역할 분담:** 같은 토큰·비용·지연 예산에서 구조의 효과.
+1. **Current observations only / with history:** the effect of information from time.
+2. **Direct action choice / structured state, candidates and unconfirmed conditions:** the effect of the judgement format.
+3. **No further observation / observation allowed:** the effect of active observation.
+4. **Execution results not reflected / reflected:** the effect of re-judgement.
+5. **Single judgement / additional review / role splitting:** the effect of structure at the same token, cost and latency budget.
 
-‘모듈이 많아졌더니 성능이 좋다’는 관찰만으로 멀티에이전트의 효과라고 부를 수 없다. 모델 호출량이 증가한 효과와 분리해야 한다.
+The observation "more modules gave better performance" alone cannot be called the effect of multi-agent. It must be separated from the effect of more model calls.
 
-## 9. 합성 실험을 잘못 설계하면 어려운 판단을 시험하지 못한다
+## 9. A badly designed synthetic experiment fails to test the hard judgements
 
-합성 환경에는 연구자만 아는 실제 상태와 모델에게 보이는 관찰을 따로 둔다. 예를 들어 실제 세계의 조리 활동 여부는 정답 쪽에 있을 수 있지만, API에는 이를 추정할 수 있는 사건·센서 기록을 준다. 처음부터 ‘요리하지 않는다’고 알려주고 끌지 묻는 실험은 더 쉬운 문제다.
+In a synthetic environment, keep the real state only researchers know separate from the observations shown to the model. For example, whether cooking is actually happening may be on the answer side, while the API is given event and sensor records from which it can be inferred. An experiment that says "not cooking" from the start and asks whether to turn off is an easier problem.
 
-중요한 평가 사례는 다음과 같다.
+Important evaluation cases:
 
-- 현재 장면은 같지만 이력이 달라 선택이 바뀌어야 하는 쌍.
-- 한 가지 조건만 바꾼 반례: 먼지는 같고 사람이 수면 중인지 여부만 다름.
-- 현재 정보로 구분 불가능하지만 특정 관찰로 구분할 수 있는 경우.
-- 어떤 관찰로도 당장 구분하기 어려운 경우.
-- 여러 사건이 동시에 생기는 경우.
-- 관찰 지연·중복·상충·누락.
-- 실행 실패·지연·중간 상태 변화.
-- 아무 일도 하지 않는 것이 적절한 긴 구간.
+- pairs where the current scene is the same but the history differs, so the choice must change.
+- counterexamples changing only one condition: the dust is the same and only whether the person is asleep differs.
+- cases indistinguishable with current information but distinguishable with a particular observation.
+- cases hard to tell apart right away with any observation.
+- several events happening at the same time.
+- observation delays, duplicates, conflicts and gaps.
+- execution failures, delays and mid-way state changes.
+- long stretches where doing nothing is appropriate.
 
-모델에게 사건마다 ‘이제 뭔가 해라’라고 암시하지 않는 것도 중요하다. 도움이 필요 없는 상태에서도 판단 주기가 돌아가야 과잉 개입을 측정할 수 있다.
+It is also important not to hint to the model at each event that "now do something". The judgement cycle must run even in states that need no help, to measure over-intervention.
 
-관찰 요청을 하면 실제로 그 요청에 맞는 합성 정보가 반환되어야 한다. 선택과 무관하게 미래 정답을 순서대로 공개하는 실험과 행동에 따라 정보가 달라지는 실험을 구분한다.
+When an observation is requested, synthetic information matching that request must actually be returned. Distinguish experiments that reveal future answers in order regardless of choice from experiments where information depends on actions.
 
-평가는 행동 적절성만 아니라 불필요한 개입, 필요한 개입 누락, 유효한 추가 관찰, 완료·취소 대응, 중복·충돌, 비용·지연을 함께 기록한다. 정책상 허용되는 대안은 정답 집합으로 두고, 입력에서 알 수 없는 속마음을 맞히지 못했다고 무조건 오답으로 처리하지 않는다.
+Evaluation records not only action appropriateness but unnecessary interventions, missed needed interventions, valid further observations, handling completion and cancellation, duplicates and conflicts, and cost and latency together. Alternatives allowed by policy are put in the answer set, and failing to guess inner intentions unknowable from the input is not automatically marked wrong.
 
-## 10. 유명한 논문에서 무엇을 가져오면 좋을까
+## 10. What to take from well-known papers
 
-| 우선 읽을 자료 | 확인한 위상 | 이 과제에 가져올 아이디어 |
+| Material to read first | Confirmed standing | Idea to bring to this task |
 | --- | --- | --- |
-| Planning and Acting in Partially Observable Stochastic Domains (1998) | 2021 AIJ Classic Paper Award | 사실·불확실성·관찰 이력, 정보 획득과 행동의 통합 |
-| Cognitive Architectures for Language Agents (CoALA, 2024) | TMLR 게재 | 기억·내부/외부 행동·후보 제안→평가→선택의 시스템 구조 |
-| ReAct (2023) | ICLR 게재 | 모델 판단과 실제 관찰 도구 결과의 반복 |
-| Between MDPs and Semi-MDPs / Options (1999) | 2019 AIJ Classic Paper Award | 오래 지속되는 행동의 시작·유지·중단·종료 |
-| Generative Agents (2023) | UIST Best Paper | 필요한 기억 회수와 계획 갱신 |
-| KnowNo (2023) | CoRL Best Student Paper | 불확실성 보정. 우리 경우 사용자 질문 중심 구조의 채택 여부는 별도 |
-| ContextAgent (2025) | NeurIPS 게재 | 명령 없이 개입 필요성을 판단하는 맥락 구조 |
-| PARTNR (2025) | ICLR 게재 | 집·객체 상태 표현, 협업과 작은 모델 학습의 조건부 결과 |
+| Planning and Acting in Partially Observable Stochastic Domains (1998) | 2021 AIJ Classic Paper Award | facts, uncertainty and observation history; integrating information gathering and action |
+| Cognitive Architectures for Language Agents (CoALA, 2024) | published in TMLR | system structure of memory, internal/external actions, candidate proposal → evaluation → selection |
+| ReAct (2023) | published at ICLR | repeating model judgement and actual observation tool results |
+| Between MDPs and Semi-MDPs / Options (1999) | 2019 AIJ Classic Paper Award | starting, keeping, pausing and ending long-lasting actions |
+| Generative Agents (2023) | UIST Best Paper | retrieving needed memories and updating plans |
+| KnowNo (2023) | CoRL Best Student Paper | uncertainty calibration. Whether to adopt a structure centred on asking the user is separate in our case |
+| ContextAgent (2025) | published at NeurIPS | a context structure for judging the need to intervene without a command |
+| PARTNR (2025) | published at ICLR | home and object state representation, conditional results on collaboration and small-model training |
 
-수상 출처: [AIJ](https://aij.ijcai.org/aij-awards-list-of-previous-winners/), [UIST 2023](https://uist.acm.org/2023/), [CoRL 2023](https://www.corl2023.org/awards). 추가 원문: [ReAct](https://arxiv.org/abs/2210.03629), [Generative Agents](https://arxiv.org/abs/2304.03442), [KnowNo](https://proceedings.mlr.press/v229/ren23a.html), [ContextAgent](https://arxiv.org/html/2505.14668).
+Award sources: [AIJ](https://aij.ijcai.org/aij-awards-list-of-previous-winners/), [UIST 2023](https://uist.acm.org/2023/), [CoRL 2023](https://www.corl2023.org/awards). Additional originals: [ReAct](https://arxiv.org/abs/2210.03629), [Generative Agents](https://arxiv.org/abs/2304.03442), [KnowNo](https://proceedings.mlr.press/v229/ren23a.html), [ContextAgent](https://arxiv.org/html/2505.14668).
 
-수상, 학회 게재, 이론적 보장, 특정 벤치마크 개선, 실제 가정의 장기 운영은 서로 다른 증거다. 첫 두 편은 문제와 시스템을 이해하는 데 우선 읽을 가치가 크고, 뒤 논문들은 구현·평가 아이디어를 보강한다.
+Awards, conference publication, theoretical guarantees, improvement on a particular benchmark and long-term operation in real homes are different kinds of evidence. The first two are most worth reading first to understand the problem and the system, and the later papers supplement implementation and evaluation ideas.
 
-## 11. 내 의견의 약점과 바뀔 조건
+## 11. Weaknesses of my opinion and conditions for change
 
-- 단일 판단기부터 시작하면 병목을 찾기 쉽지만, 여러 방에서 빠르게 발생하는 독립 사건이 많거나 모델 문맥이 부족하면 역할 분담이 유리할 수 있다.
-- 구조화된 상태도 인지 결과가 틀리면 잘못된 결정을 유도한다. 완벽한 입력과 불완전한 입력의 평가를 분리해야 한다.
-- 좁은 문제에서는 명시적 계획기·규칙이 더 정확하고 저렴할 수 있다. LLM을 사용한다는 이유만으로 그 부분을 대체할 필요는 없다.
-- ‘정책을 정한다’는 작업 자체가 어렵다. 사용자 입력 최소화와 개인별 기대 충족 사이의 충돌을 어떤 기본 정책·기존 기록으로 해결할지 남아 있다.
-- 내가 제안한 전체 조합은 아직 실행해 보지 않았다. 각 연구의 성공을 합치면 통합 시스템도 성공한다는 보장은 없다.
+- Starting with a single judge makes bottlenecks easy to find, but if many independent events arise quickly in several rooms or the model's context is insufficient, role splitting may be better.
+- Structured state also leads to wrong decisions if perception results are wrong. Evaluation with perfect input and with imperfect input must be separated.
+- In narrow problems, explicit planners and rules may be more accurate and cheaper. There is no need to replace that part just because an LLM is used.
+- The work of "setting policies" is itself hard. How to resolve the conflict between minimising user input and meeting individual expectations, with which default policies and existing records, remains open.
+- The whole combination I proposed has not been run yet. Adding up the successes of individual studies does not guarantee that the integrated system succeeds.
 
-다음 회의에서는 먼저 ‘주어진 관찰 이력 → 상황 해석 → 추가 관찰 또는 행동 → 피드백’의 한 에피소드를 창문·주방·청소에서 각각 구체화하고, 어떤 정보를 실제로 관찰할 수 있는지와 어떤 결과가 좋은 판단인지부터 논의하는 것이 좋겠다.
+In the next meeting, it would be good to first make one episode concrete for each of windows, kitchen and cleaning — "given observation history → situation interpretation → further observation or action → feedback" — and start by discussing which information can actually be observed and which outcomes count as good judgement.
