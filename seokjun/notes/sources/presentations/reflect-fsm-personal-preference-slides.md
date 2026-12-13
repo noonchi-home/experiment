@@ -1,188 +1,188 @@
-# 자기반성 FSM에 개인별 선호 모델 적용하기
+# Applying a personal preference model to the reflect FSM
 
-> **최소한의 명시적 피드백으로, 처음 보는 도움까지 판단하기**
+> **With minimal explicit feedback, judging even help never seen before**
 
-연구 방향 제안 · 구현 및 효과 검증 전
+Research direction proposal · before implementation and effect checks
 
-[연구 방향과 검증 계획 자세히 보기](../personal-preference-model-research-direction.md)
+[See the research direction and check plan in detail](../personal-preference-model-research-direction.md)
 
 ---
 
-## 자기반성 FSM 복습 — 생활 순서를 기억하는 로봇
+## Reflect FSM review — a robot that remembers the order of daily life
 
 ```text
-생활 순서 기억 + 현재 상황
+memory of daily routine + current situation
             ↓
-     언제 · 무엇을 도울까?
+     when · what to help with?
             ↓
-         도움 실행
+         carry out help
             ↓
-하루 기록 검토 → 다음 날 기억 갱신
+review the day's record → update memory for the next day
 ```
 
-**낮에는 실행 · 밤에는 자기반성**
+**Act by day · reflect by night**
 
-자기반성 = 하루의 관찰·실행·피드백으로 도움 규칙을 수정하는 과정.
+Reflection = the process of revising help rules from the day's observations, actions and feedback.
 
-<small>기존 자기반성 FSM도 생활 습관과 사용자 피드백을 반영한다.</small>
+<small>The existing reflect FSM also reflects daily habits and the person's feedback.</small>
 
 ---
 
-## 처음 아이디어 — 사람마다 개입 선호가 다르다
+## The first idea — people differ in how they like to be helped
 
-| **h · 도움 선호** | **w · 간섭 민감도** |
+| **h · preference for help** | **w · sensitivity to intrusion** |
 | :---: | :---: |
-| 도움을 얼마나 반기는가? | 어떤 개입에 얼마나 민감한가? |
-| 도움 자체에 대한 선호 | 가까운 접근 · 영역 침범 · 통제권 · 타이밍 |
+| How welcome is help? | How sensitive to which kind of intervention? |
+| preference for help itself | coming close · entering one's space · control · timing |
 
-> **“도움은 받고 싶지만, 가까이 다가오는 것은 싫다.”**
+> **"I want help, but I don't like it coming close."**
 
-**개인별 선호를 반영 → 다음 날 도움을 유지 · 수정 · 제외**
+**Reflect personal preferences → keep · revise · drop help the next day**
 
 ---
 
-## 한계 — 같은 반응, 여러 가능한 이유
+## Limit — the same reaction, several possible reasons
 
-### 관찰: 로봇이 가져다준 물건을 사용자가 옮겼다
+### Observation: the person moved the object the robot brought
 
-| 가능한 해석 | 또 다른 가능한 해석 | 또 다른 가능한 해석 |
+| A possible reading | Another possible reading | Another possible reading |
 | :---: | :---: | :---: |
-| 놓인 위치가 불편했다 | 작업 공간이 필요했다 | 사용하기 편한 위치로 옮겼다 |
+| where it was put was inconvenient | needed workspace | moved it to a handier spot |
 
 ```text
-관찰한 행동              그 행동의 이유
-“물건을 옮겼다”     ≠     “가까운 접근이 싫다”
+observed action              the reason for it
+"moved the object"     ≠     "dislikes being approached"
 ```
 
-**한 번의 반응 → 특정 성향으로 바로 연결하기 어렵다.**
+**One reaction → hard to link straight to a particular trait.**
 
 ---
 
-## 한계 — 잘못 배운 특성도 다른 행동으로 퍼진다
+## Limit — a wrongly learned trait spreads to other actions
 
 ```text
-반응을 잘못 해석
+misread the reaction
        ↓
-개인 특성을 잘못 학습
+learn the personal trait wrongly
        ↓
-처음 보는 도움에도 잘못 적용
+apply it wrongly even to help never seen before
        ↓
-필요한 도움 제외 / 원치 않는 개입 반복
+needed help dropped / unwanted intervention repeated
 ```
 
-| 매번 이유를 물으면 | 관찰만으로 판단하면 |
+| Asking for the reason every time | Judging from observation alone |
 | :---: | :---: |
-| 사용자 응답 부담 증가 | 선호를 잘못 추정할 가능성 |
+| more burden of answering | risk of estimating the preference wrongly |
 
-> **해결할 문제: 자주 묻지 않으면서, 개인 특성을 어떻게 추정할 것인가?**
+> **The problem to solve: how to estimate personal traits without asking often?**
 
 ---
 
-## 연구 방향 — 여러 행동에서 공통 특성을 배우기
+## Research direction — learning shared traits from several actions
 
-### 목표: 행동별 기억을 넘어, 새로운 도움에 적용
+### Goal: beyond per-action memory, apply to new help
 
-**처음 h(도움 선호)·w(간섭 민감도)의 목표는 유지하고, 반응 해석과 학습 근거를 보완한다.**
+**Keep the original goal of h (preference for help) and w (sensitivity to intrusion), and strengthen how reactions are read and what learning rests on.**
 
 ```text
-서류 정리의 반응 + 공구 정리의 반응
+reaction to tidying papers + reaction to tidying tools
                   ↓
-           공통 특성 검토
-       “작업 중 배치를 변경한다”
+           review the shared trait
+       "changes the layout during work"
                   ↓
-          개인별 선호 모델
-   “이 특성을 얼마나 꺼리는가?”
+          personal preference model
+   "how much does this person dislike this trait?"
                   ↓
-       처음 보는 케이블 정리 평가
+       evaluate tidying cables, never seen before
 ```
 
-**예시 가설:** 작업 중 배치 변경을 꺼리는 근거가 충분하다면,
-처음 보는 케이블 정리에도 그 특성을 적용할 수 있는가?
+**Example hypothesis:** if there is enough evidence of disliking layout changes during work,
+can that trait be applied to tidying cables, never seen before?
 
-| 검토할 공통 특성의 예 | 개인별로 추정할 것 |
+| Examples of shared traits to review | What to estimate per person |
 | --- | --- |
-| 수고를 덜어줌 | 도움의 이득을 얼마나 중요하게 여기는가 |
-| 작업 중 배치를 바꿈 | 현재 배치를 유지하려는 선호가 얼마나 강한가 |
-| 주의를 끌거나 가까이 접근함 | 이런 개입을 얼마나 꺼리는가 |
+| saves effort | how much the benefit of help matters |
+| changes the layout during work | how strong the preference to keep the current layout is |
+| draws attention or comes close | how much such intervention is disliked |
 
-<small>특성 목록과 추정 방법은 검증 대상. 관찰만으로 원인을 확정하지 않는다.</small>
+<small>The trait list and the estimation method are to be checked. Causes are not settled from observation alone.</small>
 
 ---
 
-## 연구 방향 — 선호 모델을 자기반성 FSM의 자기반성에 적용
+## Research direction — applying the preference model in the reflect FSM's reflection
 
-### 밤: 개인 특성을 반영해 다음 날 행동 선택
+### Night: choose the next day's actions reflecting personal traits
 
 ```text
-하루의 행동 · 개입 · 반응 기록
+the day's record of actions · interventions · reactions
                 ↓
-개인별 선호 모델 갱신
-도움 선호 · 간섭 민감도 추정
+update the personal preference model
+estimate preference for help · sensitivity to intrusion
 
-                ↓ 적용
+                ↓ apply
 
-자기반성 FSM의 도움 후보 → 특성 비교 → 유지 · 수정 · 제외
+reflect FSM help candidates → compare traits → keep · revise · drop
                                       ↓
-                             다음 날 실행용 자기반성 FSM
+                             reflect FSM for the next day's runs
 ```
 
-### 낮: 갱신된 규칙으로 선제적 도움 실행
+### Day: carry out proactive help with the updated rules
 
-**현재 상황 → 실행용 자기반성 FSM → 도움 실행 → 반응 기록**
+**current situation → reflect FSM for runs → carry out help → record the reaction**
 
-| 언어 모델의 역할 | 개인별 선호 모델의 역할 |
+| Role of the language model | Role of the personal preference model |
 | --- | --- |
-| 공통 특성과 가능한 해석 추출 | 기록을 바탕으로 특성별 중요도 추정 |
-| 근거와 다른 설명을 함께 검토 | 새로운 도움의 적절성 판단에 적용 |
+| extract shared traits and possible readings | estimate the weight of each trait from the records |
+| review the evidence together with other explanations | apply to judging whether new help is appropriate |
 
-**기록이 부족한 특성은 미확인으로 유지 · 명시적 거절은 즉시 반영**
+**Traits with too few records stay unconfirmed · explicit refusals are reflected immediately**
 
-<small>기존 h(도움 선호)·w(간섭 민감도)의 관점은 유지한다. 반응 해석과 학습 규칙을 보완한다.</small>
+<small>The existing view of h (preference for help) and w (sensitivity to intrusion) is kept. Reaction reading and learning rules are strengthened.</small>
 
 ---
 
-## 검증 — 처음 보는 도움에서도 맞는가?
+## Check — is it right even for help never seen before?
 
-| 개인 특성을 배우는 기록 | 평가에만 사용하는 행동 |
+| Records for learning personal traits | Actions used only for evaluation |
 | :---: | :---: |
-| 서류 · 공구 정리의 반응 | 처음 보는 케이블 정리 |
-| **학습에 사용** | **학습에서 제외** |
+| reactions to tidying papers · tools | tidying cables, never seen before |
+| **used for learning** | **excluded from learning** |
 
-### 같은 기록 · 같은 행동 선택지로 비교
+### Compare with the same records · the same action options
 
-| 행동별 기억 | 언어 모델의 직접 판단 | 공통 특성 기반 개인 모델 |
+| Per-action memory | Language model judging directly | Personal model based on shared traits |
 | :---: | :---: | :---: |
-| 이전 사례를 참고 | 기록과 프롬프트로 판단 | 개인 특성을 새 행동에 적용 |
+| refers to earlier cases | judges from records and prompt | applies personal traits to new actions |
 
-**함께 측정할 것**
+**Measure together**
 
-| 유지해야 하는 것 | 줄여야 하는 것 |
+| What must be kept | What must be reduced |
 | :---: | :---: |
-| 유용한 도움 | 원치 않는 개입 |
-| 새로운 행동에 대한 판단 정확도 | 질문 · 사용자 수정 부담 |
+| useful help | unwanted intervention |
+| judgement accuracy on new actions | burden of questions · corrections by the person |
 
-> **덜 돕는 것만으로는 성공이 아니다.**
+> **Helping less alone is not success.**
 
-<small>실제 불편함은 사용자 평가로 확인한다. 평가용 응답은 학습 입력과 분리한다.</small>
-
----
-
-## 연구 목표
-
-> **사람의 특성을 추정하고,**
->
-> **처음 보는 도움의 유지 · 수정 · 제외에 적용한다.**
->
-> **사용자에게 자주 묻지 않으면서.**
-
-아직 풀어야 할 것: **반응의 의미 구분 · 개인 특성 추정 · 새로운 행동에서의 검증**
+<small>Real discomfort is checked by the person's evaluation. Evaluation responses are kept separate from learning input.</small>
 
 ---
 
-## 참고 자료
+## Research goal
 
-- [자기반성 FSM — 생활 순서 메모리와 하루 단위 자기반성](https://arxiv.org/abs/2610.21211)
-- [TAACo — 공통 개념을 통한 도움 방식 개인화](https://arxiv.org/abs/2410.19219)
-- [ALGAE — 언어 모델을 이용한 특성 발견과 중요도 학습](https://arxiv.org/abs/2409.08212)
+> **Estimate a person's traits,**
+>
+> **and apply them to keeping · revising · dropping help never seen before.**
+>
+> **Without asking the person often.**
 
-<small>선행연구의 구조를 참고한 제안이다. 자연스러운 행동 기록만으로 개인 선호를 추정하는 효과는 별도 검증이 필요하다.</small>
+Still to solve: **telling what a reaction means · estimating personal traits · checking on new actions**
+
+---
+
+## References
+
+- [Reflect FSM — daily-routine memory and day-level reflection](https://arxiv.org/abs/2610.21211)
+- [TAACo — personalising help through shared concepts](https://arxiv.org/abs/2410.19219)
+- [ALGAE — discovering traits and learning their weights with language models](https://arxiv.org/abs/2409.08212)
+
+<small>A proposal modelled on the structure of prior work. The effect of estimating personal preference from natural behaviour records alone needs a separate check.</small>

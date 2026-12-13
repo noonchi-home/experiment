@@ -1,37 +1,37 @@
-# GitHub에 올릴 자료와 재현 방법
+# What goes on GitHub and how to reproduce it
 
-검증한 공개 범위는 연구용 구현과 제한된 실제 결과입니다. 원저자의 공식 프로그램, 완전한 논문 성능 재현, 5일 학습 완료로 소개하지 않습니다.
+The checked public scope is a research implementation and limited real results. It is not presented as the original authors' official program, a complete reproduction of the paper's performance, or completed 5-day learning.
 
-## 포함
+## Included
 
-- `reflect_fsm/`: 사진 준비, 프롬프트, API, 형식 검사, 날짜별 기억 저장
-- `prompts/`, `config/`: 원문 전사와 출처, 공개 연결 설정(키 없음)
-- `scenarios/breakfast/`: 현재 식탁 시작 기억; `scenarios/morning/`: 보존용 과거 설정
-- `tests/`, `tools/`: 검사·실행·합성 생성 도구
-- `experiments/breakfast_2026-10-25/`: 원본 사진 20장, 상대 경로 목록, 실행 당시 기억, 실제 응답 두 건과 증거
-- README, 출처 문서, 논문 충실도 검증 보고서
-- `docs/research/`, `docs/presentations/`: 별도로 검토한 연구 방향 문서와 Markdown 발표 자료. 구현·효과 검증 전의 제안임을 명시하며 발표 대본은 포함하지 않음
+- `reflect_fsm/`: photo preparation, prompts, API, format checks, per-date memory storage
+- `prompts/`, `config/`: transcriptions of the original texts and their sources, public connection settings (no keys)
+- `scenarios/breakfast/`: the current memory starting at the table; `scenarios/morning/`: past settings kept for reference
+- `tests/`, `tools/`: tools for checks, runs and synthetic generation
+- `experiments/breakfast_2026-10-25/`: 20 original photos, a relative-path list, the memory at run time, two real responses and their evidence
+- README, source documents, the paper fidelity check report
+- `docs/research/`, `docs/presentations/`: separately reviewed research direction documents and Markdown presentation material. They state that they are proposals before implementation and effect checks; the spoken script is not included
 
-## 기본 제외
+## Excluded by default
 
-`.venv/`, `tmp/`, `artifacts/`, `records/`, `data/`, `reference/`, `papers/`, `presentation/`, `.env*`, 키 파일, 캐시입니다. 원문 그림이 들어 있는 HTML을 일반 실험 코드와 함께 자동 업로드하지 않습니다. 전체 과거 자료는 로컬에 보존합니다. 원문 프롬프트의 출처는 THIRD_PARTY.md를 확인하십시오.
+`.venv/`, `tmp/`, `artifacts/`, `records/`, `data/`, `reference/`, `papers/`, `presentation/`, `.env*`, key files and caches. HTML containing the original figures is not uploaded automatically with ordinary experiment code. All past material is kept locally. For the sources of the original prompts, see THIRD_PARTY.md.
 
-공개용 사본만 새 폴더에 만들 수 있습니다. 기존 폴더를 덮어쓰지 않습니다.
+A public copy can only be made in a new folder. Existing folders are not overwritten.
 
 ```powershell
 python tools/prepare_github_snapshot.py --output publish/reflect_fsm_breakfast_reviewed
 ```
 
-이 명령은 **Git 저장소 생성, 커밋, GitHub 업로드를 하지 않습니다.** `snapshot_manifest.json`은 파일과 SHA-256 목록입니다. 새 원격 저장소 이름·공개 범위·코드 라이선스는 업로드 단계에서 정합니다.
+This command **does not create a Git repository, commit or upload to GitHub.** `snapshot_manifest.json` is a list of files and SHA-256 hashes. The new remote repository name, public scope and code licence are decided at the upload step.
 
-## 다른 폴더에서도 실행되는지 확인
+## Checking that it runs in another folder
 
-1. 사본 루트에서 Python 3.11 이상 환경을 만들고 `pip install -e '.[dev]'`를 실행합니다.
-2. `python tools/verify_saved_evidence.py`는 포함된 원본 사진에서 모델 요청을 재구성하고 원본 응답과 결과를 대조합니다. API 호출·과금은 없습니다.
-3. `python tools/run_breakfast_checks.py --dataset experiments/breakfast_2026-10-25 --output artifacts/prepared`는 현재 초기 기억으로 새 입력을 준비합니다. 역시 API 호출이 없습니다.
-4. 실제 재실행은 환경변수 키를 설정하고 새 출력 경로 및 `--execute`를 사용합니다. 결과는 이전과 달라질 수 있습니다.
-5. 원문 대조·전체 자동 검사는 검토한 PDF를 별도로 `papers/2610.21211v1.pdf`에 준비한 뒤 `python tools/extract_paper_prompts.py --check`, `python -m unittest discover -s tests -v`로 실행합니다.
+1. In the copy's root, create a Python 3.11+ environment and run `pip install -e '.[dev]'`.
+2. `python tools/verify_saved_evidence.py` rebuilds the model requests from the included original photos and compares them with the original responses and results. No API calls or charges.
+3. `python tools/run_breakfast_checks.py --dataset experiments/breakfast_2026-10-25 --output artifacts/prepared` prepares new input with the current initial memory. Also no API calls.
+4. A real rerun sets the key in an environment variable and uses a new output path and `--execute`. Results may differ from before.
+5. Comparison with the original text and the full automatic checks run after putting the reviewed PDF separately at `papers/2610.21211v1.pdf`, with `python tools/extract_paper_prompts.py --check` and `python -m unittest discover -s tests -v`.
 
-Git 줄바꿈 변환은 기록된 응답·사진·프롬프트 해시를 바꾸지 않도록 `.gitattributes`로 관리합니다. 실제 응답 파일을 다시 포맷하거나 수정한 뒤 원본이라고 부르면 안 됩니다. 공개 예시의 성공·실패 판정도 모델 입력과 분리되어 있습니다.
+Git line-ending conversion is managed with `.gitattributes` so that the recorded hashes of responses, photos and prompts do not change. Real response files must not be reformatted or edited and then called originals. The success and failure judgements in the public examples are also kept separate from the model input.
 
-전체 3D 기록은 Blender 4.2와 `tools/render_morning_3d.py`로 별도 생성합니다. 포함된 두 장면만으로 200개 시점 자기반성을 실행할 수 없습니다. 과거 반성 보고서·발표를 다시 생성하는 도구는 로컬 전체 자료가 필요하므로 최소 공개 사본만으로 실행된다고 주장하지 않습니다.
+The full 3D records are generated separately with Blender 4.2 and `tools/render_morning_3d.py`. The two included scenes alone cannot run reflection over 200 time points. Tools that regenerate past reflection reports and presentations need the full local material, so it is not claimed that they run from the minimal public copy alone.

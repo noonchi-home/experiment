@@ -2,7 +2,7 @@
 
 > A collection of designs I couldn't take as far as an experiment, or thought through in depth before and after experiments.
 > Each entry is organized as "what was the problem → how I thought about it → how far it got," and the source documents are kept alongside.
-> The "Sources" locations are relative to this computer as it is now (relative to the `소웨공/` folder; my Downloads folder (not in this repository) is the Downloads folder).
+> The "Sources" locations are relative to this computer as it is now (relative to the local project folder `소웨공/`; my Downloads folder (not in this repository) is the Downloads folder).
 
 | No. | Topic | What I worked through | How far it got | Sources |
 |---|---|---|---|---|

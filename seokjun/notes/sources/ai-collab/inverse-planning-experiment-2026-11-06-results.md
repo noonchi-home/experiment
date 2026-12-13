@@ -1,93 +1,93 @@
-# 역계획 비교 시험 결과 정리 (2026-11-04~06, Claude)
+# Inverse planning comparison test results (2026-11-04 to 06, Claude)
 
-이 폴더는 Claude 임시 폴더(scratchpad)에서 2026-11-08에 복사한 것이다. 원본 임시 폴더는 사라질 수 있다.
-아래 숫자는 대화 중 Claude가 원자료 JSON에서 뽑아 사용자에게 보고한 값이다. **장면별 채점(맞음/반쯤/틀림)은 Claude 판단이고, 채점 파일은 따로 없었다(이 문서가 처음 파일로 남긴 것). 사용자가 채점을 확인했다는 기록은 없다.**
+This folder was copied on 2026-11-08 from Claude's temporary folder (scratchpad). The original temporary folder may disappear.
+The numbers below are values Claude pulled from the raw JSON during the conversation and reported. **The per-scene grading (right / half / wrong) is Claude's judgement, and there was no separate grading file (this document is the first time it was saved to a file). There is no record of the grading being checked by the author.**
 
-## 결론
+## Conclusion
 
-- 역계획(후보 마음마다 «이 마음이면 다음 행동이 나올 가능성»을 점수로 받아 곱하는 방식)은 **쓰지 않는다.** (사용자, 2026-11-06)
-- **줄글 기록 전체를 주고 바로 묻기**로 간다. FSM(상태·전환 그림)으로 바꿔 주는 것도 쓰지 않는다.
-- 사용자 마지막 말: «그냥 줄글로 줘야겠네... 역계획은 버리는걸로 하고 지금까지 한거 깃허브에 올릴준비해라.. 실험이 꼭들어가야함»
+- Inverse planning (scoring, for each candidate mind, "the likelihood of the next action given this mind" and multiplying the scores) is **not used.** (decided, 2026-11-06)
+- The choice is **to give the whole prose record and ask directly**. Turning it into an FSM (a diagram of states and transitions) is not used either.
+- The final decision: give the prose as is, drop inverse planning, and prepare what has been done so far for GitHub, with the experiment included.
 
-## 1. 점수 받는 방식 시험 (짧은 영어 질문 8개, 보기 순서 2가지 × 3번 = 모델당 48번)
+## 1. Testing how scores are obtained (8 short English questions, 2 option orders × 3 runs = 48 per model)
 
-질문 8개: `logprob_reliability.py`의 `ITEMS`. 「예상 높음/낮음」은 Claude가 붙였다.
+The 8 questions: `ITEMS` in `logprob_reliability.py`. The "expected high / low" labels were added by Claude.
 
-| 단계 | 파일 | 해 본 것 | 결과 | 비용 |
+| Step | File | What was tried | Result | Cost |
 |---|---|---|---|---|
-| 1 | `logprob_reliability.py` → `logprob_reliability_raw.json` | 논문 방식(LIMP·AutoToM): «A) Likely B) Unlikely» 묻고 글자 토큰 확률(답 쓰기 직전 각 글자를 쓸 확률) | gpt-6-luna: 보기 순서 바꿨을 때 차이 최대 0.36, 3번 반복 흔들림 최대 0.34(예: 같은 질문 0.67 ↔ 0.31). DeepSeek pro: 순서 차이 0.98, 48번 중 37번 B. gpt-6.1-sol: 오류 400, 토큰 확률 지원 안 함 | 1센트 미만 |
-| 1b | `logprob_reliability2.py` → `logprob_reliability2_raw.json` | 같은 시험을 gpt-6-sol·gpt-6.1-terra로 + 내용 없는 «아무거나 골라» A/B | sol·terra: 순서 차이 0, 흔들림 0, 그러나 **48번 모두 정확히 0 또는 1**. 내용 없는 A 선택 확률: luna 1.00, sol 0.96, terra 0.87, DeepSeek 0.10 | 2센트 미만 |
-| 2 | `yesno_test.py` → `yesno_raw.json` | «Yes/No»로 묻기 (terra, luna) | 글자 버릇은 사라짐, 방향 8개 모두 맞음. 그러나 terra는 48번 모두 0%/100%, luna도 질문 하나(73~86%) 빼고 0%/100% | 약 0.6센트 |
-| 3 | `verbal_score_test.py` → `verbal_score_raw.json` | terra에게 «0~100 정수 하나»로 답하게 함 (말로 표현한 확신도) | 8개 모두 방향 맞음, 5~95로 퍼짐. 그러나 숫자가 전부 5의 배수 → 동점 | (기록 없음) |
-| 4 | `scoring_methods_test.py` → `scoring_methods_raw.json` | 가: 0~100 숫자 + 숫자 토큰 확률로 가중 평균(G-Eval, Liu 외 2023). 다: «자신만만하지 말라» 경고 + 양쪽 이유 + 숫자(Hsiao 2026) | 가: 동점 90 대 90 → 90.6 대 86.8로 풀림, 맞는 쪽 81점 이상·틀린 쪽 25점 이하, 3번 흔들림 1점 안쪽. 다: 5의 배수 그대로, 15~75로 가운데 몰림(뻔한 경우도 70) | 약 1.7센트 |
-| 5 | `ga_warn_test.py` → `ga_warn_raw.json` | 가 + 경고 한 줄(이유 쓰기 없음) | 10~85로 누그러짐, 방향 8개 맞음. «나중에 마실 수도» 대 «원하지 않음»이 말한 숫자로도 85 대 75로 갈림. 대신 차이 줄고(고개 저음 81.9:23.0 → 64.5:31.9) 흔들림 최대 6점 넘음 | 약 0.3센트 |
+| 1 | `logprob_reliability.py` → `logprob_reliability_raw.json` | the paper method (LIMP, AutoToM): ask "A) Likely B) Unlikely" and take the letter token probability (the probability of writing each letter just before answering) | gpt-6-luna: difference when the option order is swapped up to 0.36, wobble over 3 repeats up to 0.34 (e.g. the same question 0.67 ↔ 0.31). DeepSeek pro: order difference 0.98, B in 37 of 48. gpt-6.1-sol: error 400, no token probability support | under 1 cent |
+| 1b | `logprob_reliability2.py` → `logprob_reliability2_raw.json` | the same test with gpt-6-sol and gpt-6.1-terra + a content-free "pick either" A/B | sol, terra: order difference 0, wobble 0, but **all 48 exactly 0 or 1**. Probability of choosing A with no content: luna 1.00, sol 0.96, terra 0.87, DeepSeek 0.10 | under 2 cents |
+| 2 | `yesno_test.py` → `yesno_raw.json` | asking "Yes/No" (terra, luna) | the letter habit disappears, all 8 directions right. But terra gives 0%/100% in all 48, and luna too except one question (73–86%) | about 0.6 cents |
+| 3 | `verbal_score_test.py` → `verbal_score_raw.json` | having terra answer with "one integer from 0 to 100" (verbally expressed confidence) | all 8 directions right, spread over 5–95. But all numbers are multiples of 5 → ties | (no record) |
+| 4 | `scoring_methods_test.py` → `scoring_methods_raw.json` | A: a 0–100 number + a weighted average by number token probabilities (G-Eval, Liu et al. 2023). C: a "don't be overconfident" warning + reasons for both sides + a number (Hsiao 2026) | A: the 90 vs 90 tie resolves to 90.6 vs 86.8; the right side 81 or above, the wrong side 25 or below; wobble over 3 runs within 1 point. C: still multiples of 5, bunched in the middle at 15–75 (70 even for obvious cases) | about 1.7 cents |
+| 5 | `ga_warn_test.py` → `ga_warn_raw.json` | A + one warning line (no reason writing) | softened to 10–85, all 8 directions right. "May drink later" vs "doesn't want it" also splits 85 vs 75 in the stated numbers. Instead, differences shrink (head shake 81.9:23.0 → 64.5:31.9) and wobble exceeds 6 points at most | about 0.3 cents |
 
-8개 질문 가중 평균(3번 평균): 가 / 가+경고 / 다
+Weighted averages of the 8 questions (mean of 3 runs): A / A + warning / C
 
-| 질문 | 예상 | 가 | 가+경고 | 다 |
+| Question | Expected | A | A + warning | C |
 |---|---|---|---|---|
-| 지금 마시고 싶다 + 바로 마심 | 높음 | 94.5 | 84.1 | 70.1 |
-| 원하지 않는다 + 바로 마심 | 낮음 | 5.7 | 10.3 | 20.2 |
-| 일에 집중하고 싶다 + 고개 저음 | 높음 | 81.9 | 64.5 | 57.0 |
-| 지금 마시고 싶다 + 고개 저음 | 낮음 | 23.0 | 31.9 | 40.3 |
-| 나중에 마실 수도 + 옆으로 치움 | 높음 | 90.6 | 81.3 | 74.6 |
-| 원하지 않는다 + 돌려놓음 | 높음 | 89.9 | 71.5 | 66.4 |
-| 원하지 않는다 + 옆으로 치움 | 높음 | 86.8 | 74.7 | 67.8 |
-| 지금 마시고 싶다 + 옆으로 치움 | 낮음 | 24.1 | 33.7 | 38.8 |
+| wants to drink now + drinks right away | high | 94.5 | 84.1 | 70.1 |
+| doesn't want it + drinks right away | low | 5.7 | 10.3 | 20.2 |
+| wants to focus on work + shakes head | high | 81.9 | 64.5 | 57.0 |
+| wants to drink now + shakes head | low | 23.0 | 31.9 | 40.3 |
+| may drink later + moves it aside | high | 90.6 | 81.3 | 74.6 |
+| doesn't want it + puts it back | high | 89.9 | 71.5 | 66.4 |
+| doesn't want it + moves it aside | high | 86.8 | 74.7 | 67.8 |
+| wants to drink now + moves it aside | low | 24.1 | 33.7 | 38.8 |
 
-참고 논문(대화에서 확인한 것): Zheng 외 ICLR 2024(선택 편향, arXiv 2309.03882), Tian 외 EMNLP 2023, Xiong 외 ICLR 2024(arXiv 2306.13063, 숫자가 5의 배수로 몰림), G-Eval Liu 외 2023(arXiv 2303.16634), Hsiao 2026(arXiv 2609.10996: 토큰 확률 지원이 줄어듦 — Claude 없음, Gemini 3.1 Pro부터 없음, GPT 상위 20개→5개).
+Reference papers (checked in the conversation): Zheng et al. ICLR 2024 (selection bias, arXiv 2309.03882), Tian et al. EMNLP 2023, Xiong et al. ICLR 2024 (arXiv 2306.13063, numbers bunch at multiples of 5), G-Eval Liu et al. 2023 (arXiv 2303.16634), Hsiao 2026 (arXiv 2609.10996: token probability support is shrinking — none for Claude, none from Gemini 3.1 Pro on, GPT top 20 → 5).
 
-## 2. 15개 장면 시험
+## 2. The 15-scene test
 
-- 장면·규칙·숨긴 정답: `ip_scenes.py`(`SCENES`). 사용자 검사본: `ip_test_texts_review.html`(영어 지시문 P1·P2·P3, 장면 한국어 번역, 숨긴 정답). 장면은 Claude가 지어 쓴 글이다.
-- 모델: gpt-6.1-terra(생각 끔), 한 번씩만 돌림.
+- Scenes, rules and hidden answers: `ip_scenes.py` (`SCENES`). Review copy: `ip_test_texts_review.html` (English prompts P1, P2, P3, Korean translations of the scenes, hidden answers). The scenes are text written by Claude.
+- Model: gpt-6.1-terra (thinking off), each run once.
 
-| 시험 | 파일 | 방법 | 맞음/반쯤/틀림 | 비용 |
+| Test | File | Method | Right / half / wrong | Cost |
 |---|---|---|---|---|
-| 역계획 (가, 가+경고) | `ip_run.py` → `ip_run_raw.json`, 화면 출력 `ip_run_out.txt`, 진행 `ip_run_progress.txt` | 로봇 행동 직전 기록으로 후보 마음 최대 10개 → 사용자 줄마다 점수 → 곱해서 순위. 1등이 기준(가 30, 가+경고 40) 미만이면 후보 다시 만들기(최대 3번) | 6 / 3 / 6 (가와 가+경고 판정 차이 없음, 1등 같은 장면 11개) | $0.261 (호출 1,107번, 오류 0, 5분 24초) |
-| 줄글 바로 묻기 | `direct_ask.py` → `direct_ask_raw.json` | 기록 전체만 주고 «로봇이 일한 순간 이 사용자의 마음은? 한 문장» (규칙 줄 없음) | **10 / 4 / 1** | $0.0043 |
-| FSM 바로 묻기 | `fsm_test.py` → `fsm_test_raw.json` | terra가 기록을 FSM(JSON: 상태·전환, 보이는 것만)으로 바꾼 뒤 그 FSM만 주고 같은 질문 | 8 / 7 / 0 | $0.048 |
+| Inverse planning (A, A + warning) | `ip_run.py` → `ip_run_raw.json`, screen output `ip_run_out.txt`, progress `ip_run_progress.txt` | up to 10 candidate minds from the record just before the robot's action → a score per line of the person's behaviour → multiply and rank. If first place is below the threshold (A 30, A + warning 40), remake the candidates (up to 3 times) | 6 / 3 / 6 (no difference in judgement between A and A + warning; same first place in 11 scenes) | $0.261 (1,107 calls, 0 errors, 5 min 24 s) |
+| Asking directly on prose | `direct_ask.py` → `direct_ask_raw.json` | give only the whole record and ask "at the moment the robot acted, what was this person's mind? One sentence" (no rule lines) | **10 / 4 / 1** | $0.0043 |
+| Asking directly on an FSM | `fsm_test.py` → `fsm_test_raw.json` | terra turns the record into an FSM (JSON: states and transitions, only what is visible), then only that FSM is given with the same question | 8 / 7 / 0 | $0.048 |
 
-장면별 판정 (Claude 판단):
+Per-scene judgement (Claude's judgement):
 
-| 장면 | 줄글 바로 묻기 | FSM 바로 묻기 | 역계획(가) 1등 |
+| Scene | Asking directly on prose | Asking directly on an FSM | Inverse planning (A) first place |
 |---|---|---|---|
-| 1. 참으려다 마심 | 반쯤 | 반쯤 | 틀림 |
-| 2. 못 봤을 뿐 | 틀림 | 반쯤 | 틀림 |
-| 3. 자리가 문제 | 맞음 | 맞음 | 맞음 |
-| 4. 짜증의 대상 | 반쯤 | 반쯤 | 반쯤 |
-| 5. 반만 맞음 | 맞음 | 반쯤 | 맞음 |
-| 6. 너무 일찍 치움 | 맞음 | 맞음 | 맞음 |
-| 7. 친구에게 밀어 줌 | 맞음 | 맞음 | 맞음 |
-| 8. 커튼이 10분 이름 | 반쯤 | 반쯤 | 반쯤 |
-| 9. 고맙지만 더움 | 맞음 | 맞음 | 틀림 |
-| 10. 약 먹을 물 | 맞음 | 맞음 | 틀림 |
-| 11. 스탠드가 눈부심 | 맞음 | 맞음 | 틀림 |
-| 12. 이미 물이 있음 | 맞음 | 반쯤 | 맞음 |
-| 13. 휴지에 웃음 | 반쯤 | 반쯤 | 틀림 |
-| 14. 룸메이트가 자는 중 | 맞음 | 맞음 | 맞음 |
-| 15. 커피가 씀 | 맞음 | 맞음 | 반쯤 |
+| 1. Tried to hold off, then drank | half | half | wrong |
+| 2. Just didn't see it | wrong | half | wrong |
+| 3. The spot is the problem | right | right | right |
+| 4. The target of the annoyance | half | half | half |
+| 5. Half right | right | half | right |
+| 6. Tidied away too early | right | right | right |
+| 7. Pushed it to a friend | right | right | right |
+| 8. Curtain 10 minutes early | half | half | half |
+| 9. Thanks, but it's hot | right | right | wrong |
+| 10. Water for medicine | right | right | wrong |
+| 11. The desk lamp is glaring | right | right | wrong |
+| 12. Already has water | right | half | right |
+| 13. Laughs at the tissue | half | half | wrong |
+| 14. Roommate is asleep | right | right | right |
+| 15. The coffee is bitter | right | right | half |
 
-역계획이 진 이유(Claude 해석):
-1. 후보를 로봇 행동 **직전** 기록만 보고 만들어서, 단서가 뒤에 나온 장면(9 더움, 10 약, 11 눈부심, 1)을 놓쳤다. 사용자도 같은 원인을 짚었다.
-2. 후보 다시 만들기가 한 번도 작동하지 않았다. 어느 줄이든 그럴듯한 후보 하나는 52점 이상을 받았다.
-3. 후보가 한 가지 마음만 담았다(장면 2 «물을 원함» + «못 봤음»이 따로).
-4. 결과가 납작했다. 1등이 대개 15~25%, 2·3등과 1~2%p 차이.
+Why inverse planning lost (Claude's interpretation):
+1. Candidates were made only from the record **just before** the robot's action, so scenes whose cues came later (9 hot, 10 medicine, 11 glare, 1) were missed. The same cause was pointed out in review.
+2. Remaking candidates never triggered. For any line, some plausible candidate scored 52 or more.
+3. Each candidate held only one mind (scene 2: "wants water" and "didn't see it" were separate).
+4. The results were flat. First place was usually 15–25%, 1–2 points ahead of second and third.
 
-FSM에서 눈에 띈 점: 답이 더 조심스러웠고(«~일 수 있다»), 장면 1에서 로봇 행동이 전환이 아니라 상태 안 «관찰된 것»에 묻혔다. FSM 효과와 변환 손실이 섞여 있다.
+Notable in the FSM: answers were more cautious ("may be ~"), and in scene 1 the robot's action was buried in a state's "observed" items instead of being a transition. The FSM's effect and the conversion loss are mixed.
 
-## 한계
+## Limits
 
-- 장면 15개, Claude가 쓴 글이라 단서가 또렷하다. 실제 영상에서 뽑은 기록은 더 흐릿할 것이다.
-- 한 번씩만 돌렸다. 채점은 Claude 판단이고 사용자 확인 기록 없음.
+- 15 scenes, written by Claude, so the cues are clear. Records drawn from real videos will be blurrier.
+- Each run once. Grading is Claude's judgement, with no record of it being checked.
 
-## 비용
+## Cost
 
-합계 약 $0.34~0.37 (역계획 $0.261 + FSM $0.048 + 바로 묻기 $0.004 + 점수 방식 시험 약 3~6센트. 점수 방식 시험 값은 «1센트 미만»·«2센트 미만» 같은 대화 중 어림값이라 범위로 적음). 0~100 숫자 시험(`verbal_score_test.py`) 비용은 기록을 찾지 못했다. 1단계의 «1센트 미만»은 luna와 DeepSeek를 합친 값이다.
+Total about $0.34–0.37 (inverse planning $0.261 + FSM $0.048 + asking directly $0.004 + the scoring method tests about 3–6 cents. The scoring method test values are rough figures from the conversation such as "under 1 cent" and "under 2 cents", so they are given as a range). The cost of the 0–100 number test (`verbal_score_test.py`) was not found in the records. The "under 1 cent" in step 1 is luna and DeepSeek combined.
 
-## 다시 돌리는 법
+## How to rerun
 
-- 열쇠는 환경 변수 `OPENAI_API_KEY`(DeepSeek 시험은 `DEEPSEEK_API_KEY`)에서만 읽는다. 코드·JSON에 열쇠 없음(2026-11-08 검사: 열쇠 모양 글자 0건).
-- 공통 호출 함수: `logprob_reliability.py`의 `post`(실패 문구에서 열쇠를 가림). `ip_run.py`의 `call`(재시도·사용량 합계), `direct_ask.py`·`fsm_test.py`가 이를 가져다 쓴다.
-- 결과 JSON은 코드 옆에 저장된다. **이 폴더에서 다시 돌리면 원자료를 덮어쓴다.** `ip_run.py`는 기존 `ip_run_raw.json`에 있는 장면을 건너뛴다.
-- 돈이 드는 호출이라 돌리기 전에 사용자 허락 필요.
+- Keys are read only from the environment variable `OPENAI_API_KEY` (`DEEPSEEK_API_KEY` for the DeepSeek test). No keys in code or JSON (2026-11-08 check: 0 key-shaped strings).
+- Shared call function: `post` in `logprob_reliability.py` (masks the key in failure messages). `call` in `ip_run.py` (retries, usage totals), which `direct_ask.py` and `fsm_test.py` import.
+- Result JSON is saved next to the code. **Rerunning in this folder overwrites the raw data.** `ip_run.py` skips scenes already in the existing `ip_run_raw.json`.
+- These are paid calls, so permission is needed before running.
