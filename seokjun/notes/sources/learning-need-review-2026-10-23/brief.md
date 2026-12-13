@@ -1,14 +1,14 @@
-# 검토할 사용자 질문
+# The question to review
 
-사용자 원문:
-“# (xhigh로 대답해줘) 클로드 초기 제안 봤어 아니 그럼 로컬 모델을 고르고 따로 학습은 안시키는거임?”
+The question, in English:
+"Saw Claude's initial proposal. So does that mean we pick a local model and don't train it separately?" (asked with a request for an xhigh-effort answer)
 
-사용자가 밝힌 조건:
-- 집안의 시간 이력과 여러 관측을 바탕으로, 사용자 질문을 최소화하면서 필요한 추가 관측 또는 행동을 AI가 선택하는 선제적 시스템을 논의 중이다.
-- 창문·비, 조리 여부와 가스 관련 장치 상태, 안방 먼지·청소 등의 예시가 있다.
-- 첫 실험은 합성 데이터와 DeepSeek API다.
-- 이후 로컬 Qwen 등을 검토하지만 모델·구조·추가 학습 여부를 확정하지 않았다.
-- 사용자는 비전공자이며 로컬 모델을 사용하는 것과 추가 학습의 관계를 묻고 있다.
-- 이번 요청은 설명과 답변 검토다. 모델 다운로드, 학습, 실제 기기 제어를 요청하지 않았다.
+Stated conditions:
+- The discussion is about a proactive system in which the AI, based on the home's time history and multiple observations, chooses needed further observations or actions while keeping questions to the user to a minimum.
+- Examples include windows and rain, whether cooking is happening and gas-related device states, and dust and cleaning in the master bedroom.
+- The first experiment uses synthetic data and the DeepSeek API.
+- Local Qwen and others are considered later, but the model, structure and whether to train further are not settled.
+- The person asking is not a specialist and is asking about the relation between using a local model and further training.
+- This request is explanation and answer review. Model downloads, training and real device control were not requested.
 
-사용자는 # 표시로 Codex의 답변 초안을 Claude Opus 5.5 / XHigh에게 객관적으로 검토받기를 요청했다. 이번 candidate 자체와 위 사용자 요구를 검토하며, 이전 모델의 찬반이나 합의는 제공하지 않는다.
+With the # mark, an objective review of Codex's draft answer by Claude Opus 5.5 / XHigh was requested. The review covers this candidate itself and the requirements above; earlier models' positions or agreement are not provided.
