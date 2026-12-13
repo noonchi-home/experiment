@@ -1,5 +1,7 @@
 # Video to User FSM, End to End — Can the Robot Notice Drinking? (2026-12-03)
 
+**Report: [report.pdf](report.pdf)** (2 pages)
+
 For the first time, I ran real home videos through the whole chain: photo AI → judgment text (scene-graph lines) → user FSM. Before the fixes, the water video never produced a drinking line in 4 runs. After two fixes, 7 of 10 drinking scenes were caught with 0 false drinking lines, and the FSM's day judge started picking "drinking started → drinking ongoing". Asking posture and place separately raised seated time from 27 to 102 of 109 truly seated seconds.
 
 ## Why I ran this experiment
@@ -83,6 +85,8 @@ Seconds with a sitting line, compared with the true seated spans (109 s in total
 
 | Folder / file | Contents |
 |---|---|
+| `report.tex`, `report.pdf` | Report source and PDF |
+| `code/make_report_figures.py`, `figures/report_drinking.pdf` | Draws the report figure from the keyword logs in `notes/e2e-2026-12-03/` |
 | `notes/e2e-2026-12-03/` | This experiment's original record and every run folder listed above |
 | `notes/keyword-video-2026-12-01/` | Answer timelines, day-by-day answers and answer FSMs (evaluator only; kept in Korean as written), and the first World State keyword logs of the five videos (Korean model output) |
 | `notes/keyword-video-2026-12-02/` | The first slide-style run (photo facts only + 5-day replay with DeepSeek) and the plan to compare Korean and English prompts |
