@@ -1,40 +1,40 @@
-# 현재 사용자 질문
+# The current question
 
-아래는 사용자 원문이다. 앞의 #은 Codex 초안을 Claude에게 객관적으로 검토받으라는 사용자 지정이다.
+Below is the question as it was posed, in English. The leading # was the instruction to have Claude review the Codex draft objectively.
 
 ---
-# 현재 상태: 가스 밸브·불꽃·화구 온도, 창문, 청소기, 가스·일산화탄소·연기 농도, 방별 먼지, 비 감지
-시간 흐름: 켜져 있던 시간(가스 42분), 변화 추세(냄비 온도 상승), 사람이 마지막으로 감지된 시각
-사람: 방별 재실 여부, 추정 활동(요리·수면·외출), 아이·노인 여부, 평소 생활 패턴
-외부: 일기예보, 바깥 미세먼지, 시각
-기기 행동: 가능한 행동, 부작용, 실행 조건(예: 누가 자고 있을 때 소음)
-가정 정책: 설치할 때 한 번 정함(예: 가스는 경고 우선)
-물체 기억 (컵 예시): 물체별로 무슨 일이 있었는지 기록
-이런 입력데이터를 어떻게 해석할건데?
+# Current state: gas valve, flame and burner temperature, windows, vacuum, gas / carbon monoxide / smoke levels, dust per room, rain detection
+Time course: how long something has been on (gas 42 minutes), trends (pot temperature rising), when a person was last detected
+People: occupancy per room, estimated activity (cooking, sleeping, out), whether there are children or elderly people, usual daily patterns
+External: weather forecast, outdoor fine dust, time of day
+Device actions: possible actions, side effects, execution conditions (e.g. noise while someone is asleep)
+Household policy: set once at installation (e.g. gas: warning first)
+Object memory (cup example): a record of what happened to each object
+How is this input data going to be interpreted?
 
-0층 안전 규칙 (코드): 가스·연기 농도가 기준을 넘으면 즉시 차단합니다. LLM이 뒤집을 수 없고, API 응답이 늦어도 작동합니다.
-1층 해석 (LLM): 보이지 않는 상태를 추정하고 근거와 확신 정도를 적습니다.
-2층 제안 (LLM): 후보 행동마다 기대 효과, 틀렸을 때의 피해, 되돌릴 수 있는지를 적습니다.
-3층 승인 (코드): 피해 비용표와 규칙으로 최종 행동을 고릅니다.
-4층 피드백: 사용자가 되돌린 행동(예: AI가 끈 가스를 다시 켬)을 오판 기록으로 저장합니다
-각각 엄청난 로직이 안에 있을거잖아..
+Layer 0 safety rules (code): shut off immediately if gas or smoke levels exceed the threshold. The LLM cannot override this, and it works even if the API responds late.
+Layer 1 interpretation (LLM): estimates invisible states and writes the evidence and degree of confidence.
+Layer 2 proposal (LLM): for each candidate action, writes the expected effect, the harm if wrong, and whether it can be undone.
+Layer 3 approval (code): chooses the final action with a harm cost table and rules.
+Layer 4 feedback: stores actions the user reverted (e.g. turning the gas back on after the AI turned it off) as misjudgement records.
+Each of these would have a huge amount of logic inside.
 
-아니 그리고 좋은 논문이 진짜 없어??
-이런 데이터가 있을때 ai는 이런 결론을 내린다 뭐 이런거
-일단 첫번쨰 상황은 컵으로 할거임 컵을 치울지 말지
-입력데이터는 일단 모두 합성데이터로 만들어서 할거임
-"ContextAgent (2025)" 이거가 그나마 지금 논문중에 그나마(이것도 별로긴한데) 가까워 그니까 선제적으로 상황 판단해서 행동을 하는거지 우리 주제가 proactive야
+And are there really no good papers?
+Something like "when there is this data, the AI reaches this conclusion".
+The first situation will be the cup: whether to tidy it or not.
+All input data will be made as synthetic data for now.
+"ContextAgent (2025)" is the closest among current papers (though still not great): it judges the situation proactively and acts. Our topic is proactive.
 ---
 
-# 필요한 기존 조건
+# Existing conditions needed
 
-- 사용자의 목표는 매번 명령받지 않고 집 안 상황에서 도움 필요성을 스스로 판단하는 proactive AI다. 사용자에게 받는 정보와 질문은 거의 없어야 한다.
-- 첫 실험 대상은 컵을 치울지 판단하는 일이며 모든 입력은 합성데이터다.
-- 현재 DeepSeek API로 실험하고, 이후 로컬 Qwen 등과 학습/모델수정을 검토할 생각이다. 현재 모델이나 구조가 확정된 것은 아니다.
-- 행동을 결정하기 위해 정보가 부족하면 어떤 추가 정보를 얻을지 모델이 결정할 수 있기를 원한다. 사용자 원래 예: 컵 안에 내용물이 있는지 확인.
-- 사용자는 유명하고 검증된 행동결정 연구에서 구체적인 아이디어를 얻고 싶어한다. 이번 요청은 조사·설명이며 실제 로봇 제어·API 실험·학습 실행 요청은 아니다.
-- 기준일은 2026-10-23이다.
+- The goal is a proactive AI that judges the need for help from the situation in the home on its own, without being commanded each time. Information and questions received from the user should be almost none.
+- The first experiment is judging whether to tidy a cup, and all input is synthetic data.
+- Experiments currently use the DeepSeek API, with plans to consider local Qwen and training / model modification later. The current model and structure are not settled.
+- When information is insufficient to decide an action, the model should be able to decide what extra information to get. The original example: checking whether there is something in the cup.
+- The aim is to get concrete ideas from well-known, validated research on action decisions. This request is research and explanation, not a request for real robot control, API experiments or training runs.
+- The reference date is 2026-10-23.
 
-# 이번 검토 범위
+# Scope of this review
 
-별도 candidate로 전달된 Codex 답변 원문을 위 요구와 첨부 원자료에 비추어 검토한다. 새 검토 문맥이며 이전 모델들의 의견이나 동의는 제공하지 않는다. 자료에 없는 실험을 실행한 것으로 간주하지 않는다.
+Review the original text of the Codex answer, passed as a separate candidate, against the requirements above and the attached source material. This is a new review context, and earlier models' opinions or agreement are not provided. Experiments not in the material are not taken as having been run.
