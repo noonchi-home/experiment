@@ -1,75 +1,75 @@
-# Codex 독립 초안 내부 기술 검토
+# Internal technical review of Codex's independent draft
 
-검토일: 2026-10-23  
-대상: `decision-design-meeting-2026-10-23/01_codex-independent-opinion.md`  
-검토 성격: Codex 내부의 원문 기반 검증. **Claude의 의견이나 Claude 교차 검토를 대체하지 않는다.** 구현·API 실행은 하지 않았다.
+Reviewed: 2026-10-23  
+Target: `decision-design-meeting-2026-10-23/01_codex-independent-opinion.md`  
+Nature of the review: a source-based check inside Codex. **It does not replace Claude's opinion or Claude's cross-review.** No implementation or API runs.
 
-## 판정
+## Verdict
 
-**핵심 방향은 타당하며, 아래 5개는 설계 확정 전 구체화할 경계 조건이다.** POMDP의 모델 가정, 수식의 한 단계 근사, 수상과 제품 검증의 차이, 모듈 분리와 멀티에이전트의 차이를 초안이 이미 명시하므로 그 부분에 사실 모순은 찾지 못했다. 특히 사용자 질문을 기본 경로로 삼지 않는다는 점은 선제적·최소 질문 요구에 부합한다.
+**The core direction is sound, and the 5 items below are boundary conditions to make concrete before the design is settled.** The draft already states the POMDP's model assumptions, the one-step approximation in the formula, the difference between awards and product validation, and the difference between module separation and multi-agent systems, so no factual contradiction was found there. In particular, not making questions to the user the default path fits the requirement of being proactive with minimal questions.
 
-다섯 항목을 새 대형 모듈로 구현하라는 의미가 아니다. 초안의 설명과 이후 평가 사례에 반영할 구체적 보완점이다.
+This does not mean implementing the five items as new large modules. They are concrete additions to reflect in the draft's explanation and later evaluation cases.
 
-## 1. ‘현재 행동이 같다’와 ‘추가 정보가 무가치하다’를 같게 읽지 않도록 한다
+## 1. Don't read "the current action is the same" as "extra information is worthless"
 
-**대상:** §5의 “현재 가능한 모든 해석에서 같은 행동이 타당하다면, 불확실성을 전부 없앨 필요는 없다.”
+**Target:** §5's "if the same action is appropriate under every currently possible reading, there is no need to remove all uncertainty."
 
-이 문장 자체는 맞다. 다만 현재의 첫 행동만 비교하는 기준으로 좁혀지면 순차 문제를 놓친다.
+The sentence itself is right. But if it narrows to a criterion comparing only the current first action, it misses the sequential problem.
 
-**반례:** 두 가설 모두 로봇을 주방 쪽으로 보내는 것이 첫 행동이다. 그러나 그다음 할 작업은 가설별로 달라진다. 이동과 동시에 조회할 수 있는 기기 이력이 다음 분기를 결정한다면, 첫 행동이 같아도 지금 정보를 얻는 것이 유리할 수 있다.
+**Counterexample:** under both hypotheses the first action is sending the robot toward the kitchen. But the next task differs by hypothesis. If a device history that can be queried while moving decides the next branch, getting the information now can pay off even though the first action is the same.
 
-**수정안:** “모든 관련 해석에서 같은 **후속 정책 또는 현재 판단 범위의 행동**이 적절하면, 그 결정에 무관한 불확실성까지 없앨 필요는 없다. 첫 행동이 같더라도 이후 분기를 바꾸는 정보는 가치가 있을 수 있다.”
+**Proposed fix:** "If the same **follow-up policy, or action within the current decision scope,** is appropriate under every relevant reading, there is no need to remove uncertainty irrelevant to that decision. Even if the first action is the same, information that changes later branches can have value."
 
-원문은 상태에 대한 믿음만 아니라 미래 관찰에 따라 갈라지는 정책을 평가한다. 초안의 한 단계 VOI 설명에는 이미 근사라는 주석이 있으므로, 전체 방향을 바꾸기보다 해당 문장의 적용 범위를 좁히면 된다. [POMDP 원문 §4.1, PDF 10~13쪽](https://people.csail.mit.edu/lpk/papers/aij98-pomdp.pdf#page=10)
+The original evaluates not only beliefs about the state but policies that branch on future observations. The draft's one-step VOI explanation already notes that it is an approximation, so narrowing that sentence's scope is enough rather than changing the overall direction. [POMDP original §4.1, PDF pp. 10–13](https://people.csail.mit.edu/lpk/papers/aij98-pomdp.pdf#page=10)
 
-## 2. 실행·관찰·대기는 상위 의사결정 분류이며 물리적으로 항상 배타적이지 않다
+## 2. Act, observe and wait are a high-level decision classification and are not always physically exclusive
 
-**대상:** §4 흐름도의 “실행 / 추가 관찰 / 대기 / 작업 유지·변경·취소 비교”.
+**Target:** §4 flowchart's "compare act / observe more / wait / keep, change or cancel the task".
 
-**반례:** 로봇이 먼지가 많은 방으로 이동하면서 방 내부를 관찰할 수 있다. 카메라 조회는 청소기 충전을 유지한 상태에서 병행할 수도 있다. 매 결정에서 “환경 변화”와 “정보 수집” 중 정확히 하나만 선택하도록 구현하면 불필요한 지연이 생긴다.
+**Counterexample:** a robot can observe inside a dusty room while moving into it. A camera query can run in parallel while the vacuum keeps charging. Implementing it so that each decision picks exactly one of "changing the environment" and "gathering information" causes needless delay.
 
-**수정안:** 분류는 유지하되 “행동은 환경 변화와 정보 획득의 효과를 함께 가질 수 있으며, 허용되는 경우 관찰과 작업이 병행될 수 있다”를 명시한다. 첫 버전이 단일 행동을 순차 실행한다면 이를 **평가 환경의 단순화**로 선언한다.
+**Proposed fix:** keep the classification but state that "an action can have both environment-changing and information-gaining effects, and where allowed, observation and work can run in parallel." If the first version executes single actions in sequence, declare that as **a simplification of the evaluation environment**.
 
-POMDP 원문 §1은 정보 수집 행동과 세계를 바꾸는 행동을 본질적으로 분리하지 않으며, 일반적으로 행동은 두 효과를 동시에 갖는다고 설명한다. 능동적 인지는 장치 위치·시야를 바꾸는 제어를 포함한다. [POMDP §1, PDF 2~3쪽](https://people.csail.mit.edu/lpk/papers/aij98-pomdp.pdf#page=2), [Active Perception §II](https://people.eecs.berkeley.edu/~yang/courses/cs294-6/papers/Bajcsy.active%20Perception.pdf#page=1)
+POMDP original §1 does not separate information-gathering actions from world-changing actions in essence, and explains that in general actions have both effects. Active perception includes control that changes a device's position and view. [POMDP §1, PDF pp. 2–3](https://people.csail.mit.edu/lpk/papers/aij98-pomdp.pdf#page=2), [Active Perception §II](https://people.eecs.berkeley.edu/~yang/courses/cs294-6/papers/Bajcsy.active%20Perception.pdf#page=1)
 
-## 3. 결정 무효화, 취소 요청, 실제 중단, 복구를 구분한다
+## 3. Distinguish invalidating a decision, requesting cancellation, actually stopping and recovering
 
-**대상:** §4 결정 계약, §6 진행 중 작업의 유지·중단·취소.
+**Target:** §4 decision contract, §6 keeping, stopping and cancelling tasks in progress.
 
-**반례:** 컵 이동을 시작해 이미 들고 있는 상태에서 사용자가 다시 쓰겠다는 근거가 들어왔다. 기존 “식기세척기에 넣기” 목표를 취소해도 컵이 원래 자리로 돌아가는 것은 아니다. 이미 전송한 명령은 취소되지 않거나 중단 가능한 지점까지 진행할 수 있다. “취소” 상태 하나로 처리하면 수행 중 동작과 내부 기록이 어긋난다.
+**Counterexample:** the robot has started moving a cup and is already holding it when evidence arrives that the user will use it again. Cancelling the existing "put it in the dishwasher" goal does not return the cup to its spot. A command already sent may not be cancellable or may run on until an interruptible point. Handling it with a single "cancelled" state makes the action in progress and the internal record disagree.
 
-**수정안:** 실행 관리에 개념적으로 `cancel_requested / stopped / completed / failed`를 구분하고, 취소 불가능하거나 이미 완료된 결과도 피드백으로 수용한다. 취소 후의 후속 작업은 새 판단 대상이다. 모의 도구에도 “취소 요청을 받았지만 이미 완료” 같은 결과를 넣는다.
+**Proposed fix:** in execution management, conceptually distinguish `cancel_requested / stopped / completed / failed`, and also accept non-cancellable or already completed results as feedback. Follow-up work after cancellation is a new decision. Also put results like "cancellation requested but already completed" into the mock tools.
 
-초안은 이미 모든 상태 변화에 모든 결정을 취소하지 않도록 적었으므로 그 설명은 유지하는 것이 맞다. 위 보완은 **취소의 효과를 실제로 확인해야 한다**는 뜻이며, 상태 버전 검사를 확대하자는 제안이 아니다.
+The draft already says not to cancel every decision on every state change, so that explanation should stay. The addition above means **the effect of a cancellation has to be actually confirmed**; it is not a proposal to expand state version checks.
 
-Options는 시작·진행·종료를 갖는 행동을 모델링한다. 실행 중 옵션을 중단할 수 있다는 수학적 틀은 모든 실제 기기 동작이 즉시 중단·원상복구된다는 뜻이 아니다. 후자는 장치 인터페이스와 실행 계층의 별도 조건이다. [Options 원문·초록](https://www.sciencedirect.com/science/article/pii/S0004370299000521)
+Options model actions with a start, a course and an end. The mathematical frame in which a running option can be interrupted does not mean every real device action stops and reverts immediately. The latter is a separate condition of the device interface and execution layer. [Options original · abstract](https://www.sciencedirect.com/science/article/pii/S0004370299000521)
 
-## 4. ‘요리 중’ 입력이 항상 정답 누출은 아니다
+## 4. A "cooking" input is not always answer leakage
 
-**대상:** §2 “처음부터 입력에 정답처럼 넣으면 중요한 판단을 이미 사람이 대신해 준 셈”, §9 합성 실험의 숨은 조리 상태.
+**Target:** §2 "putting it into the input as if it were the answer from the start means a person has already made the important judgement", §9 the hidden cooking state in the synthetic experiment.
 
-**반례:** Task1이 행동 인식 모델을 이용해 “조리 활동 추정, 근거는 냄비·최근 젓기 동작, 관찰 시각 t, 불확실성 있음”을 실제 출력한다면, Task2가 이 결과를 사용하는 것은 정상적인 모듈 연결이다. 이를 금지하면 판단 엔진이 이미 수행한 인지를 불필요하게 다시 해야 할 수 있다.
+**Counterexample:** if Task 1 uses an action recognition model and actually outputs "cooking activity estimated, evidence a pot and recent stirring motions, observed at time t, uncertain", Task 2 using that result is normal module wiring. Forbidding it may force the decision engine to redo perception already done.
 
-**수정안:** “실험 작성자만 아는 실제 조리 여부를 오차 없는 사실로 입력하는 경우”와 “인지 모듈이 출처·근거·시각·오류 가능성과 함께 산출한 활동 추정”을 구분한다. 평가를 (a) 완전한 상태가 주어진 판단만의 시험, (b) 추정 상태가 주어진 시험, (c) 원 관찰에서 시작하는 통합 시험으로 나눌 수 있다. 각 시험이 무엇을 검증하는지만 명시한다.
+**Proposed fix:** distinguish "inputting the true cooking status, known only to the experiment author, as an error-free fact" from "an activity estimate produced by the perception module with its source, evidence, time and chance of error". Evaluation can be split into (a) tests of judgement alone given the full state, (b) tests given an estimated state, and (c) integrated tests starting from raw observations. Only state what each test checks.
 
-이는 초안 전체에 이미 있는 ‘완벽한 입력/불완전한 입력 구분’과도 맞는다. 문제는 해당 필드 이름 자체가 아니라 **정보가 생성된 경로와 실험의 주장 범위**다. POMDP는 관측을 특정 모달리티로 제한하지 않으며, 관측 모델과 상태의 관계를 명시한다. [POMDP §3](https://people.csail.mit.edu/lpk/papers/aij98-pomdp.pdf#page=6)
+This also fits the "perfect vs imperfect input" distinction already throughout the draft. The issue is not the field's name itself but **the path by which the information was produced and the scope of the experiment's claim**. A POMDP does not restrict observations to a particular modality and states the relation between the observation model and the state. [POMDP §3](https://people.csail.mit.edu/lpk/papers/aij98-pomdp.pdf#page=6)
 
-## 5. 지연 비용과 응답 기한을 구분한다
+## 5. Distinguish delay cost from response deadlines
 
-**대상:** §4 순차 판단 흐름, §5 관찰의 지연 비용, §8 API 실험.
+**Target:** §4 sequential decision flow, §5 the delay cost of observation, §8 API experiments.
 
-**반례:** 어떤 장치 정책은 일정 시간 안에 정해진 대응이나 경보 처리를 요구한다. API가 늦게 응답하거나 관찰 결과가 오지 않는 동안 시스템이 “정보가 더 필요하다” 상태에 머물 수 있다. 단순히 평가 지표에 평균 응답 시간을 기록하거나 효용에 지연 비용을 넣는 것만으로 마감 동작이 보장되지는 않는다.
+**Counterexample:** some device policies require a set response or alarm handling within a time limit. While the API is slow to respond or an observation result does not arrive, the system may stay in a "need more information" state. Merely recording average response time as a metric or adding a delay cost to the utility does not guarantee deadline behaviour.
 
-**수정안:** 첫 합성 실험에서도 관찰·API 요청에 타임아웃 결과를 넣고, 기한 초과 시 사용할 사전 정의된 정책·보류·경보 경로를 구분한다. 중요한 것은 무조건 특정 기기를 끄는 규칙을 여기서 발명하는 것이 아니라, **외부에서 정해진 시간 제약이 있으면 모델 호출의 완료에만 의존하지 않도록 명세하는 것**이다.
+**Proposed fix:** even in the first synthetic experiment, include timeout results for observations and API requests, and distinguish the predefined policy, hold and alarm paths used when a deadline passes. The point is not to invent here a rule that always turns off a particular device, but **to specify that, when an external time constraint exists, the system does not depend only on model calls completing**.
 
-Simplex 원문은 상태를 충분히 빨리 평가하고 제어를 넘길 수 있어야 한다는 조건을 명시한다. 전제조건이 충족되지 않는 일반 시스템에 형식적 보장을 옮기면 안 된다. [Simplex §2.2.1, PDF 14쪽](https://www.sei.cmu.edu/documents/1146/1996_005_001_16463.pdf#page=14)
+The Simplex original states the condition that the state must be evaluated and control handed over fast enough. Formal guarantees must not be carried over to general systems where the preconditions are not met. [Simplex §2.2.1, PDF p. 14](https://www.sei.cmu.edu/documents/1146/1996_005_001_16463.pdf#page=14)
 
-## 과도하거나 잘못된 주장으로 보지 않은 부분
+## Parts not judged excessive or wrong
 
-- **상태 최신성:** 초안은 모든 상태 변화마다 취소하지 않고 판단 의존 조건에 관련된 변화를 보자고 한다. 적절한 제한이다.
-- **확률:** LLM의 자기보고 자신감을 보정된 확률로 해석하지 않는다는 설명이 맞다.
-- **최소 질문:** 관찰·기억 검색·대기를 우선 검토하고 사용자 확인을 기본 경로로 삼지 않는다. 요청과 맞는다.
-- **수상:** POMDP 2021, options 2019 AIJ Classic Paper Award는 공식 목록과 일치한다.
-- **구현 선택:** 단일 API부터 평가하고 실패 증거에 따라 에이전트 수·미세조정을 결정하자는 것은 합리적 실험 제안이다. 논문이 그 특정 조합의 우월성을 입증했다고 쓰지 않았다.
+- **State freshness:** the draft says not to cancel on every state change but to look at changes related to the conditions a decision depends on. A suitable limit.
+- **Probability:** the explanation not to read an LLM's self-reported confidence as a calibrated probability is right.
+- **Minimal questions:** observation, memory search and waiting are considered first, and user confirmation is not the default path. It matches the request.
+- **Awards:** POMDP 2021 and options 2019 AIJ Classic Paper Award match the official list.
+- **Implementation choice:** evaluating a single API first and deciding the number of agents and fine-tuning based on failure evidence is a reasonable experiment proposal. It does not claim the papers proved that particular combination superior.
 
-이 검토는 초안의 모든 최신 모델 API·최신 실험 수치를 다시 검증한 전면 문헌 심사가 아니다. 여기서는 기초 의사결정 가정과 스마트홈 반례를 중심으로 확인했다.
+This review is not a full literature review re-checking every latest model API and latest experimental number in the draft. It focused on the basic decision assumptions and smart-home counterexamples.

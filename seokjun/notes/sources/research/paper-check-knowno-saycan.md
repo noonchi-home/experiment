@@ -1,43 +1,43 @@
-# KnowNo·SayCan 원문 검증 메모
+# KnowNo · SayCan source check memo
 
-검증일: 2026-10-23. 최종 사용자용 해설의 출처 확인용. 원문 사실과 프로젝트 적용 아이디어를 분리했다. 합성 데이터·API 실험은 아직 실행하지 않았다.
+Checked: 2026-10-23. For checking the sources of the final explainer. Facts from the originals are kept separate from ideas for applying them to the project. Synthetic data and API experiments have not been run yet.
 
 ## KnowNo
 
-- 정식 제목: Robots That Ask For Help: Uncertainty Alignment for Large Language Model Planners. CoRL 2023; [공식 서지](https://proceedings.mlr.press/v229/ren23a.html), [원문 PDF](https://proceedings.mlr.press/v229/ren23a/ren23a.pdf), [저자 프로젝트](https://robot-help.github.io/).
-- **방법**: 관찰·지시의 텍스트 → LLM 행동후보 네 개 + '목록 밖 다른 답' → 선택지 문자별 next-token likelihood → 별도 정답 있는 calibration 데이터로 정한 threshold → prediction set. 학습된 LLM 자체를 fine-tuning할 필요는 없다. 단순히 '자신감 몇 점?'을 묻는 방식이 아니다. [저자 설명 Approach](https://robot-help.github.io/), [§2, PDF p3](https://proceedings.mlr.press/v229/ren23a/ren23a.pdf#page=3).
-- **집합 처리**: 실행 가능한 후보가 하나면 선택. non-singleton이면 도움 요청; 인간은 집합에 정답이 있으면 선택하고 없으면 중단한다. 따라서 빈 집합도 단일후보가 아니며 실행 근거가 없다. '목록 밖 답'일 때는 인간이 구체적 행동을 제공한다(각주2). [§3.2, PDF p4–5](https://proceedings.mlr.press/v229/ren23a/ren23a.pdf#page=4).
-- **보장 조건**: calibration/test 시나리오가 같은 분포에서 추출되고 인간이 정확히 도와야 한다. perception의 정확한 텍스트 표현과 저수준 실행 성공도 가정한다. 집합에 정답이 들어가는 분포상 확률 보장이지 매번 정답임을 보증하지 않는다. 평균 집합 크기의 최적성에는 점수가 진짜 조건부 확률을 모델링한다는 추가 조건이 있다. [§3.1–3.3, p4–5](https://proceedings.mlr.press/v229/ren23a/ren23a.pdf#page=4), [§6, p8](https://proceedings.mlr.press/v229/ren23a/ren23a.pdf#page=8).
-- **다단계**: 시간순 데이터 전체 단위로 calibration; 테스트는 현재·과거만 사용한다. 단계를 독립표본처럼 취급해 단일단계 보장을 그대로 반복하지 않는다. [§3.3, PDF p5](https://proceedings.mlr.press/v229/ren23a/ren23a.pdf#page=5).
-- **수치**: 실제 UR5 음식모형 분류 50회. KnowNo/Simple Set의 계획성공률 모두76%; 실제 작업성공률74%/72%; 단계별 도움58%/72%, 에피소드별 도움92%/100%. 따라서 단계별 차이는 **14%p**다. 사람의 도움을 포함한 결과다. [§4.2·Table1, PDF p7](https://proceedings.mlr.press/v229/ren23a/ren23a.pdf#page=7).
+- Full title: Robots That Ask For Help: Uncertainty Alignment for Large Language Model Planners. CoRL 2023; [official bibliography](https://proceedings.mlr.press/v229/ren23a.html), [original PDF](https://proceedings.mlr.press/v229/ren23a/ren23a.pdf), [authors' project](https://robot-help.github.io/).
+- **Method**: text of the observation and instruction → four LLM action candidates + "another answer outside the list" → next-token likelihood per option letter → a threshold set on separate calibration data with known answers → a prediction set. The trained LLM itself does not need fine-tuning. It is not simply asking "how confident, out of 10?". [Authors' Approach](https://robot-help.github.io/), [§2, PDF p3](https://proceedings.mlr.press/v229/ren23a/ren23a.pdf#page=3).
+- **Handling the set**: if only one executable candidate remains, choose it. If non-singleton, ask for help; the human picks the answer if it is in the set and stops otherwise. So an empty set is not a single candidate either and gives no ground to act. For "an answer outside the list", the human supplies the concrete action (footnote 2). [§3.2, PDF p4–5](https://proceedings.mlr.press/v229/ren23a/ren23a.pdf#page=4).
+- **Conditions of the guarantee**: calibration and test scenarios are drawn from the same distribution and the human helps correctly. It also assumes an accurate text representation from perception and low-level execution success. It is a distributional probability guarantee that the answer is in the set, not a promise of being right every time. Optimality of the average set size has the extra condition that the scores model true conditional probabilities. [§3.1–3.3, p4–5](https://proceedings.mlr.press/v229/ren23a/ren23a.pdf#page=4), [§6, p8](https://proceedings.mlr.press/v229/ren23a/ren23a.pdf#page=8).
+- **Multi-step**: calibration in units of whole time-ordered data; tests use only the present and past. Steps are not treated as independent samples to repeat the single-step guarantee. [§3.3, PDF p5](https://proceedings.mlr.press/v229/ren23a/ren23a.pdf#page=5).
+- **Numbers**: 50 runs of sorting food models on a real UR5. KnowNo / Simple Set planning success both 76%; real task success 74% / 72%; help per step 58% / 72%, help per episode 92% / 100%. So the per-step difference is **14 points**. These results include human help. [§4.2 · Table 1, PDF p7](https://proceedings.mlr.press/v229/ren23a/ren23a.pdf#page=7).
 
-### 우리 실험에 관한 해석·제안 (논문 결과 아님)
+### Interpretation and proposals for our experiment (not paper results)
 
-- 우선 모호한 상태에서 ASK 또는 OBSERVE를 선택하는지를 평가할 수 있다. 이것은 KnowNo에서 받은 설계 아이디어이며 CP 구현·통계보장 재현이라고 부르면 안 된다.
-- 사용하려는 API가 필요한 선택지 점수를 노출하는지, 고정된 후보·점수 추출 절차를 만들 수 있는지 별도 검증해야 한다. 자기보고 confidence=0.9는 자동으로 보정된 성공확률이 아니다.
-- synthetic 데이터도 calibration용과 test용 시나리오를 나눠야 한다. 같은 시나리오의 다른 프레임을 두 집합에 섞으면 누출 위험이 있다.
-- 어떤 컵이든 정리 가능하다는 설정이라면 정답이 하나일 필요 없다. 반대로 사용자의 숨은 취향이 다른 경우에는 관찰에서 알 수 없는 것을 정답 유일성으로 강요하지 않는다.
-- 빈 집합, '목록 밖 답'만 남는 경우, 오류 응답의 구체적 처리(재질문/보류)는 프로젝트 정책으로 명시해야 한다. 논문에서 singleton E의 구현 세부 분기를 충분히 설명하지 않으므로 '하나면 어떤 종류든 무조건 물리 실행'이라고 쓰지 않는다.
+- First, we can evaluate whether ASK or OBSERVE is chosen in ambiguous states. This is a design idea taken from KnowNo and must not be called a CP implementation or a reproduction of its statistical guarantee.
+- Whether the API we want to use exposes the needed option scores, and whether a fixed candidate and score extraction procedure can be built, must be checked separately. Self-reported confidence=0.9 is not automatically a calibrated success probability.
+- Synthetic data also needs separate scenarios for calibration and test. Mixing different frames of the same scenario into both sets risks leakage.
+- If the setting is that any cup may be tidied, there need not be a single right answer. Conversely, when the person's hidden taste differs, do not force answer uniqueness onto what cannot be known from observation.
+- The concrete handling of an empty set, only "an answer outside the list" remaining, and error responses (ask again / hold) must be stated as project policy. The paper does not explain the implementation branches for a singleton E in enough detail, so do not write "if one remains, always physically execute, whatever kind it is".
 
 ## SayCan
 
-- 정식 제목: Do As I Can, Not As I Say: Grounding Language in Robotic Affordances. CoRL 2022, PMLR 출판2023. [공식 서지](https://proceedings.mlr.press/v205/ichter23a.html), [원문 HTML v2](https://arxiv.org/html/2204.01691v2), [저자 프로젝트](https://say-can.github.io/). PMLR PDF는 web 크기 제한으로 열리지 않아 같은 논문의 arXiv v2 방법·실험·한계를 확인했다.
-- **방법**: 사용자 목표와 준비된 로봇 skill 목록이 입력이다. 각 skill의 목표 적합성(LLM 언어 점수)과 현재 상태에서의 실행 성공가능성(affordance/value function)을 곱해 최대 후보를 실행한다. 이전 선택을 기록하고 현재 상태로 반복하며 done에서 끝난다. [§3·Algorithm1](https://arxiv.org/html/2204.01691v2), [저자 Approach](https://say-can.github.io/).
-- **학습 범위**: 고수준 언어모델만 다운로드하면 완성되는 구조가 아니다. 실험의 저수준 skill은 BC/RL, affordance는 TD 학습 value function을 사용했다. 실행 능력·점수 모델이 이미 준비됐다는 조건이 있다. [§4](https://arxiv.org/html/2204.01691v2).
-- **실험**: PaLM540B와 이동형 로봇, 7범주101개 지시. mock kitchen 계획84%·실제수행74%; 실제 office kitchen 계획81%·수행60%. 각각 전체 지시 기준이며 74%는 성공한 계획84% 중의 비율이 아니다. 각 지표는 평가자3명 중2명 이상 동의로 성공 판정한다. [§5–5.1·Table1–2](https://arxiv.org/html/2204.01691v2).
-- **비교**: affordance를 없앤 No VF의 계획성공률67%; 생성문을 skill에 매핑한 Generative는74%. 이것을 실제수행률과 섞으면 안 된다. [Table2](https://arxiv.org/html/2204.01691v2).
-- **한계**: skill 종류·성능이 병목이며 LLM 오류도 상속한다. 피드백은 현재 value function을 통해 들어오므로 실행 실패를 충분히 반영하지 못할 수 있다. §5.2가 Inner Monologue를 후속 확장으로 직접 연결한다. [§5.2·§8](https://arxiv.org/html/2204.01691v2).
+- Full title: Do As I Can, Not As I Say: Grounding Language in Robotic Affordances. CoRL 2022, published by PMLR 2023. [Official bibliography](https://proceedings.mlr.press/v205/ichter23a.html), [original HTML v2](https://arxiv.org/html/2204.01691v2), [authors' project](https://say-can.github.io/). The PMLR PDF would not open due to a web size limit, so the method, experiments and limits were checked in arXiv v2 of the same paper.
+- **Method**: input is the user's goal and a list of prepared robot skills. Each skill's fit to the goal (LLM language score) is multiplied by its chance of executing successfully in the current state (affordance / value function), and the top candidate is executed. Previous choices are recorded and it repeats from the current state, ending at done. [§3 · Algorithm 1](https://arxiv.org/html/2204.01691v2), [authors' Approach](https://say-can.github.io/).
+- **Scope of learning**: it is not a structure completed just by downloading a high-level language model. The experiments' low-level skills used BC/RL, and affordance used a TD-learned value function. There is a condition that execution ability and score models are already prepared. [§4](https://arxiv.org/html/2204.01691v2).
+- **Experiments**: PaLM 540B and a mobile robot, 101 instructions in 7 categories. Mock kitchen planning 84%, execution 74%; real office kitchen planning 81%, execution 60%. Each is over all instructions; 74% is not a share of the successful 84% of plans. Each metric counts as success when at least 2 of 3 raters agree. [§5–5.1 · Tables 1–2](https://arxiv.org/html/2204.01691v2).
+- **Comparison**: No VF, without affordance, had 67% planning success; Generative, mapping generated text to skills, 74%. These must not be mixed with execution rates. [Table 2](https://arxiv.org/html/2204.01691v2).
+- **Limits**: skill variety and performance are the bottleneck, and it inherits LLM errors. Feedback enters through the current value function, so execution failures may not be reflected enough. §5.2 links Inner Monologue directly as a follow-up extension. [§5.2 · §8](https://arxiv.org/html/2204.01691v2).
 
-### 우리 실험에 관한 해석·제안 (논문 결과 아님)
+### Interpretation and proposals for our experiment (not paper results)
 
-- '컵을 정리하는 것이 적절한가'와 '지금 이 컵을 식기세척기로 옮길 수 있는가'를 따로 판단한다는 아이디어를 가져올 수 있다.
-- 예시 숫자로 적합성×가능성을 보여줄 때 반드시 설명용 가상 점수라고 표시한다. API에 두 점수를 쓰게 하는 것만으로 학습된 affordance를 재현한 것은 아니다.
-- 지금은 synthetic JSON의 장치 상태·컵의 위치·접근 가능 여부로 실행 전제조건을 검사하는 단순 규칙을 두고 모델의 목표 선택과 조합할 수 있다. 이는 응용 설계다.
-- 현재 모델이 판단한 EXECUTE는 Task3에 넘기는 실행 후보다. 컵을 다시 집는 등 상태 변경이 생기면 Task3 최신상태 검증에서 무효화해야 한다.
-- SayCan은 받은 목표를 실행하는 연구다. 먼저 나서서 목표를 만들어야 하는지, 사용자에게 물을지까지 모두 해결했다고 설명하지 않는다.
+- We can take the idea of judging separately "is tidying the cup appropriate" and "can this cup be moved to the dishwasher now".
+- When showing fit × feasibility with example numbers, always mark them as made-up scores for explanation. Having an API write two scores does not reproduce learned affordance.
+- For now, a simple rule checking execution preconditions from the device states, cup position and reachability in the synthetic JSON can be combined with the model's goal choice. This is application design.
+- An EXECUTE judged by the current model is an execution candidate passed to Task 3. If the state changes, such as the cup being picked up again, it must be invalidated by Task 3's latest-state check.
+- SayCan is research on executing a given goal. Do not describe it as having solved whether to make a goal proactively or whether to ask the user.
 
-## 집필 주의
+## Writing cautions
 
-- 사용자 제시 '인지→평가→결정→실행·피드백'은 설명을 위한 대응 틀이다. 이 두 논문이 인간 심리를 그대로 구현했다는 주장은 없다.
-- 근거 요약과 컵 예시는 분리한다. 원문 세부 내용의 장문 번역 대신 핵심을 짧게 인용·요약하고, 프로젝트 예시·한계의 함의를 독자적 설명으로 전개한다.
-- 본문 수치는 해당 연도·환경·모델의 결과다. 현재 모든 모델의 성공률이나 우리 실험 예상 성공률로 일반화하지 않는다.
+- The given "perceive → evaluate → decide → act and feedback" is a mapping frame for explanation. There is no claim that these two papers implement human psychology as is.
+- Keep the evidence summary separate from the cup example. Instead of long translations of the originals' details, quote and summarise the key points briefly, and develop the implications for the project's examples and limits as our own explanation.
+- Numbers in the text are results for that year, environment and model. Do not generalise them to the success rates of all current models or to expected success rates for our experiment.
