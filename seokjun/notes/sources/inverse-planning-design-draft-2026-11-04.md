@@ -1,101 +1,101 @@
-# 역계획 설계 초안 (2026-11-04, 구현 전)
+# Inverse planning design draft (2026-11-04, before implementation)
 
-## 결론 먼저
+## Conclusion first
 
-1. **추천 계산법: «언어 모델 확률로 목표의 그럴듯함을 계산」(아래 방법 A).** Qwen이 목표 후보를 만들고, 각 목표에서 실제로 본 행동이 나올 확률을 모델의 단어 확률(로그 확률)로 재서, 어떤 목표가 행동을 가장 잘 설명하는지 계산한다. 지시문으로 «목표를 생각해 보라»고만 하는 것은 역계획 구현이 아니라 비교 조건 2(일반 분석)로만 쓴다.
-2. **넣는 순서: 먼저 4일 영상에서 «자기반성에만 역계획»(조건 4), 그다음 11-02 음료 영상에서 «반응 해석에 역계획»(조건 3·5).** 4일 영상에는 로봇 도움과 그에 대한 반응이 없어서, 반응 해석 조건은 음료 영상에서만 의미가 있다.
-3. **돈: 4일 영상 조건 하나에 약 40분·약 $2.7, 음료 영상 조건 하나에 약 45분·약 $3(추정).** 계획한 조건을 모두 돌리면 약 $23 안팎이다. RunPod 잔액은 지금 실험 전 $33.61이었다.
-4. **사용자가 정할 것:** 계산법(A/B), 목표 후보를 누가 만들지, 어떤 조건까지 돌릴지(아래 6절).
+1. **Recommended computation: "compute the plausibility of goals with language model probabilities" (method A below).** Qwen makes goal candidates, measures the probability that the actually observed actions arise under each goal from the model's word probabilities (log probabilities), and computes which goal best explains the actions. Merely instructing "think about the goal" in a prompt is not an inverse planning implementation; it is used only as comparison condition 2 (ordinary analysis).
+2. **Order of introduction: first "inverse planning in reflection only" (condition 4) on the 4-day videos, then "inverse planning in reaction interpretation" (conditions 3 and 5) on the 11-02 drink videos.** The 4-day videos have no robot help or reactions to it, so the reaction interpretation conditions only make sense with the drink videos.
+3. **Money: about 40 minutes and about $2.7 per condition on the 4-day videos, about 45 minutes and about $3 per condition on the drink videos (estimates).** Running all planned conditions is around $23. The RunPod balance was $33.61 before this experiment.
+4. **To be decided:** the computation method (A/B), who makes the goal candidates, and which conditions to run (section 6 below).
 
-## 1. 역계획이 뭔가 (한 줄)
+## 1. What inverse planning is (one line)
 
-«이 사람의 목표가 무엇이었다면 이런 행동이 나왔을까»를 거꾸로 계산하는 방법이다. 목표 후보마다 «그 목표라면 이 행동이 나올 가능성»을 매기고, 가장 잘 설명하는 목표를 고른다(Baker·Saxe·Tenenbaum 2009의 기본 생각).
+A method that computes in reverse "what goal would this person have had for these actions to come out". For each goal candidate it scores "the likelihood of this action under that goal" and picks the goal that explains it best (the basic idea of Baker · Saxe · Tenenbaum 2009).
 
-## 2. 자기반성 FSM 흐름 어디에 넣나 — 비교 조건
+## 2. Where in the reflect FSM flow to put it — comparison conditions
 
-연구 문서(`ai/docs/research/personal-preference-model-research-direction.md`, «비교 계획»)의 5개 조건 + 기억 없음.
+The 5 conditions of the research document (`ai/docs/research/personal-preference-model-research-direction.md`, "Comparison plan") + no memory.
 
-| 조건 | 사용자 반응 해석 단계 | 자기반성(규칙 만들기·고치기) 단계 | 4일 영상(A1→B2)으로 | 11-02 음료 영상으로 |
+| Condition | User reaction interpretation step | Reflection (rule making and fixing) step | With the 4-day videos (A1→B2) | With the 11-02 drink videos |
 |---|---|---|---|---|
-| 기억 없음 | — | 없음 | 완료(A2·B1·B2) | 돌릴 수 있음 |
-| 1 기준(논문 방식) | 없음 | 일반 자기반성 | 진행 중(원래 세션) | 돌릴 수 있음 |
-| 2 일반 분석 추가 | 일반 분석 | 일반 자기반성 + 분석 글 | 돌릴 수 있음(하루 행동 분석) | 돌릴 수 있음 |
-| 3 반응 해석에만 역계획 | 역계획 | 일반 자기반성 | **조건 1과 같아짐**(반응 없음) | 돌릴 수 있음 |
-| 4 자기반성에만 역계획 | 일반 분석 | 역계획 결과를 넣은 자기반성 | 돌릴 수 있음 | 돌릴 수 있음 |
-| 5 두 곳 모두 | 역계획 | 역계획 결과를 넣은 자기반성 | **조건 4와 같아짐** | 돌릴 수 있음 |
+| no memory | — | none | done (A2 · B1 · B2) | can run |
+| 1 baseline (paper method) | none | ordinary reflection | in progress (original session) | can run |
+| 2 adding ordinary analysis | ordinary analysis | ordinary reflection + analysis text | can run (analysis of the day's actions) | can run |
+| 3 inverse planning in reaction interpretation only | inverse planning | ordinary reflection | **becomes the same as condition 1** (no reactions) | can run |
+| 4 inverse planning in reflection only | ordinary analysis | reflection with inverse planning results | can run | can run |
+| 5 both | inverse planning | reflection with inverse planning results | **becomes the same as condition 4** | can run |
 
-- 4일 영상에서는 사용자가 모든 일을 직접 했고 로봇 도움 장면이 없다. 그래서 «도움 이후 반응»이 없어 조건 3=1, 5=4가 된다.
-- 연구 문서 원칙: 역계획에 주는 추가 정보(목표 후보·환경 정보)는 조건 2(일반 분석)에도 똑같이 준다. 기계가 추정한 해석은 사람 피드백 칸에 섞지 않는다. 행동 직전(행동 고르기)에는 역계획을 넣지 않는다.
+- In the 4-day videos the person did everything themselves and there are no robot help scenes. So there are no "reactions after help", and condition 3 = 1, 5 = 4.
+- Research document principles: extra information given to inverse planning (goal candidates, environment information) is given equally to condition 2 (ordinary analysis). Interpretations estimated by the machine are not mixed into the human feedback slot. Inverse planning is not put right before acting (action selection).
 
-## 3. 계산 방법 3안
+## 3. Three computation options
 
-| 방법 | 무엇을 하나 | 근거 문헌(확인 정도) | 나쁜 점 |
+| Method | What it does | Supporting literature (how well checked) | Downside |
 |---|---|---|---|
-| **A. 언어 모델 확률로 가능성 계산** (추천) | ① 하루 사건 목록 만들기(행동 고르기가 1초마다 쓴 장면 설명을 Qwen이 글로만 받아 «20초 폰 내려놓음, 23초 일어나 나감…»처럼 정리) ② Qwen이 목표 후보 생성(예: «목이 마름», «곧 노트북 작업», «잘 준비») ③ 각 목표에서 다음 사건이 나올 확률을 Qwen의 단어 확률(로그 확률)로 계산 ④ 사전 확률 × 가능성 → 사후 확률, 날마다 누적 ⑤ 상위 목표와 근거 사건을 «기계 추정 분석» 표시와 함께 자기반성 입력에 붙임 | MMToM-QA(BIP-ALM): 언어 모델로 행동 가능성을 매김(11-03 arXiv 원문 확인. 단 시뮬레이터 정답 상태와 추가 학습한 GPT-J·LLaMA2를 씀, 정확한 계산식은 이번에 다시 확인 못 함) · CLIPS: 언어 모델이 사람 말의 가능성을 매김(검색 요약만) · AutoToM: 언어 모델을 바탕으로 베이즈 역계획 자동화(초록만 확인, 가능성 계산 방식은 확인 못 함) | 로그 확률은 문장 길이·표현에 민감해서 보정이 필요하다. 사건 목록이 틀리면 결과도 틀린다. vLLM에서 입력 문장의 로그 확률(`prompt_logprobs`)이 실제로 나오는지 확인 못 함(서버 모델 목록에 «allow_logprobs: true»는 봤음). 우리 Qwen은 추가 학습을 하지 않는다(MMToM-QA와 다름). |
-| **B. 작은 기호 계획 모형** | 상태(물건 위치·사람 활동), 행동(가져오기·치우기·마시기·읽기·끄기), 비용을 손으로 정하고, 목표마다 최적 계획을 계산해 관찰 사건과 비교(합리적 행동일수록 가능성 높음) | Baker·Saxe·Tenenbaum 2009(초록 확인, 미로 속 움직이는 그림) | 우리 일과에 맞춰 상태·행동·비용을 사람이 짜야 해서 평가자 지식(촬영 의도)이 모델에 새어 들어갈 위험이 크다. 새 일과에 일반화가 안 된다. 사건 목록 오류에 약하다. 장점: 계산이 투명하고 모델 호출이 적다. |
-| C. 지시문으로만 목표 추정 | «가능한 목표를 생각하고 어느 것이 행동을 설명하는지 판단하라»를 분석 지시문에 넣음 | — | 연구 문서 원칙상 «별도 계획 계산 구현»이 아니다. 그래서 역계획 결과로 보고하지 않고, 조건 2(일반 분석)로만 쓴다. |
+| **A. compute likelihood with language model probabilities** (recommended) | ① make the day's event list (Qwen receives, as text only, the scene descriptions action selection wrote every second and organises them like "20 s puts phone down, 23 s gets up and leaves…") ② Qwen generates goal candidates (e.g. "thirsty", "laptop work soon", "getting ready for bed") ③ compute the probability of the next event under each goal with Qwen's word probabilities (log probabilities) ④ prior × likelihood → posterior, accumulated daily ⑤ attach the top goals and their supporting events to the reflection input, marked "machine-estimated analysis" | MMToM-QA (BIP-ALM): scores action likelihood with a language model (checked in the arXiv original on 11-03; but it uses simulator ground-truth states and further-trained GPT-J · LLaMA 2, and the exact formula was not rechecked this time) · CLIPS: a language model scores the likelihood of what people say (search summary only) · AutoToM: automates Bayesian inverse planning on top of language models (abstract only; the likelihood computation was not checked) | log probabilities are sensitive to sentence length and wording, so calibration is needed. If the event list is wrong, the result is wrong. Not confirmed whether vLLM actually returns log probabilities of the input text (`prompt_logprobs`) (saw "allow_logprobs: true" in the server's model list). Our Qwen gets no further training (unlike MMToM-QA). |
+| **B. a small symbolic planning model** | define by hand the states (object locations, the person's activity), actions (fetch, tidy, drink, read, turn off) and costs, compute the optimal plan for each goal and compare with the observed events (the more rational the action, the higher the likelihood) | Baker · Saxe · Tenenbaum 2009 (abstract checked; moving shapes in mazes) | people have to build the states, actions and costs to fit our routine, so the risk of evaluator knowledge (filming intent) leaking into the model is high. Does not generalise to new routines. Weak to errors in the event list. Strength: the computation is transparent and needs few model calls. |
+| C. goal estimation by prompt only | put "think of possible goals and judge which explains the actions" into the analysis prompt | — | under the research document's principle it is not "an implementation of a separate planning computation". So it is not reported as an inverse planning result and is used only as condition 2 (ordinary analysis). |
 
-추천 이유: A는 우리가 이미 띄울 수 있는 Qwen(직접 올린 vLLM)만으로 되고, 목표 후보를 사람이 정하지 않아도 된다. B는 A의 결과가 이상할 때 작은 장면(예: B1 비타민→컵)에서 검산용으로만 쓴다.
+Why recommended: A works with only the Qwen we can already bring up (self-hosted vLLM), and people need not set the goal candidates. B is used only for cross-checking on small scenes (e.g. B1 vitamins → cup) when A's results look odd.
 
-## 4. 우리 자료로 돌리는 법
+## 4. How to run it on our material
 
-### 4.1 4일 영상(A1→A2→B1→B2)
+### 4.1 4-day videos (A1→A2→B1→B2)
 
-- 돌릴 조건: 조건 2(일반 분석), 조건 4(자기반성에 역계획). 기억 없음과 조건 1은 원래 세션에서 진행 중이거나 끝났다.
-- 하루 끝 흐름: 행동 고르기(1초마다) → 사건 목록 → (조건 2) 일반 분석 1번 / (조건 4) 역계획 계산 → 결과를 하루 요약 뒤에 «분석(기계 추정, 사람 피드백 아님)»으로 붙여 자기반성.
-- 첫날(A1)은 두 조건 모두 기억 없이 행동 고르기라서, 조건 1의 A1 결과를 그대로 쓸 수 있다(입력이 같음). 자기반성부터 달라진다.
-- 평가: 기존 정답(`실험정답/4일_정답_초안.json`)으로 행동 고르기 점수 + 규칙 변화. 특히 B1(일과가 바뀌는 첫날)과 B2에서 차이를 본다.
+- Conditions to run: condition 2 (ordinary analysis), condition 4 (inverse planning in reflection). No memory and condition 1 are in progress or done in the original session.
+- End-of-day flow: action selection (every second) → event list → (condition 2) one ordinary analysis / (condition 4) inverse planning computation → attach the result after the day summary as "analysis (machine-estimated, not human feedback)" and reflect.
+- The first day (A1) is action selection without memory for both conditions, so condition 1's A1 results can be used as is (same input). They differ from reflection onward.
+- Evaluation: action selection scores against the existing answers (`실험정답/4일_정답_초안.json`, local file: experiment answers / 4-day answer draft) + rule changes. Look especially at the differences on B1 (the first day the routine changes) and B2.
 
-### 4.2 11-02 음료 영상(10편)
+### 4.2 11-02 drink videos (10)
 
-- 처음 규칙: 사용자 혼자 가져오는 영상 2편(캔 193223629, 물 193230597)으로 만든다.
-- 반응 해석: 도움 영상 8편(물·캔 × «바로 마심 / 나중에 마심 / 고개 저음 / 돌려놓음»)을 **같은 처음 규칙에서 1편씩** 넣어 반응 해석 + 규칙 고치기.
-- 시험: 공부만 하는 영상 2편(노트북 31.17초, 책 31.67초)에서 1초마다 행동 고르기. 정답은 사용자가 정한 «음료 없이 공부 중 → 음료 주기, 0초부터».
-- 반응 해석 평가: 촬영 의도(평가자 전용)와 비교한다. 모델 입력에는 반응 선택지를 주지 않는다.
-- 주의: 도움 영상은 세로 촬영이고 카메라가 사람을 따라 움직인다. 사용자가 보이는 시간도 영상 처음 0~3.5초뿐이다(11-04 측정). 그래서 반응을 볼 수 있는 단서가 적다. 행동 목록은 11-03에 정한 음료용 10종(물병·캔·책·노트북·컵·휴지)이다.
+- First rules: made from the 2 videos of the person fetching alone (can 193223629, water 193230597).
+- Reaction interpretation: put in the 8 help videos (water and can × "drinks right away / drinks later / shakes head / puts it back") **one at a time from the same first rules**, for reaction interpretation + rule fixing.
+- Test: action selection every second on 2 study-only videos (laptop 31.17 s, book 31.67 s). The answer is the one set for this test: "studying with no drink → give a drink, from 0 s".
+- Reaction interpretation evaluation: compared with the filming intent (evaluator only). The model input gets no reaction options.
+- Caution: the help videos are portrait and the camera follows the person. The person is visible only in the first 0–3.5 s of each video (measured 11-04). So there are few cues for seeing reactions. The action list is the 10 drink-related actions set on 11-03 (water bottle, can, book, laptop, cup, tissue).
 
-### 4.3 호출 수·시간·비용(추정)
+### 4.3 Calls, time and cost (estimates)
 
-실측: 행동 고르기 1번 약 4.4초(동시 4~8개면 실효 약 1.1~1.2초), 자기반성 1번 313~437초(사진 200장), RunPod H100 SXM 시간당 $3.99.
+Measured: one action selection about 4.4 s (effective about 1.1–1.2 s with 4–8 concurrent), one reflection 313–437 s (200 photos), RunPod H100 SXM $3.99 per hour.
 
-| 실행 | 행동 고르기 | 자기반성 | 분석·역계획 | 시간 | 비용 |
+| Run | Action selection | Reflection | Analysis · inverse planning | Time | Cost |
 |---|---|---|---|---|---|
-| 4일 영상 조건 하나 | 768번(약 14분) | 3번(약 18분) | 사건 목록 3 + 목표 후보 3 + 가능성 계산 약 270번(짧은 글, 약 5분) | 약 40분 | 약 $2.7 |
-| 음료 영상 조건 하나 | 처음 규칙 1개 + 고친 규칙 8개 × 시험 2편 × 약 31번 = 약 560번(약 10분) | 9번(짧은 영상이라 2~4분씩, 확인 못 함, 약 27분) | 반응 8편 × 약 15번 | 약 45분 | 약 $3 |
-| Pod 켜기(한 번 켤 때마다) | | | | 약 6~20분 | $0.4~1.3 |
+| one 4-day video condition | 768 calls (about 14 min) | 3 (about 18 min) | 3 event lists + 3 goal candidate sets + about 270 likelihood computations (short text, about 5 min) | about 40 min | about $2.7 |
+| one drink video condition | 1 first rule set + 8 fixed rule sets × 2 test videos × about 31 calls = about 560 (about 10 min) | 9 (short videos, 2–4 min each, unconfirmed, about 27 min) | 8 reactions × about 15 calls | about 45 min | about $3 |
+| starting the Pod (each time) | | | | about 6–20 min | $0.4–1.3 |
 
-- 계획 전체(4일 조건 2·4 + 음료 조건 1~5 + 켜기 2~3번): 약 $5.4 + $15 + $3 = **약 $23**.
-- 잔액이 빠듯하다. 추천 순서: ① 4일 조건 4 → ② 4일 조건 2 → ③ 음료 조건 1·3·5 → ④ 음료 조건 2·4.
-- 한 번 켤 때 여러 조건을 몰아서 돌리면 켜는 비용을 줄일 수 있다. 다만 이 컴퓨터는 실험을 2개 동시에 돌리다가 메모리 부족으로 강제 종료된 적이 있어서, 하나씩 돌리는 게 안전하다.
+- The whole plan (4-day conditions 2 and 4 + drink conditions 1–5 + 2–3 starts): about $5.4 + $15 + $3 = **about $23**.
+- The balance is tight. Recommended order: ① 4-day condition 4 → ② 4-day condition 2 → ③ drink conditions 1, 3, 5 → ④ drink conditions 2, 4.
+- Running several conditions in one start reduces start-up costs. But this computer was once force-closed for running out of memory while running 2 experiments at once, so running one at a time is safer.
 
-## 5. 필요한 코드 변경 (아직 안 함)
+## 5. Code changes needed (not done yet)
 
-| 파일 | 무엇 | 새/수정 |
+| File | What | New / modified |
 |---|---|---|
-| `ai/reflect_fsm/event_log.py`(하루 사건 목록 만들기) | 1초 장면 설명을 Qwen에게 글로만 넘겨 시간순 사건 목록으로 정리 | 새 |
-| `ai/reflect_fsm/inverse_planning.py`(역계획 계산) | 목표 후보 생성 요청, 목표별 사건 가능성(로그 확률) 계산, 사후 확률 누적, 결과 글 만들기 | 새 |
-| `ai/reflect_fsm/vllm_client.py`(vLLM 연결) | 입력 문장 로그 확률 요청(`prompt_logprobs`) 추가 — 먼저 서버에서 되는지 확인 | 수정 |
-| `ai/reflect_fsm/routine_experiment.py`(4일 실행 흐름) | 조건 선택(`--analysis none/general/inverse`), 하루 끝 분석 단계, 자기반성 입력에 «분석» 칸 추가 | 수정 |
-| `ai/scenarios/routine/scenario.json`(지시문 문장 교체) | 자기반성 지시문 «Inputs»에 «기계 추정 분석(사람 피드백 아님)» 한 줄 추가 → 논문과 다른 점으로 기록 | 수정 |
-| `ai/reflect_fsm/drink_experiment.py`(음료 영상 실행 흐름) | 단독 2편으로 처음 규칙 → 반응 8편 각각 같은 처음 규칙에서 해석·고치기 → 공부 영상 2편 시험 | 새 |
-| `ai/scenarios/drink/`(음료 실험 설정) | 행동 목록 10종(11-03), 지시문 교체(세로·움직이는 카메라 등) | 새 |
-| `ai/reflect_fsm/routine_scoring.py`(채점) | 음료 시험 영상 정답 형식 지원, 반응 해석 평가표(촬영 의도 대비) | 수정 |
-| `실험정답/`(평가자 전용 정답) | 공부 영상 2편 1초마다 정답, 반응 8편 촬영 의도 | 새 |
-| 검사 파일들(`ai/tests/`) | 위 각 모듈의 가짜 응답 검사 | 새 |
+| `ai/reflect_fsm/event_log.py` (making the day's event list) | pass the per-second scene descriptions to Qwen as text only and organise them into a time-ordered event list | new |
+| `ai/reflect_fsm/inverse_planning.py` (inverse planning computation) | request goal candidates, compute per-goal event likelihoods (log probabilities), accumulate posteriors, write the result text | new |
+| `ai/reflect_fsm/vllm_client.py` (vLLM connection) | add requests for input text log probabilities (`prompt_logprobs`) — first check the server supports it | modified |
+| `ai/reflect_fsm/routine_experiment.py` (4-day run flow) | condition choice (`--analysis none/general/inverse`), an end-of-day analysis step, an "analysis" slot in the reflection input | modified |
+| `ai/scenarios/routine/scenario.json` (prompt sentence replacement) | add one line "machine-estimated analysis (not human feedback)" to the reflection prompt's "Inputs" → recorded as a difference from the paper | modified |
+| `ai/reflect_fsm/drink_experiment.py` (drink video run flow) | first rules from the 2 solo videos → each of the 8 reactions interpreted and fixed from the same first rules → test on the 2 study videos | new |
+| `ai/scenarios/drink/` (drink experiment settings) | the 10-action list (11-03), prompt replacements (portrait, moving camera, etc.) | new |
+| `ai/reflect_fsm/routine_scoring.py` (scoring) | support the answer format for the drink test videos, a reaction interpretation scoring table (against filming intent) | modified |
+| `실험정답/` (local folder: evaluator-only answers) | per-second answers for the 2 study videos, filming intents for the 8 reactions | new |
+| test files (`ai/tests/`) | mock-response tests for each module above | new |
 
-## 6. 사용자가 정할 것
+## 6. To be decided
 
-1. 계산법: A(추천) / B / A+B.
-2. 목표 후보를 누가 만드나: Qwen이 영상 사건에서 만들기(추천, 평가자 정보가 안 들어감. 나쁜 점: 후보가 엉뚱할 수 있음) / 우리가 고정 목록을 주기(나쁜 점: 촬영 의도가 새어 들어가 결과가 부풀 위험).
-3. 어디까지 돌리나: 4일 조건 4만 / 4일 2·4 / 음료까지 전부.
-4. 분석 결과를 자기반성에 넣는 방식: 하루 요약 뒤에 글로 붙이기(추천) / 지시문에 새 입력 칸 만들기(나쁜 점: 지시문 변경이 더 커짐).
+1. Computation method: A (recommended) / B / A+B.
+2. Who makes goal candidates: Qwen from the video events (recommended; no evaluator information goes in. Downside: candidates may be off) / we give a fixed list (downside: risk of the filming intent leaking in and inflating results).
+3. How far to run: 4-day condition 4 only / 4-day 2 and 4 / everything including drinks.
+4. How to put analysis results into reflection: attach as text after the day summary (recommended) / make a new input slot in the prompt (downside: a bigger prompt change).
 
-## 7. 확인 못 한 것
+## 7. Not confirmed
 
-- vLLM에서 입력 문장의 로그 확률이 실제로 나오는지, 사진이 들어간 대화 형식에서도 되는지.
-- AutoToM·CLIPS의 가능성 계산 방식 세부(초록·검색 요약만 봄).
-- 짧은 음료 영상(11~27초)의 자기반성 시간과 사진 수(11-04 결정은 «100장, 영상 1편씩»이었음).
-- 음료 도움 영상에서 반응을 1초 사진으로 볼 수 있는지(사람이 보이는 시간이 짧음).
-- 위 비용은 모두 추정이다. 실제 실행 전에 단가·잔액을 다시 확인한다.
+- Whether vLLM actually returns input text log probabilities, and whether it works in chat formats that include photos.
+- The details of AutoToM's and CLIPS's likelihood computations (only abstracts and search summaries seen).
+- Reflection time and number of photos for the short drink videos (11–27 s) (the 11-04 decision was "100 photos, one video at a time").
+- Whether reactions in the drink help videos can be seen in 1-second photos (the person is visible only briefly).
+- All costs above are estimates. Recheck prices and balance before actually running.
 
-관련: 연구 문서 `ai/docs/research/personal-preference-model-research-direction.md` · 문헌 표 `.ai-collab/notes/claude_discussion_2026-11-03.md` · [AutoToM 초록](https://arxiv.org/abs/2502.15676v1) · [MMToM-QA](https://arxiv.org/abs/2401.08743) · [Baker 2009](https://dspace.mit.edu/handle/1721.1/60852)
+Related: research document `ai/docs/research/personal-preference-model-research-direction.md` · literature table `.ai-collab/notes/claude_discussion_2026-11-03.md` · [AutoToM abstract](https://arxiv.org/abs/2502.15676v1) · [MMToM-QA](https://arxiv.org/abs/2401.08743) · [Baker 2009](https://dspace.mit.edu/handle/1721.1/60852)
