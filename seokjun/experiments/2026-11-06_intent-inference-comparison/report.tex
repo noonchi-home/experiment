@@ -1,0 +1,139 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{caption}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
+\setlist{itemsep=1pt,topsep=3pt}
+\captionsetup{font=small,labelfont=bf}
+\makeatletter\setlength{\@fptop}{0pt}\makeatother
+
+\title{\vspace{-1.2cm}Reading what the user wanted from their reaction to help\\[2pt]
+\large Three methods compared on 15 written scenes: whole log, state-change summary, inverse planning}
+\author{Seokjun Park \quad (noonchi team)}
+\date{Experiment run 4--6 November 2026 \quad Report written 13 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.6cm}
+
+\section*{Summary}
+\textbf{Giving the model the whole observation log and asking directly did best}: 10 of 15 scenes correct, 4 partly correct, 1 wrong, for
+about \$0.004. Summarizing the log as state changes first gave 8 correct and no wrong answers. Inverse planning gave 6 correct and 6 wrong
+and cost about \$0.26, so we dropped it. This was a pilot: the scenes were written and graded by an AI, each method ran once, and 10 vs.\ 6
+of 15 is not a significant difference (Fisher's exact test, two-sided $p = 0.27$).
+
+\section{Why we ran this}
+After the robot helps, the person's reaction tells whether the help was wanted. We planned to read those reactions in the drink hand-over
+videos of 2 November and revise rules from them, and we were considering \emph{inverse planning} for this: inferring what the person
+originally wanted by working backward from how they act after being helped. Before moving to video, we checked on text scenes with
+clear answers whether inverse planning actually does better than simpler methods.
+
+\section{What we did}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Scenes.} 15 time-ordered observation logs written by an AI (Claude) after it fixed the intended answer for each scene. Besides
+drinks they cover blankets, curtains, desk lamps and tissues. Example: after the robot sets down a glass of water, the user takes a pill
+from a drawer and drinks the water; the hidden answer is ``needed water to take medicine, not thirsty''. Titles and answers were hidden
+from the model. These are not logs from real videos.
+\item \textbf{Methods.} (1) \emph{Read the whole log}: the full log, asked in one sentence what the user wanted when the robot acted.
+(2) \emph{Summarize as state changes}: the same model first turned the log into an FSM (states and the events between them) and answered
+from that summary only. (3) \emph{Inverse planning}: from the log up to just before the robot's action, plus that action and its reason, the
+model generated 6--10 candidate intents; for each line of later behaviour it scored ``if this were the intent, how likely is this
+behaviour?''; scores were multiplied and the highest candidate chosen.
+\item \textbf{Model.} gpt-6.1-terra, thinking off, one run per method per scene.
+\item \textbf{Grading.} An AI (Claude) compared each answer's meaning with the hidden answer: correct, partly correct or wrong. No person
+graded or re-checked the grades.
+\item \textbf{How inverse planning got its scores.} Piloted first on 8 short intent--behaviour pairs, each asked with 2 option orders $\times$ 3
+repeats (48 per model). Reading the probability of an answer letter moved by up to 0.36 when the option order was swapped (gpt-6-luna) or
+was always 0 or 1 (gpt-6-sol, gpt-6.1-terra). Yes/no was nearly 0\% or 100\%. A 0--100 number gave only multiples of 5, so ties. The
+probability-weighted average of the numbers broke a 90 vs.\ 90 tie into 90.6 vs.\ 86.8, and adding ``don't be overconfident'' gave 81.3
+vs.\ 74.7. The last two were used in the main test (default and warning settings); candidates were to be regenerated if the top score fell
+below 30 (default) or 40 (warning).
+\end{itemize}
+
+\section{Results}
+\begin{table}[h]\centering\small
+\caption{Grades over 15 scenes and cost. Inverse planning: the default and warning settings gave the same grades; the cost covers both.}
+\label{tab:grades}
+\begin{tabular}{lcccr}
+\toprule
+Method & Correct & Partly correct & Wrong & Cost (15 scenes) \\
+\midrule
+Read the whole log & \textbf{10} & 4 & 1 & about \$0.0043 \\
+Summarize as state changes & 8 & 7 & \textbf{0} & about \$0.048 \\
+Inverse planning (default setting) & 6 & 3 & 6 & about \$0.261 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.78\textwidth]{figures/report_grades.pdf}
+\caption{Grades per method, drawn from the grade table in \texttt{runs/} by \texttt{code/make\_report\_figures.py}.}
+\label{fig:grades}
+\end{figure}
+
+\begin{table}[h]\centering\small
+\caption{Grade per scene (C = correct, P = partly correct, W = wrong).}
+\label{tab:scenes}
+\begin{tabular}{rlccc}
+\toprule
+\# & Scene & Whole log & State changes & Inverse planning \\
+\midrule
+1 & Tried to hold back but drank anyway & P & P & W \\
+2 & Just didn't see the cup & W & P & W \\
+3 & The spot was the problem & C & C & C \\
+4 & What the annoyance was about & P & P & P \\
+5 & Half right & C & P & C \\
+6 & Cleared too early & C & C & C \\
+7 & Pushed it to a friend & C & C & C \\
+8 & Curtains opened 10 minutes early & P & P & P \\
+9 & Grateful but too warm (blanket) & C & C & W \\
+10 & Water for medicine & C & C & W \\
+11 & Desk lamp too bright & C & C & W \\
+12 & Already had water & C & P & C \\
+13 & Laughed at the tissue & P & P & W \\
+14 & Roommate asleep & C & C & C \\
+15 & Coffee too bitter & C & C & P \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Inverse planning took 1{,}107 calls over both settings, with 0 errors, in 5\,min 24\,s. Its top candidate was the same in both settings in
+11 of 15 scenes.
+
+\section{What we found}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Inverse planning missed scenes whose clue comes after the robot's action.} Its candidates were generated only from the log up
+to just before the action. In the medicine scene the top candidate was ``may have wanted to drink water'', leaving out why. It also missed
+the blanket, desk-lamp and ``tried to hold back'' scenes.
+\item \textbf{Candidate regeneration never started}: the top score fell below the threshold in 0 scenes.
+\item \textbf{Score gaps between candidates were small.} In the default setting the top candidate's share was 15.5--34.4\%, and in 11 of 15
+scenes first and second place were under 2 percentage points apart.
+\item \textbf{Each candidate held only one state of mind.} In the ``didn't see the cup'' scene, ``wants water to be there'' (19.4\%) and
+``doesn't know the robot brought water'' (8.7\%) were separate candidates, although the answer combines them.
+\item \textbf{Answers from the state-change summary were more cautious.} Only this method noted ``may not have seen the water being set
+down''. But in the ``tried to hold back'' scene the robot's action was buried as an observation inside one state rather than an event
+between states. The effect of the format and the information lost in conversion are mixed together.
+\end{enumerate}
+
+\section{Limitations}
+\begin{itemize}[leftmargin=*]
+\item The scenes were written by an AI with answers fixed in advance; their clues are clear, so they may be easier than logs from real video.
+No real user video was tested.
+\item One run per method; grading by an AI only.
+\item These are interpretations after seeing the whole reaction, not real-time judgments before helping.
+\item Only inverse planning received the robot's action rule, and its candidates were generated at a different time, so the differences cannot
+be pinned on one cause. 10 vs.\ 6 of 15 is not significant ($p = 0.27$); the decision to drop inverse planning rests on a weak result.
+\end{itemize}
+
+\section{Next steps}
+\begin{enumerate}[leftmargin=*]
+\item Later experiments give the model the full observation log and let it judge directly; the state-change conversion step is not used.
+\item The drink hand-over videos of 2 November were not run with these methods. If reactions after help are read from video again, repeat
+the comparison on real logs with human grading and several runs per method.
+\end{enumerate}
+
+\end{document}
