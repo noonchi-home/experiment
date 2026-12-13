@@ -1,5 +1,7 @@
 # Adoption Criteria Realism Test — Do the 80% Rule and the Chance Test Hold Up in a World with Mistakes? (2026-11-12)
 
+**Report: [report.pdf](report.pdf)** (3 pages)
+
 I tested the rule adoption criteria (the 80% rate and the chance test) with a computational simulation in which 200 virtual people each live for 12 weeks. At the "moderate" realism level, the robot did 52.0% of habit actions before the person did, but 71.5% of people still had false rules in week 12. I found two holes in the criteria. No model was called, so it cost nothing.
 
 ## Why I ran this experiment
@@ -117,5 +119,7 @@ From the [`code/`](code/) folder: `python -X utf8 sim.py` (200 simulated people 
 | Folder / file | Contents |
 |---|---|
 | `runs/결과표.md` (results tables) | All results tables (by realism level and rate threshold, with and without the chance test, by habit, fixes, and by rate threshold when reactions are counted) |
+| `report.tex`, `report.pdf` | Report source and PDF |
+| `code/make_report_figures.py` | Draws the report figure `figures/report_tradeoff.pdf` from `data/결과.json` |
 | `code/sim.py` | Simulation code. Contains the adoption criteria, the virtual people, and the realism-level settings. Running it with `검사` (check) only verifies that it reproduces the worked calculation examples in the design document |
 | `data/결과.json` (results) | All numbers for each setting |

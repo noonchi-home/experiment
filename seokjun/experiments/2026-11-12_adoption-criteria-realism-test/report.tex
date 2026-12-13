@@ -1,0 +1,158 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{caption}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
+\setlist{itemsep=1pt,topsep=3pt}
+\captionsetup{font=small,labelfont=bf}
+\makeatletter\setlength{\@fptop}{0pt}\makeatother
+
+\title{\vspace{-1.2cm}Do the 80\% rule and the chance test hold up in a world with mistakes?\\[2pt]
+\large A simulation of rule adoption: 200 virtual people, 12 weeks each}
+\author{Seokjun Park \quad (noonchi team)}
+\date{Experiment run 12 November 2026 \quad Report written 13 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.6cm}
+
+\section*{Summary}
+At the moderate realism level and the 80\% threshold, \textbf{the robot did 52.0\% of habit actions before the person did, but 71.5\% of
+people still had a false rule in week~12}. Two holes in the adoption criteria explain most of it. The chance test applies only to rules
+with conditions, so false rules \emph{without} conditions were untouched (70.5\% vs.\ 71.5\% of people). And days the robot stepped in are
+left out of the calculation, so a wrong rule is never corrected; counting the person's reaction cut people with a remaining false rule
+from 71.5\% to 9.5\%, at the cost of a lower help rate (52.0\% $\rightarrow$ 40.9\%). No model was called; the run took 508\,s and cost nothing.
+All numbers come from assumptions set for this test, not from measurements.
+
+\section{Why we ran this}
+The first adoption criteria were: a rule without conditions needs matches on at least 4 different days and the person acting in that
+situation at least 80\% of the time; a rule with a condition (day of week, weather, \dots) additionally needs a rate at least 20 percentage
+points higher than without the condition and a chance test (one-sided binomial test) with $p < 0.001$. The design document reported that on
+50 simulated logs the chance test reduced logs with a false rule from 20--24 to 1. We wanted to know whether the criteria still hold once
+the person sometimes skips a habit, observations contain errors, and the robot acts on the rules the next day.
+
+\section{What we did}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Simulation.} The criteria of the design document in code. One virtual person lives 12 weeks (84 days). Every night the rules are
+re-derived from the whole log so far; the next day the robot acts on them. 200 people per setting.
+\item \textbf{Habits.} Daily water (TV on, every day), Friday beer (TV on, Fridays), weekday coffee (waking up, weekdays), dryer on rainy days
+(washing machine finished), Mon/Wed/Fri snack (TV on), chips when guests visit (TV on, guest present). Plus 8 random actions done at a
+fixed rate (15, 30, 45 or 60\%, two each) regardless of any condition; a rule for one of them counts as a \textbf{false rule}.
+\item \textbf{Conditions available.} Day of week; weekday/weekend/holiday; 30-minute slot; who else is present; weather; outdoor temperature;
+humidity; indoor temperature. One trigger per day.
+\item \textbf{Realism levels} (all set values, not measurements):
+
+\begin{center}\small
+\begin{tabular}{lcccccc}
+\toprule
+Level & Does it on & Also on & Outcome not & Did/did not & Trigger & 3-day trips \\
+ & habit days & other days & observed & flipped & missed & away \\
+\midrule
+Ideal & 100\% & 0\% & 0\% & 0\% & 0\% & 0 \\
+Moderate & 90\% & 5\% & 10\% & 5\% & 5\% & 2 \\
+Poor & 80\% & 10\% & 20\% & 10\% & 10\% & 2 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\item \textbf{Compared.} Rate threshold 70/80/90/100\%; chance test on/off; three fixes: observe only for the first 2 weeks, adopt rules
+without conditions only after 10 opportunities, and count the person's reaction (using what the robot brought counts as ``did'', undoing
+it as ``did not''; the design document has no numbers for this, so it is our assumption).
+\item \textbf{Counted} (per person over 12 weeks): \emph{times helped} (the robot did first what the person would have done), \emph{help rate}
+(share of habit-action days where the robot did it first), and \emph{wrong interventions} (the robot acted when the person would not have),
+split into those from real habit rules and from false rules.
+\end{itemize}
+
+\section{Results}
+\begin{table}[h]\centering\small
+\caption{By rate threshold, moderate realism.}
+\label{tab:threshold}
+\begin{tabular}{rccccc}
+\toprule
+Threshold & Times helped & Help rate & \multicolumn{2}{c}{Wrong interventions} & False rule left \\
+\cmidrule(lr){4-5}
+ & & & real habits & false rules & in week 12 \\
+\midrule
+70\% & 98.4 & 56.8\% & 32.0 & 37.3 & 89.5\% \\
+80\% & 90.2 & 52.0\% & 26.0 & 24.4 & 71.5\% \\
+90\% & 69.0 & 39.8\% & 17.3 & 8.9 & 35.5\% \\
+100\% & 54.7 & 31.6\% & 15.7 & 8.6 & 34.0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At 80\% the help rate was 77.2\% (ideal), 52.0\% (moderate) and 30.0\% (poor); people with a false rule left in week 12 were 77.5\%,
+71.5\% and 71.0\%.
+
+\begin{table}[h]\centering\small
+\caption{Chance test on and off, and the three fixes (moderate realism, 80\% threshold).}
+\label{tab:fixes}
+\begin{tabular}{lcccc}
+\toprule
+Setting & Times helped & Help rate & Wrong interventions & False rule left \\
+ & & & (false rules) & in week 12 \\
+\midrule
+As designed (chance test on) & 90.2 & 52.0\% & 24.4 & 71.5\% \\
+Chance test off & 116.7 & 67.3\% & 59.4 & 100.0\% \\
+Observe only for the first 2 weeks & 68.4 & 39.5\% & 8.2 & 50.0\% \\
+No-condition rules only after 10 opportunities & 72.8 & 42.0\% & 6.5 & 35.0\% \\
+Count the person's reaction & 70.9 & 40.9\% & \textbf{3.6} & \textbf{9.5\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+With the chance test on, 8.0\% of people got a false rule \emph{with} a condition (off: 100.0\%), but 70.5\% got one \emph{without} a
+condition (off: 71.5\%).
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.8\textwidth]{figures/report_tradeoff.pdf}
+\caption{Times helped against all wrong interventions (moderate realism). Drawn from \texttt{data/} by\\\texttt{code/make\_report\_figures.py}.}
+\label{fig:tradeoff}
+\end{figure}
+
+\section{What we found}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Rules without conditions skip the chance test, so false rules remained.} The more often a random action was done, the more people
+got a rule for it (15\% actions: 0.5\% and 3.5\% of people; 60\% actions: 32.0\% and 40.0\%).
+\item \textbf{Days the robot stepped in are left out, so wrong rules were never corrected.} Counting the reaction left the share of people who
+ever got a false rule unchanged (72.5\%) but cut those still holding one in week 12 from 71.5\% to 9.5\%.
+\item \textbf{The Mon/Wed/Fri habit was adopted later than the Friday one}, although it has three times as much evidence per week:
+
+\begin{center}\small
+\begin{tabular}{lccl}
+\toprule
+Habit (moderate, 80\%) & First week helped & Never helped & Most common rule in week 12 \\
+ & (median) & in 12 weeks & \\
+\midrule
+Daily water & 1 & 0.5\% & no condition (100\%) \\
+Weekday coffee & 2 & 9.0\% & no condition (57\%) \\
+Friday beer & 9 & 21.0\% & day = Fri (76\%) \\
+Chips when guests visit & 9 & 28.0\% & present = guest (74\%) \\
+Mon/Wed/Fri snack & 11 & 57.0\% & no rule (46\%) \\
+Dryer on rainy days & 11 & 80.5\% & no rule (72\%) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The cause was not checked in this test.
+\item \textbf{Lowering the threshold added more wrong interventions than help.} From 80\% to 70\%, times helped rose by 8.2 (90.2 $\rightarrow$
+98.4) while wrong interventions rose by 18.9 (50.4 $\rightarrow$ 69.3; Figure~\ref{fig:tradeoff}).
+\end{enumerate}
+
+\section{Limitations}
+\begin{itemize}[leftmargin=*]
+\item Every number depends on assumptions set here (habit keeping, observation errors, trips away), not on measurements. Counting the
+reaction uses our own assumption.
+\item Not included: time-of-day triggers, the person having already done the action, the person acting before the robot.
+\item Simplifications: one trigger and one weather value per day; indoor temperature in 2-degree steps and 3 public holidays are assumptions.
+\end{itemize}
+
+\section{Next steps}
+In the next design (14 November) the criteria were simplified: context conditions such as day of week and who is present were dropped,
+the paper's method was kept as it is, and only the trigger candidates produced by nightly self-reflection are filtered, with an 80\% rate
+and $p < 0.001$. The p-value now applies to the trigger itself, not to a condition.
+
+\end{document}

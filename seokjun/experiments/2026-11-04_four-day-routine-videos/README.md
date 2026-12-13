@@ -1,5 +1,7 @@
 # Four-Day Routine Videos — Does Memory Really Help? (2026-11-04)
 
+**Report: [report.pdf](report.pdf)** (3 pages)
+
 I ran self-reflection FSM on four days of routine videos I filmed myself. With memory, the action score rose sharply (0.41 vs. 0.04 on the second day), but when the routine changed, the old rules were erased, and the self-reflection did not look back on the robot's own mistakes.
 
 **Method source:** self-reflection FSM is our re-implementation of the PAM paper's method (Lee, Park et al., [arXiv 2610.21211](https://arxiv.org/abs/2610.21211)), not the authors' official code. Details: [`references/`](../../references/).
@@ -142,7 +144,9 @@ Without `--execute` it uses a fake model and makes no network calls. With `--exe
 
 | Folder | Contents |
 |---|---|
-| `figures/` | Figures of the habit memory (FSM) actually produced (after A2, after B1) |
+| `report.tex`, `report.pdf` | Report source and PDF |
+| `code/` | `make_report_figures.py` draws `figures/report_scores.pdf` from `runs/scores/` |
+| `figures/` | Figures of the habit memory (FSM) actually produced (after A2, after B1), and the report figure |
 | `notes/results.md` | Full results notes: scores, span by span, how the rules changed, run log |
 | `runs/memory/` | Raw memory text produced each day (FSM memory, list memory); `fsm_A1뒤.json` = FSM memory after A1 (`뒤` = "after") |
 | `runs/frame-analysis/` | Logs of the judgment made every second (four days); `공부` = study, `밤일과` = evening routine, `첫날`/`둘째날` = first/second day |

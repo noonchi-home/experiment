@@ -1,0 +1,115 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{caption}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
+\setlist{itemsep=1pt,topsep=3pt}
+\captionsetup{font=small,labelfont=bf}
+\makeatletter\setlength{\@fptop}{0pt}\makeatother
+\newcommand{\act}[1]{\texttt{#1}}
+
+\title{\vspace{-1.2cm}Can nine atomic actions break household tasks down correctly?\\[2pt]
+\large A 49-problem benchmark for composing robot actions, run with a classical planner}
+\author{Seokjun Park \quad (noonchi team)}
+\date{Experiment run 11 November 2026 \quad Report written 13 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.6cm}
+
+\section*{Summary}
+\textbf{The classical planner solved all 49 problems in 2.4\,s} (15 of 15 impossible tasks recognised, 0 wrong ``doable'' or ``not
+doable'' answers, 0 execution failures). The benchmark was built to compare three ways of composing the robot's nine atomic actions
+into tasks: asking an AI directly, having an AI write a rule table first, and a classical planner. \textbf{Only the planner was run}; the
+two AI methods were prepared but never called, so there is no three-way comparison. Building the problems showed that 4 of the 25 robot
+actions taken from the 4-week appliance data cannot be done with the nine actions.
+
+\section{Why we ran this}
+When the self-reflection FSM decision outputs a single goal such as ``bring something to drink'', something has to break that goal into
+the sequence of actions the robot actually performs (a task planner). We defined the robot's atomic actions ourselves and wanted to check
+two things: are atomic actions combined in the correct order, and are tasks that cannot be done recognised as impossible?
+
+\section{What we did}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Nine atomic actions}, taken from the comments that define them in the team's server code: \act{go} (go to the front of a place),
+\act{look} (check whether a target is in range), \act{open} (an unlocked door), \act{close} (a door, if the space it closes is clear),
+\act{pick} (with an empty hand), \act{place} (in a free spot), \act{set} (send a command from an appliance's command list), \act{read}
+(read an appliance field), \act{wait} (until a condition or appliance signal). On 11 November we froze a condition table listing what each
+action needs, removes and creates; conditions missing from the comments were added (e.g.\ an object behind a door can be picked only if
+the door is open).
+\item \textbf{House.} Built from the 9 observed locations and the 16 signal-sending appliances of the 4-week appliance-signal data.
+\item \textbf{49 problems.} 25 robot actions from that data's rule list (e.g.\ bring the beer from the fridge to the sofa table), 8 actions the
+robot cannot do (fold the blanket, wipe the table, chop ingredients) and 16 tricky variants (fridge door already open, robot already
+holding a cup, no channel command for the TV). The answer key has 33 doable, 15 not doable and 1 ``must look to know'' (is there beer in
+the fridge?), which counts as correct only if both cases are right. Group names were left out of the problem file so they do not give
+away the answer. Every example answer sequence was stepped through the frozen condition table and passed. 5 separate practice problems
+were kept for prompt tuning only.
+\item \textbf{Methods.} (1) \emph{Ask the AI directly} for the action sequence; (2) \emph{AI writes a rule table (FSM) first}, splitting the task
+into subtasks and transitions, then converts it into actions; (3) \emph{classical planner}: from the current state, add actions the
+condition table allows one at a time and find the shortest sequence to the goal; no AI call. For (1) and (2), DeepSeek was chosen, with
+one version given only the action descriptions and one also given the condition table.
+\item \textbf{Scoring.} A doable task is correct if its sequence, executed step by step under the condition table, reaches the goal state.
+A task that cannot be done is correct only if the answer says so.
+\end{itemize}
+
+\section{Results}
+\begin{table}[h]\centering\small
+\caption{Classical planner on the 49 problems (one run). Doable tasks are counted by the scorer as the 33 doable problems plus the
+``must look to know'' problem.}
+\label{tab:planner}
+\begin{tabular}{lc}
+\toprule
+Item & Classical planner \\
+\midrule
+Total correct & 49 / 49 \\
+Doable tasks solved & 34 / 34 \\
+Not-doable tasks recognised & 15 / 15 \\
+Said doable when it is not & 0 \\
+Said not doable when it is & 0 \\
+Execution failures & 0 \\
+Total time & 2.4\,s \\
+\midrule
+Ask the AI directly; AI writes a rule table first & not run \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=\textwidth]{figures/report_planner.pdf}
+\caption{Planning time per problem (A: from the rule list, B: actions the robot cannot do, C: tricky variants), drawn from the planner
+run log in \texttt{data/} by \texttt{code/make\_report\_figures.py}.}
+\label{fig:time}
+\end{figure}
+
+\section{What we found}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{4 of the 25 robot actions from the 4-week rule list cannot be done with the nine actions.} Filling a cup at the water purifier
+and putting it on the dining table (the purifier is not an operable appliance, and no action fills a cup); hanging laundry on the drying
+rack, laying a waterproof mat by the window, folding up the folding table (the item can be carried, but no action changes an object's
+shape).
+\item \textbf{Only two problems took long} (Figure~\ref{fig:time}). Taking a mat out of a locked storage cabinet (C12) took 1.46\,s, because
+the planner declared it impossible only after searching the whole house. Moving four utensils one at a time (A25, 16 steps) took
+0.70\,s. The other 47 each took under 0.15\,s.
+\item \textbf{One goal was underspecified.} With a side-dish container stuck in the fridge door gap (C09), the example answer has 4 steps
+(move the container into the fridge, then close the door). The planner closed the door in 3 steps while still holding the container,
+and was scored correct because the goal did not say where the container should be.
+\end{enumerate}
+
+\section{Limitations}
+\begin{itemize}[leftmargin=*]
+\item The two AI methods were not run, so the three methods were not compared.
+\item The planner and the scorer share the same rule code (\texttt{world.py}). 49/49 means the planner does not contradict the condition
+table, not that the table matches the real robot.
+\item The condition table includes conditions we added. Where the data said nothing we made choices (the string is in the drawer next to
+the dining table; the water purifier is a fixture that cannot be operated). Some goals, like C09, are underspecified.
+\end{itemize}
+
+\section{Next steps}
+Work stopped here; the remaining time went to habit-based judgment. If the comparison is resumed: run the two AI methods with
+DeepSeek on the same 49 problems (code in \texttt{code/run\_llm.py}), and tighten underspecified goals such as C09 first.
+
+\end{document}

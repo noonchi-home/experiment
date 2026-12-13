@@ -1,0 +1,149 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{caption}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
+\setlist{itemsep=1pt,topsep=3pt}
+\captionsetup{font=small,labelfont=bf}
+
+\title{\vspace{-1.2cm}Does memory really help on real routine videos?\\[2pt]
+\large Self-reflection FSM on four days of self-filmed evening routines}
+\author{Seokjun Park \quad (noonchi team)}
+\date{Experiment run 4 November 2026 \quad Report written 13 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.6cm}
+
+\section*{Summary}
+\textbf{With memory, the robot chose the right actions far more often than without it} (action F1 on the second day 0.41 vs.\ 0.04),
+and it reached the first correct action sooner (3.9\,s vs.\ 13.0\,s). Two problems showed up. When the routine changed, the
+self-reflection step \emph{deleted} the old routine's stages and 5 rules, while the paper keeps them; and self-reflection never looked back
+at the robot's own choices. The same input run twice gave F1 0.04 and 0.15, so the gap between FSM memory and list memory (0.03--0.07) is
+within chance. Each condition was run once.
+
+\section{Why we ran this}
+Self-reflection FSM is our re-implementation of the PAM method~\cite{pam}: during the day a vision-language model reads recent photos
+together with a habit memory and chooses whether and how to help; at night it revises the memory from the day's log. We wanted to know
+whether that memory helps on \emph{real} daily-life videos, not only on synthetic scenes. We fixed three questions in advance: does it build the
+right rules; does it revise rules correctly after seeing how the person reacts to help; and does the trigger actually fire. The robot never
+actually helps in these videos, so the second question could not be measured and was handed to the inverse-planning line of work.
+
+\section{What we did}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Videos.} One person, one camera (desk, light switch and bed joined into one video per day). Routine A (reading and laptop work,
+202\,s and 215\,s) and routine B (vitamins and eggs, 169\,s and 182\,s). Order shown to the model: A1 $\rightarrow$ A2 $\rightarrow$ B1
+$\rightarrow$ B2, so the routine changes after two days. The videos are not published.
+\item \textbf{Actions.} At each second the robot chooses one of 10 actions or ``do nothing'': bring (book, cup, can), put away (book, cup,
+bowl, can), turn off (room light, desk lamp), and one deliberately wrong option (desk lamp to storage). It only chooses; it does not move.
+\item \textbf{Answer key.} One frame per second labelled with what the robot should do, checked in 0.25\,s steps. 347 of 768 frames call for
+an action. Bring actions are also scored as on time, late or missed. The key is a draft (version 3) and was never shown to the model.
+\item \textbf{Model and settings.} Qwen3.5-27B (BF16) on our own vLLM server (one RunPod H100 SXM 80\,GB), because 200-photo requests exceeded
+the external service's limits. Choosing an action: the last 9 photos 1\,s apart, the memory and the action list; thinking off; temperature 0.3.
+Nightly reflection: 200 photos, the memory and a day summary; thinking on.
+\item \textbf{Departures from the paper.} 9 photos 1\,s apart instead of 5 photos 2\,s apart, because the shortest cue in our videos lasts
+0.5--1\,s. The day summary is built from the robot's own per-second scene descriptions, not from the evaluator's event list, so no
+evaluator-only information reaches the model.
+\item \textbf{Conditions.} Same videos and model; only the memory differs. \emph{No memory}; \emph{FSM memory} (the paper's method: rules grouped
+by routine stage, with stage transitions); \emph{list memory} (``condition $\rightarrow$ action'' rules without stages). All start empty on A1.
+\end{itemize}
+
+\section{Results}
+\begin{table}[h]\centering\small
+\caption{Scores per day (one run per condition). Action F1, precision and recall are averaged over the actions in that day's answer key.
+Time to first action: from the start of each answer span to the first time that action is chosen (the span length if never chosen), averaged.}
+\label{tab:scores}
+\begin{tabular}{llcccc}
+\toprule
+Day & Condition & Action F1 & Precision & Recall & First action (s) \\
+\midrule
+A1 & No memory (first day, same for all) & 0.04 & 0.03 & 0.07 & 12.4 \\
+A1 & No memory, same input run again & 0.15 & 0.23 & 0.19 & 10.0 \\
+\midrule
+A2 & FSM memory & \textbf{0.41} & 0.59 & \textbf{0.37} & 3.9 \\
+A2 & List memory & 0.34 & 0.60 & 0.32 & \textbf{3.3} \\
+A2 & No memory & 0.04 & 0.03 & 0.07 & 13.0 \\
+\midrule
+B1 & FSM memory & 0.27 & 0.26 & 0.29 & 11.2 \\
+B1 & List memory & \textbf{0.30} & 0.31 & \textbf{0.35} & \textbf{10.8} \\
+B1 & No memory & 0.00 & 0.00 & 0.00 & 12.7 \\
+\midrule
+B2 & FSM memory & 0.25 & 0.47 & 0.21 & \textbf{5.5} \\
+B2 & List memory & \textbf{0.30} & 0.46 & \textbf{0.28} & 12.0 \\
+B2 & No memory & 0.08 & 0.23 & 0.10 & 12.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.9\textwidth]{figures/report_scores.pdf}
+\caption{Action F1 and time to the first correct action, drawn from \texttt{runs/scores/} by \texttt{code/make\_report\_figures.py}.}
+\label{fig:scores}
+\end{figure}
+
+\begin{table}[h]\centering\small
+\caption{How the FSM memory changed at each nightly reflection.}
+\label{tab:memory}
+\begin{tabularx}{\textwidth}{lcX}
+\toprule
+Reflection & States / rules & What changed \\
+\midrule
+After A1 (first build, 438\,s) & 6 / 8 & sit down $\rightarrow$ book; reading $\rightarrow$ cup; book closed $\rightarrow$ cup to dishwasher; typing $\rightarrow$ can;
+laptop closed $\rightarrow$ can to bin; walking to switch $\rightarrow$ lights off; phone down $\rightarrow$ desk lamp off (plus ``bring the laptop'', not in the action list) \\
+After A2 (revision, 313\,s) & 6 / 8 & Same rules, conditions widened with ``or'' \\
+After B1 (revision, 200\,s) & 5 / 6 & \textbf{All routine A rules deleted.} Sit down $\rightarrow$ cup and bowl; finished eating $\rightarrow$ bowl and cup to dishwasher;
+lights off and desk lamp off kept. No vitamin rule \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+There were 0 malformed answers. With memory, scores were higher than with no memory on all three days that had a memory (Table~\ref{tab:scores},
+Figure~\ref{fig:scores}). On B1, the first day of the new routine, the lights-off and desk-lamp-off rules carried over.
+
+\section{What we found}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{A routine change erased the old routine.} After the B1 reflection, the reading and laptop stages and their 5 rules disappeared
+(Table~\ref{tab:memory}), although the prompt says not to delete a rule only because it did not appear today. The model's thinking said
+today's video did not support them. In the paper (Figure~7), the old stages remain after the first day of a changed routine. List memory
+did not delete the routine A rules.
+\item \textbf{Self-reflection did not see the robot's own mistakes.} The day summary only said the robot did not move, so in 0 of 6 reflections
+did it call one of the robot's choices wrong. It did learn from what the person did: B1 added ``bring a cup when the person sits at the
+desk'', and on B2 the robot chose the cup on time at 71\,s.
+\item \textbf{Rules formed from one day misfired.} On A2 it chose to bring the can 6 times although the can was already on the desk; on B2 it
+followed ``sits down $\rightarrow$ bowl'' while the person was looking at their phone (13\,s). This led to the adoption test
+(follow-through rate and chance probability) in later experiments.
+\item \textbf{A brief exit was mistaken for the end of the day.} With ``leaves the desk $\rightarrow$ exiting'' in memory, it missed bringing the
+book and the can when the person stepped out briefly (A2 16--27\,s and 114--121\,s, B1 15--26\,s). The model does not store its current
+stage; it re-guesses it every second from the last 9 photos.
+\item \textbf{Rules named actions the robot cannot perform} (``bring the laptop'', ``bring a bowl'', ``can $\rightarrow$ trash can''). The
+rule-writing prompt does not include the action list, as in the paper; ``trash can'' was our leftover in the location list.
+\item \textbf{A misread scene changed a rule.} On B1 the scene descriptions recorded ``briefly gets up to fetch water'' (91--98\,s) as
+``finishes eating and leaves'', so the nightly summary lacked the event and the cup rule was tied to sitting down instead of starting to eat.
+\end{enumerate}
+
+\section{Limitations}
+\begin{itemize}[leftmargin=*]
+\item \textbf{One run per condition.} The same input (A1) gave F1 0.04 and 0.15; differences of about 0.1 cannot be separated.
+\item \textbf{One person, four short videos}, one order (A, A, B, B). The answer key is an unfinalized draft.
+\item \textbf{Reactions after help} could not be measured, because the robot does not act.
+\end{itemize}
+
+\section{Next steps}
+\begin{enumerate}[leftmargin=*]
+\item Rerun each condition three times under the same setup and report the range; keep the original numbers.
+\item Add ``actions the robot chose'' to the day summary so reflection can judge them.
+\item Interleave routines (A1 $\rightarrow$ B1 $\rightarrow$ A2 $\rightarrow$ B2) to see whether old rules survive.
+\item Finalize the answer key.
+\end{enumerate}
+
+\begin{thebibliography}{1}
+\bibitem{pam} D.~Lee, M.~Park, J.~Park, D.~Hwang, J.~Hyung, S.~Hwang, B.~Lee, J.~Choo.
+\newblock An Agentic Framework for Proactive Robots with Procedural Assistance Memory.
+\newblock arXiv:2610.21211, 2026. \url{https://arxiv.org/abs/2610.21211}
+\end{thebibliography}
+
+\end{document}

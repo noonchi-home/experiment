@@ -135,16 +135,6 @@ Cell & \multicolumn{2}{c}{Photos timed out (\%)} & \multicolumn{2}{c}{Photo mode
 \end{tabular}
 \end{table}
 
-\section{Discussion}
-\begin{enumerate}[leftmargin=*]
-\item \textbf{The interval is limited by the photo model, not by the scene.} The photo model needs about 4\,s per photo, so a photo every 1.5\,s or faster queues up on the GPU; the answers get slower with every shorter interval (3.9, 4.4, 6.1 and at least 8.0\,s) and more and more of them miss the 10-second limit. A photo that is dropped is a photo the judge never sees. A faster interval is only useful with a faster or smaller photo model, or a second GPU.
-\item \textbf{Between 2\,s and 1.5\,s and between 3 and 20 photos we see no real difference.} The 20-cell means by interval are 7.5, 7.3, 6.6 and 6.4 episodes (2, 1.5, 1, 0.5\,s) and by $N$ 6.3, 7.1, 6.8, 6.9 and 7.8 ($N=3,5,8,12,20$), but one run has a range of about $\pm2$ episodes (Fig.~\ref{fig:three}). Among the five repeated cells, the most false alarms (1.5\,s, $N=3$: 19.3) and the fewest (1.5\,s, $N=12$: 10.0) both belong to the 1.5-second interval, which shows how large the spread is.
-\item \textbf{``Correct'' mostly measures false alarms.} Over the 20 cells the number of correct decision points (98 to 118 of 134) follows the false alarms (correlation $-0.86$) and not the episodes caught ($-0.09$); episodes caught and false alarms are only weakly related ($+0.23$). The cell with the most correct decision points (1.5\,s, $N=12$: 113.7) is the one with the fewest false alarms (10.0), but it also caught the fewest episodes (6.7). We did not test whether a different prompt gives both.
-\item \textbf{The cost of a longer text is small.} The judge time grew by about 0.02\,s per extra line (alone: 1.42\,s at 6.1 lines, 1.61\,s at 16.5 lines), so the number of photos is a free choice as far as speed goes. The text must still fit the judge's context, which none of our cells approached (at most about 18 lines).
-\item \textbf{The two stages together overload one GPU.} With both running, the judge median rose from 1.5 to 2.2--2.4\,s and the photo model's timeouts from 1.2\,\% to 7--14\,\%. Because our judge did not wait 2\,s between questions, the robot's real load is lower than in this check, but the margin is thin: alone, the judge's 95th percentile (1.9--2.2\,s) is already at the call interval.
-\item \textbf{The always-\emph{unknown} answer is hard to beat on \emph{correct}.} It gets 117 of 134 right (87\,\%); the cells got 98 to 118. The judge is useful because it catches 6--8 of 12 episodes, at the price of 10--25 false alarms.
-\end{enumerate}
-
 \section{Time and cost}
 \begin{table}[!h]\centering\small
 \caption{Time and estimated cost of this study. Times are server clock (UTC, 3 December 2026). Cost is hours $\times$ \$2.7565 per hour (AWS on-demand price list for \texttt{g6e.2xlarge}, Seoul, checked 4 December 2026), not read from the bill; disk and data transfer are not included.}
@@ -198,6 +188,16 @@ Interval & Whitespace & \multicolumn{3}{c}{Photo model} & \multicolumn{3}{c}{Jud
 \item \textbf{Where the time goes.} Fitting the photo model's time against its answer length for the 29 photos that ran with no other request gives about 0.16\,s for reading the photo and prompt plus 1/90\,s per answer token. Almost all of a photo's 3--4\,s is writing the answer, so shorter answers matter more than when the photos are sent.
 \end{enumerate}
 Time: off 00:40--00:53, on 01:15--01:28 and the repeat 03:03--03:09 (UTC, 4 December), 31 minutes of measured runs (\$1.4). A first restart without \texttt{backend} failed and cost 17 minutes. From the first to the last run 2.5\,h (\$6.9), including 1.6\,h of waiting. The server was stopped at 03:12; since its launch it had been on for 15.5\,h (about \$42.6 at the same price). A 1-second interval was started by mistake, stopped after its first video at the author's request and not used.
+
+\section{Discussion}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{The interval is limited by the photo model, not by the scene.} The photo model needs about 4\,s per photo, so a photo every 1.5\,s or faster queues up on the GPU; the answers get slower with every shorter interval (3.9, 4.4, 6.1 and at least 8.0\,s) and more and more of them miss the 10-second limit. A photo that is dropped is a photo the judge never sees. A faster interval is only useful with a faster or smaller photo model, or a second GPU.
+\item \textbf{Between 2\,s and 1.5\,s and between 3 and 20 photos we see no real difference.} The 20-cell means by interval are 7.5, 7.3, 6.6 and 6.4 episodes (2, 1.5, 1, 0.5\,s) and by $N$ 6.3, 7.1, 6.8, 6.9 and 7.8 ($N=3,5,8,12,20$), but one run has a range of about $\pm2$ episodes (Fig.~\ref{fig:three}). Among the five repeated cells, the most false alarms (1.5\,s, $N=3$: 19.3) and the fewest (1.5\,s, $N=12$: 10.0) both belong to the 1.5-second interval, which shows how large the spread is.
+\item \textbf{``Correct'' mostly measures false alarms.} Over the 20 cells the number of correct decision points (98 to 118 of 134) follows the false alarms (correlation $-0.86$) and not the episodes caught ($-0.09$); episodes caught and false alarms are only weakly related ($+0.23$). The cell with the most correct decision points (1.5\,s, $N=12$: 113.7) is the one with the fewest false alarms (10.0), but it also caught the fewest episodes (6.7). We did not test whether a different prompt gives both.
+\item \textbf{The cost of a longer text is small.} The judge time grew by about 0.02\,s per extra line (alone: 1.42\,s at 6.1 lines, 1.61\,s at 16.5 lines), so the number of photos is a free choice as far as speed goes. The text must still fit the judge's context, which none of our cells approached (at most about 18 lines).
+\item \textbf{The two stages together overload one GPU.} With both running, the judge median rose from 1.5 to 2.2--2.4\,s and the photo model's timeouts from 1.2\,\% to 7--14\,\%. Because our judge did not wait 2\,s between questions, the robot's real load is lower than in this check, but the margin is thin: alone, the judge's 95th percentile (1.9--2.2\,s) is already at the call interval.
+\item \textbf{The always-\emph{unknown} answer is hard to beat on \emph{correct}.} It gets 117 of 134 right (87\,\%); the cells got 98 to 118. The judge is useful because it catches 6--8 of 12 episodes, at the price of 10--25 false alarms.
+\end{enumerate}
 
 \section{Limitations}
 \begin{itemize}[leftmargin=*]

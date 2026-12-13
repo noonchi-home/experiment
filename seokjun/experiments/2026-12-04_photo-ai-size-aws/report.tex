@@ -96,17 +96,6 @@ Person out of view & 9B & 7 / 7 / 7 & 61 / 66 / 59 & 0 / 1 / 0 \\
 \end{tabular}
 \end{table}
 
-\section{Discussion}
-\begin{enumerate}[leftmargin=*]
-\item \textbf{The speed gain is clear.} Every video was faster with 35B-A3B (per-video medians over three runs 3.1--4.6\,s vs.\ 6.7--7.8\,s), although its weights are about twice as large (37.5 vs.\ 19.3\,GB): only about 3B parameters are active per token.
-Part of the gain may come from the memory setting (92\% alone vs.\ 55\% shared with an idle 4B model); we did not separate the two.
-\item \textbf{Drinking is caught more often, but the sample is tiny.} The best 9B run (4 of 5) equals 35B-A3B's run~1 and is below its best run (5 of 5). Five episodes cannot separate the models.
-\item \textbf{Cup in sink is decided at the very end.} In the water and sink videos both models set the cup's place to \rel{in\_sink} only at the video's last photos or at the capped end time
-(the cup is in the sink for only the last 4 seconds of the original video). The same value must appear in two consecutive answers before it is confirmed, so a slow photo model confirms it later; this probably explains why
-the faster model caught more episodes. We have not checked photo times one by one. One 9B run recorded \rel{in\_sink} at 10.6\,s, long before any cup was there (58 false seconds).
-\item \textbf{The photo stage is still the bottleneck.} At 4.0\,s per photo, 35B-A3B is faster than 9B but still twice the photo interval; the same model as judge needs 1.3\,s (12-03 report).
-\end{enumerate}
-
 \section{Time and cost}
 \begin{table}[h]\centering\small
 \caption{Time and estimated cost of this study. Times are server clock (UTC, 3 December 2026). Cost is hours $\times$ \$2.7565 per hour (AWS on-demand price list for \texttt{g6e.2xlarge}, Seoul, checked 4 December 2026), not read from the bill; disk and data transfer are not included.}
@@ -121,6 +110,17 @@ Model server on, from its start to the results download (16:52--17:37) & 44 min 
 \end{tabular}
 \end{table}
 The photo stage is 15 video runs of about 2 minutes each. The 9B runs of the comparison belong to the 12-03 study (3.0 hours of test time in total, see its report).
+
+\section{Discussion}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{The speed gain is clear.} Every video was faster with 35B-A3B (per-video medians over three runs 3.1--4.6\,s vs.\ 6.7--7.8\,s), although its weights are about twice as large (37.5 vs.\ 19.3\,GB): only about 3B parameters are active per token.
+Part of the gain may come from the memory setting (92\% alone vs.\ 55\% shared with an idle 4B model); we did not separate the two.
+\item \textbf{Drinking is caught more often, but the sample is tiny.} The best 9B run (4 of 5) equals 35B-A3B's run~1 and is below its best run (5 of 5). Five episodes cannot separate the models.
+\item \textbf{Cup in sink is decided at the very end.} In the water and sink videos both models set the cup's place to \rel{in\_sink} only at the video's last photos or at the capped end time
+(the cup is in the sink for only the last 4 seconds of the original video). The same value must appear in two consecutive answers before it is confirmed, so a slow photo model confirms it later; this probably explains why
+the faster model caught more episodes. We have not checked photo times one by one. One 9B run recorded \rel{in\_sink} at 10.6\,s, long before any cup was there (58 false seconds).
+\item \textbf{The photo stage is still the bottleneck.} At 4.0\,s per photo, 35B-A3B is faster than 9B but still twice the photo interval; the same model as judge needs 1.3\,s (12-03 report).
+\end{enumerate}
 
 \section{Limitations}
 \begin{itemize}[leftmargin=*]

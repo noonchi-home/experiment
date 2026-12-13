@@ -1,0 +1,142 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{caption}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
+\setlist{itemsep=1pt,topsep=3pt}
+\captionsetup{font=small,labelfont=bf}
+\makeatletter\setlength{\@fptop}{0pt}\makeatother
+
+\title{\vspace{-1.2cm}Where should the robot keep a year of records?\\[2pt]
+\large SQLite events table, SQLite graph and Neo4j on the same one-year record}
+\author{Seokjun Park \quad (noonchi team)}
+\date{Experiment run 3 December 2026 \quad Report written 13 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.6cm}
+
+\section*{Summary}
+On 12 months of records (365 days, 729{,}622 lines), \textbf{the robot's current SQLite events table (store A) was the fastest on 6 of
+the 8 questions in the cleanest run}, and it answered all three day-time questions within 50\,ms every time, even while YOLO was running.
+\textbf{Neo4j (store C) used about 2.7\,GiB of program memory} against 15--20\,MiB for the two SQLite stores and pays about 1--3\,ms per call
+before doing any work, but its question code was the shortest (111 lines against 188 and 158). All numbers come from one laptop and only
+compare the three stores with each other; they are not server numbers.
+
+\section{Why we ran this}
+The robot keeps its records (scene-graph lines, activity lines, robot actions, nightly map versions) in one SQLite table. We wanted to know
+whether moving them into a graph shape, either inside SQLite or in a separate Neo4j container, makes the robot's questions faster or
+easier to write, and what it costs.
+
+\section{What we did}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Stores.} A: the robot's current SQLite events table, as is. B: the same SQLite with a node table and an edge table. C: a Neo4j 5.26
+container next to the robot container.
+\item \textbf{Eight questions.} Day questions (budget 50\,ms, answered while YOLO uses the CPU): A one cell (where is this object now), B nested
+cells (which box, drawer and room), H objects together. Night questions (budget 1 minute, CPU idle): C count linked activities, D time
+away from the seat, E missed help, F trigger check (map arrows that fired but were followed by a different state), G trace ``why'' (evidence
+lines behind a map arrow).
+\item \textbf{Records.} Generated, not filmed: a simulated person with 40 activities lives one year from a correct habit map, with overlapping
+activities, robot help, work-from-home days, trips, seasons, rain and habits that drift over months. A nightly rule builds the robot's map
+from the last 14 days. Seeds 1, 2 and 3 give three different years.
+\item \textbf{Same machine for all stores.} Measuring code with stores A and B, Neo4j, and a YOLO load ran as Linux containers in one Docker
+network (8 CPUs, 7.6\,GiB). The measuring container uses the robot server's base image.
+\item \textbf{Timing.} 20 start points, 20 warm-up runs, then 200 runs, repeated 3 times with the store reopened each time. An empty question
+(\texttt{SELECT 1} / \texttt{RETURN 1}) was timed the same way.
+\item \textbf{Same answers.} Every store's answer was checked against an answer calculator that uses no store; a single difference would stop the period.
+\item \textbf{Fair tuning.} Every question's plan was checked on every store; a question over budget or more than 10$\times$ slower than the
+fastest store could be rewritten up to 3 times on that store.
+\item \textbf{YOLO load.} Day questions were timed again while a container ran the robot's YOLO code (about 2 photos per second, 430\,ms each,
+684\% CPU). \textbf{Memory} was read from each container's cgroup (program memory and file cache).
+\end{itemize}
+
+\section{Results}
+Table~\ref{tab:seed3} and Figure~\ref{fig:medians} give the 12-month medians, Table~\ref{tab:yolo} the day questions under YOLO
+load, and Table~\ref{tab:cost} memory and code length. Seed 3 is used for speed because seeds 1 and 2 ran while the laptop was short of memory.
+
+\begin{table}[h]\centering\small
+\caption{12-month median per question (ms), seed 3, the clean run. Empty question: A 0.001, B 0.002, C 1.35\,ms.}
+\label{tab:seed3}
+\begin{tabular}{lrrr}
+\toprule
+Question & A --- events table & B --- SQLite graph & C --- Neo4j \\
+\midrule
+A one cell & \textbf{0.009} & 0.012 & 5.43 \\
+B nested cells & \textbf{0.025} & 0.062 & 5.12 \\
+C count linked activities & \textbf{0.221} & 0.385 & 7.87 \\
+D time away & \textbf{3.12} & 4.84 & 10.9 \\
+E missed help & \textbf{4.41} & 19.5 & 21.6 \\
+F trigger check & 138 & \textbf{96.2} & 99.7 \\
+G trace ``why'' & \textbf{3.98} & 4.58 & 4.41 \\
+H objects together & 3.03 & \textbf{2.98} & 7.50 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.95\textwidth]{figures/report_medians.pdf}
+\caption{Seed 3 medians (bars) and the range over seeds 1--3 (thin lines), drawn from \texttt{notes/result-v2.md} by
+\texttt{code/make\_report\_figures.py}.}
+\label{fig:medians}
+\end{figure}
+
+\begin{table}[h]\centering\small
+\caption{Day questions while YOLO runs (seed 1): median / slowest 5\% (ms), share answered within 50\,ms.}
+\label{tab:yolo}
+\begin{tabular}{llll}
+\toprule
+Question & A --- events table & B --- SQLite graph & C --- Neo4j \\
+\midrule
+A one cell & 0.017 / 0.030, 100\% & 0.021 / 0.032, 100\% & 10.3 / 36.4, 99.0\% \\
+B nested cells & 0.040 / 0.080, 100\% & 0.066 / 0.246, 100\% & 7.99 / 25.1, 99.8\% \\
+H objects together & 5.86 / 18.7, 100\% & 4.51 / 245, 74.3\% & 17.4 / 47.5, 95.7\% \\
+\bottomrule
+\end{tabular}
+
+\bigskip
+\caption{Memory (seed 1, MiB, from the container cgroup) and question code length (all eight questions).}
+\label{tab:cost}
+\begin{tabular}{lrrrr}
+\toprule
+Store & Program memory & File cache & Code lines & Code characters \\
+\midrule
+A --- events table & 19.7 & 201.5 & 188 & 8{,}062 \\
+B --- SQLite graph & 15.2 & 334.4 & 158 & 7{,}442 \\
+C --- Neo4j & 2{,}748.5 & 56.2 & \textbf{111} & \textbf{4{,}325} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{What we found}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{The current table is already fast enough.} Store A was fastest on 6 of 8 questions in seed 3 and met the 50\,ms day budget every
+time under YOLO load. Every night question finished far inside its 1-minute budget on every store; the slowest was the trigger check
+(96--138\,ms in seed 3).
+\item \textbf{Neo4j has a fixed cost per call.} The empty question alone took 1.35--2.53\,ms (seeds 1--3), against 0.001--0.004\,ms for SQLite,
+so it cannot win the small day questions. Under YOLO load it missed the 50\,ms budget in 1\% of one-cell questions.
+\item \textbf{Store B was the least steady.} Across seeds, the largest median divided by the smallest was 1.1--2.1 for A, 1.9--6.1 for B and
+1.2--2.7 for Neo4j. Under YOLO, B answered ``objects together'' within 50\,ms only 74.3\% of the time (slowest 5\%: 245\,ms).
+\item \textbf{Neo4j costs memory but saves code.} About 2.7\,GiB of program memory against 15--20\,MiB; its eight questions took 111 lines against
+188 (A) and 158 (B).
+\end{enumerate}
+
+\section{Limitations}
+\begin{itemize}[leftmargin=*]
+\item One laptop; numbers only compare the stores with each other.
+\item Seeds 1 and 2 were measured while the laptop was short of memory (pages swapped in: seed 1 128, seed 2 8{,}924, seed 3 41, YOLO run 29),
+which is likely why they are slower than seed 3. The YOLO and memory numbers come from seed 1.
+\item The per-run timing logs were not kept; \texttt{notes/result-v2.md} is the summary the measuring code wrote.
+\item The records are generated, not filmed.
+\end{itemize}
+
+\section{Next steps}
+\begin{enumerate}[leftmargin=*]
+\item Not run yet, code included: lowering Neo4j memory (2\,GiB $\rightarrow$ 1\,GiB $\rightarrow$ 512\,MiB) and the paid test of an AI writing the questions.
+\item Decide the rule for what result would justify a graph database; it was left to be decided after seeing the results.
+\end{enumerate}
+
+\end{document}

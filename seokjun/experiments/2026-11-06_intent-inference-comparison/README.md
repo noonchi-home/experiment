@@ -1,5 +1,7 @@
 # Reading User Intent from Reactions After Help — Comparing Three Methods (2026-11-06)
 
+**Report: [report.pdf](report.pdf)** (3 pages)
+
 I compared three methods for inferring what the user wanted at a given moment from the observation log after the robot helped, using 15 text scenes written by an AI. Reading the whole log and answering directly did best, getting 10 right. Inverse planning was lowest at 6, so I dropped it.
 
 ## Why I ran this experiment
@@ -89,6 +91,8 @@ Each test is one script in [`code/`](code/) (`ip_run.py` is the main comparison;
 | File / folder | Contents |
 |---|---|
 | `runs/장면별_답변과_채점.md` (per-scene answers and grading) | Hidden answer for each scene, the three methods' answers (translated into Korean) and grades, observation logs, and the actual English inputs and responses |
+| `report.tex`, `report.pdf` | Report source and PDF |
+| `figures/report_grades.pdf` | Report figure, drawn by `code/make_report_figures.py` from the grade table in `runs/` |
 | `code/` | The 11 scripts that were run, and how to run them (`code/README.md`). Scene and answer definitions (`ip_scenes.py`), runners for the three methods (`direct_ask.py`, `fsm_test.py`, `ip_run.py`), and the scoring-method pilot tests |
 | `data/` | Raw model responses (JSON), inverse planning run logs, Korean translations of the scenes, and a review page for the English prompts (`ip_test_texts_review.html`) |
 

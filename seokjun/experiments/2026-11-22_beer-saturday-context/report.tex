@@ -1,0 +1,143 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{caption}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
+\setlist{itemsep=1pt,topsep=3pt}
+\captionsetup{font=small,labelfont=bf}
+\makeatletter\setlength{\@fptop}{0pt}\makeatother
+\newcommand{\run}[1]{\texttt{\small #1}}
+
+\title{\vspace{-1.2cm}Can a real AI learn ``beer only on Saturday evenings''?\\[2pt]
+\large Weekday and time-slot context on the team server's nightly learning, 15 runs}
+\author{Seokjun Park \quad (noonchi team)}
+\date{Experiment run 22 November -- 3 December 2026 \quad Report written 13 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.6cm}
+
+\section*{Summary}
+\textbf{The context Saturday 18:00--21:00 can be learned with a real AI, but a night succeeds only about one time in three.} Of the
+12 first runs, 2 learned both Saturday rules (``bring a beer'' and ``clear the can'') with that context: one with the real AI finding the
+timestamps and one with timestamps taken from the synthetic log; a third learned only ``clear the can''. Most other runs stopped on
+network or provider errors or on the meaning check rejecting the memory. After fixing the code, three identical reruns gave the same
+success rate, 1 of 3, but no connection failures and 69 minutes per night instead of 1.3--7 hours. Total cost about \$2.4 (first runs)
+plus \$0.555 (reruns).
+
+\section{Why we ran this}
+In our second demo scenario the person watches TV with a beer on Saturday evenings. The robot should learn to bring a beer and to clear
+the can \emph{only} on Saturday evenings, not every evening and not on Saturday afternoons. Without context, ``TV on $\rightarrow$ beer''
+is followed 4 of 28 times (14\%) and fails the adoption test, so the context search (none $\rightarrow$ a weekday or a 3-hour slot
+$\rightarrow$ both) has to find ``Saturday evening''. With a fake AI that answers like the answer key this already worked; the question was
+whether it still works when a real AI writes the candidate rules and finds the timestamps.
+
+\section{What we did}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Synthetic logs} (team server script, no AI, no randomness). 21 evenings (18:59--20:36) from Monday 12 October to Sunday
+1 November. The TV goes on at 19:00 and off at 20:30 every day. On the three Saturdays the person gets a beer at 19:02:30, drinks it
+while watching TV and puts the can in the sink after the TV goes off. On the first two Saturdays the person also watches TV from 14:00
+to 14:30 without beer, so a time slot is needed. Lines look like the server's: short Korean change lines and one English scene sentence
+from the photo model every 15\,s.
+\item \textbf{Nightly steps at the time.} (1) Activity chunking by the AI. (2) Reflection: the AI writes candidate triggers for the two tasks.
+(3) Meaning check: a second AI call checks that states are person activities and conditions are person-side facts; on rejection the
+reflection is retried once. (4) Timestamp finding over every past day. (5) Adoption test (code): within 5 minutes, follow-through at
+least 75\%, chance probability below 1\% (base-rate floor 1\%). (6) Context search (code): per weekday or 3-hour slot, then both.
+These steps build on self-reflection FSM~\cite{pam}.
+\item \textbf{Models.} One run used OpenAI gpt-5.4-mini; all others Qwen3.5-27B on OpenRouter (from 24 November pinned to Alibaba, with retries
+on HTTP 429/5xx and cut-off answers). Runs \run{-h} and \run{-i} took timestamps from the synthetic log (ground-truth marking) to separate
+``does the reflection write good candidates'' from ``does the AI find the times''. Runs from 24 November on reflected only on the last
+Saturday night, with timestamp finding still covering every day.
+\end{itemize}
+
+\section{Results}
+\begin{table}[h]\centering\small
+\caption{The 12 first runs. Cost: the runner's estimate, or the value OpenRouter reported when the log has it.}
+\label{tab:runs}
+\begin{tabularx}{\textwidth}{lXr}
+\toprule
+Run & Outcome & Cost (\$) \\
+\midrule
+\run{real-20261122} (gpt-5.4-mini) & every night HTTP 401 (key rejected); nothing learned & 0 \\
+\run{openrouter-20261122} & connection failures every night (stopped after 14) & 0.008 \\
+\run{-b} & connection failure & 0 \\
+\run{-c} & night 1: meaning check rejected the seed state ``eating or drinking''; night 2: empty answer & 0.046 \\
+\run{-e} & two restarts rejected by the meaning check; one night ran through, nothing passed & 0.182 \\
+\run{-f} & ``turns off the TV $\rightarrow$ clear the can'' learned \emph{without} context (2 of 2) & 0.298 \\
+\run{-g} & 7 attempts, all failed (dropped connections, cut-off answers, provider error, DNS) & 0.588 \\
+\run{-h} (ground-truth marking) & ``clear the can'' with \textbf{Saturday 18--21h} (3 of 3, chance 0.25\%); beer 0 of 3 & 0.215 \\
+\run{-i} (ground-truth marking) & \textbf{both} with \textbf{Saturday 18--21h} (3 of 3 each, chance 0.25\%) & 0.082 \\
+\run{realmark-1} & connection error after 7.1 hours & 0.341 \\
+\run{realmark-2} & ran through, nothing learned (3 of 25 each; no context passed) & 0.340 \\
+\run{realmark-3} & \textbf{both} with \textbf{Saturday 18--21h}: beer 3 of 4 (chance 0.8\%), can 3 of 3 (0.25\%) & 0.326 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[h]\centering\small
+\caption{Three reruns with the fixed code (3 December; same commit, Qwen3.5-27B served by Alibaba, last Saturday night only, real
+timestamp finding).}
+\label{tab:reruns}
+\begin{tabularx}{\textwidth}{lXrr}
+\toprule
+Run & Outcome & Time & Cost (\$) \\
+\midrule
+\run{rerun-1} & \textbf{both} with \textbf{Saturday 18--21h}: ``sits on the sofa and turns on the TV $\rightarrow$ beer'', ``turns off the TV
+$\rightarrow$ clear the can'' (3 of 3 each, chance 0.25\%) & 69 min & 0.255 \\
+\run{rerun-2} & nothing learned: beer candidate ``gets up and walks to the fridge'' (0 of 3; the person already fetching it); can candidate
+2 of 22 (chance 2\%), no context passed & 69 min & 0.248 \\
+\run{rerun-3} & meaning check rejected ``getting ready to rest'' twice as not observable; stopped before timestamp finding & 17 min & 0.052 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.88\textwidth]{figures/report_runs.pdf}
+\caption{Saturday tasks learned per run (dashed line: first runs above, reruns below), drawn from \texttt{runs/*/nights.jsonl} by
+\texttt{code/make\_report\_figures.py}.}
+\label{fig:runs}
+\end{figure}
+
+A full night with real timestamp finding took 41--45 AI calls and 1.3--1.4 hours in the first runs.
+
+\section{What we found}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Activity chunking failed on every day of every first run.} Each saved chunk list was empty; past-day failures were saved silently and
+the current-day failure was not printed, so this was found only in review. The reflection always read the plain day summary, and the
+adoption test never used chunks. The chunking step was removed afterwards.
+\item \textbf{The meaning check rejected the team's own seed memory}: it read the state ``eating or drinking'' (two camera values) as two
+activities at once. Its prompt now says the list means ``any one of them''.
+\item \textbf{The AI copied seed text with different spacing} (an extra space inside a Korean sentence), and memory kept both. Triggers are now compared without spaces.
+\item \textbf{The reflection could not reuse the seed's trigger text}, because seed arrows carrying a robot action were not shown to it; they now are.
+\item \textbf{Network and provider errors were the most common failure} in the first runs: with 1--7 hours and about 40 calls per night, one dropped
+connection fails the night. After the fixes, two HTTP 429 answers were retried and went through.
+\item \textbf{What still fails comes before the adoption test}: the reflection sometimes writes a candidate that is not an observable fact (rerun 3)
+or that is the task itself (rerun 2). The test then correctly rejects it or never sees it.
+\end{enumerate}
+
+\section{Limitations}
+\begin{itemize}[leftmargin=*]
+\item One synthetic household and three Saturdays; every learned rule rests on 3 follow-throughs.
+\item The context search tries up to 72 weekday/slot combinations per candidate at a 1\% threshold, so a coincidence passes more easily than 1\%.
+\item These runs used a branch where the chance threshold was lowered from 0.1\% to 1\%; the team's main branch still uses 0.1\%.
+\item The configuration changed between the first runs and most stopped on errors, so their success rate cannot be estimated; the reruns
+give 1 of 3.
+\end{itemize}
+
+\section{Next steps}
+\begin{enumerate}[leftmargin=*]
+\item Make the reflection write only observable candidates that come before the task, since this is where the remaining failures start.
+\item Run more nights per configuration to estimate the success rate.
+\end{enumerate}
+
+\begin{thebibliography}{1}
+\bibitem{pam} D.~Lee, M.~Park, J.~Park, D.~Hwang, J.~Hyung, S.~Hwang, B.~Lee, J.~Choo.
+\newblock An Agentic Framework for Proactive Robots with Procedural Assistance Memory.
+\newblock arXiv:2610.21211, 2026. \url{https://arxiv.org/abs/2610.21211}
+\end{thebibliography}
+
+\end{document}
