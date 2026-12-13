@@ -2,7 +2,7 @@
 import importlib.util
 from pathlib import Path
 
-source = Path('~/Desktop/소웨공/의사결정_설계회의_2026-10-23/_meeting_runner.py')
+source = Path('~/Desktop/소웨공/decision-design-meeting-2026-10-23/_meeting_runner.py')
 spec = importlib.util.spec_from_file_location('meeting_adapter_source', source)
 adapter = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(adapter)

@@ -93,5 +93,5 @@ I reran the same 5-day log (pass threshold 80%, $0.288; the results were appende
 - `seokjun/experiments/2026-11-16_synthetic-logs-morning-1-hour/runs/model_start/night-1`–`night-5/check_results.json`, `night-5/predictor_fsm.json` (the rerun)
 - `seokjun/prompts/text/marking.txt` (time-marking prompt), `seokjun/prompts/text/README.md` ("Finding tasks" item)
 - `seokjun/prompts/text/reflector_text_update.txt` (self-reflection prompt, from day 2 on)
-- `seokjun/notes/sources/설계문서/2026-11-09_가전_관찰에서_도움_규칙_만들기.md` line 45 (making help rules from appliance observations: do not define it as a fixed number of seconds)
-- `seokjun/notes/sources/설계문서/2026-11-14_트리거_채택기준_80퍼센트와_p-value.md` section 2 (trigger adoption criteria, 80% and p-value: part of an action cannot be a trigger)
+- `seokjun/notes/sources/design-docs/2026-11-09_appliance-help-rules-from-observation.md` line 45 (making help rules from appliance observations: do not define it as a fixed number of seconds)
+- `seokjun/notes/sources/design-docs/2026-11-14_trigger-adoption-criteria-80-percent-and-p-value.md` section 2 (trigger adoption criteria, 80% and p-value: part of an action cannot be a trigger)

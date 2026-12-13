@@ -1,7 +1,7 @@
 # Codex 독립 초안 내부 기술 검토
 
 검토일: 2026-10-23  
-대상: `의사결정_설계회의_2026-10-23/01_Codex_독립의견.md`  
+대상: `decision-design-meeting-2026-10-23/01_codex-independent-opinion.md`  
 검토 성격: Codex 내부의 원문 기반 검증. **Claude의 의견이나 Claude 교차 검토를 대체하지 않는다.** 구현·API 실행은 하지 않았다.
 
 ## 판정

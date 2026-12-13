@@ -160,7 +160,7 @@ API 자체가 지속적으로 환경을 감시하는 것은 아니다. 실험 �
 
 ## 6. 참고 논문과 적용 범위
 
-논문 상세 해설·지표·코드 확인 내용은 [컵 선제판단 논문과 실험 설계](../컵_선제판단_논문과실험설계.md)에 보관한다. 아래는 이번 설계 논의에서의 역할을 요약한 것이다.
+논문 상세 해설·지표·코드 확인 내용은 [컵 선제판단 논문과 실험 설계](../cup-proactive-judgment-paper-and-experiment-design.md)에 보관한다. 아래는 이번 설계 논의에서의 역할을 요약한 것이다.
 
 | 논문 | 참고할 부분 | 구분해야 할 한계 |
 | --- | --- | --- |
@@ -267,12 +267,12 @@ Codex는 자기반성 FSM을 활동 맥락 표현의 우선 참고 후보로 제
 
 ### 관련 문서
 
-- [논문 상세 해설과 컵 실험 설계](../컵_선제판단_논문과실험설계.md)
-- [직접 관련 논문 조사 메모](../research/컵_선제행동_직접관련논문_20261023.md)
-- [Claude 검토 원문](../research/컵_선제판단_검토_20261023/claude_review.md)
-- [Codex의 검토 반영·판단 내역](../research/컵_선제판단_검토_20261023/codex_review_resolution.md)
-- [실제 호출 증거](../research/컵_선제판단_검토_20261023/review_evidence.json)
-- [로컬 모델 학습 여부에 대한 앞선 논의](../학습여부_검토_2026-10-23/answer.md)
+- [논문 상세 해설과 컵 실험 설계](../cup-proactive-judgment-paper-and-experiment-design.md)
+- [직접 관련 논문 조사 메모](../research/cup-proactive-action-related-papers-20261023.md)
+- [Claude 검토 원문](../research/cup-proactive-judgment-review-20261023/claude_review.md)
+- [Codex의 검토 반영·판단 내역](../research/cup-proactive-judgment-review-20261023/codex_review_resolution.md)
+- [실제 호출 증거](../research/cup-proactive-judgment-review-20261023/review_evidence.json)
+- [로컬 모델 학습 여부에 대한 앞선 논의](../learning-need-review-2026-10-23/answer.md)
 - [10월 18일 팀 회의록](<../회의록/2026-10-18_소프트웨어공학 팀 회의록 (10월 18일).md>)
 
 ## 용어

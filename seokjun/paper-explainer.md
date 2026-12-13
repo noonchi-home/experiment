@@ -211,7 +211,7 @@ The points below are not the authors' words; they are observations based on the 
 - Paper A.1–A.2, pp. 15–16: scope of the evaluation recordings, and input and model settings
 - Paper Appendices E and F, pp. 31–40: the actual prompts for the decision, memory building, and memory updates
 - Paper p. 9, Limitation: the authors' own points on unneeded intervention, the lack of a way to ask the user, and the limited generalization testing
-- [Paper-fidelity verification report](notes/sources/논문충실도_검증보고서.md): comparison with the original text, checks that were run, implementation changes, and remaining limits
+- [Paper-fidelity verification report](notes/sources/paper-fidelity-check-report.md): comparison with the original text, checks that were run, implementation changes, and remaining limits
 - [Source map of the original prompts](prompts/source_map.json): where each prompt was transcribed from, and file hashes
 - [Sources of public materials](THIRD_PARTY.md): what was written for the reproduction and what comes from the authors
 

@@ -90,4 +90,4 @@
 - [개인 일일 진행 기록](https://github.com/2026-SWE/docs/blob/main/03_Sprints/Sprint-01/Daily/PSJ.md)
 - [원논문](https://arxiv.org/html/2610.21211v1)
 - [역계획의 기본 연구](https://dspace.mit.edu/entities/publication/2e23673d-f720-4720-98bc-6db894ba27e1)
-- [11월 1일 개인별 선호 모델 제안 자료](presentations/자기반성FSM_개인별선호모델_발표자료.md): 이전 논의를 설명하는 자료이며 이번 촬영 결과나 구현 성과를 담은 자료가 아니다.
+- [11월 1일 개인별 선호 모델 제안 자료](presentations/reflect-fsm-personal-preference-slides.md): 이전 논의를 설명하는 자료이며 이번 촬영 결과나 구현 성과를 담은 자료가 아니다.

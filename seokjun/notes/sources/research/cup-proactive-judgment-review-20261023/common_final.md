@@ -20,5 +20,5 @@ ContextAgent의 ICL비교군 표현, 논문과 API코드의 실행조건 차이,
 
 ## 결과
 
-~/Desktop/소웨공/컵_선제판단_논문과실험설계.md
+~/Desktop/소웨공/cup-proactive-judgment-paper-and-experiment-design.md
 최종 파일은 검토 후 수정된 Codex 결과로, 동일 파일에 대한 Claude 최종 승인을 주장하지 않는다.

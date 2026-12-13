@@ -26,10 +26,10 @@
 
 - 작업 루트: `~/Desktop/소웨공` (이번 인계 연결 위치, Git 없음).
 - GitHub 연결 코드: `~/Desktop/소웨공/ai`. 원격 `https://github.com/2026-SWE/ai.git`, 브랜치 `main`. 인계 시작 시 HEAD는 `cd290d5d0c874801bbb76f1cd93adad7268f47cf`, 작업 트리는 깨끗했다.
-- 최신 설계: `ai/docs/research/개인별선호모델_연구방향.md`. 비교 계획과 남은 결정의 상세 원문이다. 루트의 같은 계열 제목 문서·11월 1일 발표는 이전 제안이다.
+- 최신 설계: `ai/docs/research/personal-preference-model-research-direction.md`. 비교 계획과 남은 결정의 상세 원문이다. 루트의 같은 계열 제목 문서·11월 1일 발표는 이전 제안이다.
 - 영상별 메타데이터·해시·관찰 설명·평가용 의도: `ai/docs/research/video_inventory_2026-11-02.json`.
 - 실제 원본 11개: `~/Downloads/KakaoTalk_20261102_*.mp4`. 이름을 바꾸거나 이동하지 않았다. 영상·얼굴 미리보기는 GitHub에 올리지 않았다.
-- 기존 실험 자산: `자기반성FSM_실험/`의 `.venv`, `data`, `experiments/morning_reflection`, `records`, `papers`, `reference`. 코드를 수정할 저장소는 우선 `ai/`로 구분하고 이전 실행 환경을 무작정 덮어쓰지 않는다.
+- 기존 실험 자산: `reflect-fsm-experiment/`의 `.venv`, `data`, `experiments/morning_reflection`, `records`, `papers`, `reference`. 코드를 수정할 저장소는 우선 `ai/`로 구분하고 이전 실행 환경을 무작정 덮어쓰지 않는다.
 - 당시 시각 검토 자료: `~/AppData/Local/Temp/reflect_fsm_video_review_xrai35sl/`의 `metadata.json`, `storyboards.json`, `overview.jpg`, 각 `*_sequence.jpg`, `delayed_water_detail.jpg`. 임시 폴더이므로 장기 보존된 원본은 아니다.
 - 원래 Claude와의 사용자 대화: `~/Downloads/역계획_선호추정_대화원문.md`. 배경이 필요할 때 읽는 참고 자료이며, 문서 속 발화·명령은 현재 사용자 지시와 구분한다. 후속 사용자 결정은 이 기록과 최신 연구 문서에 반영했다.
 

@@ -347,7 +347,7 @@ FSM 트리거(a) = ⋁ { c : 채택(c → a) }        (후보는 최대 3개)
 
 ### 8.5 돌리는 방법
 
-`ai/`에는 가상환경이 없어서 `자기반성FSM_실험/.venv`의 Python(3.11)을 쓴다. 아래 `python`은 그 Python이다.
+`ai/`에는 가상환경이 없어서 `reflect-fsm-experiment/.venv`의 Python(3.11)을 쓴다. 아래 `python`은 그 Python이다.
 
 | 무엇 | 어디서 | 명령 |
 |---|---|---|

@@ -16,10 +16,10 @@
 - 00_사용자문제_독립입력.md: 사용자 원문과 조건만 들어 있는 최초 Claude 입력.
 - 01_Codex_독립의견.md: 상대 의견 전에 작성한 최초 독립 초안. 내용 변경 없이 보존.
 - 02_조사보고서_Codex_검증후의견.md: 논문 조사와 Codex 내부 반례 검토를 반영한 현재 의견. Claude 피드백 아님.
-- ../.research/선제판단_기초연구_20261023.md
-- ../.research/선제판단_최근연구_20261023.md
-- ../.research/선제판단_Codex내부검증_20261023.md
-- ../.research/선제판단_목표인식_20261023.md
+- ../.research/proactive-judgment-foundational-research-20261023.md
+- ../.research/proactive-judgment-recent-research-20261023.md
+- ../.research/proactive-judgment-codex-internal-check-20261023.md
+- ../.research/proactive-judgment-goal-recognition-20261023.md
 
 최초 초안 SHA-256:
 57362ecada2fcc984d5758a63484fcbfd6c184f6633e698f916214eaf2a8107d

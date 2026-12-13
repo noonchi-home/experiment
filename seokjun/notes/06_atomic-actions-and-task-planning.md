@@ -117,12 +117,12 @@ Rather than deciding right away who would produce the sequence, I decided to com
 
 ## Sources
 
-- `seokjun/notes/sources/설계문서/2026-11-08_작업계획기_가전도움_설계정리.md` (task planner and appliance-help design summary: ch. 1 structure, ch. 4 atomic-action pseudocode and navigation, ch. 6–7 how to write actions, ch. 10 probability part)
+- `seokjun/notes/sources/design-docs/2026-11-08_task-planner-appliance-help-design-summary.md` (task planner and appliance-help design summary: ch. 1 structure, ch. 4 atomic-action pseudocode and navigation, ch. 6–7 how to write actions, ch. 10 probability part)
 - `seokjun/notes/sources/ai-collab/codex_atomic_actions_2026-11-10.md`, a work handoff note (not in this repository) (interface work; the change that decoupled the 11 commands)
 - `noonchi/src/contract/atomic-actions.ts`, `noonchi/src/contract/appliance-driver.ts` (branch `feat/atomic-action-interfaces`, not committed)
 - `seokjun/experiments/2026-11-11_atomic-action-composition/data/problems/원자행동_설명.md`, `seokjun/experiments/2026-11-11_atomic-action-composition/data/problems/원자행동_조건표.md` (descriptions of the nine motions and the frozen condition table)
 - `seokjun/experiments/2026-11-11_atomic-action-composition/data/answer-key/검토용_요약.md` (summary for review: the 49 problems and their answer key)
 - `seokjun/experiments/2026-11-11_atomic-action-composition/data/결과표_본.md` (results table)
-- `seokjun/notes/sources/설계문서/2026-11-14_트리거_채택기준_80퍼센트와_p-value.md` section 1 (trigger adoption criteria: 80% and p-value; robot actions fixed to a list of 10)
+- `seokjun/notes/sources/design-docs/2026-11-14_trigger-adoption-criteria-80-percent-and-p-value.md` section 1 (trigger adoption criteria: 80% and p-value; robot actions fixed to a list of 10)
 - Team meeting minutes: `02_Meetings/2026-11-06_전체회의록.md` in `noonchi-home/docs` (November 6 all-hands minutes: the proposal to add task planning; closing the fridge differs by model)
 - Conversation logs (content summarized, not quoted): Claude conversation, November 10–12 (explanation of task-planning methods, three-method comparison, the decision to stop)

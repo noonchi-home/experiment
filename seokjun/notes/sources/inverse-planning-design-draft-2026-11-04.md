@@ -13,7 +13,7 @@
 
 ## 2. 자기반성 FSM 흐름 어디에 넣나 — 비교 조건
 
-연구 문서(`ai/docs/research/개인별선호모델_연구방향.md`, «비교 계획»)의 5개 조건 + 기억 없음.
+연구 문서(`ai/docs/research/personal-preference-model-research-direction.md`, «비교 계획»)의 5개 조건 + 기억 없음.
 
 | 조건 | 사용자 반응 해석 단계 | 자기반성(규칙 만들기·고치기) 단계 | 4일 영상(A1→B2)으로 | 11-02 음료 영상으로 |
 |---|---|---|---|---|
@@ -98,4 +98,4 @@
 - 음료 도움 영상에서 반응을 1초 사진으로 볼 수 있는지(사람이 보이는 시간이 짧음).
 - 위 비용은 모두 추정이다. 실제 실행 전에 단가·잔액을 다시 확인한다.
 
-관련: 연구 문서 `ai/docs/research/개인별선호모델_연구방향.md` · 문헌 표 `.ai-collab/notes/claude_discussion_2026-11-03.md` · [AutoToM 초록](https://arxiv.org/abs/2502.15676v1) · [MMToM-QA](https://arxiv.org/abs/2401.08743) · [Baker 2009](https://dspace.mit.edu/handle/1721.1/60852)
+관련: 연구 문서 `ai/docs/research/personal-preference-model-research-direction.md` · 문헌 표 `.ai-collab/notes/claude_discussion_2026-11-03.md` · [AutoToM 초록](https://arxiv.org/abs/2502.15676v1) · [MMToM-QA](https://arxiv.org/abs/2401.08743) · [Baker 2009](https://dspace.mit.edu/handle/1721.1/60852)

@@ -99,6 +99,6 @@ How is this different from self-reflection FSM with just an added prompt? In the
 ## Sources
 
 - Design spec v0.1: `seokjun/notes/sources/proactive_robot_intrusiveness_spec.md`
-- Research direction (written November 1, updated November 2): `seokjun/notes/sources/개인별선호모델_연구방향.md`
+- Research direction (written November 1, updated November 2): `seokjun/notes/sources/personal-preference-model-research-direction.md`
 - Presentation: `자기반성FSM_개인별선호모델_발표자료.md`, `자기반성FSM_개인별선호모델_발표대본.md`
 - Team docs repository (docs): `03_Sprints/Sprint-01/Tickets/S01-PSJ-01_선제적-도움의-간섭도와-개인화-방식-검토.md`, and the October 31 and November 1 entries in `03_Sprints/Sprint-01/Daily/PSJ.md`

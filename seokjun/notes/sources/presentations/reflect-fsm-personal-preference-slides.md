@@ -4,7 +4,7 @@
 
 연구 방향 제안 · 구현 및 효과 검증 전
 
-[연구 방향과 검증 계획 자세히 보기](../개인별선호모델_연구방향.md)
+[연구 방향과 검증 계획 자세히 보기](../personal-preference-model-research-direction.md)
 
 ---
 

@@ -32,7 +32,7 @@
 
 ## 논문 원문으로 확인한 것 (기억이 아니라 원문)
 
-근거: `자기반성FSM_실험/papers/2610.21211v1.pdf` 4~6쪽과 부록 E·F, 그리고 `ai/prompts/paper/` 지시문 7개.
+근거: `reflect-fsm-experiment/papers/2610.21211v1.pdf` 4~6쪽과 부록 E·F, 그리고 `ai/prompts/paper/` 지시문 7개.
 
 - 로봇 행동 목록은 미리 고정(논문 6종). 실행기 π0.5를 행동마다 시연 10번으로 학습.
 - 규칙 쓰기(자기반성, F.1~F.4)에는 로봇 행동 목록이 **들어가지 않는다**. 행동 목록 칸(«Available Tasks», `{tasks_block}`)은 행동 고르기 지시문(E.1~E.3)에만 있다. 저장소 지시문 파일도 같다.
@@ -84,4 +84,4 @@
 
 - 질문 여러 개를 한 번에 받으면 각각 짧게 답하고, 끝에는 질문 하나만 둔다.
 - 논문 내용은 기억이 아니라 원문으로 확인해서 답한다(사용자 요청).
-- 이전 인계 원문: `.ai-collab/notes/codex_to_claude_2026-11-03.md`. 최신 연구 설명: `ai/docs/research/개인별선호모델_연구방향.md`(이번 결정은 아직 반영하지 않았다).
+- 이전 인계 원문: `.ai-collab/notes/codex_to_claude_2026-11-03.md`. 최신 연구 설명: `ai/docs/research/personal-preference-model-research-direction.md`(이번 결정은 아직 반영하지 않았다).

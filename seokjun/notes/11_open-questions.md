@@ -62,6 +62,6 @@ I split the remaining questions into two groups.
 - `seokjun/experiments/2026-11-16_synthetic-logs-morning-1-hour/runs/model_start/night-5/predictor_fsm.json` (three tasks on one signal)
 - `seokjun/experiments/2026-11-18_real-video-cup-clearing/README.md` ("Remaining problems"), `runs/model/night-4/check_results.json`
 - `seokjun/experiments/2026-11-12_adoption-criteria-realism-test/runs/결과표.md` (results table), section 4
-- `seokjun/notes/sources/설계문서/2026-11-14_자기반성FSM_80퍼센트_p-value_구현계획서.md` (self-reflection FSM 80% / p-value implementation plan: section 5.1 self-reflection settings and the candidate-wording rule; chapter 11)
+- `seokjun/notes/sources/design-docs/2026-11-14_reflect-fsm-80-percent-p-value-implementation-plan.md` (self-reflection FSM 80% / p-value implementation plan: section 5.1 self-reflection settings and the candidate-wording rule; chapter 11)
 - `seokjun/README.md` ("Remaining problems")
 - README of the final product (noonchi repository), "III-E" and "VI. Limitations and Next Steps"

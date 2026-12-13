@@ -109,10 +109,10 @@ On November 12 I postponed the appliance-signal-centered design and decided to w
 
 ## Sources
 
-- `seokjun/notes/sources/설계문서/2026-11-09_가전_관찰에서_도움_규칙_만들기.md` (making help rules from appliance observations: section 3 list of allowed conditions, section 4 adoption criteria and the Friday calculation example, section 6 results of the 50-log simulation)
-- `seokjun/notes/sources/설계문서/2026-11-09_가전_도움_FSM_팀원설명.md` (appliance-help FSM explained for teammates: conditions use only values knowable up to the trigger moment; explanation of the p-value)
-- `seokjun/notes/sources/설계문서/2026-11-09_가전_도움_규칙_구현계획서.md` (appliance-help rule implementation plan: section 3 condition search; at the end, the plan to cross-check against the 50-seed simulation)
-- `seokjun/notes/sources/설계문서/2026-11-14_트리거_채택기준_80퍼센트와_p-value.md` (trigger adoption criteria: 80% and p-value; section 1 dropping context conditions, section 9 relation to the earlier design)
+- `seokjun/notes/sources/design-docs/2026-11-09_appliance-help-rules-from-observation.md` (making help rules from appliance observations: section 3 list of allowed conditions, section 4 adoption criteria and the Friday calculation example, section 6 results of the 50-log simulation)
+- `seokjun/notes/sources/design-docs/2026-11-09_appliance-help-fsm-team-explainer.md` (appliance-help FSM explained for teammates: conditions use only values knowable up to the trigger moment; explanation of the p-value)
+- `seokjun/notes/sources/design-docs/2026-11-09_appliance-help-rules-implementation-plan.md` (appliance-help rule implementation plan: section 3 condition search; at the end, the plan to cross-check against the 50-seed simulation)
+- `seokjun/notes/sources/design-docs/2026-11-14_trigger-adoption-criteria-80-percent-and-p-value.md` (trigger adoption criteria: 80% and p-value; section 1 dropping context conditions, section 9 relation to the earlier design)
 - `seokjun/experiments/2026-11-12_adoption-criteria-realism-test/runs/결과표.md` (results table: sections 2–3, assumptions behind the condition list)
 - `seokjun/preliminary/2026-11-10_appliance-signals-4-weeks/answer-key/예상정답_읽는법.md` (how to read the expected answers: dryer when it rains at 0.0625, channel 37, the weekday 21:00 hour)
 - KIST presentation slides, pp. 7–9 (my KIST interview slides (not in this repository), in the Downloads folder)
