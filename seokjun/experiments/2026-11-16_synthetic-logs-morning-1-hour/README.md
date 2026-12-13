@@ -2,6 +2,8 @@
 
 I added the adoption test to self-reflection FSM and ran a real AI on 1-hour mornings × 5 days. The test filtered out 10 weakly supported signals, and 3 of 6 robot tasks came out right. Late signals, where the person is already on the way to do the task, were passing; I blocked them by redefining the action time, which raised the result to 4 of 6 plus 1 half right.
 
+**Method source:** self-reflection FSM is our re-implementation of the PAM paper's method (Lee, Park et al., [arXiv 2610.21211](https://arxiv.org/abs/2610.21211)), not the authors' official code. Details: [`references/`](../../references/).
+
 ## Why I ran this experiment
 
 - Self-reflection FSM turns something it has seen on just one day straight into a rule. So I decided to filter the signal candidates the AI produces each night with an adoption test (a test that accepts a candidate as a rule only if the action follows the signal often enough and is unlikely to be chance).

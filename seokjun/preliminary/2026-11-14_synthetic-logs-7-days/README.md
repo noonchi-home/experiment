@@ -1,5 +1,7 @@
 # Synthetic Logs, 7 Days — Checking the Adoption Test Calculation Code (2026-11-14)
 
+**Method source:** self-reflection FSM is our re-implementation of the PAM paper's method (Lee, Park et al., [arXiv 2610.21211](https://arxiv.org/abs/2610.21211)), not the authors' official code. Details: [`references/`](../../references/).
+
 ## Summary
 
 Without running the AI, I put the answer key in the AI's place and checked that the counting, 80%, and p-value code runs as designed. All 84 cells checked over 7 nights matched the answer key's expectations. However, the logs did not resemble real life, so I stopped using them and rebuilt the logs as 5 weekdays.

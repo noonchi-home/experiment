@@ -2,6 +2,8 @@
 
 I ran self-reflection FSM on four days of routine videos I filmed myself. With memory, the action score rose sharply (0.41 vs. 0.04 on the second day), but when the routine changed, the old rules were erased, and the self-reflection did not look back on the robot's own mistakes.
 
+**Method source:** self-reflection FSM is our re-implementation of the PAM paper's method (Lee, Park et al., [arXiv 2610.21211](https://arxiv.org/abs/2610.21211)), not the authors' official code. Details: [`references/`](../../references/).
+
 ## Why I ran this experiment
 
 - I wanted to see whether the self-reflection FSM's memory helps on real daily-life videos, not only on synthetic scenes.

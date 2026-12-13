@@ -1,5 +1,7 @@
 # Task Planner Pilot — How Should Rules Write Their Actions? (2026-11-06)
 
+**Method source:** self-reflection FSM is our re-implementation of the PAM paper's method (Lee, Park et al., [arXiv 2610.21211](https://arxiv.org/abs/2610.21211)), not the authors' official code. Details: [`references/`](../../references/).
+
 ## Summary
 
 For the nightly self-reflection, I compared two ways of writing the "action" part of a rule: filling in one of 3 fixed templates, or writing freely as long as the text can be broken down into the robot's atomic actions. I ran each 3 times on the same day log. Templates split multi-step tasks into several rules with no order (8/6/12 rules), while free form wrote each task as one rule (5/5/5).
