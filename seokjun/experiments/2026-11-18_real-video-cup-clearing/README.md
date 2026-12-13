@@ -1,5 +1,7 @@
 # Real Video, Cup Clearing — Activity Chunks and the Adoption Test (2026-11-18)
 
+**Report: [report.pdf](report.pdf)** (2 pages)
+
 I turned 4 real videos, recorded by teammate Junhyeong Kim at my request, into text, appended them after synthetic scenes, and ran the adoption test on logs of about 5 minutes per day × 4 days. Using the per-second log as it is, 2 of 4 robot tasks came out right; grouping the log into activity chunks first gave 3 of 4.
 
 **Method source:** self-reflection FSM is our re-implementation of the PAM paper's method (Lee, Park et al., [arXiv 2610.21211](https://arxiv.org/abs/2610.21211)), not the authors' official code. Details: [`references/`](../../references/).
@@ -79,6 +81,8 @@ The AI steps read their key from the environment. The code uses the shared `refl
 
 | Folder / file | Contents |
 |---|---|
+| `report.tex`, `report.pdf` | Report source and PDF |
+| `code/make_report_figures.py`, `figures/report_candidates.pdf` | Draws the report figure from `runs/model*/night-*/check_results.json` |
 | `runs/videoN/record.txt` | Real-video transcript (English, reviewed and finalized by hand) |
 | `runs/videoN/record_ko.txt` | Korean reading copy of the same text |
 | `runs/videoN/scenario.json`, `data/tasks.json` | The prompt changes and task list used when transcribing the video |
