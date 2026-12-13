@@ -32,7 +32,7 @@ Where the original states something, the original is the implementation contract
 | memory during the day | fixed during the day; the end-of-day update is used the next day | memory is not modified arbitrarily at each judgement |
 | robot execution | a separate robot control model carries out the chosen action | as specified, connect output that shows the action as text in place of the executor |
 
-Paper basis: in the [original](../papers/2610.21211v1.pdf), the method description on pages 4–5, settings on pages 15–16, judgement prompts on pages 31–34, and memory creation and update prompts on pages 34–40. Page 31 explains the difference between the "1 photo per second" wording left in the prompt and the 2-second spacing between the actual input photos.
+Paper basis: in the [original](https://arxiv.org/abs/2610.21211), the method description on pages 4–5, settings on pages 15–16, judgement prompts on pages 31–34, and memory creation and update prompts on pages 34–40. Page 31 explains the difference between the "1 photo per second" wording left in the prompt and the 2-second spacing between the actual input photos.
 
 Switching to an OpenAI model is not part of the current original-paper reproduction path. If compared separately, it is split off as a model-change experiment. The API is the way the program calls the model and is distinct from the model name. No API authentication or model runs have been done yet.
 
@@ -75,7 +75,7 @@ This process describes the paper's behaviour. It does not assume the paper provi
 
 ## State of the current photos
 
-[data/wakeup](../data/wakeup/) has 5 synthetic photos going from lying down, raising the upper body, sitting on the edge of the bed, standing up, to standing. The time given to each photo is not an actual filming time but a value assuming 2-second spacing.
+`data/wakeup` (kept in the local project; not published here) has 5 synthetic photos going from lying down, raising the upper body, sitting on the edge of the bed, standing up, to standing. The time given to each photo is not an actual filming time but a value assuming 2-second spacing.
 
 This photo bundle is one wake-up input example. It assumes a single camera and does not yet have continuous per-second observation, so it is not complete as evaluation material with the original's two cameras and timetable. The whole meal and going out are not put into the same 8 seconds. Tidying after the meal is made as a separate observation stream. There are no results or performance scores from a separate judgement model looking at the current photos.
 
@@ -94,6 +94,6 @@ Do not claim general performance from success on one wake-up case, and also chec
 
 ## Where earlier material is
 
-[The earlier material archive folder](../reference/previous_work/) keeps the earlier cup tidying design, related paper research, and model review and discussion records as they were. Earlier candidate models and text input proposals are records from that time and are not mixed with the current conditions.
+The earlier material archive folder `reference/previous_work` (kept in the local project; not published here) keeps the earlier cup tidying design, related paper research, and model review and discussion records as they were. Earlier candidate models and text input proposals are records from that time and are not mixed with the current conditions.
 
 The independent Claude answer requested on 2026-10-24 was not called because of an execution environment error at the time. That failure record is also kept as it was within the earlier material. It is kept distinct from other review records from earlier dates.

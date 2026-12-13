@@ -13,7 +13,7 @@ After preserving the opinion Codex wrote first, only the requirements were passe
 - Independence: the first successful call was not given Codex's draft, recommended papers or review results. No existing session was resumed, and it ran with project files, search tools and user settings loading turned off.
 - Scope of checking: Codex researched originals and official award material. Claude answered from the text passed and its own knowledge and did not search externally. No DeepSeek experiments, training or real appliance control were done.
 
-This meeting was run with the [ai-meeting skill](~/.agents/skills/ai-meeting/SKILL.md). The [actual call check record](04_actual-meeting-call-check.json) and the [full send and response record](~/ai-collab/meetings/20261023-212745-4f2393/TRANSCRIPT.md) were kept.
+This meeting was run with the ai-meeting skill (a local tool; not published here). The [actual call check record](04_actual-meeting-call-check.json) and the full send and response record (kept on the local machine; not published here) were kept.
 
 ## 2. How the problem was understood
 

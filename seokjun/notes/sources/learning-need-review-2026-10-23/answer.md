@@ -20,4 +20,4 @@ Also, training alone cannot reliably reveal facts that were never actually obser
 
 So my view is: **keep further training as an important candidate, and design from now on so that reviewed judgement data can be collected**. No specific local model's performance or fine-tuning effect has been tested yet.
 
-A review by Claude Opus 5.5 / XHigh was obtained with the [ai-meeting skill](~/.agents/skills/ai-meeting/SKILL.md), and its points on separating memory from training and on evaluation conditions were reflected.
+A review by Claude Opus 5.5 / XHigh was obtained with the ai-meeting skill (a local tool; not published here), and its points on separating memory from training and on evaluation conditions were reflected.
