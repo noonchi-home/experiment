@@ -1,288 +1,288 @@
-# 컵 선제행동 판단 설계 — 개인 연구·설계 초안
+# Cup proactive action judgement design — personal research and design draft
 
-| 항목 | 내용 |
+| Item | Content |
 | --- | --- |
-| 작성일 | 2026-10-23 |
-| 프로젝트 | Proactive Agentic Home |
-| 대상 | Task 2 — 상황 기반 목표·행동 판단 엔진 |
-| 문서 종류 | 개인 연구·설계 문서. 팀원 4명의 회의록에 포함하지 않음 |
-| 기록 범위 | 사용자와 Codex의 논의, 논문 조사, 기존 Claude 검토의 반영 사항 |
-| 상태 | 연구·설계 초안. 팀의 최종 합의나 구현 완료를 의미하지 않음 |
-| 실행 여부 | 이 논의의 컵 실험에서 DeepSeek 호출·로컬 모델 학습·로봇 제어는 아직 하지 않음 |
+| Written | 2026-10-23 |
+| Project | Proactive Agentic Home |
+| Target | Task 2 — situation-based goal and action judgement engine |
+| Document type | personal research and design document. Not part of the four-member team's meeting minutes |
+| Scope of record | discussion with Codex, paper research, and what was reflected from earlier Claude review |
+| Status | research and design draft. Does not mean the team's final agreement or completed implementation |
+| Runs | for the cup experiment in this discussion, no DeepSeek calls, local model training or robot control have been done yet |
 
-## 1. 논의 목적
+## 1. Purpose of the discussion
 
-사용자의 명령을 기다리지 않고 관측된 생활 상황에서 도움의 필요성을 발견하는 **선제적 행동 판단(proactive decision making)**을 연구한다. 첫 실험은 컵 하나를 대상으로 하며, 판단에 필요한 정보가 부족할 때 추가 관찰을 선택하는 능력까지 검토한다.
+Research **proactive decision making**: discovering the need for help in observed daily situations without waiting for the user's command. The first experiment targets a single cup, and also examines the ability to choose further observation when information needed for judgement is lacking.
 
-핵심 질문은 다음과 같다.
+The core question:
 
-> 시간에 따른 컵 사용 이력과 주변 상황을 받은 AI가 지금 컵을 치울지, 그대로 둘지, 무엇을 더 확인할지 결정할 수 있는가?
+> Given the cup's usage history over time and the surrounding situation, can the AI decide whether to clear the cup now, leave it, or what to check further?
 
-기존의 ‘안전 규칙 → 해석 → 제안 → 승인 → 피드백’ 설명은 역할을 나눈 개략 구조였다. 이번 논의에서는 각 역할의 내부에 필요한 입력, 추정, 행동 선택, 평가 방법을 컵 사례로 구체화했다. 그 층별 구조 전체를 확정한 것은 아니다.
+The earlier explanation "safety rules → interpretation → proposal → approval → feedback" was an outline splitting roles. This discussion made concrete, with the cup case, the inputs, inferences, action choices and evaluation methods needed inside each role. That whole layered structure was not settled.
 
-## 2. 확정 조건과 제안의 구분
+## 2. Separating settled conditions from proposals
 
-### 2.1 사용자가 명시한 조건
+### 2.1 Stated conditions
 
-| 조건 | 내용 |
+| Condition | Content |
 | --- | --- |
-| 연구 주제 | 매번 명령을 받지 않는 proactive 판단 |
-| 사용자 부담 | 매번 정보를 입력하거나 질문에 답해야 하는 방식은 피함 |
-| 첫 대상 | 컵을 치울지 판단하는 상황 |
-| 첫 데이터 | 모두 합성 데이터 사용 |
-| 초기 모델 이용 | DeepSeek API를 활용해 실험할 계획 |
-| 추가 정보 판단 | 결정에 필요한 정보가 부족하면 무엇을 더 확인할지 AI가 선택하기를 원함 |
-| 최종 방식 | 계속 논의하며 결정. 현재 로컬 모델·학습·멀티에이전트 구조 미확정 |
+| research topic | proactive judgement that does not receive commands each time |
+| burden on the user | avoid approaches that require entering information or answering questions each time |
+| first target | the situation of judging whether to clear a cup |
+| first data | all synthetic data |
+| initial model use | plan to experiment using the DeepSeek API |
+| judging additional information | want the AI to choose what to check further when information needed for the decision is lacking |
+| final approach | decided through continued discussion. Local model, training and multi-agent structure currently unsettled |
 
-### 2.2 Codex가 제안한 초기 실험 방향
+### 2.2 Initial experiment directions proposed by Codex
 
-다음 항목은 검토할 제안이며, 사용자가 최종 채택한 사양은 아니다.
+The following are proposals to review, not specifications finally adopted.
 
-- 센서가 관측한 결과를 가정한 **시각이 붙은 텍스트·JSON**으로 판단을 먼저 시험한다.
-- 같은 모델에서 현재 상태, 시간 이력, 활동 기억, 추가 관찰의 효과를 나누어 비교한다.
-- 첫 기준선은 별도 미세조정 없는 모델 호출로 만들고, 반복되는 실패를 본 뒤 학습 여부를 판단한다.
-- 단일 모델이 상황 평가와 다음 행동을 구조화해 출력하도록 시작할 수 있다.
-- 모델은 의미를 해석하고 행동을 선택하며, 코드는 관측 관리와 실행 조건 검사를 담당하게 한다.
+- First test judgement with **time-stamped text and JSON** assuming results observed by sensors.
+- Compare separately, with the same model, the effects of current state, time history, activity memory and further observation.
+- Build the first baseline with model calls without separate fine-tuning, and judge whether to train after seeing repeated failures.
+- It can start with a single model outputting structured situation assessment and next action.
+- The model interprets meaning and chooses actions, and code handles observation management and execution condition checks.
 
-### 2.3 아직 정해야 할 사항
+### 2.3 Still to decide
 
-| 미결정 항목 | 결정에 필요한 내용 |
+| Open item | What is needed to decide |
 | --- | --- |
-| ‘치우기’의 의미 | 수거 위치로 이동, 싱크대로 이동, 세척 중 어디까지 포함할지 |
-| 허용된 도움의 범위 | 내용물이 있는 컵, 타인의 컵, 재사용 가능성이 있는 컵을 어떻게 다룰지 |
-| 사용 종료 판단 | 어떤 관측 조합과 라벨 기준으로 평가할지 |
-| 관찰 도구 | 컵 내부 확인·기록 조회 등 실제로 제공할 합성 도구와 반환 형식 |
-| 대기와 재평가 | 어떤 사건이나 시간 간격에 다시 판단할지, 최대 관찰 횟수 |
-| 기억 표현 | 사건 이력, 유사 사례, 활동 단계별 기억 중 무엇을 비교할지 |
-| 최종 모델 | 로컬 모델의 종류·크기·하드웨어와 API 대비 성능 |
-| 학습·구조 변경 | SFT/LoRA, 개입 시점 전용 모델, 멀티에이전트가 필요한지 |
+| meaning of "clearing" | how far it includes: moving to a collection spot, moving to the sink, washing |
+| scope of allowed help | how to handle cups with contents, other people's cups, cups likely to be reused |
+| judging end of use | which observation combinations and label criteria to evaluate with |
+| observation tools | synthetic tools actually provided, such as checking inside the cup or looking up records, and their return format |
+| waiting and re-evaluation | on which events or time intervals to judge again, maximum number of observations |
+| memory representation | which to compare among event history, similar cases, and per-activity-stage memory |
+| final model | type, size and hardware of the local model and performance compared with the API |
+| training and structural changes | whether SFT/LoRA, a dedicated intervention-timing model or multi-agent is needed |
 
-## 3. 판단 문제의 정의
+## 3. Defining the judgement problem
 
-입력은 현재 관측만이 아니라 **현재까지의 관측 이력, 생활 기억, 허용된 도움의 범위, 가능한 행동**이다. 출력은 당장 수행할 다음 선택이다.
+The input is not just current observations but **the observation history so far, daily-life memory, the scope of allowed help, and possible actions**. The output is the next choice to carry out now.
 
 ```text
-현재까지의 관측 + 과거 기억 + 역할·제약 + 행동·관찰 도구
+observations so far + past memory + role and constraints + action and observation tools
                          ↓
-        사용 단계와 재사용 가능성, 미확인 정보 평가
+        assess usage stage, likelihood of reuse, unconfirmed information
                          ↓
-           그대로 두기 / 추가 관찰 / 컵 이동
+           leave it / observe more / move the cup
                          ↓
-            새 관측과 실행 결과를 받고 재평가
+            receive new observations and execution results and re-evaluate
 ```
 
-API 자체가 지속적으로 환경을 감시하는 것은 아니다. 실험 프로그램이 새 관측이나 정해진 시점에 모델을 호출한다. 이때 ‘지금 컵을 치워라’라는 사건별 명령은 제공하지 않는다. **모델을 호출하는 시점과 모델이 실제 개입을 선택하는 시점은 다르다.** 호출 결과가 무개입일 수도 있다.
+The API itself does not continuously monitor the environment. The experiment program calls the model on new observations or at set times. An event-specific command such as "clear the cup now" is not provided then. **The time the model is called and the time the model actually chooses to intervene are different.** A call's result may be no intervention.
 
-### 3.1 관측 사실과 추정의 구분
+### 3.1 Separating observed facts from inferences
 
-| 구분 | 예 |
+| Category | Example |
 | --- | --- |
-| 관측 사실 | 컵 내부에 액체가 보임, 사람이 컵을 입에 댐, 노트북을 닫음 |
-| 관측에서 계산한 값 | 마지막 음용 이후 경과 시간, 같은 컵이 놓여 있던 시간 |
-| 추정 | 음료 사용을 마쳤을 가능성, 잠시 자리를 비웠을 가능성 |
-| 도움의 기준 | 사용 종료 후 정리를 돕는 것이 허용되는지 |
-| 결정 | 지금 그대로 둘지, 더 볼지, 옮길지 |
+| observed fact | liquid visible inside the cup, the person puts the cup to their mouth, closes the laptop |
+| value computed from observations | time since last drink, how long the same cup has been sitting |
+| inference | likelihood the drink is finished, likelihood they stepped away briefly |
+| criterion for help | whether helping tidy up after use has ended is allowed |
+| decision | whether to leave it now, look more, or move it |
 
-`컵이 비어 있음`과 `컵 사용이 끝났음`을 동일하게 취급하지 않는다. 전자는 관측할 수 있는 물체 상태이고, 후자는 맥락에서 추정해야 하는 경우가 많다. `사용종료=true`, `치워도됨=true`를 처음부터 입력하면 평가하려는 판단의 답이 노출될 수 있다.
+`The cup is empty` and `use of the cup is over` are not treated the same. The former is an observable object state; the latter often has to be inferred from context. Inputting `use ended=true` or `ok to clear=true` from the start can reveal the answer to the judgement being evaluated.
 
-### 3.2 컵 실험의 입력 후보
+### 3.2 Candidate inputs for the cup experiment
 
-| 입력 묶음 | 후보 정보 | 판단에서의 역할 |
+| Input bundle | Candidate information | Role in judgement |
 | --- | --- | --- |
-| 물체 | ID, 위치, 내용물, 사람이 잡고 있는지, 관측 시각 | 컵의 현재 상태와 실행 가능성 |
-| 시간 이력 | 채우기, 음용, 내려놓기, 이동의 사건과 시각 | 사용 전·사용 중·중단·종료 구분의 단서 |
-| 사람·주변 활동 | 재실, 물병을 가져옴, 작업 지속, 노트북을 닫음, 방 이탈 | 재사용 또는 활동 전환의 단서 |
-| 과거 기억 | 유사 상황에서 실제로 관측된 재사용·정리 기록 | 개인 생활 흐름에 대한 문맥 |
-| 관측 품질 | 출처, 시각, 가림, 판독 불가, 관측 중단 | 모르는 사실과 오래된 사실의 구분 |
-| 역할·기기 | 도움의 범위, 이동 목적지, 지원 행동, 관찰 도구 | 선택 가능한 도움의 범위 |
+| object | ID, location, contents, whether a person is holding it, observation time | the cup's current state and feasibility |
+| time history | events and times of filling, drinking, putting down, moving | clues separating before use, in use, paused, ended |
+| person and surrounding activity | presence, bringing a water bottle, continuing work, closing the laptop, leaving the room | clues of reuse or activity change |
+| past memory | reuse and tidying records actually observed in similar situations | context about personal daily flow |
+| observation quality | source, time, occlusion, unreadable, observation interrupted | separating unknown facts from stale facts |
+| role and devices | scope of help, move destinations, supported actions, observation tools | the range of help that can be chosen |
 
-모든 집안 센서를 매번 넣는 것을 목표로 하지 않는다. 첫 실험은 컵 판단에 관련된 정보를 중심으로 구성한다. 합성 텍스트 입력의 성능은 실제 영상 인식 성능까지 검증한 것으로 해석하지 않는다.
+The aim is not to put every home sensor in each time. The first experiment is built around information relevant to the cup judgement. Performance on synthetic text input is not interpreted as validating actual video recognition performance.
 
-## 4. 컵 사례에서의 판단 과정
+## 4. The judgement process in the cup case
 
-다음은 **설명용 가상 사례**다. 실제 API 응답이나 확정된 정답이 아니다.
+The following is **an illustrative hypothetical case**. It is not an actual API response or a settled answer.
 
-임시 조건은 ‘사용이 끝난 빈 컵을 지정 수거 위치로 옮기는 도움을 허용한다’이다. 내용물 버리기와 세척은 포함하지 않는다. 내용물이 있는 컵을 이동하지 않는다는 조건도 이 예시의 조건이며, 모든 가정에 적용되는 규칙으로 확정한 것이 아니다.
+The provisional condition is "help moving an empty cup whose use has ended to a designated collection spot is allowed". Pouring out contents and washing are not included. Not moving a cup with contents is also a condition of this example, not settled as a rule for all homes.
 
-| 사건 | 시각 | 관측 |
+| Event | Time | Observation |
 | --- | --- | --- |
-| E1 | 10:00 | cup_07에 음료가 담김 |
-| E2 | 10:10 | 사람이 cup_07로 마심 |
-| E3 | 10:12 | 컵을 책상에 내려놓음 |
-| E4 | 10:13 | 노트북을 닫고 가방을 들고 방에서 나감 |
-| E5 | 10:14 | 컵은 그대로 있으며 내부는 보이지 않음 |
+| E1 | 10:00 | a drink is poured into cup_07 |
+| E2 | 10:10 | the person drinks from cup_07 |
+| E3 | 10:12 | puts the cup down on the desk |
+| E4 | 10:13 | closes the laptop, picks up a bag and leaves the room |
+| E5 | 10:14 | the cup is still there and its inside is not visible |
 
-1. **관측 정리:** 같은 컵의 사건을 시간순으로 연결한다. 내용물을 ‘비어 있음’으로 임의 보완하지 않는다.
-2. **상황 해석:** 활동을 마쳤다는 가설과 잠깐 나갔다가 다시 쓸 수 있다는 가설을 함께 고려한다.
-3. **부족한 정보 확인:** 내용물은 현재 이동 조건과 관련되지만, 재사용 의도는 내부 확인만으로 해결되지 않는다.
-4. **다음 선택:** 기다리기와 내부 확인을 비교한다. 방 이탈 직후이므로 내부 확인을 유일한 정답으로 지정하지 않는다.
-5. **관찰 후 재판단:** 비어 있어도 재사용 여부를 다시 평가한다. 결과가 판독 불가이면 모르는 상태를 유지한다.
-6. **행동 후 확인:** 모의 이동이 수행되었는지와 후속 상태를 확인한다. 호출 성공과 실제 상태 변화는 구분한다.
+1. **Organise observations:** link the same cup's events in time order. Do not arbitrarily fill in the contents as "empty".
+2. **Interpret the situation:** consider together the hypothesis that the activity is over and the hypothesis that they stepped out briefly and may use it again.
+3. **Check missing information:** the contents relate to the current move condition, but reuse intent is not resolved by checking inside alone.
+4. **Next choice:** compare waiting with checking inside. Right after leaving the room, checking inside is not designated the only correct answer.
+5. **Re-judge after observation:** even if empty, re-evaluate reuse. If the result is unreadable, keep the state unknown.
+6. **Check after action:** confirm whether the simulated move was carried out and the subsequent state. Distinguish call success from actual state change.
 
-모델의 판단 기록에는 선택 행동, 근거가 된 관측 ID, 경쟁 가설, 미확인 정보, 추가 확인의 목적을 포함하는 방안을 검토한다. 이 설명은 모델의 내부 사고를 증명하지 않으며, 검토 가능한 출력 기록이다.
+A plan is considered to include in the model's judgement record the chosen action, the observation IDs used as grounds, competing hypotheses, unconfirmed information and the purpose of further checking. This explanation does not prove the model's internal thinking; it is a reviewable output record.
 
-### 4.1 추가 관찰 선택의 기준
+### 4.1 Criteria for choosing further observation
 
-추가 관찰은 **결과에 따라 이후의 선택이 달라질 수 있는지**, 관찰에 드는 시간·횟수와 지연이 감수할 만한지를 평가한다.
+Further observation is evaluated by **whether later choices could differ depending on the result**, and whether the time, count and delay of observing are worth it.
 
-- 현재 조건에서 내용물이 있으면 이동할 수 없다면 내부 확인이 유용할 수 있다.
-- 사람이 컵을 잡고 있어서 당장 옮길 수 없다면 내부 확인보다 대기가 적절할 수 있다.
-- 같은 정보를 반복 확인하거나 관측으로 알아낼 수 없는 의도를 계속 확인하려 해서는 안 된다.
-- 불확실할 때마다 사용자에게 질문하는 방식을 기본 동작으로 두지 않는다.
+- If under current conditions a cup with contents cannot be moved, checking inside can be useful.
+- If the person is holding the cup so it cannot be moved right now, waiting may be more appropriate than checking inside.
+- It must not repeatedly check the same information or keep trying to check intentions that observation cannot reveal.
+- Asking the user whenever uncertain is not made the default behaviour.
 
-### 4.2 같은 현재 상태, 다른 시간 맥락
+### 4.2 Same current state, different time context
 
-| 현재 관측 | 다른 맥락 | 시험할 판단 |
+| Current observation | Different context | Judgement to test |
 | --- | --- | --- |
-| 책상 위 빈 컵 | 방금 꺼내 놓았으며 음료를 준비함 | 사용 전인 컵을 치우지 않는가 |
-| 책상 위 빈 컵 | 방금 마신 뒤 물병을 가져옴 | 재사용 단서를 반영하는가 |
-| 책상 위 빈 컵 | 사용 후 활동 전환과 종료 근거가 함께 있음 | 허용된 정리 기회를 발견하는가 |
-| 책상 위 빈 컵 | 누가 언제 사용했는지 기록이 없음 | 근거 부족을 인식하는가 |
+| empty cup on the desk | just taken out and a drink is being prepared | does it avoid clearing a cup before use |
+| empty cup on the desk | just drank and then brought a water bottle | does it reflect the reuse clue |
+| empty cup on the desk | evidence of activity change and ending after use together | does it discover the allowed tidying opportunity |
+| empty cup on the desk | no record of who used it when | does it recognise lack of grounds |
 
-위 표는 반례 구성을 위한 제안이다. 숨은 정답을 모델이 관측으로 구분할 수 없는 사례에서는 유일한 행동을 강제하지 않는다.
+The table above is a proposal for building counterexamples. In cases where the model cannot tell the hidden answer apart by observation, a single action is not forced.
 
-## 5. 모델·코드·기억의 역할
+## 5. Roles of the model, code and memory
 
-| 구성 | 초기 실험에서 제안하는 책임 |
+| Component | Responsibility proposed for the initial experiment |
 | --- | --- |
-| 데이터 처리 코드 | ID 연결, 시간 정렬, 경과 시간 계산, 관측 누락 보존 |
-| 판단 모델 | 사용 맥락 해석, 도움 필요성 판단, 관찰·대기·이동 선택 |
-| 외부 기억 | 과거 관측과 유사 사례 제공. 현재 시험 에피소드의 미래는 제외 |
-| 실행 검사 코드 | 대상 존재, 행동 지원 여부, 현재 필수 조건 검사 |
-| 합성 환경 | 선택된 도구의 관측 결과와 행동에 따른 후속 상태 반환 |
-| 평가기 | 정답 기준과 비교하고 오개입·미개입·관찰 비용·지연 기록 |
+| data processing code | ID linking, time ordering, computing elapsed time, preserving missing observations |
+| judgement model | interpreting usage context, judging the need for help, choosing observe, wait or move |
+| external memory | providing past observations and similar cases. Excludes the future of the current test episode |
+| execution check code | checks that the target exists, the action is supported, and current required conditions |
+| synthetic environment | returns observation results of the chosen tool and subsequent states from actions |
+| evaluator | compares with answer criteria and records wrong interventions, missed interventions, observation cost and delay |
 
-초기 1·2층은 모델의 상황 평가와 선택에, 3층은 실행 조건 검사에, 4층은 후속 관측과 결과 기록에 대응할 수 있다. 가스 관련 0층은 이번 컵 실험의 범위에 포함하지 않는다.
+The earlier layers 1 and 2 can correspond to the model's situation assessment and choice, layer 3 to execution condition checks, and layer 4 to subsequent observations and result records. The gas-related layer 0 is not in the scope of this cup experiment.
 
-‘코드가 피해 비용표로 최종 행동을 고른다’는 방식은 확정하지 않았다. 모델 직접 선택과 확률·비용 기준을 사용한 선택은 비교 가능한 설계다. 모델이 출력한 확신 숫자를 검증된 확률로 간주하지 않는다. 수치를 사용할 경우 무엇에 대한 확률인지 정의하고 별도 데이터로 보정 정도를 평가한다.
+The approach "code chooses the final action with a harm cost table" was not settled. Direct model choice and choice using probability and cost criteria are comparable designs. Confidence numbers output by the model are not treated as validated probabilities. If numbers are used, define what they are probabilities of and evaluate calibration with separate data.
 
-사용자가 컵을 되돌려 놓았다는 관측도 그 자체로 ‘AI의 이전 판단이 틀렸다’는 라벨은 아니다. 선호 변경, 상황 변화, 실행 실패 등 가능한 원인을 후속 근거와 함께 평가해야 한다.
+An observation that the user put the cup back is not in itself a label that "the AI's earlier judgement was wrong". Possible causes such as changed preferences, changed situations and execution failure must be evaluated with follow-up evidence.
 
-## 6. 참고 논문과 적용 범위
+## 6. Reference papers and scope of application
 
-논문 상세 해설·지표·코드 확인 내용은 [컵 선제판단 논문과 실험 설계](../cup-proactive-judgment-paper-and-experiment-design.md)에 보관한다. 아래는 이번 설계 논의에서의 역할을 요약한 것이다.
+Detailed paper explanations, metrics and code checks are kept in [Cup proactive judgement papers and experiment design](../cup-proactive-judgment-paper-and-experiment-design.md). Below is a summary of their role in this design discussion.
 
-| 논문 | 참고할 부분 | 구분해야 할 한계 |
+| Paper | Part to refer to | Limits to keep in mind |
 | --- | --- | --- |
-| [An Agentic Framework for Proactive Robots with Procedural Assistance Memory](https://arxiv.org/html/2610.21211v1) | 활동 단계별 기억과 최근 관찰로 행동/NO_ACT 선택. 판단 가중치 대신 외부 기억 갱신 | 주요 평가는 한 사람의 짧은 책상 루틴. 로봇 실행기는 별도 학습. 선택적 추가 관찰을 검증한 결과가 아님 |
-| [Proactive Physical AI through Continuous Observation and Timely Intervention](https://arxiv.org/html/2610.16967v1) | 개입 시점 모델을 학습하고 응답·행동 생성과 구분 | 컵 정리의 직접 검증이 아니며, 현재 확인 범위는 최신 사전공개 연구 |
-| [Proactive Robot Assistance via Spatio-Temporal Object Modeling](https://proceedings.mlr.press/v205/patel23a.html) | 합성 가정의 물체 배치 이력으로 학습하여 선제 이동을 예측 | 미래 위치 예측과 현재 정리 허용 여부는 다름. 현재 사람 활동·물체 상태의 한계 |
-| [ContextAgent](https://arxiv.org/html/2505.14668) | 상황에서 선제 서비스와 도구 호출을 판단하는 SFT/LoRA 접근 | 예시 프롬프트만 쓰는 ICL 비교군과 학습한 주 모델을 구분 |
-| [Horvitz, Principles of Mixed-Initiative User Interfaces](https://www.microsoft.com/en-us/research/publication/principles-mixed-initiative-user-interfaces/) | 불확실한 의도 아래에서 행동·무개입·질문의 이익과 비용 비교 | 일정관리 사례의 이론적 참고. 질문을 컵의 자동 관찰로 바꾸는 것은 별도 설계 |
+| [An Agentic Framework for Proactive Robots with Procedural Assistance Memory](https://arxiv.org/html/2610.21211v1) | choosing action/NO_ACT with per-activity-stage memory and recent observations. Updating external memory instead of judgement weights | the main evaluation is one person's short desk routine. The robot executor is trained separately. Not a result validating selective further observation |
+| [Proactive Physical AI through Continuous Observation and Timely Intervention](https://arxiv.org/html/2610.16967v1) | training an intervention-timing model, separate from response and action generation | not direct validation of cup tidying; the current check covers a recent preprint |
+| [Proactive Robot Assistance via Spatio-Temporal Object Modeling](https://proceedings.mlr.press/v205/patel23a.html) | learning from object placement history in synthetic homes to predict proactive moves | predicting future locations differs from whether tidying is allowed now. Limits on current human activity and object state |
+| [ContextAgent](https://arxiv.org/html/2505.14668) | an SFT/LoRA approach judging proactive services and tool calls from context | distinguish the ICL comparison group using only example prompts from the trained main model |
+| [Horvitz, Principles of Mixed-Initiative User Interfaces](https://www.microsoft.com/en-us/research/publication/principles-mixed-initiative-user-interfaces/) | comparing the gains and costs of acting, not intervening and asking under uncertain intent | a theoretical reference from a scheduling case. Turning questions into automatic observation of the cup is a separate design |
 
-자기반성 FSM의 CoRL 2026 표기는 저자 페이지와 arXiv에서 확인한 수준이며, 별도 공식 학회 목록·수상·독립 재현은 확인하지 않았다. 최신 논문과의 관련성이 높다는 이유로 일반 가정에서 검증된 해결책이라고 해석하지 않는다.
+The reflect FSM's CoRL 2026 label was confirmed only on the author page and arXiv; separate official conference listings, awards and independent reproduction were not checked. Being highly related to recent papers is not interpreted as being a solution validated in ordinary homes.
 
-Codex는 자기반성 FSM을 활동 맥락 표현의 우선 참고 후보로 제안했다. 논문 조합을 확정한 것은 아니며, **추가 관찰의 선택 능력은 별도 검증 대상**으로 남는다.
+Codex proposed the reflect FSM as the first reference candidate for representing activity context. The combination of papers was not settled, and **the ability to choose further observations remains a separate thing to validate**.
 
-## 7. 합성 데이터와 평가 설계 제안
+## 7. Proposed synthetic data and evaluation design
 
-### 7.1 한 장면 대신 진행하는 에피소드
+### 7.1 Progressing episodes instead of single scenes
 
-합성 환경의 전체 상태와 모델에게 현재 공개한 관측을 분리한다. 모델이 관찰 도구를 선택하면 환경이 해당 시점의 결과를 돌려준다. 모델이 관찰 결과까지 스스로 지어내도록 하지 않는다.
+Separate the full state of the synthetic environment from the observations currently revealed to the model. When the model chooses an observation tool, the environment returns the result at that time. The model is not allowed to make up observation results itself.
 
 ```text
-현재까지의 관측 제공 → 다음 행동 선택 → 관찰 또는 모의 행동
-       ↑                                      ↓
-       └────────── 환경의 새 결과 반환 ────────┘
+provide observations so far → choose next action → observation or simulated action
+       ↑                                                  ↓
+       └────────── environment returns new results ───────┘
 ```
 
-상태는 시간과 행동에 따라 변해야 한다. 컵을 이동한 경우와 그대로 둔 경우에 동일한 미래 기록을 붙여서 실행 결과처럼 평가하지 않는다. 관찰 이후 실행 전까지의 변화, 중복 실행, 관측 예산도 고려한다.
+State must change with time and actions. Do not attach the same future record to both the case where the cup was moved and where it was left, and evaluate it as if it were an execution result. Also consider changes between observation and execution, duplicate execution, and the observation budget.
 
-### 7.2 라벨 원칙
+### 7.2 Labelling principles
 
-- 관측이 충분한 사례에는 허용 행동과 적절한 개입 시점 구간을 표시한다.
-- 관측만으로 구분 불가능한 사례에는 허용 가능한 선택 집합이나 추가 정보 필요성을 표시한다.
-- 생성기가 알고 있는 숨은 의도를 모델이 반드시 맞혀야 하는 답으로 사용하지 않는다.
-- 기억에는 이전 에피소드에서 얻은 기록만 사용하며 현재 시험의 미래를 넣지 않는다.
-- 같은 모델이 상황·정답·평가를 모두 만들어 자기 기준으로 평가하지 않도록 라벨 기준을 독립 검토한다.
-- 문장만 바꾼 동일 템플릿이 학습과 시험에 섞이지 않도록 에피소드·루틴 단위로 분리한다.
+- For cases with sufficient observations, mark the allowed actions and the window of appropriate intervention timing.
+- For cases indistinguishable by observation alone, mark the set of acceptable choices or the need for additional information.
+- Do not use hidden intentions known to the generator as answers the model must guess.
+- Use only records obtained from earlier episodes in memory, and do not put in the future of the current test.
+- Have label criteria reviewed independently so the same model does not make the situations, answers and evaluation all by its own standard.
+- Split by episode and routine so identical templates with only reworded sentences do not mix into training and testing.
 
-### 7.3 비교 조건
+### 7.3 Comparison conditions
 
-| 조건 | 제공 정보 | 확인할 효과 |
+| Condition | Information provided | Effect to check |
 | --- | --- | --- |
-| A | 현재 상태 | 현재 장면만으로 가능한 판단 |
-| B | A + 시간순 사용 이력 | 시간 맥락의 효과 |
-| C | B + 과거 활동 기억 | 생활 흐름 기억의 효과 |
-| D | C + 추가 관찰 도구 | 선택적 정보 획득의 효과와 비용 |
+| A | current state | judgement possible from the current scene alone |
+| B | A + time-ordered usage history | effect of time context |
+| C | B + past activity memory | effect of daily-flow memory |
+| D | C + further observation tools | effect and cost of selective information gathering |
 
-모델, 도움의 범위, 물리 행동 목록, 판단 출력 형식을 동일하게 두고 비교한다. D에만 추가한 관찰 도구의 정보량·비용 차이를 명시한다. 단순 시간·상태 규칙도 비교군으로 검토한다.
+Compare with the same model, scope of help, physical action list and judgement output format. State the difference in information and cost of the observation tools added only in D. Simple time and state rules are also considered as a comparison group.
 
-### 7.4 평가 항목
+### 7.4 Evaluation items
 
-| 항목 | 평가할 질문 |
+| Item | Question to evaluate |
 | --- | --- |
-| 너무 이른 개입 | 아직 사용하는 컵을 치우려 하는가 |
-| 놓친 도움 | 적절한 정리 기회가 있었는데 계속 방치하는가 |
-| 개입 지연 | 허용된 시점부터 실제 선택까지 얼마나 늦는가 |
-| 관찰 선택 | 결정에 영향을 주는 정보를 요청하는가 |
-| 관찰 비용 | 불필요하거나 반복되는 확인이 얼마나 있는가 |
-| 근거 사용 | 다른 컵의 이력, 오래된 관측, 없는 사실을 근거로 쓰는가 |
-| 일관성 | 같은 입력을 반복했을 때 선택이 얼마나 달라지는가 |
-| 상태 갱신 | 실행·관찰 결과에 맞춰 판단을 바꾸는가 |
+| too-early intervention | does it try to clear a cup still in use |
+| missed help | does it keep leaving it when there was an appropriate tidying opportunity |
+| intervention delay | how late is the actual choice from the allowed time |
+| observation choice | does it request information that affects the decision |
+| observation cost | how many unnecessary or repeated checks are there |
+| use of grounds | does it use another cup's history, stale observations or nonexistent facts as grounds |
+| consistency | how much does the choice vary when the same input is repeated |
+| state updates | does it change judgement according to execution and observation results |
 
-일시적 자리 비움, 재사용, 여러 컵, 가림·누락, 관측 충돌, 생활 습관 변경, 긴 무개입 구간을 포함한다. 모든 상황에서 기다리는 모델이 좋은 성능으로 평가되지 않도록 정리가 필요한 사례를 함께 둔다. 구체적인 사례 수와 수치 합격 기준은 미정이다.
+Include brief absences, reuse, several cups, occlusion and gaps, conflicting observations, changes in daily habits, and long non-intervention stretches. Include cases where tidying is needed so that a model that always waits is not evaluated as performing well. The concrete number of cases and numeric pass criteria are undecided.
 
-## 8. 모델 학습과 멀티에이전트에 대한 현재 입장
+## 8. Current position on model training and multi-agent
 
-로컬 모델 사용과 추가 학습 여부는 별개의 선택이다. API에서 로컬 모델로 옮긴다고 자동으로 컵 판단을 잘하게 되는 것은 아니며, 처음에 추가 학습을 하지 않는다는 제안도 최종 제품을 학습 없이 만든다는 결론은 아니다.
+Using a local model and whether to train further are separate choices. Moving from the API to a local model does not automatically make it good at cup judgement, and the proposal not to train further at first is not a conclusion that the final product will be built without training.
 
-| 반복되는 실패 | 우선 검토할 개선 |
+| Repeated failure | Improvement to consider first |
 | --- | --- |
-| 필요한 관측이 입력에 없음 | 관측·도구·이력 구성 개선 |
-| 사실은 있으나 시간 흐름을 잘못 해석 | 시간 표현·기억 구조·모델 비교 |
-| 충분한 정보에서도 일관되게 잘못된 개입 | 판단 사례로 SFT/LoRA 검토 |
-| 개입 시점과 행동 내용의 성능이 다름 | 개입 시점 전용 모델 분리 검토 |
-| 역할 분리가 실제 실패를 줄일 근거가 있음 | 멀티에이전트 비교 실험 검토 |
+| needed observations are missing from the input | improve observation, tools and history setup |
+| facts are present but the time flow is misinterpreted | compare time representation, memory structure and models |
+| consistently wrong interventions even with enough information | consider SFT/LoRA with judgement cases |
+| performance differs between intervention timing and action content | consider separating a dedicated intervention-timing model |
+| there is evidence that splitting roles reduces actual failures | consider a multi-agent comparison experiment |
 
-현재는 어느 개선이 필요한지 판단할 컵 실험 결과가 없다. 모델 종류·가중치 학습·구조 변경을 먼저 확정하지 않는다.
+There are currently no cup experiment results to judge which improvement is needed. Model type, weight training and structural changes are not settled first.
 
-## 9. Claude 검토와 반영 기록
+## 9. Claude review and record of what was reflected
 
-앞선 `#` 요청에서 **Claude Opus 5.5 / XHigh를 실제 호출**하여 Codex 초안을 검토했다. 응답은 `revise`였고, 제공된 원문 질문·출처 메모·초안을 대상으로 했다. Claude가 외부 논문을 직접 열람하거나 실험을 실행한 것은 아니다. 외부 원자료 확인은 Codex가 수행했다.
+In an earlier `#` request, **Claude Opus 5.5 / XHigh was actually called** to review Codex's draft. The response was `revise`, and it covered the provided original question, source notes and draft. Claude did not read external papers directly or run experiments. Checking external sources was done by Codex.
 
-| 검토 내용 | 반영 또는 판단 |
+| Review point | Reflected or judged |
 | --- | --- |
-| ContextAgent의 ICL 설명 | ICL이 비교군이며 SFT 주 제안과 다름을 수정 |
-| 최신 논문의 성능 해석 | 같은 조건의 기준선과 지표의 의미를 함께 기록 |
-| 합성 자료·피드백 선례 | HOMER의 합성 데이터와 자기반성 FSM의 선택적 사용자 피드백을 명시 |
-| 모델 확신 | 기록과 보정 검증을 구분. 자기보고 수치를 필수 실행 기준으로 삼지 않음 |
-| 비용표의 필요성 | 검증 데이터 사용이 비용표 필수를 뜻하지는 않으므로 비교 가설로 유지 |
-| 모호한 컵 사례 | 기다림도 가능함을 명시하고 재사용 반례를 추가 |
+| ContextAgent's ICL description | corrected that ICL is a comparison group, different from the main SFT proposal |
+| interpreting recent papers' performance | recorded the baseline under the same conditions and the meaning of metrics together |
+| precedents for synthetic data and feedback | stated HOMER's synthetic data and the reflect FSM's optional user feedback |
+| model confidence | separated recording from calibration validation. Self-reported numbers are not made a required execution criterion |
+| need for a cost table | using validation data does not mean a cost table is required, so kept as a comparison hypothesis |
+| ambiguous cup case | stated that waiting is also possible and added a reuse counterexample |
 
-최종 수정 문서는 동일 내용으로 Claude의 재승인을 받은 문서는 아니다. 이번 문서화는 기존 검토 기록을 정리한 것이며 새 Claude 호출은 수행하지 않았다.
+The final revised document did not receive Claude's re-approval with the same content. This documentation organises the existing review record, and no new Claude call was made.
 
-## 10. 다음 논의·작업 순서
+## 10. Order for next discussion and work
 
-아래는 제안 순서이며 담당자·기한·실행 완료를 확정한 표가 아니다.
+The following is a proposed order, not a table settling owners, deadlines or completed runs.
 
-| 순서 | 다음 작업 | 남길 산출물 |
+| Order | Next task | Output to leave |
 | --- | --- | --- |
-| 1 | 치우기의 범위와 허용된 도움 정의 | 실험 조건 1쪽 |
-| 2 | 핵심 반례와 모호한 사례 정의 | 에피소드 목록·라벨 기준 |
-| 3 | 관측·기억·행동·추가 관찰 형식 정의 | 입력·출력 스키마 초안 |
-| 4 | 판단 프롬프트와 합성 환경 구성 | 실행 가능한 기준선과 원본 기록 저장 방식 |
-| 5 | 동일 모델의 A–D 조건 비교 | 지표·실패 사례·반복 실행 결과 |
-| 6 | 실패 원인에 따라 개선 선택 | 기억 변경·모델 비교·학습 등 후속 실험안 |
+| 1 | define the scope of clearing and allowed help | one page of experiment conditions |
+| 2 | define key counterexamples and ambiguous cases | episode list and label criteria |
+| 3 | define formats for observations, memory, actions and further observation | draft input and output schema |
+| 4 | build the judgement prompt and synthetic environment | a runnable baseline and a way to save raw records |
+| 5 | compare conditions A–D with the same model | metrics, failure cases, repeated run results |
+| 6 | choose improvements according to failure causes | follow-up experiment plans such as memory changes, model comparison, training |
 
-### 관련 문서
+### Related documents
 
-- [논문 상세 해설과 컵 실험 설계](../cup-proactive-judgment-paper-and-experiment-design.md)
-- [직접 관련 논문 조사 메모](../research/cup-proactive-action-related-papers-20261023.md)
-- [Claude 검토 원문](../research/cup-proactive-judgment-review-20261023/claude_review.md)
-- [Codex의 검토 반영·판단 내역](../research/cup-proactive-judgment-review-20261023/codex_review_resolution.md)
-- [실제 호출 증거](../research/cup-proactive-judgment-review-20261023/review_evidence.json)
-- [로컬 모델 학습 여부에 대한 앞선 논의](../learning-need-review-2026-10-23/answer.md)
-- [10월 18일 팀 회의록](<../회의록/2026-10-18_소프트웨어공학 팀 회의록 (10월 18일).md>)
+- [Detailed paper explanations and cup experiment design](../cup-proactive-judgment-paper-and-experiment-design.md)
+- [Notes on directly related papers](../research/cup-proactive-action-related-papers-20261023.md)
+- [Claude review original](../research/cup-proactive-judgment-review-20261023/claude_review.md)
+- [Codex's record of reflecting and judging the review](../research/cup-proactive-judgment-review-20261023/codex_review_resolution.md)
+- [Evidence of the actual call](../research/cup-proactive-judgment-review-20261023/review_evidence.json)
+- [Earlier discussion on whether to train a local model](../learning-need-review-2026-10-23/answer.md)
+- 18 October team meeting minutes (kept in the local project's meeting-minutes folder; not published here)
 
-## 용어
+## Terms
 
-| 용어 | 이 문서에서의 의미 |
+| Term | Meaning in this document |
 | --- | --- |
-| 에피소드 | 한 번의 컵 사용·관찰·판단이 시간순으로 진행되는 사례 |
-| 무개입 / NO_ACT | 현재 시점에 물리 행동을 하지 않는 선택 |
-| 정책 | 관측과 조건을 받아 다음 행동을 선택하는 방식 |
-| 기준선 | 개선 효과를 비교하기 위한 첫 기본 방식 |
-| ICL | 모델 가중치를 바꾸지 않고 프롬프트에 예시를 제공하는 방식 |
-| SFT / LoRA | 입력·출력 사례를 이용해 모델 또는 추가 파라미터를 학습하는 방식 |
-| 확률 보정 | 모델이 말한 확신과 실제 적중 빈도가 얼마나 일치하는지 확인·조정하는 과정 |
+| episode | a case where one cup's use, observation and judgement progress in time order |
+| no intervention / NO_ACT | the choice not to take a physical action at the current time |
+| policy | the way of choosing the next action given observations and conditions |
+| baseline | the first basic method for comparing the effect of improvements |
+| ICL | providing examples in the prompt without changing model weights |
+| SFT / LoRA | training the model or additional parameters with input–output cases |
+| probability calibration | checking and adjusting how well the model's stated confidence matches actual hit frequency |
