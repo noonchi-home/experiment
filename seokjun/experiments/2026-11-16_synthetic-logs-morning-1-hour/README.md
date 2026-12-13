@@ -1,5 +1,7 @@
 # Synthetic Logs, 1-Hour Mornings — Real AI with the Adoption Test (2026-11-16)
 
+**Report: [report.pdf](report.pdf)** (3 pages)
+
 I added the adoption test to self-reflection FSM and ran a real AI on 1-hour mornings × 5 days. The test filtered out 10 weakly supported signals, and 3 of 6 robot tasks came out right. Late signals, where the person is already on the way to do the task, were passing; I blocked them by redefining the action time, which raised the result to 4 of 6 plus 1 half right.
 
 **Method source:** self-reflection FSM is our re-implementation of the PAM paper's method (Lee, Park et al., [arXiv 2610.21211](https://arxiv.org/abs/2610.21211)), not the authors' official code. Details: [`references/`](../../references/).
@@ -123,6 +125,8 @@ The code uses the shared `reflect_fsm` package and `scenarios/` of the `seokjun/
 
 | Folder | Contents |
 |---|---|
+| `report.tex`, `report.pdf` | Report source and PDF |
+| `figures/report_candidates.pdf` | Report figure, drawn by `code/make_report_figures.py` from `runs/model*/night-*/check_results.json` |
 | `data/` | The 5 daily logs (`day1.txt`–`day5.txt`) and the answer key (`answer_key.json`: planted habits and traps, and expected results) |
 | `code/` | Building the logs (`make_records.py`; event sentence list `vocabulary.py`), running the nightly calculation with the answer key (`free_run.py`, `free_steps.py`), tests (`test_*.py`) |
 | `runs/free/` | Experiment 1 results |
