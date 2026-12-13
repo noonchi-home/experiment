@@ -1,173 +1,175 @@
-# 가전 사용을 관찰해 로봇의 도움 규칙 만들기
+# Making the robot's help rules by observing appliance use
 
-2026년 11월 9일 · 박석준 개인 설계안 · 1차 버전
+9 November 2026 · the author's personal design draft · first version
 
-**낮에는 사람이 실제로 한 일을 기록한다. 밤에는 그중 로봇이 맡을 수 있는 일을 골라, 다음번에 어떤 조건에서 먼저 수행할지 정한다.** 모델은 관찰을 시각이 붙은 사실로 바꾼다. 코드는 그 사실과 가전 로그를 대조해 규칙을 채택하거나 보류한다. 보류한 후보는 다음 날의 기록이 들어오면 다시 검사한다.
+**During the day, record what the person actually did. At night, pick out the parts the robot could take over and decide under what conditions to do them first next time.** The model turns observations into time-stamped facts. Code compares those facts with appliance logs to adopt or hold rules. Held candidates are rechecked when the next day's records come in.
 
-| 규칙을 읽는 순서 | 뜻 | 예시 |
+| Order for reading a rule | Meaning | Example |
 |---|---|---|
-| 작업 상태와 전이 | 지금 어느 단계이며 어떤 일을 마치면 다음 단계가 되는가? | TV 시청 중 → 맥주를 사용자 곁에 놓음 → 맥주 제공 완료 |
-| 트리거 | 언제 로봇이 이 일을 맡을지 검토하는가? | TV가 켜진 순간 |
-| 가드 | 그 순간에 추가로 만족해야 할 조건은 무엇인가? | 금요일 |
-| 실행 직전 확인 | 지금 실제로 수행할 수 있고, 아직 도움이 필요한가? | 맥주가 있고 사용자가 이미 가져오기 시작하지 않았는지 확인 |
+| task state and transition | what stage is it now, and what completed work leads to the next stage? | watching TV → beer placed next to the user → beer provided |
+| trigger | when does the robot consider taking on this work? | the moment the TV turned on |
+| guard | what additional condition must hold at that moment? | Friday |
+| check just before execution | can it actually be done now, and is help still needed? | check there is beer and the user has not already started fetching it |
 
-## 1. 사람과 로봇이 같은 작업 흐름을 쓴다
+## 1. People and the robot use the same task flow
 
-**작업 흐름을 나타내는 유한 상태 기계(FSM)는 하나다.** 상태는 작업이 어디까지 진행됐는지 나타내고, 전이는 한 상태에서 다음 상태로 넘어가는 사건이다. 로봇 규칙은 **로봇이 맡을 수 있는 전이**에 붙인다. 전이마다 맡을 행동, 트리거, 필요한 가드를 기록한다. 상태 목록은 미리 고정하지 않는다. 관찰된 한 전이와 다음 전이 사이를 하나의 상태로 정의한다. 예를 들어 접시가 비워진 것을 식사 종료 증거로 확인했다면, 그때부터 접시를 치우기 전까지가 ‘식사 후’ 상태다.
+**There is one finite state machine (FSM) representing the task flow.** States show how far the task has progressed, and transitions are events moving from one state to the next. Robot rules are attached to **transitions the robot can take over**. Each transition records the action to take over, the trigger and the needed guards. The state list is not fixed in advance. The span between one observed transition and the next is defined as one state. For example, if an emptied plate is confirmed as evidence the meal ended, the span from then until the plate is cleared is the "after meal" state.
 
 ~~~text
-[세탁 중] ── 기기가 세탁 종료를 알림 ──→ [세탁 완료]
-[세탁 완료] ── 세탁물 꺼내기 (사람 또는 로봇) ──→ [꺼낸 상태]
-[꺼낸 상태] ── 건조기에 넣기 (사람 또는 로봇) ──→ [건조 대기]
+[washing] ── device signals wash finished ──→ [wash done]
+[wash done] ── take out laundry (person or robot) ──→ [taken out]
+[taken out] ── put into dryer (person or robot) ──→ [waiting to dry]
 ~~~
 
-세탁 종료는 기기가 알려 주는 시작 전이로 받는다. 사람이 먼저 빨래를 꺼내면 흐름은 이미 ‘꺼낸 상태’에 있으므로 로봇의 꺼내기 작업은 사라진다. 다음 전이는 **누가 했든 앞 전이가 완료된 사실**을 사용할 수 있다. 로봇이 맡은 전이는 실제 동작이 성공했을 때 완료한다. 이동·집기·실패 처리는 해당 전이를 수행하는 하위 동작에서 다룬다.
+The wash finishing is received as a starting transition signalled by the device. If the person takes the laundry out first, the flow is already in "taken out", so the robot's take-out task disappears. The next transition can use **the fact that the previous transition was completed, whoever did it**. A transition taken over by the robot completes when the actual operation succeeds. Moving, grasping and failure handling are dealt with in the sub-operations that perform that transition.
 
-## 2. 어떤 행동을 배울지 고른다
+## 2. Choosing which actions to learn
 
-1. **기기의 신호는 뒤를, 사람의 조작 신호는 앞뒤를 본다.** 세탁 종료 뒤 사람이 무엇을 했는지, 냉장고를 열기 전에는 어떤 상황이었고 연 뒤에는 무엇을 꺼냈는지 확인한다. 로봇이나 예약이 일으킨 조작은 주체를 구분해 기록한다.
-2. **기록을 수집할 구간과 결과를 인정할 마감을 따로 정한다.** 가전 신호 주변 5분은 짧은 장면을 읽는 예다. 세탁 종료 뒤 30분이 지나 꺼낸 빨래도 찾을 수 있도록, 기기별로 더 긴 수집 구간이나 같은 기기의 다음 사람 조작까지를 설정할 수 있다. 결과 마감은 행동별 설정이다. 예를 들어 ‘이 행동은 트리거 후 30분 이내에 시작해야 결과로 인정’이라고 정하면 그 이후 행동은 해당 기회의 성공으로 세지 않는다. **기기별 수집 범위와 행동별 마감의 구체적인 값은 구현 전에 정할 설정값**이다.
-3. **사람이 실제로 한 일에서 로봇이 수행할 수 있는 부분을 고른다.** 우선 관찰된 목적과 결과로 행동을 묶고, 로봇의 동작 목록과 집에 등록된 물건·장소로 표현할 수 있는지 확인한다. 세탁 종료만 보고 건조기 사용을 가정하지 않는다. 사람이 건조기에 넣은 사실이 관찰된 뒤 그 행동을 후보로 만든다.
-4. **기기 동작상 직접 연결되는 관계와 사용자의 습관을 구분한다.** 기기 규칙표로 확인되는 필수 관계는 관찰 한 번으로 채택할 수 있다. 예를 들어 ‘완료된 빨래 꺼내기’에는 해당 회차의 세탁 완료가 선행한다. 어떤 건조 방법을 고르는지처럼 선택이 가능한 관계는 4절의 습관 기준으로 판단한다. 처음 본 행동도 후보로 보관한다.
+1. **For device signals look after, for human operation signals look before and after.** Check what the person did after the wash finished, and what the situation was before opening the fridge and what they took out after. Operations caused by the robot or a schedule are recorded with the originator distinguished.
+2. **Set the interval for collecting records separately from the deadline for accepting results.** 5 minutes around an appliance signal is an example of reading a short scene. So that laundry taken out 30 minutes after the wash finished can also be found, a longer per-device collection interval, or until the next human operation of the same device, can be set. The result deadline is a per-action setting. For example, if "this action counts as a result only if started within 30 minutes of the trigger" is set, actions after that are not counted as successes of that opportunity. **The concrete values of per-device collection range and per-action deadline are settings to decide before implementation.**
+3. **Pick out the parts of what the person actually did that the robot can perform.** First bundle actions by observed purpose and outcome, and check whether they can be expressed with the robot's operation list and the objects and places registered in the home. Do not assume dryer use just from the wash finishing. The action becomes a candidate after the person is observed putting it into the dryer.
+4. **Distinguish relations directly linked by device operation from the user's habits.** Required relations confirmed by the device rule table can be adopted after one observation. For example, "taking out finished laundry" is preceded by that cycle's wash completion. Relations where a choice is possible, like which drying method to pick, are judged by the habit criteria in section 4. Actions seen for the first time are also kept as candidates.
 
-### 같은 행동을 같은 이름으로 세는 방법
+### Counting the same action under the same name
 
-행동은 **동작 / 대상 / 출발 → 도착**으로 기록한다. 동작은 로봇에 정의된 가져오기·옮기기·열기·닫기·끄기 등의 목록에서, 대상과 장소는 해당 집의 목록에서 고른다. 예를 들어 ‘빨래를 건조기에 옮겼다’와 ‘세탁기에서 빨래를 꺼내 건조기에 넣었다’가 **같은 관찰 결과**를 뜻한다면 둘 다 `옮기기 / 세탁물 / 세탁기 → 건조기`로 센다. 단순히 빨래를 꺼냈을 뿐이라면 건조기까지 옮겼다고 붙이지 않는다.
+Actions are recorded as **operation / target / from → to**. The operation is chosen from the robot's defined list such as fetch, move, open, close and turn off, and the target and places from that home's lists. For example, if "moved the laundry to the dryer" and "took the laundry out of the washer and put it in the dryer" mean **the same observed result**, both are counted as `move / laundry / washer → dryer`. If the laundry was simply taken out, it is not labelled as moved to the dryer.
 
-**구현 제안:** 네 칸은 화면에 읽기 쉬운 이름으로 표시하고 내부에서는 등록된 동작·물건·장소의 고유 번호로 비교한다. ‘문 닫기’처럼 출발·도착 칸이 필요 없는 경우는 ‘해당 없음’, 필요한데 관찰되지 않은 경우는 ‘모름’으로 구분한다. 하나의 옮기기를 여러 동작으로 실행하더라도 같은 행동 성공을 두 번 세지 않는다.
+**Implementation proposal:** show the four fields with readable names on screen, and compare internally by the unique IDs of registered operations, objects and places. Cases that need no from/to fields, like "close the door", are marked "not applicable", and cases that need them but were not observed are marked "unknown". Even if one move is carried out with several operations, the same action success is not counted twice.
 
-활동 종료도 관찰로 확인한다. 식사를 멈추고 전화를 받은 것만으로 접시를 치우지 않는다. 직접 보이는 종료 증거가 있을 때 **30초~1분간 활동이 재개되는지** 추가로 확인할 수 있다. 시간이 지났다는 사실만으로 종료를 판정하지 않는다. 종료가 불분명하면 접시 치우기를 보류하고, 사람이 싱크대에 둔 뒤 식기세척기에 넣는 다음 전이를 검토한다.
+The end of an activity is also confirmed by observation. Plates are not cleared just because the person stopped eating and answered the phone. When there is directly visible evidence of ending, it can additionally check **whether the activity resumes within 30 seconds to 1 minute**. The end is not judged just from time having passed. If the end is unclear, clearing the plate is held, and the next transition — the person leaving it in the sink, then putting it in the dishwasher — is considered.
 
-## 3. 트리거 후보와 기회 한 건을 만드는 방법
+## 3. How to make trigger candidates and one opportunity
 
-**트리거 후보**는 사람이 행동을 시작하기 전에, 해당 작업 상태 안에서 발생한 사건과 **그 상태에 들어오게 한 사건**에서 모은다. 기기 로그는 코드가 읽고 문장에만 나타나는 사건은 모델이 시간과 근거를 추출한다. 사건 후보가 통과하지 못하면 행동 시작 시각이 모이는지 확인해 시각 자체를 후보로 시험한다. 계산 방법은 아래 ‘시각 후보 만들기와 기회 세기’를 따른다.
+**Trigger candidates** are collected, before the person starts the action, from events that occurred within that task state and **the event that brought it into that state**. Code reads device logs, and for events that appear only in sentences the model extracts the time and grounds. If event candidates fail, check whether action start times cluster, and test the time itself as a candidate. The calculation follows "Making time candidates and counting opportunities" below.
 
-“로봇이 이 일을 대신해도 이 사건이 그대로 일어날까?”를 기준으로 행동의 일부를 뺀다. 로봇이 빨래를 옮겨도 세탁 종료음은 울린다. 반면 음료를 가지러 가면서 사람이 연 냉장고 문은 음료 가져오기의 일부다. 고정된 몇 초 차이로 이 관계를 정하지 않는다.
+Parts of the action are removed by the criterion "would this event still happen if the robot did the work instead?". Even if the robot moves the laundry, the wash-finished sound still rings. On the other hand, the fridge door the person opened on the way to get a drink is part of fetching the drink. This relation is not set by a fixed difference of a few seconds.
 
-**한 장면**에는 TV 켜짐, 냉장고 열림, 음료 꺼냄처럼 여러 기록이 들어갈 수 있다. **기회 한 건**은 그 장면을 특정 트리거·행동 쌍에 대해 평가하는 단위다. TV 켜짐을 평가할 때 뒤따른 냉장고 열림은 같은 장면의 증거로 묶고, 관찰에서 실제로 꺼낸 물건을 확인한다. 같은 날 같은 시간대에 같은 트리거가 여러 번 발생하면 기회 한 번으로 묶는다. 대표 시각은 **첫 신호 시각**이며, 가드와 결과 인정 마감도 첫 신호를 기준으로 정한다. 날짜 수를 계산할 때는 그날 여러 기회가 맞아도 한 날짜다.
+**One scene** can contain several records, such as TV on, fridge opened and drink taken out. **One opportunity** is the unit evaluating that scene for a specific trigger–action pair. When evaluating TV on, the following fridge opening is bundled as evidence from the same scene, and the item actually taken out is confirmed from observation. If the same trigger occurs several times in the same time window on the same day, they are bundled into one opportunity. The representative time is **the time of the first signal**, and guards and the result acceptance deadline are also set from the first signal. When counting days, a day counts once even if several opportunities matched that day.
 
-| 기회에 저장하는 칸 | TV와 맥주 예시 | 코드가 지킬 기준 |
+| Field stored in an opportunity | TV and beer example | Criterion code follows |
 |---|---|---|
-| 트리거 시각 | 23:00 TV 켜짐 | 같은 날·시간대의 같은 트리거 묶음에서 첫 신호 시각을 판단 시점으로 고정한다. |
-| 가드 값 | 23:00에 마지막으로 확인한 동석자 값은 ‘혼자’ | 각 항목에 대해 **트리거 시각과 같거나 더 이른 기록 중 최신 값**을 쓴다. 확인 불가면 ‘모름’이다. |
-| 결과 인정 마감 | 이 행동의 설정이 30분이면 23:30 | 판단 시점에 마감을 정한다. 정해진 구간에 해당 행동이 뒤따랐는지 확인한다. |
-| 결과 | 함 / 하지 않음 / 이미 함 / 관찰 불가 / 로봇이 대신함 | ‘함’과 ‘하지 않음’만 적중률 계산에 쓴다. **이미 함·관찰 불가·로봇이 대신함은 분자·분모 모두에서 제외**한다. ‘하지 않음’은 마감까지 관찰할 수 있었을 때만 쓴다. |
+| trigger time | 23:00 TV on | fix the first signal time in the bundle of the same trigger on the same day and time window as the judgement point. |
+| guard values | the companion value last confirmed at 23:00 is "alone" | for each item use **the latest value among records at or before the trigger time**. If unconfirmable, "unknown". |
+| result acceptance deadline | if this action's setting is 30 minutes, 23:30 | set the deadline at the judgement point. Check whether the action followed within the set interval. |
+| result | did / did not / already done / not observable / robot did it instead | only "did" and "did not" are used for the hit rate. **Already done, not observable and robot did it instead are excluded from both numerator and denominator.** "Did not" is used only when it was observable up to the deadline. |
 
-**‘이미 함’은 모든 트리거에 적용한다.** 트리거 시각을 기준으로 같은 주기(예: 같은 날의 같은 시간대) 안에 해당 행동을 이미 완료한 관찰이 있으면 ‘이미 함’이다. 예를 들어 TV를 켜기 전에 그날 마실 맥주를 이미 꺼냈다면 그 TV 신호는 도움 기회로 평가할 수 없다. 규칙별로 ‘이미 함’ 횟수를 따로 남긴다. 자주 발생하면 시작 신호가 늦다는 단서이므로, 행동 전의 더 이른 사건이나 시각을 다시 살핀다.
+**"Already done" applies to every trigger.** If there is an observation that the action was already completed within the same cycle as the trigger time (e.g. the same time window on the same day), it is "already done". For example, if the beer for that day was already taken out before the TV was turned on, that TV signal cannot be evaluated as a help opportunity. The number of "already done" cases is kept per rule. If it happens often, it is a clue that the start signal is late, so earlier events or times before the action are re-examined.
 
-예를 들어 **23:00 TV 켜짐(혼자) → 23:05 친구 도착 → 23:10 TV 다시 켜짐 → 23:15 맥주 꺼냄**은 TV 규칙에서 한 기회다. 첫 신호인 23:00과 당시의 ‘혼자’를 쓴다. 23:10의 TV 신호로 가드를 다시 고르지 않는다. 친구 도착은 맥주를 꺼내기 전 별도 사건이므로 ‘친구 도착 → 맥주’ 후보로 시험할 수 있다.
+For example, **23:00 TV on (alone) → 23:05 friend arrives → 23:10 TV on again → 23:15 beer taken out** is one opportunity for the TV rule. The first signal, 23:00, and the "alone" at that time are used. Guards are not re-chosen from the 23:10 TV signal. The friend's arrival is a separate event before taking out the beer, so it can be tested as a "friend arrives → beer" candidate.
 
-### 시각 후보 만들기와 기회 세기
+### Making time candidates and counting opportunities
 
-1. **모임 판정:** 서로 다른 4일의 행동 시작 시각 중 **3일 이상이 폭 30분인 한 구간** 안에 있으면 시각 후보를 만든다. 범위 밖의 행동은 이 후보가 설명하지 못한 ‘놓침’으로 따로 기록한다.
-2. **시각 선택:** 구간 안에 모인 날들 중 **가장 이른 행동 시작 시각**을 트리거 시각으로 쓴다. 범위 밖 시각은 이 계산에서 제외한다. 여기서 3일은 후보를 만드는 기준이다. 4절에서 습관 규칙을 채택하려면 별도로 서로 다른 4일의 일치가 필요하다.
-3. **기회 집계:** 분석 기간에 그 시각이 돌아온 날마다 기회 한 건을 만든다. 금요일 가드가 있으면 금요일만 평가한다. 그 시각에 이미 끝낸 행동은 ‘이미 함’, 아직 하지 않았고 결과 인정 마감까지 관찰했으나 끝내 시작하지 않으면 ‘하지 않음’이다.
-4. **야간 갱신:** 매일 밤 행동 시각을 다시 모은다. ‘이미 함’으로 적중률 계산에서 제외한 날도 **그날 관찰한 실제 행동 시각**은 남으므로, 평소 구간 안에서 더 일찍 시작한 날이 있으면 다음 트리거를 앞당길 수 있다. 그날의 실행 결과는 당시 적용한 규칙 기준으로 보존한다.
+1. **Clustering:** if **3 or more of the action start times on 4 different days fall within one 30-minute window**, make a time candidate. Actions outside the range are recorded separately as "misses" this candidate does not explain.
+2. **Choosing the time:** among the days clustered in the window, use **the earliest action start time** as the trigger time. Times outside the range are excluded from this calculation. Here 3 days is the criterion for making a candidate. Adopting a habit rule in section 4 separately needs matches on 4 different days.
+3. **Counting opportunities:** make one opportunity for each day that time comes round in the analysis period. With a Friday guard, only Fridays are evaluated. An action already finished at that time is "already done"; if it had not been done yet and was observed until the result acceptance deadline but never started, it is "did not".
+4. **Nightly update:** gather action times again every night. Even on days excluded from the hit rate as "already done", **the actual action time observed that day** remains, so if there are days that started earlier within the usual window, the next trigger can be brought forward. That day's execution results are kept by the rule applied at the time.
 
-| 관찰 기록 | 그때의 판정 |
+| Observed record | Judgement at the time |
 |---|---|
-| 첫 주의 4일에 07:05, 07:00, 07:10, 07:02에 행동함 | 네 시각이 10분 안에 모인다. 후보 시각은 **07:00**이다. |
-| 다음 주 월요일에는 06:55에 행동을 시작해 07:00 전에 마침 | 당일 07:00 기회는 ‘이미 함’이다. 그날 밤 평소 구간에 속하는 06:55를 반영해 다음 후보 시각을 **06:55**로 앞당긴다. |
-| 다른 날 한 번 05:30에 행동을 마침 | 05:30은 평소 구간 밖이므로 행동 기록에서는 ‘놓침’, 당일 06:55 기회에서는 ‘이미 함’이다. 같은 날을 적중률의 실패로 더하지 않고 **06:55를 유지**한다. |
+| acted at 07:05, 07:00, 07:10 and 07:02 on 4 days of the first week | the four times cluster within 10 minutes. The candidate time is **07:00**. |
+| the next Monday, started at 06:55 and finished before 07:00 | that day's 07:00 opportunity is "already done". That night 06:55, within the usual window, is reflected and the next candidate time is brought forward to **06:55**. |
+| on another day, finished once at 05:30 | 05:30 is outside the usual window, so in the action record it is a "miss", and for that day's 06:55 opportunity it is "already done". The same day is not added as a hit-rate failure and **06:55 is kept**. |
 
-분모 예시로, 28일의 기회 중 26일에 마감 안에 행동을 시작했고 이틀은 ‘하지 않음’이면 **26/28 = 92.9%**다. 나머지 이틀이 ‘이미 함’, ‘관찰 불가’, ‘로봇이 대신함’ 중 어느 하나에 해당하면 적중률은 **26/26 = 100%**다. 제외한 사유별 건수도 함께 기록한다.
+As a denominator example, if of 28 days of opportunities the action started within the deadline on 26 and two were "did not", it is **26/28 = 92.9%**. If the other two fall under any of "already done", "not observable" or "robot did it instead", the hit rate is **26/26 = 100%**. The counts per exclusion reason are recorded too.
 
-### 모델이 추출할 사실과 코드가 채울 값
+### Facts the model extracts and values code fills in
 
-모델은 관찰한 행동의 시작·완료 시각을 기록한다. 동석자처럼 센서로 얻기 어려운 값은 처음 확인한 때와 값이 바뀐 때마다 시각·근거 문장과 함께 고정된 JSON으로 출력한다. 코드는 이 기록에서 기회를 묶고, 첫 신호 시점에 알려진 값을 조회한다.
+The model records the start and end times of observed actions. Values hard to get from sensors, such as companions, are output in a fixed JSON with time and supporting sentence when first confirmed and each time the value changes. Code bundles opportunities from these records and looks up the values known at the first signal time.
+
+(Keys are shown in English here; the original draft used Korean keys.)
 
 ~~~json
 {
-  "사실": [
-    {"시각": "23:00", "항목": "동석자", "값": "혼자", "근거": "화면에 거실 전체가 보이고 사용자가 혼자 있다."},
-    {"시각": "23:05", "항목": "동석자", "값": "친구", "근거": "친구가 거실에 들어와 사용자 옆에 앉는다."}
+  "facts": [
+    {"time": "23:00", "item": "companion", "value": "alone", "evidence": "The whole living room is visible and the user is alone."},
+    {"time": "23:05", "item": "companion", "value": "friend", "evidence": "A friend enters the living room and sits next to the user."}
   ]
 }
 ~~~
 
-**사실 추출 지시문 초안**
+**Draft fact extraction prompt**
 
-> 관찰에서 확인한 사건·행동과 허용된 관찰 항목의 값을 지정된 JSON으로 출력하라. 각 사실에 시각과 근거 문장을 붙이고, 항목의 값이 바뀔 때마다 새 시각과 값으로 기록하라. 기회 묶기와 트리거 시점의 값 조회는 코드가 맡는다. 행동명은 제공한 동작·대상·장소 목록을 사용하라. 확인할 수 없는 값은 ‘모름’으로 남겨라. 뒤에서 알게 된 정보를 앞선 시각의 사실로 쓰지 마라. 반복 여부, 빈도, 가드 선택과 규칙 채택은 코드가 계산한다.
+> Output the events and actions confirmed in the observations and the values of allowed observation items in the specified JSON. Attach a time and supporting sentence to each fact, and record a new time and value each time an item's value changes. Code handles bundling opportunities and looking up values at the trigger time. Use the provided lists of operations, targets and places for action names. Leave values that cannot be confirmed as "unknown". Do not write information learned later as facts at earlier times. Code calculates repetition, frequency, guard choice and rule adoption.
 
-| 사전에 허용할 가드 | 값의 예와 출처 |
+| Guards allowed in advance | Example values and source |
 |---|---|
-| 시간 | 요일, 시간대 범위. **날짜 종류는 평일 / 주말 / 공휴일**로 두고 코드가 달력에서 채운다. |
-| 장소·사람 | 위치, 동석자. 통화 중·손님 방문처럼 본래 활동과 겹치는 상황도 관찰된 경우 가드로 쓴다. |
-| 환경 | 날씨, 실내 온도 구간 |
-| 기기 | 코스, 채널, 모드 등 기기 상태 |
-| 이력 | 직전 활동, 오늘 이미 한 일. 예를 들어 ‘아침 8시대 외출’은 관찰할 수 있다. 달력만 보고 개인이 출근했다고 추정하지 않는다. |
+| time | day of week, time window range. **Day type is weekday / weekend / public holiday**, filled in by code from the calendar. |
+| place and people | location, companions. Situations overlapping the main activity, such as being on a call or having guests, are also used as guards when observed. |
+| environment | weather, indoor temperature band |
+| device | device states such as course, channel, mode |
+| history | the previous activity, things already done today. For example, "going out in the 08:00 hour" can be observed. Do not infer a person went to work just from the calendar. |
 
-가드로 허용한 항목·값만 코드가 조합한다. **물건 재고는 실행 직전 필수 확인**으로 둔다.
+Code combines only the items and values allowed as guards. **Object stock is a required check just before execution.**
 
-## 4. 습관 규칙 채택 — 가드 유무에 따라 다른 기준
+## 4. Adopting habit rules — different criteria with and without a guard
 
-밤마다 최근 기록(예: 최근 12주)을 사용한다. **서로 다른 날 4회**는 검사를 시작하는 최소 일치 요건이다. 주기를 미리 가정할 필요가 없으며, 조건에 금요일이 들어가면 일치 날짜도 자동으로 서로 다른 금요일이 된다. 미달 또는 검사 실패 시 보류하고 다음 밤에 다시 계산한다.
+Every night recent records (e.g. the last 12 weeks) are used. **4 matches on different days** is the minimum match requirement to start checking. No cycle needs to be assumed in advance; if the condition includes Friday, the matching days automatically become different Fridays. If short or failing a check, it is held and recalculated the next night.
 
-| 코드가 검사할 항목 | 가드 없는 규칙 | 가드 있는 규칙 |
+| Item code checks | Rule without guard | Rule with guard |
 |---|---|---|
-| 서로 다른 일치 날짜 | 트리거가 먼저 발생하고 마감 안에 행동한 날 **4일 이상** | 트리거와 가드가 먼저 성립하고 마감 안에 행동한 날 **4일 이상** |
-| 행동 비율 | **80% 이상** | **80% 이상** |
-| 가드 추가로 오른 비율 | 검사 생략 | **가드 적용 비율 − 가드 없는 비율 ≥ 20%p** |
-| 우연한 조합을 걸러내는 검사 | 검사 생략 | **단측 이항검정 p < 0.001** |
+| different matching days | **4 or more days** when the trigger occurred first and the action followed within the deadline | **4 or more days** when the trigger and guard held first and the action followed within the deadline |
+| action rate | **80% or more** | **80% or more** |
+| rate added by the guard | check skipped | **rate with guard − rate without guard ≥ 20 points** |
+| check filtering out chance combinations | check skipped | **one-sided binomial test p < 0.001** |
 
-**행동 비율**은 해당 조건에서 ‘함 ÷ (함 + 하지 않음)’이다. ‘함’이 4건이어도 모두 같은 날이면 날짜 요건은 1일만 충족한다. 사용자 행동 전체를 분모로 삼지 않으므로, 평일에 간혹 맥주를 마셔도 금요일 규칙에서 감점하지 않는다. 별도의 ‘최소 기회 6회’ 조건도 두지 않는다.
+**The action rate** is "did ÷ (did + did not)" under that condition. Even with 4 "did", if all are on the same day, the day requirement is met for only 1 day. Since the user's actions as a whole are not the denominator, occasionally drinking beer on weekdays does not count against the Friday rule. There is no separate "minimum 6 opportunities" condition either.
 
-**가드 없는 후보부터 검사한다.** 같은 트리거·행동 쌍에는 가드 없는 후보가 하나다. 날짜와 행동 비율을 통과하면 즉시 채택한다. 이때 가드를 붙인 효과를 비교하면 자기 자신과 비교하게 되므로 20%p와 이항검정을 적용하지 않는다. 이 예외는 **해당 쌍에서 가드 조합을 탐색하지 않는다**는 범위에 해당한다.
+**Check candidates without guards first.** There is one guard-free candidate per trigger–action pair. If it passes days and action rate, it is adopted immediately. Comparing the effect of adding a guard here would compare it with itself, so the 20 points and binomial test are not applied. This exception covers the scope that **guard combinations are not searched for that pair**.
 
-**가드를 붙일 때만** 두 검사를 추가한다. 상승 폭은 현재 탐색에 남은 해당 트리거 기회에서 가드 적용 여부에 따른 차이다. 20%p는 예컨대 65%에서 85%로 오른 차이다. 이항검정의 기준 확률은 **현재 남은 기회 전체의 기본 행동 비율**이며 하한은 0.01이다. ‘이 기본 확률에서도 관찰만큼 또는 그보다 많은 성공이 나올 수 있는가’를 한쪽 방향으로 계산한다. 코드로 표현하면 성공 수는 가드 안에서 행동한 횟수, 시행 수는 그 가드 안에서 결과를 확인한 기회 수다.
+**Only when adding a guard** are the two checks added. The rise is the difference by whether the guard applies, among that trigger's opportunities remaining in the current search. 20 points is, for example, the difference from 65% to 85%. The base probability of the binomial test is **the base action rate over all currently remaining opportunities**, with a floor of 0.01. It calculates in one direction "could as many successes as observed, or more, arise even at this base probability". In code, the number of successes is the number of actions within the guard, and the number of trials is the number of opportunities within that guard whose results were confirmed.
 
-**트리거가 없었던 같은 길이 구간의 행동 비율**도 비교용으로 기록한다. 1차 버전의 탈락 기준에는 넣지 않는다. 예를 들어 평소 물을 자주 마셔도 ‘귀가’ 때 물을 마시는 비율 자체가 80% 이상일 수 있다. 트리거 후보가 여럿일 때 이 참고값을 함께 볼 수 있다.
+**The action rate in equal-length intervals without the trigger** is also recorded for comparison. It is not included in the first version's rejection criteria. For example, even if someone drinks water often, the rate of drinking water on "coming home" itself can be 80% or more. When there are several trigger candidates, this reference value can be looked at together.
 
-### 계산 예시 — 매일 밤 11시대에 TV를 켠 경우
+### Calculation example — the TV turned on in the 23:00 hour every night
 
-4주 동안 서로 다른 28일 모두 밤 11시대에 TV를 켰고, 서로 다른 금요일 4일에만 뒤이어 맥주를 마셨다고 가정한다. 다른 기회는 모두 관찰됐고 로봇 개입은 없다.
+Assume that over 4 weeks the TV was turned on in the 23:00 hour on all of 28 different days, and beer followed only on 4 different Fridays. All other opportunities were observed and there was no robot intervention.
 
-| 검사 | TV 켜짐 | TV 켜짐 + 금요일 |
+| Check | TV on | TV on + Friday |
 |---|---:|---:|
-| 일치 날짜 | 4일 | 4일 |
-| 행동 비율 | 4/28 ≈ 14.3% | 4/4 = 100% |
-| 가드 효과 및 이항검정 | 검사 생략. 80% 미달 | 약 85.7%p 상승. 기준 확률 4/28에서 4회 모두 성공할 확률은 (4/28)⁴ ≈ 0.000416 |
-| 판정 | 가드를 탐색한다 | **채택** |
+| matching days | 4 days | 4 days |
+| action rate | 4/28 ≈ 14.3% | 4/4 = 100% |
+| guard effect and binomial test | check skipped. Below 80% | rise of about 85.7 points. The probability of all 4 succeeding at base probability 4/28 is (4/28)⁴ ≈ 0.000416 |
+| verdict | search guards | **adopted** |
 
-최종 규칙은 **트리거 ‘TV 켜짐’, 가드 ‘금요일’, 행동 ‘맥주 가져다주기’**다. 모든 기회가 같은 시간대이므로 ‘밤 11시대’를 더해도 추가로 구별되는 날이 없다.
+The final rule is **trigger "TV on", guard "Friday", action "bring a beer"**. All opportunities are in the same time window, so adding "23:00 hour" separates no further days.
 
-### 가드 조합 선택과 남은 기회 재탐색
+### Choosing guard combinations and re-searching remaining opportunities
 
-1. 가드 없는 규칙이 탈락하면 허용 어휘에서 **단일 가드 전부**를 시험한다. 통과한 단일 가드가 없을 때만 **두 개 조합**을 시험한다. 최대 두 개다.
-2. 같은 탐색 단계에서 통과한 후보 중 **맞춘 행동 수가 가장 많은 후보**를 선택한다. 동점이면 가드 수가 적은 것, 시간·장소·기기 가드를 이력 가드보다 우선하는 것, 행동 비율이 높은 것 순서로 정한다.
-3. 선택한 규칙이 다루는 기회 전체를 빼고, 남은 기회로 기본 비율을 다시 계산해 같은 순서로 탐색한다. 스포츠 채널 규칙 하나로 설명될 수도 있고, 금요일 규칙과 화요일 규칙이 따로 나올 수도 있다. 아무것도 통과하지 않으면 보류한다.
-4. 규칙이 없는 상태에서 사용자가 직접 한 행동도 기록한다. 서로 다른 날 4일 이상 쌓이면 새 후보를 탐색한다. 기존 규칙의 범위 밖에서 한 행동과, 기존 규칙이 늦어서 사람이 먼저 한 경우를 구분한다.
+1. If the guard-free rule fails, test **all single guards** from the allowed vocabulary. Only if no single guard passes, test **combinations of two**. Two at most.
+2. Among candidates passing at the same search stage, choose **the candidate with the most hit actions**. On a tie, decide in this order: fewer guards, time, place and device guards before history guards, higher action rate.
+3. Remove all opportunities the chosen rule covers, recalculate the base rate on the remaining opportunities and search in the same order. It may be explained by one sports channel rule, or a Friday rule and a Tuesday rule may come out separately. If nothing passes, hold.
+4. Actions the user did directly while no rule exists are also recorded. When they accumulate on 4 or more different days, a new candidate is searched. Actions done outside an existing rule's range are distinguished from cases where the person did it first because the existing rule was late.
 
-## 5. 다음 날 실행하고 밤에 보정한다
+## 5. Executing the next day and correcting at night
 
-**트리거 감지 → 가드 확인 → 실행 직전 필수 확인(재고, 사용자가 이미 시작했는지, 대상 상태) → 확인이 끝나면 추가 대기 없이 실행.** 이것이 1차 버전의 ‘즉시 실행’이다. 사람이 기다렸던 시간을 복사하지 않는다. 로봇의 이동·준비 시간을 계산해 출발 시점을 앞당기는 기능은 후속 버전에서 다룬다.
+**Detect trigger → check guard → required checks just before execution (stock, whether the user already started, target state) → once checks are done, execute without further waiting.** This is the first version's "immediate execution". It does not copy the time the person waited. A feature that calculates the robot's travel and preparation time to bring the departure forward is handled in a later version.
 
-- 같은 행동의 규칙이 동시에 여러 개 발동해도 한 번만 실행한다. 같은 날 같은 시간대에 같은 트리거가 다시 와도 첫 신호에서만 이 행동을 판단한다. 사람이 먼저 시작하면 로봇은 취소하고, 사람이 전이를 끝내면 다음 상태로 넘어간다.
-- 상태마다 신호 누락에 대비한 제한 시간(예: 식사 중 2시간)을 둔다. 만료 시 기본 상태로 복귀한다. 시간 만료를 식사 종료나 도움 실행의 증거로 쓰지 않는다.
-- 미확정 규칙은 되돌리기 쉽고 비용·안전·건강 영향이 작은 행동만 시험할 수 있다. 맥주·간식처럼 건강 관련 행동은 **규칙 확정 후에만** 실행한다.
+- Even if several rules for the same action fire at once, it executes once. Even if the same trigger comes again in the same time window on the same day, the action is judged only at the first signal. If the person starts first, the robot cancels, and when the person finishes the transition, it moves to the next state.
+- Each state has a time limit in case signals are missed (e.g. 2 hours during a meal). On expiry it returns to the default state. Time expiry is not used as evidence of the meal ending or of executing help.
+- Unconfirmed rules may test only actions that are easy to undo and have small cost, safety and health effects. Health-related actions such as beer and snacks run **only after the rule is confirmed**.
 
-| 사용자 반응 | 보정 |
+| User reaction | Correction |
 |---|---|
-| 실행을 되돌림 | 오개입 가능성을 기록한다. 반복되면 가드를 재탐색하고, 계속되면 규칙을 중단하고 재관찰한다. |
-| 로봇보다 먼저 시작함 | 취소하고 늦은 실행으로 기록한다. 반복되면 행동 전에 나타난 다른 시작 사건을 시험한다. |
-| 제공한 물건을 사용함 | 도움이 됐다는 근거로 기록한다. |
-| 그대로 두거나 반응 불명 | 성공 여부를 미확인으로 둔다. 로봇이 대신한 기회는 사람의 자연 행동을 학습하는 분자·분모에서 제외하고 반응 기록만 남긴다. |
+| undoes the execution | record a possible wrong intervention. If repeated, re-search guards; if it continues, stop the rule and observe again. |
+| starts before the robot | cancel and record a late execution. If repeated, test other start events that appeared before the action. |
+| uses the provided item | record as evidence that it helped. |
+| leaves it or reaction unknown | leave success unconfirmed. Opportunities the robot did instead are excluded from the numerator and denominator for learning the person's natural actions, and only the reaction record is kept. |
 
-## 6. 검증 기록과 다음 시험
+## 6. Validation records and next tests
 
-**가드 탐색 시뮬레이션 — 사용자 제공 결과.** 가상 기록에서 가드 탐색 시 단측 이항검정(p < 0.001)을 추가하면 무작위 행동 시나리오의 가짜 규칙이 시드 50개 중 20~24회에서 1회로 줄었다. 이 기준은 가상 기록에서 비교해 선택한 1차 기준이며, 수백 개 조합 탐색의 전체 오류율을 보장하지 않는다. 기본 비율과 가드를 같은 자료에서 구하므로 엄밀한 검정이 아니라 우연한 조합을 걸러내는 실용적 필터로 쓴다.
+**Guard search simulation — results provided by the author.** In virtual records, adding a one-sided binomial test (p < 0.001) to guard search reduced fake rules in random-action scenarios from 20–24 of 50 seeds to 1. This criterion is a first-version criterion chosen by comparison on virtual records and does not guarantee the overall error rate of searching hundreds of combinations. Since the base rate and guards are obtained from the same data, it is used as a practical filter removing chance combinations, not as a rigorous test.
 
-사용자 제공 결과에서는 진짜 규칙의 탐지가 대체로 유지됐다. 스포츠 채널, 운동 후 물, 손 씻기(가드 없음), 아침 커피 규칙이 검출됐다. **이 시뮬레이션의 아침 커피 조건은 이전 어휘인 ‘근무일/휴일’로 실행했다.** 1차 설계에서 쓰는 달력 기준 ‘평일/주말/공휴일’로 재시험한 결과는 아직 없다. 드문 금요일 맥주 습관은 6주에서 탐지율이 낮고 12주에서 높았다. **건조기 사용의 두 조건(비·수건)도 6주에서는 탐지율이 낮았고, 12주에서는 대체로 검출됐다.** 문서 갱신 과정에서 시뮬레이션 자체를 다시 실행하지 않았다.
+In the provided results, detection of real rules was mostly kept. The sports channel, water after exercise, hand washing (no guard) and morning coffee rules were detected. **The morning coffee condition in this simulation was run with the earlier vocabulary "workday/holiday".** There are no results yet from retesting with the calendar-based "weekday/weekend/public holiday" used in the first design. The rare Friday beer habit had low detection at 6 weeks and high at 12 weeks. **The two conditions for dryer use (rain, towels) also had low detection at 6 weeks and were mostly detected at 12 weeks.** The simulation itself was not rerun while updating the document.
 
-| 구현 확인 항목 | 통과 조건 |
+| Implementation check item | Pass condition |
 |---|---|
-| 사실 추출과 시점 조회 | 같은 시간대에 두 번째 TV 신호가 와도 첫 신호 시각의 값을 유지한다. ‘이미 함’, ‘관찰 불가’, ‘로봇이 대신함’은 성공·실패 양쪽에서 제외하고 각각 건수를 남긴다. |
-| 규칙 채택과 반복 탐색 | 가드 없는 후보는 두 검사만, 가드 있는 후보는 네 검사를 통과한다. 금요일 예시의 수치와 최종 가드를 재현한다. |
-| 사람·로봇 작업 흐름 | 사람이 먼저 꺼내면 로봇의 꺼내기 작업이 사라지고, 다음 전이를 사람 또는 로봇이 이어서 수행할 수 있다. |
-| 고정한 규칙 재생 | 올바른 실행·오개입·놓침·대기를 집계하고, 행동이 일치한 기회마다 사람이 실제로 시작한 시각과 로봇이 움직이기 시작한 시각의 차이를 따로 기록한다. |
+| fact extraction and point-in-time lookup | even if a second TV signal comes in the same time window, the values at the first signal time are kept. "Already done", "not observable" and "robot did it instead" are excluded from both success and failure, with counts kept for each. |
+| rule adoption and repeated search | guard-free candidates pass only two checks; guarded candidates pass four. Reproduce the numbers and final guard of the Friday example. |
+| person–robot task flow | if the person takes it out first, the robot's take-out task disappears, and the next transition can be continued by the person or the robot. |
+| replay with fixed rules | count correct executions, wrong interventions, misses and waits, and for each opportunity where the action matched, record separately the difference between when the person actually started and when the robot started moving. |
 
-**재생에서 두 가지를 따로 채점한다.** 행동별 결과 인정 마감 안에 같은 행동이 뒤따르면 ‘행동 적중’ 1건이다. 그때 얼마나 일찍 움직였는지는 **사람의 실제 행동 시작 시각 − 재생에서 로봇이 움직이기 시작한 시각**으로 구한다. 예를 들어 마감이 30분이고, 19:00 세탁 종료 때 로봇이 바로 움직였으며 사람이 19:28에 빨래를 꺼내기 시작했다면 **행동 적중 1건, 일찍 개입 28분**이다. 사람의 시작을 확인할 수 없으면 시간 차이는 미측정으로 둔다. 일찍 개입한 시간이 큰 규칙은 후속 버전의 시점 조정 후보로 표시한다. 1차 버전의 실행 순서는 그대로 유지한다.
+**Two things are scored separately in replay.** If the same action follows within the per-action result acceptance deadline, it is 1 "action hit". How early it moved is computed as **the person's actual action start time − the time the robot started moving in replay**. For example, if the deadline is 30 minutes, the robot moved right away when the wash finished at 19:00, and the person started taking out the laundry at 19:28, it is **1 action hit, early intervention of 28 minutes**. If the person's start cannot be confirmed, the time difference is left unmeasured. Rules with large early intervention times are flagged as candidates for timing adjustment in a later version. The first version's execution order is kept as is.
 
-**냉장고 모델 실험.** 11월 8일 시험은 두 장면을 따로 입력했다. 첫 출력은 ‘경고가 울리면 문 닫기’, 둘째 출력은 행동 규칙 없음이었다. 첫 기록에서 사용자는 10초에 소파에 앉았고 60초에 경고가 울렸지만, 60초의 냉장고 앞 상황은 명시되지 않았다. **60초는 합성 장면에 넣은 가정**이다. 실제 LG 기기가 문 열림을 알리는 시각이나 경고 조건은 사용 기종에서 확인해야 한다. [첫 장면 입력](../../../preliminary/2026-11-08_fridge-door-two-scenes/a_request.json) · [첫 출력](../../../preliminary/2026-11-08_fridge-door-two-scenes/a_content.txt) · [둘째 출력](../../../preliminary/2026-11-08_fridge-door-two-scenes/b_content.txt)
+**Fridge model experiment.** The 8 November test input two scenes separately. The first output was "close the door when the alarm sounds", the second had no action rule. In the first record the user sat on the sofa at 10 seconds and the alarm sounded at 60 seconds, but the situation in front of the fridge at 60 seconds was not specified. **The 60 seconds was an assumption put into the synthetic scene.** When an actual LG device signals the door is open, and its alarm conditions, must be checked on the model in use. [First scene input](../../../preliminary/2026-11-08_fridge-door-two-scenes/a_request.json) · [First output](../../../preliminary/2026-11-08_fridge-door-two-scenes/a_content.txt) · [Second output](../../../preliminary/2026-11-08_fridge-door-two-scenes/b_content.txt)
 
-다음 시험에서는 한 번 만든 규칙을 고정하고, 경고 시점의 관찰만 바꾼다. 냉장고 앞이 비었음이 확인되면 닫기, 사용 중이면 대기, 사용 여부를 확인할 수 없어도 대기가 기대 결과다. 이 세 장면의 재생은 아직 실행 전이다. 기기별 기능과 입력 형식의 이전 검토는 [가전 도움 작업 계획기 설계](2026-11-08_작업계획기_가전도움_설계정리.md)에 있다.
+In the next test, one rule once made is fixed and only the observation at alarm time is changed. The expected results are: close if the front of the fridge is confirmed clear, wait if in use, and wait if use cannot be confirmed. Replay of these three scenes has not been run yet. The earlier review of per-device functions and input formats is in [Appliance help task planner design](2026-11-08_task-planner-appliance-help-design-summary.md).

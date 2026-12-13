@@ -1,70 +1,70 @@
-# 로봇의 도움 규칙: 트리거와 습관을 어떻게 찾을까?
+# The robot's help rules: how do we find triggers and habits?
 
-**가전 신호 주변의 사용자 행동을 보고, 로봇이 대신할 행동과 그 행동을 시작할 조건을 찾는다.** 찾은 규칙은 FSM(작업의 상태와 그 사이의 전이를 연결한 구조)에 붙인다.
+**Look at the user's actions around appliance signals, and find the actions the robot will take over and the conditions for starting them.** The rules found are attached to an FSM (a structure linking a task's states and the transitions between them).
 
-## 1. 트리거는 어떻게 찾을까?
+## 1. How do we find triggers?
 
-**트리거는 로봇이 행동을 맡을지 판단하기 시작하는 사건이다.** 행동 직전에 있었다는 이유만으로 트리거가 되는 것은 아니다.
+**A trigger is the event at which the robot starts judging whether to take over an action.** Something does not become a trigger just because it happened right before the action.
 
-### 먼저 가전 신호 주변에서 행동을 찾는다
+### First find actions around appliance signals
 
-- **기계가 낸 신호는 뒤를 본다.** 세탁 종료 뒤 사용자가 세탁물을 꺼냈다면, ‘세탁 종료 → 세탁물 꺼내기’를 찾는다.
-- **사람이 낸 신호는 앞뒤를 본다.** 냉장고 문 열림 전후를 보고, 운동 후 물을 꺼낸 것인지 TV를 보다가 맥주를 꺼낸 것인지 확인한다.
+- **For signals a machine produced, look after them.** If the user took out the laundry after the wash finished, find "wash finished → take out laundry".
+- **For signals a person produced, look before and after.** Look before and after the fridge door opening, and check whether they took out water after exercising or took out a beer while watching TV.
 
-여기서 가전 신호는 **행동을 찾아볼 출발점**이다. 관찰한 행동 이전의 사건들에서 실제 트리거 후보를 고른다.
+Here the appliance signal is **the starting point for looking for actions**. Actual trigger candidates are picked from the events before the observed action.
 
-### 후보는 다음 규칙으로 거른다
+### Candidates are filtered by these rules
 
-**① “로봇이 대신해도 이 사건이 일어나는가?”**
+**① "Would this event still happen if the robot took over?"**
 
-- **세탁 종료 → 세탁물 꺼내기:** 로봇이 꺼내도 세탁 종료는 발생하므로 트리거 후보로 남긴다.
-- **TV 켜짐 → 맥주 가져오기:** 로봇이 맥주를 가져와도 TV는 켤 수 있으므로 후보로 남긴다.
-- **맥주를 가지러 연 냉장고 문 → 맥주 가져오기:** 로봇이 대신하면 사람이 문을 열 필요가 없다. 이미 행동의 일부이므로 그 행동의 트리거에서 뺀다.
+- **Wash finished → take out laundry:** the wash still finishes even if the robot takes it out, so it stays a trigger candidate.
+- **TV on → bring a beer:** the TV can still be turned on even if the robot brings the beer, so it stays a candidate.
+- **The fridge door opened to get the beer → bring a beer:** if the robot takes over, the person does not need to open the door. It is already part of the action, so it is removed from that action's triggers.
 
-**② 활동 중 반복되는 행동을 종료 신호로 쓰지 않는다.**
+**② Do not use actions repeated during an activity as end signals.**
 
-식사 중 입 닦기는 여러 번 일어나므로, 입을 닦았다고 식사 종료로 판단해 접시를 치우면 안 된다. 필요한 작업 단계의 변화를 알려 주는 사건이어야 한다.
+Wiping one's mouth happens several times during a meal, so the plate must not be cleared by judging the meal over because the mouth was wiped. It must be an event that signals a change in the needed task stage.
 
-**③ 가드는 트리거 순간까지 알 수 있던 값만 쓴다.**
+**③ Guards use only values that could be known up to the moment of the trigger.**
 
-가드는 ‘금요일’, ‘친구가 있음’ 같은 **추가 조건**이다. TV를 켠 뒤 친구가 도착했다면, TV가 켜진 순간의 조건을 ‘친구가 있음’으로 기록하면 안 된다. 나중에 안 정보를 과거 판단에 섞지 않는다.
+A guard is an **additional condition** such as "Friday" or "a friend is present". If a friend arrived after the TV was turned on, the condition at the moment the TV turned on must not be recorded as "a friend is present". Information learned later is not mixed into past judgements.
 
-**이 과정을 통과해도 아직 후보다. 실제로 반복되는 관계인지는 다음 습관 기준으로 검사한다.**
+**Passing this process still leaves it a candidate. Whether it is really a repeated relation is checked with the habit criteria next.**
 
-## 2. 습관은 어떻게 찾을까?
+## 2. How do we find habits?
 
-먼저 같은 트리거가 있었던 기록을 모은다. **행동한 경우와 하지 않은 경우를 모두 세어야 한다.**
+First collect records where the same trigger occurred. **Both the cases where the action was done and where it was not must be counted.**
 
-예를 들어 TV를 켠 서로 다른 5일 중 4일에 맥주를 가져왔다면, 행동 비율은 **4/5 = 80%**다. 행동 여부를 확인하지 못한 기록은 실패로 세지 않고 계산에서 뺀다.
+For example, if a beer was brought on 4 of 5 different days the TV was turned on, the action rate is **4/5 = 80%**. Records where whether the action happened could not be confirmed are not counted as failures but left out of the calculation.
 
-### 기본 기준과 가드가 있을 때의 추가 기준
+### Basic criteria and the extra criteria when there is a guard
 
-| 규칙 채택 기준 | 가드 없는 습관 | 가드 있는 습관 |
+| Rule adoption criterion | Habit without guard | Habit with guard |
 |---|---|---|
-| 실제 행동이 이어진 날짜 | 서로 다른 날 4일 이상 | 서로 다른 날 4일 이상 |
-| 행동 비율 | 80% 이상 | 80% 이상 |
-| 가드 효과 | 적용하지 않음 | 가드 없는 비율보다 20%p 이상 높음 |
-| 우연 확률 검사 | 적용하지 않음 | 단측 이항검정 **p < 0.001** |
+| days the action actually followed | 4 or more different days | 4 or more different days |
+| action rate | 80% or more | 80% or more |
+| guard effect | not applied | at least 20 percentage points higher than the rate without guard |
+| chance probability test | not applied | one-sided binomial test **p < 0.001** |
 
-20%p는 비율의 차이다. 60%에서 80%로 높아지면 20%p 오른 것이다.
+20 percentage points is a difference in rates. Going from 60% to 80% is a rise of 20 points.
 
-### p값은 왜 필요할까?
+### Why is the p-value needed?
 
-요일·날씨·동석자 같은 조건을 많이 조합하면 **우연히 잘 맞는 조건**도 나온다. 이를 줄이기 위해 단측 이항검정을 쓴다.
+Combining many conditions such as day of week, weather and companions produces some **conditions that fit well by chance**. A one-sided binomial test is used to reduce this.
 
-검사의 질문은 **“평소 행동 비율만으로도, 이 조건에서 관찰한 만큼 또는 그보다 많이 맞을 수 있는가?”**다. 그 확률인 p값이 0.001보다 작을 때 통과시킨다.
+The test asks: **"Could the usual action rate alone produce as many hits under this condition as observed, or more?"** It passes when that probability, the p-value, is below 0.001.
 
-예를 들어 28일 모두 TV를 켰고, 금요일 4일에만 맥주를 가져왔다고 하자.
+For example, suppose the TV was on all 28 days and a beer was brought only on the 4 Fridays.
 
-- **가드 없음:** 4/28 ≈ 14.3%이므로 80% 기준에서 탈락한다.
-- **금요일 가드:** 4/4 = 100%이고, 서로 다른 4일을 충족한다.
-- **가드 효과:** 약 85.7%p 높아져 기준을 통과한다.
-- **우연 확률 검사:** 기본 행동 비율 4/28에서 4번 모두 맞을 확률은 **(4/28)⁴ ≈ 0.000416**이므로 통과한다.
+- **No guard:** 4/28 ≈ 14.3%, so it fails the 80% criterion.
+- **Friday guard:** 4/4 = 100%, and it meets 4 different days.
+- **Guard effect:** about 85.7 points higher, so it passes.
+- **Chance probability test:** at the base action rate of 4/28, the probability of hitting all 4 times is **(4/28)⁴ ≈ 0.000416**, so it passes.
 
-따라서 이 예시에서는 **‘TV 켜짐 + 금요일 → 맥주 가져오기’**를 채택한다. p값은 우연한 조합을 줄이는 필터이며, ‘규칙이 틀릴 확률’ 자체를 뜻하지는 않는다.
+So in this example, **"TV on + Friday → bring a beer"** is adopted. The p-value is a filter that reduces chance combinations; it does not mean "the probability the rule is wrong" itself.
 
-### 여러 규칙이 나오면?
+### What if several rules come out?
 
-가드 없는 규칙부터 검사하고, 탈락하면 가드 한 개, 그다음 두 개 조합을 검사한다. 같은 탐색 단계에서 통과한 후보 중 **맞춘 행동 수가 가장 많은 규칙**을 고르고, 그 규칙이 다루는 기회 전체를 뺀 나머지 기록으로 다시 찾는다.
+Test rules without guards first; if they fail, test one guard, then combinations of two. Among candidates that passed at the same search stage, choose **the rule with the most hit actions**, then search again in the remaining records after removing all the opportunities that rule covers.
 
-단, **세탁 종료 → 완료된 세탁물 꺼내기**처럼 기기 동작상 직접 연결된 관계는 기기 규칙표로 확인하고 한 번 관찰해도 채택할 수 있다. 건조기와 건조대 중 무엇을 고르는지 같은 선택은 습관 기준으로 판단한다.
+However, relations directly linked by device operation, like **wash finished → take out the finished laundry**, are confirmed with the device rule table and can be adopted after a single observation. Choices such as picking between the dryer and the drying rack are judged by the habit criteria.
