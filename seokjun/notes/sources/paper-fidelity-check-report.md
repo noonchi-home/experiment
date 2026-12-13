@@ -1,71 +1,71 @@
-# GitHub 공개 전 논문 충실도 검증
+# Paper fidelity check before GitHub release
 
-검토일: 2026-10-25. 기준은 제공 PDF `2610.21211v1`과 저자 저장소 고정 버전 `656a63ef4607177dd3b404042086486531a573f4`입니다. 최신 원격 저장소 전체를 검토했다는 뜻은 아닙니다.
+Reviewed: 2026-10-25. The references are the provided PDF `2610.21211v1` and the authors' repository at the fixed version `656a63ef4607177dd3b404042086486531a573f4`. This does not mean the whole latest remote repository was reviewed.
 
-## 결론
+## Conclusion
 
-**자기반성 FSM의 핵심 판단·기억 갱신 구조를 반영한 상황 변경 구현이다. 원논문 전체 실험의 동일 조건 재현이나 성능 재현은 아니다.** 공개 명칭은 “자기반성 FSM 기반 아침 식사 행동 판단 실험”으로 정리했습니다.
+**It is a scenario-changed implementation that reflects the reflect FSM's core judgement and memory update structure. It is not a same-condition reproduction of the original paper's full experiments or a reproduction of its performance.** The public name was set as "Breakfast action judgement experiment based on the reflect FSM".
 
-원문 프롬프트 7개와 입력·기억 구조의 핵심은 확인했습니다. 실제 모델은 여전히 우유가 이미 있는 장면에서 실패합니다. 이 실패를 수동 정답으로 바꾸거나 숨기지 않았습니다. 연구용 코드와 제한된 관찰 결과로 공개할 수 있으며, 일반적인 정확도 또는 논문 성능 달성을 주장할 근거는 없습니다.
+The 7 original prompts and the core of the input and memory structures were confirmed. The real model still fails in the scene where milk is already there. This failure was not changed to a manual answer or hidden. It can be released as research code and limited observation results; there is no ground to claim general accuracy or achievement of the paper's performance.
 
-## 대조 결과
+## Comparison results
 
-| 요구·논문 위치 | 코드·자료 | 판정과 범위 |
+| Requirement · paper location | Code · material | Verdict and scope |
 |---|---|---|
-| §3.1, A.2: 최근 8초의 5개 시점, 2초 간격 | `reflect_fsm/observations.py::select_predictor_window`, `reflect_fsm/messages.py` | 일치. 정확한 시각이 누락되면 오류, 사진 복제로 보충하지 않음 |
-| A.2: 좌·우 카메라 가로 결합, 손목 카메라 제외 | `compose_observations` | 일치. RGB 원본 크기를 유지. 실제 카메라 대신 3D 합성 자료라는 차이는 별도 |
-| A.2: Qwen3.5-27B, 온도 0.3, 판단 OFF / 반성 ON | `config/paper.json`, `reflect_fsm/openrouter.py` | 요청 설정 일치. 실제 응답 모델명·Alibaba 제공자 확인. 원저자 가중치 리비전·양자화·전처리 동일성은 미확인 |
-| §3.2: VLM이 FSM 전체를 참고 | `build_predictor_messages` | 일치. 현재 상태를 고정하는 수동 FSM 해석기·별도 행동 조건문 없음 |
-| 부록 E: 관찰·짧은 근거·행동 번호, -1 대기 | `reflect_fsm/contracts.py`, `reflect_fsm/inference.py` | 구조 일치. 오류·잘린 응답을 대기로 바꾸지 않음 |
-| 부록 F: `initial_state`, `states`, `rules`, `next` | `validate_memory` | 구조 일치. 단일 시작 상태·존재하는 전이 목적지 검사. 자연어 의미의 정확성은 별도 |
-| F.3: 최초 생성은 기존 기억·요약·피드백 없음 | `build_reflector_messages(operation='build')` | 입력 계약 구현·시험. 현재 실험의 초기 습관은 수동 제공이므로 최초 생성 성능 미검증 |
-| F.4: 기존 기억·사진·행동 요약·선택적 피드백으로 갱신 | `build_reflector_messages(operation='update')` | 구현·시험. 과거 실제 100개 시점 갱신 증거 확인 |
-| F.3–F.4: 실제 물체 이동에 근거, 같은 물체 조작 신호 금지, 도움 후에도 남는 신호 | `prompts/paper/reflector_*.txt` | 원문 지침 보존. 모델이 모든 의미 제약을 항상 준수한다고 자동 보증하지 않음 |
-| F.4: 관찰되지 않았다는 이유로 규칙 삭제 금지, 피드백 우선 | 같은 원문 프롬프트 | 보존. 지침 기반 생성이며 독립적인 보상 최적화/학습 수식 추가 없음 |
-| §3.3: 하루 기억 고정, 다음 날 적용 | `reflect_fsm/memory_store.py` | 구현·시험. 실제 응답 원문과 저장 기억의 바이트 일치 및 다음 가상 날짜 적용 확인 |
-| A.2: 반성 200개 시점 균등 선택 | `select_reflector_frames`, 설정 기본값 | 기본 구현 일치. 실제 성공 기록은 명시적 변경 100개. 인덱스 반올림 방식은 논문 미명시 부분의 자체 결정 |
-| A.2: vLLM 서비스 | OpenRouter 단일 제공자 고정 | 사용자 지정 변경. 다른 모델·제공자로 자동 대체하지 않음 |
-| 원논문 6개 행동, VLA 실제 로봇 실행 | 원목록 `config/paper_tasks.json` 보존; 현재 3개 행동·글 출력 | 사용자 지정 변경. 원래 행동 공간·로봇 실행 성공률 미재현 |
-| 매초 판단·매일 자동 운영 | 단일 호출 CLI와 날짜별 실험 도구 | 상시 1 Hz 스케줄러, 지연·중복 실행 정책, 자동 야간 스케줄러 미구현 |
-| 5일 비교, 기억 없음/목록/FSM 성능, 습관 전이, 로봇 비교 | 입력 형식은 지원 | 원논문의 평가 전체·Precision/Recall/F1·지연 통계 미재현 |
+| §3.1, A.2: 5 time points over the last 8 seconds, 2-second spacing | `reflect_fsm/observations.py::select_predictor_window`, `reflect_fsm/messages.py` | matches. Error if an exact time is missing; not filled by duplicating photos |
+| A.2: left and right cameras joined horizontally, wrist camera excluded | `compose_observations` | matches. Original RGB size kept. The difference of 3D synthetic material instead of real cameras is separate |
+| A.2: Qwen3.5-27B, temperature 0.3, judgement thinking OFF / reflection ON | `config/paper.json`, `reflect_fsm/openrouter.py` | request settings match. Actual response model name and Alibaba provider confirmed. Sameness of the original authors' weight revision, quantisation and preprocessing unconfirmed |
+| §3.2: the VLM refers to the whole FSM | `build_predictor_messages` | matches. No manual FSM interpreter fixing the current state, no separate action conditionals |
+| Appendix E: observation, short reasoning, action number, -1 to wait | `reflect_fsm/contracts.py`, `reflect_fsm/inference.py` | structure matches. Errors and truncated responses are not turned into waiting |
+| Appendix F: `initial_state`, `states`, `rules`, `next` | `validate_memory` | structure matches. Checks a single start state and existing transition targets. Correctness of natural-language meaning is separate |
+| F.3: initial creation has no existing memory, summary or feedback | `build_reflector_messages(operation='build')` | input contract implemented and tested. The current experiment's initial habits are provided manually, so initial creation performance is unchecked |
+| F.4: update from existing memory, photos, action summary and optional feedback | `build_reflector_messages(operation='update')` | implemented and tested. Evidence of a past real update over 100 time points confirmed |
+| F.3–F.4: based on real object moves, no signals of manipulating the same object, signals that remain after help | `prompts/paper/reflector_*.txt` | original guidance kept. No automatic guarantee that the model always follows all semantic constraints |
+| F.4: don't delete rules for not being observed, feedback first | the same original prompts | kept. Guidance-based generation; no independent reward optimisation or learning formula added |
+| §3.3: memory fixed for the day, applied the next day | `reflect_fsm/memory_store.py` | implemented and tested. Byte match between the real response text and the stored memory, and application on the next virtual date, confirmed |
+| A.2: 200 reflection time points chosen evenly | `select_reflector_frames`, default setting | default implementation matches. The actual successful record used an explicit change to 100. The index rounding method is our own decision where the paper does not specify |
+| A.2: vLLM serving | OpenRouter, fixed to a single provider | a specified change. Not automatically replaced by another model or provider |
+| the original paper's 6 actions, real robot execution by VLA | original list kept in `config/paper_tasks.json`; currently 3 actions and text output | a specified change. The original action space and robot execution success rate are not reproduced |
+| judgement every second, automatic daily operation | single-call CLI and per-date experiment tools | always-on 1 Hz scheduler, latency and duplicate execution policy, and automatic nightly scheduler not implemented |
+| 5-day comparison, no memory / list / FSM performance, habit transfer, robot comparison | input formats supported | the original paper's full evaluation, Precision/Recall/F1 and latency statistics not reproduced |
 
-원문 부록 지시문에는 `1 fps`라는 문구가 있지만 A.2와 E의 설명은 공급 사진 간격을 2초로 명시합니다. 전사문은 수정하지 않고 실제 선택 간격은 2초로 유지한 사실을 기록했습니다. 인쇄된 TeX 잔여 문자열도 원문과 일치하도록 보존되어 있습니다.
+The original appendix instructions contain the wording `1 fps`, but the descriptions in A.2 and E state that the supplied photo spacing is 2 seconds. The transcription was not edited; the fact that the actual chosen spacing is kept at 2 seconds was recorded. Leftover printed TeX strings are also kept to match the original.
 
-## 발견한 문제와 조치
+## Problems found and actions
 
-1. **현재 요구와 실행 시작점 불일치:** 발표는 식탁부터였으나 `scenarios/morning`의 초기 기억에는 과거 기상 조건이 남아 있었습니다. 과거 원본의 해시와 결과를 보존하고 현재 설정을 `scenarios/breakfast`로 분리했습니다. 현재 시작 상태는 `meal_preparation`이며 네 상태입니다. README와 새 실행 도구가 현재 설정을 가리킵니다.
-2. **재현 범위 과장:** README의 “그대로 재현” 문구를 수정했습니다. 수동 기억, 합성 자료, 행동 목록·목적지, 제공자, 100개 시점, 로봇 실행 생략을 명시했습니다.
-3. **실패가 있는 결과:** 현재 초기 기억으로 실제 재실행해 두 장면 중 하나만 맞았습니다. 실패를 그대로 공개 예시에 포함했습니다.
-4. **공유 경로 문제:** 과거 준비 결과는 원래 컴퓨터 절대 경로를 포함합니다. 그대로 다른 컴퓨터에서 재사용할 수 있다고 주장하지 않습니다. 선택된 원본 사진·상대 경로 관찰 목록·기억 사본·실제 응답을 `experiments/breakfast_2026-10-25/`에 별도 구성하고 요청 재구성 도구를 추가했습니다.
-5. **Git 줄바꿈과 해시:** `.gitattributes`로 증거 바이트의 자동 변환을 막고, 전사 프롬프트의 LF를 지정했습니다. 원문·응답 해시가 Git 줄바꿈 변환으로 깨지는 문제를 예방합니다.
-6. **공개 대상 혼재:** 가상환경, 도구 바이너리, 전체 과거 자료, 개인 경로 로그와 저자 그림을 내장한 발표 파일을 기본 Git 제외 대상으로 분리했습니다. `.env.*`와 키 파일 확장자도 제외합니다. 외부 자료에 임의 라이선스를 붙이지 않았습니다.
+1. **Mismatch between the current requirement and the run's starting point:** the presentation started from the table, but the initial memory in `scenarios/morning` still had the old wake-up condition. The old original's hash and results were kept, and the current settings were split into `scenarios/breakfast`. The current start state is `meal_preparation`, with four states. The README and the new run tool point to the current settings.
+2. **Overstated reproduction scope:** the README's "reproduced as is" wording was fixed. Manual memory, synthetic material, action list and destinations, provider, 100 time points and omitted robot execution are stated.
+3. **Results with a failure:** a real rerun with the current initial memory got only one of two scenes right. The failure is included as is in the public example.
+4. **Shared path problem:** the old preparation results contain absolute paths of the original computer. No claim is made that they can be reused as is on another computer. The chosen original photos, an observation list with relative paths, a memory copy and the real responses were assembled separately in `experiments/breakfast_2026-10-25/`, and a request reconstruction tool was added.
+5. **Git line endings and hashes:** `.gitattributes` blocks automatic conversion of evidence bytes and specifies LF for the transcribed prompts. This prevents original and response hashes from breaking through Git line-ending conversion.
+6. **Mixed public targets:** the virtual environment, tool binaries, all past material, logs with personal paths and presentation files embedding the authors' figures were separated as default Git exclusions. `.env.*` and key file extensions are also excluded. No arbitrary licence was attached to external material.
 
-## 실행한 확인
+## Checks run
 
-- 변경 전 자동 검사: **141개 통과**, 81.664초.
-- 변경 후 자동 검사: **143개 통과**, 76.530초. 새 검사는 현재 시나리오에 기상 조건이 없고 우유·식기 규칙과 행동 목록이 대응하는지 확인합니다.
-- PDF 독립 대조와 재추출: **부록 E·F의 7개 프롬프트 일치**. PDF SHA-256, 영역, 공백 제외 전체 문자와 저장 파일 바이트를 확인했습니다.
-- 과거 실제 응답 7건: 사진에서 요청을 다시 구성해 저장된 요청과 비교, 원본 응답과 결과의 일치, 모델명·제공자, 사진 수·추론 설정 확인. 새 네 상태 초기 기억으로 실행한 기록으로 오인하지 않도록 구분했습니다.
-- 과거 반성 100개 시점: 새 기억 파일이 원본 응답 `content`와 **바이트 단위 일치**. 전후 동일 사진 비교 세 쌍 확인. API를 새로 호출한 검사는 아닙니다.
-- 현재 식탁 시작 설정: **실제 API 2건**. 우유 없음은 제공 성공, 우유 있음은 제공 오답. 보고 비용 합계 **$0.001271790**. 이번에 반성 API를 다시 실행하지 않았습니다.
-- 공개 예시: 원본 좌·우 사진에서 결합 PNG와 요청 전체를 재구성해 저장된 실제 요청과 일치 확인. 원본 응답·결과·기대 행동과 판정을 대조했습니다. `python tools/verify_saved_evidence.py`로 재검사할 수 있습니다.
+- Automatic tests before the changes: **141 passed**, 81.664 s.
+- Automatic tests after the changes: **143 passed**, 76.530 s. The new tests check that the current scenario has no wake-up condition and that the milk and dish rules correspond to the action list.
+- Independent comparison with and re-extraction from the PDF: **the 7 prompts in Appendices E and F match**. The PDF SHA-256, regions, full text excluding whitespace and the stored file bytes were checked.
+- 7 past real responses: requests rebuilt from the photos and compared with the stored requests; original responses and results match; model name, provider, number of photos and reasoning settings checked. Kept distinct so they are not mistaken for records run with the new four-state initial memory.
+- Past reflection over 100 time points: the new memory file **matches byte for byte** the original response `content`. Three pairs of the same photos before and after compared. Not a check with new API calls.
+- Current table-start setting: **2 real API calls**. No milk: providing succeeded; milk present: providing was wrong. Total reported cost **$0.001271790**. The reflection API was not rerun this time.
+- Public example: the joined PNG and the full request were rebuilt from the original left and right photos and confirmed to match the stored real request. The original response, result, expected action and verdict were compared. Can be rechecked with `python tools/verify_saved_evidence.py`.
 
-자동 검사는 모의 응답을 사용하는 프로그램 시험이며, 실제 모델 성능과 구분합니다. 소스·자료 스캔은 알려진 API 키·GitHub 토큰·개인 키 패턴을 사용하며 완전한 비밀정보 부재 증명이 아닙니다. 전체 작업 폴더를 임의 압축하기보다 공개용 사본을 사용하십시오.
+The automatic tests are program tests using mock responses, kept distinct from real model performance. The source and material scan uses known API key, GitHub token and private key patterns and is not proof that no secrets exist. Use the public copy rather than zipping the whole work folder.
 
-## 공개 사본의 이동·Git 검사
+## Moving and Git checks of the public copy
 
-공개 사본의 103개 파일을 임시 로컬 Git 저장소에 추가·커밋한 뒤 다른 경로로 clone했습니다. 103개 모두 원래 SHA-256과 일치했습니다. `.env`, `.env.local`, 키 파일, 생성 결과·기록·PDF·저자 사본·발표 파일 경로 여덟 종류의 Git 제외를 확인했습니다. 실제 프로젝트나 GitHub에는 커밋·업로드하지 않았습니다.
+The public copy's 103 files were added and committed to a temporary local Git repository, then cloned to a different path. All 103 matched their original SHA-256. Git exclusion of eight kinds of paths was confirmed: `.env`, `.env.local`, key files, generated results, records, PDFs, author copies and presentation files. Nothing was committed or uploaded to the real project or GitHub.
 
-옮긴 사본에서 `verify_saved_evidence.py`로 요청과 원본 응답 일치를 다시 확인하고, `run_breakfast_checks.py`로 두 장면의 입력 준비도 성공했습니다. 이 이동 검사는 API 호출을 하지 않습니다. 공개 사본 104개 파일(목록 파일 포함) 스캔에서 알려진 비밀키 패턴과 Windows 사용자 절대 경로가 발견되지 않았습니다. 이후 추가된 이 검증 설명과 요약 JSON은 별도 최종 파일 목록에 반영합니다.
+In the moved copy, `verify_saved_evidence.py` reconfirmed that requests and original responses match, and `run_breakfast_checks.py` also succeeded in preparing input for the two scenes. This move check makes no API calls. A scan of the public copy's 104 files (including the list file) found no known secret key patterns or absolute Windows user paths. This check description and summary JSON, added afterwards, are reflected in a separate final file list.
 
-## 남아 있는 한계
+## Remaining limits
 
-- 현재 실제 검사: 두 조건, 각 1회, 단일 합성 집. 독립적인 일반화 시험·반복 통계 없음.
-- 우유 위치를 잘못 서술한 응답이 관찰되지만, 내부 원인을 시각 모델이나 기억 편향 중 하나로 확정할 수 없음.
-- 합성 관찰과 행동 요약, 초기 습관은 사람이 설계. 자율 습관 발견의 증거가 아님.
-- 첫날 관찰에서 기억 생성, 현재 네 상태 기억의 새로운 자기반성, 식기 정리 전체 흐름은 이번 실제 재실행에서 검증하지 않음.
-- 장기 상태 추적기를 별도 추가하지 않음. 짧은 사진 창에 식사 종료·외출 증거가 부족하면 전체 기억만으로 그 사실을 확정할 수 있다고 보장하지 않음.
-- OpenRouter의 모델 내부 설정은 논문의 vLLM 환경과 동일하다고 입증하지 않음. 200개 시점의 실제 성공·실시간 1 Hz·로봇 실행 없음.
-- 원본 PDF 없이 전체 테스트를 돌리면 원문 대조가 실패합니다. 이것을 건너뛰어 완전한 원문 검증 성공으로 표시하지 않습니다.
+- Current real checks: two conditions, once each, a single synthetic house. No independent generalisation test or repeated statistics.
+- A response misdescribing the milk's location is observed, but the internal cause cannot be pinned to either the vision model or a memory bias.
+- Synthetic observations, action summaries and initial habits were designed by people. Not evidence of autonomous habit discovery.
+- Creating memory from first-day observation, new reflection on the current four-state memory, and the whole dish-tidying flow were not checked in this real rerun.
+- No separate long-term state tracker was added. If the short photo window lacks evidence of the meal ending or leaving, there is no guarantee that the whole memory alone can settle that fact.
+- OpenRouter's internal model settings are not proven identical to the paper's vLLM environment. No real success at 200 time points, real-time 1 Hz or robot execution.
+- Running the full tests without the original PDF makes the comparison with the original fail. This is not skipped and shown as complete success of original-text verification.
 
-이 보고서의 통과는 **입력 구성·원문 보존·실행 증거 일관성**에 대한 것입니다. 모델이 모든 장면을 올바르게 판단한다는 인증이 아닙니다.
+Passing in this report concerns **input construction, preservation of the originals and consistency of execution evidence**. It is not certification that the model judges every scene correctly.
