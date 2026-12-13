@@ -44,7 +44,7 @@ Both AIs, the photo AI and the judge AI, must run on one GPU. How much do they s
   - signals were scored as above, plus their delay (from the correct time to the end of the judgment that first emitted the signal).
 - **Repeats:** each condition ran once on the GPU; two conditions (0.1 s back to back, 0.2 s every 2 s) ran a second time and differed by at most 1 correct and 1 fake signal.
 - **Actual time and cost:** the GPU was on for 5.33 h, about $14.7 (g6e.2xlarge in Seoul at $2.75652 per hour); OpenRouter for asking again and the post-hoc checks, $8.88.
-- The plan (`notes/interval-conditions.md`) and the selection rules and every decision (`notes/decisions.md`, Korean) were written before the runs they govern.
+- The plan (`notes/interval-conditions.md`) and the selection rules and every decision (`notes/decisions.md`) were written before the runs they govern.
 
 ## Results
 
@@ -163,7 +163,7 @@ What it showed, with photos every 0.1 s and the judge back to back on one GPU:
 
 | Path | What |
 |---|---|
-| `notes/decisions.md` | every decision, trial and error, with numbers (Korean) |
+| `notes/decisions.md` | every decision, trial and error, with numbers |
 | `notes/target-scores.md` | targets fixed before fixing |
 | `notes/interval-conditions.md` | conditions, repeats, time and cost of the interval experiment, fixed before the run |
 | `notes/interval-results-2026-12-09.md` | interval experiment write-up |
