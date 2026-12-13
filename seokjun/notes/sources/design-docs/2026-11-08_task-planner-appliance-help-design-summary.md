@@ -1,60 +1,60 @@
-# 작업 계획기 · 가전 도움 설계 정리 (2026-11-05 ~ 11-08)
+# Task planner · appliance help design summary (2026-11-05 to 11-08)
 
-> 이 문서는 대화로 정한 설계, 시험 결과, 남은 결정을 모은 개인 작업 기록이다. 팀 기준 문서(SSOT)를 바꾸는 결정은 아니다.
-> **[정함]** = 사용자가 정한 것, **[제안]** = Claude가 낸 안(아직 확정 아님), **[확인함]** = 파일·논문에서 직접 확인한 사실.
+> This document is a personal work record collecting designs settled in discussion, test results and remaining decisions. It is not a decision that changes the team's reference document (SSOT).
+> **[decided]** = decided, **[proposed]** = a proposal from Claude (not settled yet), **[confirmed]** = a fact checked directly in files or papers.
 
-## 0. 한눈에 보기
+## 0. At a glance
 
-- 자기반성 FSM 판단(지금 우리 모델) 뒤에 **작업 계획기**(목표를 원자 행동 순서로 쪼개는 부분)를 붙인다.
-- 첫 버전은 **가전과 관련된 도움만** 한다. 가전은 미리 연결돼 있다고 가정한다.
-- 시험은 영상 대신 **글로 만든 합성 데이터**로 한다. 영상을 넣었다고 치고, 사진에서 나왔을 글을 우리가 직접 쓴다.
-- 그 글은 **지금 1초 판단이 쓰는 «장면 한 문장(observation)»과 같은 모양**으로 써야 실제와 맞는다(3장).
-- 간단 실험 결과: 행동을 «정해진 틀»로 적게 하는 것보다 «자유롭게, 단 원자 행동으로 쪼갤 수 있게» 적게 하는 쪽이 나았다(7장). 단 하루 기록 1개, 방식마다 3번뿐이다.
+- Attach a **task planner** (the part that breaks a goal into a sequence of atomic actions) after the reflect FSM judgement (our current model).
+- The first version handles **only appliance-related help**. Appliances are assumed already connected.
+- Tests use **synthetic data written as text** instead of video. Assume video was input, and write ourselves the text that would have come from the photos.
+- That text must be written **in the same form as the "one-sentence scene (observation)" the current 1-second judgement uses** to match reality (section 3).
+- Simple experiment result: having actions written "freely, but decomposable into atomic actions" worked better than in "a fixed template" (section 7). But only 1 day log and 3 runs per method.
 
-## 1. 전체 구조
+## 1. Overall structure
 
 ```
-[입력]  장면 문장(사진→글) + 가전 상태 + 가전 신호
-  → ① 1초 판단(자기반성 FSM): 지금 무엇을 도울 때인가 → 목표 하나 (예: 마실 것 가져오기, 에어컨 켜기)
-  → ② 확률 부분: 마실 것이면 콜라냐 우유냐 (횟수 + 최근 무게)
-  → ③ 작업 계획기: 목표 → 원자 행동 순서 (가전 기능 목록을 보고 단계를 넣고 뺌)
-  → ④ 실행(글 시험에서는 «가짜 집»이 결과를 글로 돌려줌) → 못 하면 «대신할 일» 판단
-  (①~④ 모두 단계마다 기록)
+[input]  scene sentences (photo → text) + appliance state + appliance signals
+  → ① 1-second judgement (reflect FSM): what is it time to help with now → one goal (e.g. fetch a drink, turn on the air conditioner)
+  → ② probability part: if a drink, cola or milk (count + recency weight)
+  → ③ task planner: goal → atomic action sequence (adds and removes steps by looking at the appliance function list)
+  → ④ execution (in text tests a "fake home" returns results as text) → if it can't, judge "what to do instead"
+  (①–④ all logged step by step)
 
-[밤]  ⑤ 자기반성: 하루 기록 → 가전 신호마다 앞뒤 5분을 잘라 봄 → 새 기억(규칙)
+[night]  ⑤ reflection: day log → cut 5 minutes before and after each appliance signal → new memory (rules)
 ```
 
-## 2. 지금까지 정한 것
+## 2. What has been decided so far
 
-| 항목 | 내용 | 상태 |
+| Item | Content | Status |
 |---|---|---|
-| 범위 | 가전과 관련된 행동만 먼저 한다 | [정함] |
-| 가전 연결 | 가전은 미리 연결돼 있다고 가정한다 (상태를 읽고 조종할 수 있음) | [정함] |
-| 가전 기종별 정보 | 디지털 트윈 쪽(정오 님) 담당. 우리는 받아 쓴다 | [정함] |
-| 원자 행동 | 우리가 직접 정의한다. 의사코드로 «하는 일 / 먼저 필요한 것 / 결과»를 적는다 | [정함] (형식은 [제안]) |
-| 시험 방식 | 영상 대신 글(합성 데이터) | [정함] |
-| 장면 글 모양 | 논문처럼 자유로운 문장 한 개. «손» 칸, «물건» 칸은 두지 않는다 | [정함] |
-| 가전 신호 읽기 | 신호를 두 종류로 나누고 앞뒤 5분을 본다 (5장) | [정함] |
-| 확률 부분 | 첫 버전에 넣는다. 점수 = 횟수 + 최근 무게. «기록 N번 이상» 문턱은 두지 않는다 | [정함] |
-| 단계별 기록·채점 | 처음부터 넣는다. 한 단계만 정답으로 바꿔 끼워 비교하는 방법도 쓴다 | [정함] |
-| 5분 전 미리 켜기 | 첫 버전에서 뺀다 | [정함] |
-| 행동(목표) 적는 법 | «틀» 방식과 «자유 + 원자 행동» 방식을 실험으로 비교한다 | [정함] |
-| 시험 모델 | Qwen3.5-27B, OpenRouter, Alibaba 한 곳으로 고정 (`ai/config/openrouter.json`) | [정함] |
-| 사진→글을 판단과 따로 부를지 | 아직 답 없음 | 미정 |
+| scope | do appliance-related actions first | [decided] |
+| appliance connection | appliances are assumed already connected (states can be read and controlled) | [decided] |
+| per-model appliance information | handled by the digital twin side (a teammate). We receive and use it | [decided] |
+| atomic actions | we define them ourselves. Write "what it does / what is needed first / result" in pseudocode | [decided] (format [proposed]) |
+| test method | text (synthetic data) instead of video | [decided] |
+| form of scene text | one free sentence as in the paper. No "hand" or "object" fields | [decided] |
+| reading appliance signals | split signals into two kinds and look 5 minutes before and after (section 5) | [decided] |
+| probability part | included in the first version. Score = count + recency weight. No "N or more records" threshold | [decided] |
+| per-step logging and scoring | included from the start. Also use the method of swapping in the correct answer at one step only and comparing | [decided] |
+| turning on 5 minutes early | left out of the first version | [decided] |
+| how to write actions (goals) | compare the "template" method and the "free + atomic actions" method by experiment | [decided] |
+| test model | Qwen3.5-27B, OpenRouter, fixed to the single provider Alibaba (`ai/config/openrouter.json`) | [decided] |
+| whether to call photo → text separately from judgement | no answer yet | open |
 
-## 3. 입력 형식 — 합성 데이터를 어떻게 써야 하나
+## 3. Input format — how to write the synthetic data
 
-### 3.1 지금 실제 파이프라인이 모델에게 주는 입력 [확인함]
+### 3.1 The input the current real pipeline gives the model [confirmed]
 
-4일 실험의 실제 요청 파일(`ai/artifacts/routine_vllm_fsm_2026-11-04/`)에서 확인했다.
+Confirmed in the actual request files of the 4-day experiment (`ai/artifacts/routine_vllm_fsm_2026-11-04/`).
 
-| 단계 | 지시문(system) | 사용자 메시지(user) | 모델 답 |
+| Stage | Instructions (system) | User message (user) | Model answer |
 |---|---|---|---|
-| 1초 판단 | 논문 지시문 + 기억 + 행동 목록 0~9 | `Wall-clock time of the final frame: <시각>` + 사진 9장(1초 간격) | JSON `{observation, reasoning, task_index}` |
-| 밤 자기반성, 첫날 | 논문 «처음 만들기» 지시문 | `The training video, provided as chronological sampled frames:` + 사진 200장 | 기억 JSON |
-| 밤 자기반성, 둘째 날부터 | 논문 «고치기» 지시문 | `Today's video, provided as chronological sampled frames:` + 사진 200장 + `Current memory:` 기억 JSON + `Summary:` 하루 요약 | 기억 JSON |
+| 1-second judgement | paper prompt + memory + action list 0–9 | `Wall-clock time of the final frame: <time>` + 9 photos (1-second spacing) | JSON `{observation, reasoning, task_index}` |
+| nightly reflection, first day | the paper's "build" prompt | `The training video, provided as chronological sampled frames:` + 200 photos | memory JSON |
+| nightly reflection, from the second day | the paper's "update" prompt | `Today's video, provided as chronological sampled frames:` + 200 photos + `Current memory:` memory JSON + `Summary:` day summary | memory JSON |
 
-**하루 요약의 실제 모양** (`A2/summary.txt`). 맨 위 두 줄은 우리 코드가 붙이고, 그 아래는 1초 판단이 매초 쓴 장면 문장을 모은 것이다(`ai/reflect_fsm/routine_experiment.py:128`).
+**The actual form of the day summary** (`A2/summary.txt`). The top two lines are added by our code; below them are the scene sentences the 1-second judgement wrote every second (`ai/reflect_fsm/routine_experiment.py:128`).
 
 ```
 Robot: the robot did not physically act today; the person performed every action in the video.
@@ -67,197 +67,196 @@ t=28s: The person has just sat down at the desk while holding a book, with a can
 t=32s: The person has sat down at the desk, placed a book on the surface, and is now looking at it.
 ```
 
-### 3.2 사진을 글로 뽑는 규칙 [확인함]
+### 3.2 The rule for turning photos into text [confirmed]
 
-- 따로 정한 «사진→글 템플릿»은 없다. **1초 판단 지시문의 출력 칸 하나가 전부다** (논문 부록 E.3, 33~34쪽 = `ai/prompts/paper/predictor_fsm.txt:51`).
-  - 원문: `` `observation` should be a single concise sentence describing the current scene state, focusing on task-relevant objects, humans, and state changes. ``
-  - 번역: observation에는 지금 장면 상태를 짧은 문장 **하나**로 쓴다. 할 일과 관련된 **물건, 사람, 상태 변화**에 초점을 맞춘다.
-- 논문도 같다. 별도의 사진→글 단계는 없고, 판단과 자기반성 모두 사진을 직접 본다(논문 3.1절, 부록 A.2).
-- **논문에 없는 우리 선택:** 밤 자기반성에 주는 «하루 요약»을 1초 판단의 장면 문장으로 만든 것은 우리 코드의 선택이다. 논문은 «그날 행동 이력의 요약»을 준다고만 쓰고, 무엇으로 만드는지는 적지 않았다(3.3절, 부록 A.2).
+- There is no separately defined "photo → text template". **One output field of the 1-second judgement prompt is all there is** (paper Appendix E.3, pp. 33–34 = `ai/prompts/paper/predictor_fsm.txt:51`).
+  - Original: `` `observation` should be a single concise sentence describing the current scene state, focusing on task-relevant objects, humans, and state changes. ``
+- The paper is the same. There is no separate photo → text stage; both judgement and reflection look at photos directly (paper section 3.1, Appendix A.2).
+- **Our choice, not in the paper:** making the "day summary" given to nightly reflection out of the 1-second judgement's scene sentences is our code's choice. The paper only says it gives "a summary of the day's action history" and does not say what it is made from (section 3.3, Appendix A.2).
 
-### 3.3 글 시험에서 바꾸는 점 [제안]
+### 3.3 What changes in text tests [proposed]
 
-- **1초 판단:** 사진 9장 대신 아래 글을 준다.
+- **1-second judgement:** give the text below instead of 9 photos.
   ```
-  [지금 가전 상태]  air conditioner off · indoor 29°C / refrigerator door closed / washing machine idle
-  [최근 5분 신호]   t=1200s washing machine · cycle finished · caused by: device
-  [최근 9초 장면]
+  [current appliance state]  air conditioner off · indoor 29°C / refrigerator door closed / washing machine idle
+  [signals in last 5 min]    t=1200s washing machine · cycle finished · caused by: device
+  [scenes in last 9 s]
   t=1202s: The person is sitting on the sofa watching TV.
   ...
   t=1210s: The person is sitting on the sofa watching TV.
   ```
-- **밤 자기반성:** 사진 없이 하루 요약만 준다. 장면 줄 사이에 가전 신호 줄을 같은 `t=` 시각으로 끼운다.
+- **Nightly reflection:** give only the day summary without photos. Insert appliance signal lines between scene lines with the same `t=` time.
   ```
   t=1620s: The person starts washing the plate and the bowl from this meal in the sink.
   t=1680s: [SIGNAL] coffee machine · brewing started · caused by: user
   t=1680s: The person presses the start button on the coffee machine and returns to washing.
   ```
-- 신호 줄 모양: `<가전> · <신호> · caused by: <device | user | robot | schedule>`
-- 코드가 신호마다 앞뒤 5분 범위의 줄만 잘라 자기반성에 준다.
+- Signal line form: `<appliance> · <signal> · caused by: <device | user | robot | schedule>`
+- Code cuts only the lines within 5 minutes before and after each signal and gives them to reflection.
 
-### 3.4 합성 글 작성 규칙 [제안]
+### 3.4 Rules for writing synthetic text [proposed]
 
-1. **영어, 1초에 한 문장.** 실제 출력과 같은 모양으로 쓴다.
-2. **사람이 하는 일 + 할 일과 관련된 물건 + 상태 변화**를 쓴다(논문 E.3 규칙).
-3. **눈에 보이는 사실만 쓴다.** «더워 보인다», «커피를 원한다» 같은 해석·의도는 쓰지 않는다. 정답이나 촬영 의도를 흘리지 않는다.
-4. **바뀐 게 없으면 같은 문장을 반복해도 된다.** 실제 출력도 그렇다.
-5. **들고 있는 물건은 문장 안에 자연스럽게 쓴다.** 예: «holding a book». 따로 칸을 두지 않기로 했으므로, 문장에 안 쓰면 «들고 있는 물건엔 손대지 않는다» 규칙이 작동하지 않는다.
-6. **물건 이름은 늘 같은 이름으로 쓴다.** 행동에 쓸 물건 이름 목록과 맞춘다.
-7. 실제 출력에는 실수가 섞인다. 예: 4일 실험 B1(B 일과 첫날) 53초에 빈 책상에서 컵을 봄. 합성 글에는 실수가 없으므로 결과가 실제보다 좋게 나올 수 있다.
+1. **English, one sentence per second.** Write in the same form as real output.
+2. Write **what the person is doing + task-relevant objects + state changes** (paper E.3 rule).
+3. **Write only visible facts.** Do not write interpretations or intentions such as "looks hot" or "wants coffee". Do not leak answers or filming intent.
+4. **If nothing changed, repeating the same sentence is fine.** Real output does too.
+5. **Write held objects naturally in the sentence.** E.g. "holding a book". Since separate fields were decided against, if it is not in the sentence, the "do not touch held objects" rule does not work.
+6. **Always use the same name for an object.** Match the list of object names used in actions.
+7. Real output contains mistakes. E.g. in the 4-day experiment B1 (first day of routine B), at 53 seconds a cup was seen on an empty desk. Synthetic text has no mistakes, so results may come out better than reality.
 
-### 3.5 아직 정할 것
+### 3.5 Still to decide
 
-- 하루 전체를 1초마다 다 쓸지, 신호 근처만 촘촘히 쓸지
-- 실제처럼 일부러 틀린 문장을 섞을지
-- 사진→글을 판단과 따로 부를지(실제 파이프라인용)
-- 둘째 날부터 요약 머리줄 «로봇은 오늘 아무것도 안 했다»를 로봇이 한 일로 바꿔 쓸지
+- Whether to write the whole day every second, or densely only near signals
+- Whether to deliberately mix in wrong sentences as in reality
+- Whether to call photo → text separately from judgement (for the real pipeline)
+- Whether to rewrite the summary header "the robot did nothing today" as what the robot did, from the second day
 
-## 4. 원자 행동 (의사코드) [정함: 형식 / 제안: 내용]
+## 4. Atomic actions (pseudocode) [decided: format / proposed: content]
 
-실무의 이동 기능(예: ROS 2의 Nav2)은 «지금 위치 → 목표»로 길을 짜고(지도 전체), 따라가면서 센서로 본 주변 정보로 움직임을 정하고, 막히면 제자리 돌기·물러나기 같은 복구 동작을 한다([Nav2 문서](https://docs.nav2.org/jazzy/getting_started/navigation_concepts/navigation_servers/)). 그래서 작업 계획기는 `go(목표)`의 결과(성공 / 실패와 이유)만 받으면 된다. 우리 로봇(LG CLOiD)이 Nav2를 쓰는지는 확인 못 했다.
+Navigation functions in practice (e.g. ROS 2's Nav2) plan a path "current location → goal" (over the whole map), decide movement from surrounding information seen by sensors while following it, and perform recovery actions such as spinning in place or backing up when blocked ([Nav2 docs](https://docs.nav2.org/jazzy/getting_started/navigation_concepts/navigation_servers/)). So the task planner only needs to receive the result of `go(goal)` (success / failure and reason). Whether our robot (LG CLOiD) uses Nav2 could not be confirmed.
 
 ```
-go(목표 장소)
-  하는 일        디지털 트윈 지도로 지금 위치 → 목표까지 길을 짜고 따라감
-  먼저 필요한 것  목표 장소가 지도에 있음
-  결과           성공 / 실패(길 막힘, 없는 장소, 시간 초과)
+go(goal place)
+  does            plans and follows a path from the current location to the goal using the digital twin map
+  needs first     the goal place exists on the map
+  result          success / failure (path blocked, nonexistent place, timeout)
 
-pick(물건)
-  하는 일        눈앞의 물건을 집음
-  먼저 필요한 것  물건 앞에 있음, 손이 비어 있음
-  결과           성공 / 실패(물건 없음, 못 집음)
+pick(object)
+  does            picks up the object in front of it
+  needs first     in front of the object, hand empty
+  result          success / failure (no object, could not grasp)
 ```
 
-간단 실험에서 쓴 원자 행동 목록: `go`, `open`, `close`, `look`, `pick`, `place`, `set`(연결로 가전 조종), `read`(가전 상태 읽기). 나머지의 «먼저 필요한 것 / 결과»는 아직 안 썼다.
+Atomic action list used in the simple experiment: `go`, `open`, `close`, `look`, `pick`, `place`, `set` (control an appliance via connection), `read` (read appliance state). "Needs first / result" for the rest has not been written yet.
 
-## 5. 가전 신호 읽기와 트리거
+## 5. Reading appliance signals and triggers
 
-### 5.1 신호 두 종류 [정함]
+### 5.1 Two kinds of signals [decided]
 
-| 신호 종류 | 예 | 볼 곳 | 배우는 규칙 |
+| Signal kind | Example | Where to look | Rule learned |
 |---|---|---|---|
-| 가전이 스스로 내는 신호 | 세탁 끝남, 실내 29°C, 문이 1분째 열림 | 신호 **뒤** 5분: 사람이 한 일 | 신호 = 트리거, 사람이 한 일 = 로봇이 대신할 행동 |
-| 사람이 조작해서 생긴 신호 | 에어컨 켬, 냉장고 문 열림 | 신호 **앞** 5분 | 그 조작 = 로봇이 대신할 행동, 트리거는 앞에서 찾음 |
+| signals the appliance produces on its own | wash finished, indoor 29°C, door open for 1 minute | 5 minutes **after** the signal: what the person did | signal = trigger, what the person did = action the robot takes over |
+| signals produced by a person operating it | air conditioner turned on, fridge door opened | 5 minutes **before** the signal | that operation = action the robot takes over, the trigger is found before it |
 
-- 나쁜 점: 신호와 상관없는 도움(예: 책 가져다주기)은 못 배운다. 신호를 누가 일으켰는지(사람 / 가전 / 로봇 / 예약) 디지털 트윈 쪽에서 알려 줘야 한다.
+- Downside: help unrelated to signals (e.g. bringing a book) cannot be learned. The digital twin side must report who caused a signal (person / appliance / robot / schedule).
 
-### 5.2 논문 원문의 트리거 규칙 [확인함]
+### 5.2 Trigger rules in the paper's original [confirmed]
 
-- 처음 만들 때(`ai/prompts/paper/reflector_fsm_build.txt`): 사람이 한 행동을 다시 적고 «로봇이 어떻게 대신할 수 있었나»를 생각한다 → 규칙 행동은 사람이 한 일을 그대로 따른다 → 같은 물건 트리거 금지 → **«로봇이 돕든 말든 나타나는 신호»만 트리거로** → 트리거는 짧은 문장 하나.
-- 고칠 때(`reflector_fsm_update.txt`): 기억에 있는 행동을 사람이 직접 했으면(로봇이 놓침) 그 규칙 트리거에 **«또는(OR)»으로 신호를 덧붙인다**(66줄). 트리거가 오늘 안 나왔다는 이유로는 지우지 않는다.
-- **«OR만 써야 한다»는 규칙은 없다. AND를 막는 문장도 없다.** OR는 놓친 일을 잡으려고 넓힐 때만 나온다.
-- **전이는 로봇 행동이 아니다**(build 39줄). 행동은 상태 안의 규칙에만 둔다.
-- 행동 형식은 `Pick up <물건> and place it <장소>.` 하나뿐이다(82~85줄). 4일 실험에서는 «끄기»와 «식기세척기 안»을 더해 썼다.
+- When building (`ai/prompts/paper/reflector_fsm_build.txt`): rewrite the actions the person did and think about "how the robot could have taken over" → rule actions follow what the person did → triggers on the same object are forbidden → **only "signals that appear whether or not the robot helps" as triggers** → a trigger is one short sentence.
+- When updating (`reflector_fsm_update.txt`): if the person did an action in memory directly (the robot missed it), **append the signal to that rule's trigger with "OR"** (line 66). It is not deleted just because the trigger did not appear today.
+- **There is no rule that "only OR may be used". No sentence forbids AND either.** OR appears only when widening to catch missed work.
+- **Transitions are not robot actions** (build line 39). Actions are only in rules within states.
+- There is only one action format, `Pick up <object> and place it <location>.` (lines 82–85). The 4-day experiment added "turn off" and "inside the dishwasher".
 
-### 5.3 우리가 더한 것 [제안, 간단 실험 지시문에 넣음]
+### 5.3 What we added [proposed, included in the simple experiment prompt]
 
-- 가전 신호 읽는 법(5.1)
-- 사람이 조작한 신호는 그 일을 대신하는 규칙의 트리거로 쓰지 않는다. 예: «냉장고 문 열림(사용자)» → «냉장고에서 음료 가져오기» 금지
-- 트리거는 사람 행동, 가전 신호·상태, 또는 둘을 섞은 것
-- 알려진 문제: «집에 왔음 + 29°C»처럼 사람 상황과 가전 상태를 **같이** 따져야 하는 경우를 지시문이 말하지 않는다 → 간단 실험에서 한 번도 같이 쓰지 않았다.
+- How to read appliance signals (5.1)
+- Signals caused by a person's operation are not used as triggers for the rule that takes over that work. E.g. "fridge door opened (user)" → "fetch a drink from the fridge" is forbidden
+- Triggers are human actions, appliance signals and states, or a mix of both
+- Known problem: the prompt does not mention cases where the person's situation and appliance state must be considered **together**, like "came home + 29°C" → in the simple experiment they were never used together.
 
-## 6. 행동(목표) 적는 법 — 두 방식
+## 6. How to write actions (goals) — two methods
 
-| 구분 | 조건 1: 틀 | 조건 2: 자유 + 원자 행동 |
+| Aspect | Condition 1: template | Condition 2: free + atomic actions |
 |---|---|---|
-| 자기반성이 적는 법 | 틀 세 개에 빈칸을 채움: 가전 조종 / 꺼내서 두기 / 넣기 | 가전별 할 수 있는 일과 원자 행동 목록을 보고 자유롭게 씀 |
-| 걸러 내는 곳 | 틀 자체 | 작업 계획기가 원자 행동으로 쪼갤 수 있는지 검사 |
-| 할 수 없는 부분 | «할 수 있는 부분만» 쓴다 (예: 우유 따라 주기 → 우유 가져다 놓기) | 같음 |
+| how reflection writes it | fills blanks in three templates: control appliance / take out and place / put in | writes freely looking at what each appliance can do and the atomic action list |
+| where it is filtered | the template itself | the task planner checks whether it can be decomposed into atomic actions |
+| parts it cannot do | writes "only the part it can do" (e.g. pour milk → bring the milk) | same |
 
-- 가전 조종의 명령은 «연결로 하는 일 + 직접 하는 일»(예: 냉장고 문 닫기)을 모두 포함한다.
-- 논문도 틀을 하나 둔다(집어서 놓기). 논문은 자기반성에게 행동 목록을 주지 않아, 4일 실험에서 목록 밖 규칙(그릇 가져오기, 캔 → 쓰레기통)이 나왔다.
+- Appliance control commands include both "things done via connection + things done directly" (e.g. closing the fridge door).
+- The paper also has one template (pick up and place). The paper does not give reflection an action list, so in the 4-day experiment rules outside the list (fetch a bowl, can → bin) came out.
 
-## 7. 간단 실험 1: 행동 적는 법 비교 (2026-11-06)
+## 7. Simple experiment 1: comparing how actions are written (2026-11-06)
 
-- **설정:** 제가 쓴 하루 기록 1개(에어컨, 콜라, 열린 냉장고 문, 세탁 → 건조기, 건조기 켜기, 우유 따르기, 컵 → 식기세척기). 밤 자기반성 «처음 만들기»만. 방식마다 3번. Qwen3.5-27B(OpenRouter, Alibaba), 온도 0.3, 생각 켬. 6번 모두 정상 종료. 비용 약 $0.10.
-- **결과** (○ 잡음, △ 잡았지만 문제, × 못 잡음)
+- **Setup:** one day log written for this test (air conditioner, cola, open fridge door, laundry → dryer, turning on the dryer, pouring milk, cup → dishwasher). Only the nightly reflection "build". 3 runs per method. Qwen3.5-27B (OpenRouter, Alibaba), temperature 0.3, thinking on. All 6 finished normally. Cost about $0.10.
+- **Results** (○ caught, △ caught but with a problem, × missed)
 
-| 도움 | 틀 1 | 틀 2 | 틀 3 | 자유 1 | 자유 2 | 자유 3 |
+| Help | template 1 | template 2 | template 3 | free 1 | free 2 | free 3 |
 |---|---|---|---|---|---|---|
-| 에어컨 켜기 | ○ | ○ | ○ | ○ | ○ | ○ |
-| 냉장고에서 콜라 | △ 트리거가 «냉장고로 다가감» | × | ○ | ○ | ○ | ○ |
-| 열린 냉장고 문 닫기 | ○ | ○ | ○ | ○ | ○ | ○ |
-| 빨래 → 건조기 | ○ | ○ | × 사람 옆에 둠 | ○ | ○ | ○ |
-| 건조기 켜기 | ○ | △ 같은 트리거, 순서 없음 | △ 같음 | ○ | ○ | ○ |
-| 우유(가져오기만) | △ | × | × | × | × | × |
-| 컵 → 식기세척기 | ○ | ○ | ○ | ○ | ○ | ○ |
-| 규칙 수 | 8 | 6 | 12 | 5 | 5 | 5 |
+| turn on the air conditioner | ○ | ○ | ○ | ○ | ○ | ○ |
+| cola from the fridge | △ trigger is "approaches the fridge" | × | ○ | ○ | ○ | ○ |
+| close the open fridge door | ○ | ○ | ○ | ○ | ○ | ○ |
+| laundry → dryer | ○ | ○ | × placed next to the person | ○ | ○ | ○ |
+| turn on the dryer | ○ | △ same trigger, no order | △ same | ○ | ○ | ○ |
+| milk (fetching only) | △ | × | × | × | × | × |
+| cup → dishwasher | ○ | ○ | ○ | ○ | ○ | ○ |
+| number of rules | 8 | 6 | 12 | 5 | 5 | 5 |
 
-- **알게 된 것:** 틀은 여러 단계의 일을 같은 트리거의 규칙 여러 개로 쪼개 순서를 잃는다. 자유는 한 일 = 한 규칙, 단계가 순서대로 들어갔고 세 번 모두 규칙 수가 같았다. 둘 다 에어컨 트리거에 «집에 옴 + 덥다»를 같이 쓰지 못했고, 우유는 «할 수 있는 부분만»도 거의 안 썼다.
-- **한계:** 하루 기록 1개, 3번씩, 채점은 Claude가 읽고 판단, 다음 날 실제로 돕는지는 안 봄.
+- **What was learned:** the template splits multi-step work into several rules with the same trigger and loses the order. Free writing gave one job = one rule, with steps in order, and the same number of rules all three times. Neither could write "came home + hot" together for the air conditioner trigger, and for milk "only the part it can do" was hardly written.
+- **Limits:** 1 day log, 3 runs each, scored by Claude reading and judging, did not look at whether it actually helps the next day.
 
-## 8. 간단 실험 2: 커피 전이 지시문 (2026-11-07)
+## 8. Simple experiment 2: coffee transition prompt (2026-11-07)
 
-- 사용자가 쓴 지시문(식사 중 → 식사 후, 판단 기준·사용자 선호 포함)을 그대로 돌림. 결과: 트리거 «치우기 완료 **AND** 세척 시작», 액션 «커피 미리 준비». 지시문이 «두 조건을 모두 담아라»라고 해서 AND가 나왔다.
-- 이 지시문은 트리거와 액션을 기준에 거의 다 적어 주므로, «모델이 스스로 찾았나»가 아니라 «기준을 지켰나»를 본 것이다.
-- OR 버전을 기존 규칙으로 주고 «다음 전이 규칙»을 만들게 하자, 관찰 글이 없어서 «주방 조명 대기 모드, 다음 식사 일정 알림», «30분 경과» 같은 근거 없는 내용을 지어냈다.
-- 비용 약 $0.002 + $0.004.
+- A prompt written by the author (during meal → after meal, including judgement criteria and user preferences) was run as is. Result: trigger "clearing done **AND** washing started", action "prepare coffee in advance". The prompt said "include both conditions", so AND came out.
+- This prompt writes almost all of the trigger and action into its criteria, so what was checked was "did it follow the criteria", not "did the model find it on its own".
+- When the OR version was given as an existing rule and it was asked to make "the next transition rule", with no observation text it made up groundless content such as "kitchen lights in standby mode, next meal schedule alert" and "30 minutes elapsed".
+- Cost about $0.002 + $0.004.
 
-## 9. 커피 정답을 만들기 위한 시나리오 [제안]
+## 9. Scenario for producing the coffee answer [proposed]
 
-**정답(논문 모양):** 전이 «식사 중 → 식사 후», 조건 «이번 식사 그릇을 식탁에서 치움 OR 그 그릇 세척 시작». 규칙: 트리거 같음 → «커피 머신으로 커피 내리기».
+**Answer (in the paper's form):** transition "during meal → after meal", condition "this meal's dishes cleared from the table OR washing those dishes started". Rule: same trigger → "brew coffee with the coffee machine".
 
-**2일 시나리오:** 1일째 = 세척 시작 뒤 커피를 내림(치우기는 8분 전이라 «앞 5분» 밖) → 규칙 «세척 시작 → 커피». 2일째 = 치우자마자 커피를 내림 → 로봇이 놓침 → 고칠 때 «OR 치우기 완료»가 붙음.
+**2-day scenario:** day 1 = brews coffee after washing starts (clearing was 8 minutes earlier, outside the "5 minutes before") → rule "washing started → coffee". Day 2 = brews coffee right after clearing → the robot misses it → on update "OR clearing done" is appended.
 
-| 정답 요소 | 지금 지시문으로 나오나 | 고칠 것 |
+| Answer element | Does the current prompt produce it | What to fix |
 |---|---|---|
-| 상태 식사 중 → 식사 후 | 나올 것으로 봄 | 없음 (채점은 뜻으로) |
-| 액션 «커피 내리기» | 논문 원문으로는 안 나옴 | 가전용 지시문 + 가전 목록에 커피 머신 추가 |
-| 1일째 트리거 «세척 시작» | 나올 것으로 봄 | 없음 |
-| 2일째 «OR 치우기 완료» | 논문 고치기 방식에 있음 | 가전용 «고치기» 지시문을 새로 만들어야 함 |
-| 전이 조건에도 OR | 안 나올 수 있음 | 돌려 보고 안 되면 한 줄 추가 |
-| «사용자 선호» 글 | 필요 없음 | 넣으려면 2일째 «사람 피드백» 자리 |
+| state during meal → after meal | expected to | nothing (score by meaning) |
+| action "brew coffee" | not with the paper's original | appliance prompt + add the coffee machine to the appliance list |
+| day 1 trigger "washing started" | expected to | nothing |
+| day 2 "OR clearing done" | exists in the paper's update method | a new appliance "update" prompt must be made |
+| OR in the transition condition too | may not come out | run it and add a line if it fails |
+| "user preference" text | not needed | if included, in the day-2 "human feedback" slot |
 
-입력 데이터 초안은 아직 «12:20 [장면]» 모양이다. 3.3의 `t=초:` 모양으로 다시 써야 한다.
+The input data draft is still in the form "12:20 [scene]". It must be rewritten in the `t=seconds:` form of 3.3.
 
-## 10. 확률 부분 계산 [정함: 방식 / 제안: 숫자]
+## 10. Probability part calculation [decided: method / proposed: numbers]
 
-- 가져갈지 말지는 FSM 규칙이 정하고, 확률 부분은 «무엇을 가져갈지»만 고른다. 그래서 기록이 1번이면 그 음료를 가져간다.
-- 점수 = 기록마다 «며칠 전인지»에 따라 무게를 곱해 더함(하루 지날 때마다 곱하는 값, 예 0.8).
+- Whether to fetch is decided by FSM rules; the probability part only chooses "what to fetch". So with 1 record it fetches that drink.
+- Score = sum over records of a weight multiplied according to "how many days ago" (a value multiplied each day that passes, e.g. 0.8).
 
-| 하루마다 곱하는 값 | 콜라 5번(3~7일 전) | 우유 2번(오늘·어제) | 고름 |
+| Daily multiplier | cola 5 times (3–7 days ago) | milk 2 times (today, yesterday) | chosen |
 |---|---|---|---|
-| 1 | 5 | 2 | 콜라 |
-| 0.9 | 2.99 | 1.9 | 콜라 |
-| 0.8 | 1.72 | 1.8 | 우유 |
+| 1 | 5 | 2 | cola |
+| 0.9 | 2.99 | 1.9 | cola |
+| 0.8 | 1.72 | 1.8 | milk |
 
-- 나쁜 점: 곱하는 값을 정해야 한다. 콜라가 없어서 우유를 마신 날은 냉장고 기록으로 따로 표시해야 한다.
+- Downside: the multiplier must be set. Days when milk was drunk because there was no cola must be marked separately with fridge records.
 
-## 11. 참고 논문 (게재처 확인, 초록·공식 페이지까지만 읽음)
+## 11. Reference papers (venues checked, read only up to abstracts and official pages)
 
-| 논문 (실린 곳) | 우리와 닿는 점 |
+| Paper (venue) | Connection to us |
 |---|---|
-| [COWP](https://arxiv.org/abs/2305.17590) (Autonomous Robots, 2023) | 실행 중 물건이 없으면 대체품 사용 |
-| [ProgPrompt](https://progprompt.github.io/) (ICRA, 2023) | 원자 행동 목록 + 단계별 조건 확인·복구 |
-| [Lundh·Karlsson·Saffiotti](https://doi.org/10.1016/j.robot.2008.06.006) (Robotics and Autonomous Systems, 2008) | 기기 기능 목록과 상태를 보고 엮을 기능을 계획 |
-| [Sasha](https://doi.org/10.1145/3643505) (IMWUT, 2024) | 집에 있는 기기로 목표를 계획 |
-| [Inner Monologue](https://arxiv.org/abs/2207.05608) (CoRL, 2022) | 실행 결과를 글로 되먹여 다음 행동 결정 |
-| [LLMind](https://doi.org/10.1109/MCOM.002.2400106) (IEEE Communications Magazine, 2025) | 언어 모델이 IoT 기기를 FSM → 코드로 조종, 성공 코드 재사용 |
-| [Patel·Chernova](https://arxiv.org/abs/2211.15501) (CoRL, 2022) | 일과 속 물건 사용을 시간에 따라 예측해 먼저 돕기 |
-| [TidyBot](https://arxiv.org/abs/2305.05658) (IROS, 2023) | 예시 몇 개로 사용자 선호를 일반 규칙으로 요약 |
+| [COWP](https://arxiv.org/abs/2305.17590) (Autonomous Robots, 2023) | use a substitute when an object is missing during execution |
+| [ProgPrompt](https://progprompt.github.io/) (ICRA, 2023) | atomic action list + per-step condition checks and recovery |
+| [Lundh, Karlsson, Saffiotti](https://doi.org/10.1016/j.robot.2008.06.006) (Robotics and Autonomous Systems, 2008) | plan which functions to combine by looking at device function lists and states |
+| [Sasha](https://doi.org/10.1145/3643505) (IMWUT, 2024) | plan goals with the devices in the home |
+| [Inner Monologue](https://arxiv.org/abs/2207.05608) (CoRL, 2022) | feed execution results back as text to decide the next action |
+| [LLMind](https://doi.org/10.1109/MCOM.002.2400106) (IEEE Communications Magazine, 2025) | a language model controls IoT devices via FSM → code, reusing successful code |
+| [Patel, Chernova](https://arxiv.org/abs/2211.15501) (CoRL, 2022) | predict object use in routines over time and help first |
+| [TidyBot](https://arxiv.org/abs/2305.05658) (IROS, 2023) | summarise user preferences into general rules from a few examples |
 
-뺀 것: SAGE(스마트싱스 기기 조종) — 학회·학술지 게재를 확인 못 함.
+Left out: SAGE (SmartThings device control) — conference or journal publication could not be confirmed.
 
-## 12. 다음 할 일 (아직 시작 안 함)
+## 12. Next steps (not started yet)
 
-1. 9장 2일 시나리오를 3.3의 `t=초:` 모양으로 다시 쓰기
-2. 가전용 «고치기» 지시문 만들기 (논문 update 원문 + 5.3 추가분)
-3. 에어컨 트리거(«집에 옴 + 덥다») 문제를 지시문에 반영할지 결정
-4. 원자 행동 나머지의 «먼저 필요한 것 / 결과» 쓰기
-5. 디지털 트윈 쪽(정오 님)에 요청할 목록 정리: 가전 목록, 가전별 기능, 상태·신호, 신호를 일으킨 쪽
+1. Rewrite the 2-day scenario of section 9 in the `t=seconds:` form of 3.3
+2. Make an appliance "update" prompt (the paper's update original + the additions in 5.3)
+3. Decide whether to reflect the air conditioner trigger ("came home + hot") problem in the prompt
+4. Write "needs first / result" for the remaining atomic actions
+5. Prepare a list of requests to the digital twin side (a teammate): appliance list, per-appliance functions, states and signals, who caused a signal
 
-**11-06 전체회의(`2026-SWE/docs` `02_Meetings/2026-11-06_전체회의록.md` 요약 부분)와 맞출 점** — 이 문서를 쓴 뒤 확인함
-- 시나리오는 «식사 후 커피 가져오기». 커피를 냉장고에서 가져오는 날(A)과 커피 머신으로 내리는 날(B)을 다른 날로 나눈다. → 9장 2일 시나리오(둘 다 커피 머신)를 이 A/B에 맞춰 다시 짜야 한다.
-- «몇 분 경과» 같은 규칙을 하드 코딩하지 않고 프롬프트로 트리거를 찾게 한다. 로봇이 대신할 행동 자체는 트리거가 되면 안 된다.
-- «FSM 학습 장치»: 원하는 트리거·액션이 나오는 글 입력을 찾고 → AI 영상의 VLM 글로도 같은지 보고 → 비슷한 구도로 실제 촬영.
-- 박석준 할 일: 트리거 찾는 프롬프트 다듬기(가전 상태도 트리거), 원자 행동 태스크 플래닝(의사코드·인터페이스, 허정오가 가전 구현체).
-- 김준형이 가전 시나리오를 **2초 단위** 글 데이터로 줄 예정 → 3장 형식(1초)과 맞출지 확인 필요.
-- 미결정: 대체 음료 방식, 글로 반성할지 사진으로 반성할지(둘 다 해 보고 비교), 시나리오 길이.
+**Points to align with the 11-06 full team meeting (summary part of `02_Meetings/2026-11-06_전체회의록.md` (11-06 full meeting minutes) in `2026-SWE/docs`)** — checked after writing this document
+- The scenario is "bring coffee after a meal". Split into a day fetching coffee from the fridge (A) and a day brewing it with the coffee machine (B), on different days. → The 2-day scenario in section 9 (both coffee machine) must be redone to fit this A/B.
+- Do not hard-code rules like "N minutes elapsed"; have the prompt find triggers. The action the robot takes over must not itself become a trigger.
+- "FSM learning rig": find text input that yields the desired trigger and action → check whether VLM text from AI video gives the same → film for real with a similar composition.
+- The author's tasks: refine the trigger-finding prompt (appliance states also as triggers), atomic action task planning (pseudocode and interface, with a teammate building the appliance implementation).
+- A teammate will provide appliance scenarios as text data in **2-second units** → need to check whether to match the section 3 format (1 second).
+- Undecided: substitute drink method, whether to reflect on text or photos (try both and compare), scenario length.
 
-## 13. 파일 위치
+## 13. File locations
 
-- 간단 실험 파일: `실험결과\2026-11-06_작업계획기_간단실험\` (2026-11-08 임시 폴더에서 복사)
-  - 하루 기록 `day_log.txt`, 공통 지시문 `prompt_base.txt`, 방식별 지시문 `prompt_template.txt` · `prompt_free.txt`, 실행 `run_spike.py`, 결과 `out\template_1~3.json` · `out\free_1~3.json`
-  - 커피 시험 `coffee_prompt.txt` · `coffee_next_prompt.txt`, 결과 `out\coffee_1.json` · `out\coffee_next_1.json`
-- 논문 지시문 원문: `ai/prompts/paper/` (출처: Lee 외, arXiv:2610.21211, CC BY 4.0)
-- 비용: 간단 실험 1 약 $0.10, 커피 시험 약 $0.006 (OpenRouter 시작 잔액 $53.15)
+- Simple experiment files: `실험결과\2026-11-06_작업계획기_간단실험\` (local folder: 2026-11-06 task planner simple experiment) (copied from a temporary folder on 2026-11-08)
+  - day log `day_log.txt`, common prompt `prompt_base.txt`, per-method prompts `prompt_template.txt` · `prompt_free.txt`, run script `run_spike.py`, results `out\template_1~3.json` · `out\free_1~3.json`
+  - coffee test `coffee_prompt.txt` · `coffee_next_prompt.txt`, results `out\coffee_1.json` · `out\coffee_next_1.json`
+- Paper prompt originals: `ai/prompts/paper/` (source: Lee et al., arXiv:2610.21211, CC BY 4.0)
+- Cost: simple experiment 1 about $0.10, coffee test about $0.006 (OpenRouter starting balance $53.15)
