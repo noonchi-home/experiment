@@ -1,91 +1,91 @@
-# POMDP 입문과 선제적 생활 보조 로봇 관련 논문
+# A POMDP primer and papers on proactive daily-living assistance robots
 
-조사일: 2026-10-26 (한국 시간)
+Researched: 2026-10-26 (Korea time)
 
-사용자가 쓴 “POMDG”를 문맥상 POMDP(Partially Observable Markov Decision Process, 부분 관측 마르코프 의사결정 과정)로 해석했다. 다른 개념을 지칭했다면 이 목록은 재선정해야 한다. 이번 작업은 자료 조사이며, 기존 자기반성 FSM 구현에 POMDP를 추가하거나 모델 실험을 실행한 작업이 아니다.
+"POMDG" in the request was taken from context to mean POMDP (Partially Observable Markov Decision Process). If a different concept was meant, this list needs to be reselected. This work is literature research; it did not add a POMDP to the existing reflect FSM implementation or run model experiments.
 
-## 현재 실험과의 관계
+## Relation to the current experiment
 
-현재 구현은 습관 기억이라는 절차 기억을 FSM(유한 상태 머신: 생활 단계와 조건별 규칙) 형태로 보관하고 VLM(사진과 글을 함께 이해하는 모델)이 이를 참고해 행동을 판단하는 실험이다. POMDP의 상태 확률 갱신과 누적 보상에 따른 행동 선택은 아직 구현하지 않았다.
+The current implementation is an experiment that keeps a procedural memory, the habit memory, in the form of an FSM (finite state machine: daily stages and per-condition rules), which a VLM (a model that understands photos and text together) refers to when judging actions. The POMDP's updating of state probabilities and choosing actions by cumulative reward are not implemented yet.
 
-POMDP는 직접 알 수 없는 실제 상황을 여러 가능성의 확률 분포로 유지하고, 관찰이 들어올 때 이를 갱신하면서 미래의 이익과 손해까지 고려해 행동을 선택하는 모델이다. 이 확률 분포를 belief, 즉 현재 상황에 대한 믿음이라고 부른다. 상태·행동·상태 변화 확률·관찰 확률·보상과 비용·계획 범위를 정의해야 한다. 일반적인 설명 근거는 아래 입문 논문과 저자 공개 교재의 [POMDP 장](https://agentmodels.org/chapters/3c-pomdp)이다.
+A POMDP keeps the real situation, which cannot be known directly, as a probability distribution over several possibilities, updates it as observations come in, and chooses actions considering future benefits and costs. This probability distribution is called the belief, that is, the belief about the current situation. States, actions, state transition probabilities, observation probabilities, rewards and costs, and the planning horizon must be defined. The general explanation rests on the primer below and the [POMDP chapter](https://agentmodels.org/chapters/3c-pomdp) of an authors' public textbook.
 
-우리 상황에 대한 적용 예시는 다음과 같다. 식탁에 접시가 남고 사람이 보이지 않을 때, 식사가 끝난 것인지 잠시 자리를 비운 것인지 불확실하다. 기존 관찰과 새 사진을 이용해 두 가능성을 갱신하고, 너무 일찍 치우는 손해와 기다리는 손해, 추가 관찰의 가치를 비교한다. 이는 제안하는 실험 설계이며 이미 얻은 결과가 아니다.
+An example of applying it to our scenario: when a plate is left on the table and no one is visible, it is uncertain whether the meal is over or the person has stepped away briefly. Use existing observations and new photos to update the two possibilities, and compare the cost of tidying too early, the cost of waiting and the value of further observation. This is a proposed experiment design, not a result already obtained.
 
-## 입문 논문 한 편
+## One primer paper
 
 **Iadine Chadès, Luz V. Pascal, Sam Nicol, Cameron S. Fletcher, Jonathan Ferrer-Mestres (2021). A primer on partially observable Markov decision processes (POMDPs). Methods in Ecology and Evolution, 12(11), 2058–2072.**
 
-- [무료 원문](https://besjournals.onlinelibrary.wiley.com/doi/10.1111/2041-210X.13692)
+- [Free full text](https://besjournals.onlinelibrary.wiley.com/doi/10.1111/2041-210X.13692)
 - [DOI](https://doi.org/10.1111/2041-210X.13692)
 
-컴퓨터공학 알고리즘 전문가가 아닌 생태학 응용 연구자를 위해 쓴 입문 논문이다. 관측되지 않은 동물이 정말 없는지, 아직 발견하지 못했을 뿐인지 모르는 상황에서 보호 활동에 자원을 쓸지 추가 조사를 할지 설명한다. 우리에게는 “사람이 보이지 않는다”와 “사람이 식사를 끝내고 외출했다”가 같지 않다는 문제로 연결된다.
+A primer written for applied ecology researchers, not computer science algorithm specialists. It explains whether to spend resources on protection or on further surveys when it is unknown whether an unobserved animal is really absent or simply not yet found. For us this connects to the problem that "the person is not visible" is not the same as "the person has finished eating and gone out".
 
-처음에는 서론, 3.1절(언제 POMDP가 필요한가), 그림 1, 4.1절(현재 정보로 행동할지 정보를 더 모을지)을 읽는다. 그다음 3.2절의 구성 요소와 5.1절의 확률 갱신·행동 선택으로 넘어간다. 완전한 비전공자에게 논문 전체가 쉬운 자료라는 뜻은 아니며, 뒷부분은 수식과 알고리즘 지식이 필요하다.
+First read the introduction, section 3.1 (when a POMDP is needed), Figure 1 and section 4.1 (act on current information or gather more). Then move on to the components in section 3.2 and the probability updating and action choice in section 5.1. This does not mean the whole paper is easy material for a complete non-specialist; the later parts need knowledge of formulas and algorithms.
 
-더 쉬운 준비 자료는 Anthony R. Cassandra의 [POMDPs for Dummies](https://www.pomdp.org/tutorial/index.html)이다. 정식 논문이나 책은 아니지만 수식보다 그림과 직관을 사용하는 저자 튜토리얼이다. “I am clue-less”에서 시작할 수 있다. 요청한 정식 입문 자료는 위의 2021년 논문이며, 이 튜토리얼은 보조 자료다.
+An easier warm-up is Anthony R. Cassandra's [POMDPs for Dummies](https://www.pomdp.org/tutorial/index.html). It is not a formal paper or book, but an author's tutorial that uses pictures and intuition more than formulas. One can start from "I am clue-less". The formal primer requested is the 2021 paper above; this tutorial is supporting material.
 
-## 적용 논문 1: 가정에서 무엇을 도울지 모델링하기
+## Application paper 1: modelling what to help with at home
 
 **Ioannis Kostavelis, Dimitrios Giakoumis, Sotiris Malassiotis, Dimitrios Tzovaras (2017). A POMDP Design Framework for Decision Making in Assistive Robots. HCI 2017, pp. 467–479.**
 
-- [출판사 서지·초록](https://link.springer.com/chapter/10.1007/978-3-319-58071-5_35)
-- [연구 프로젝트 공개 원문 PDF](https://ramcip-project.iti.gr/system/files/apomdpdesignframeworkfordecisionmakinginassistiverobots.pdf)
+- [Publisher bibliography · abstract](https://link.springer.com/chapter/10.1007/978-3-319-58071-5_35)
+- [Research project's public full-text PDF](https://ramcip-project.iti.gr/system/files/apomdpdesignframeworkfordecisionmakinginassistiverobots.pdf)
 - DOI: 10.1007/978-3-319-58071-5_35
 
-가정용 보조 로봇의 의사결정 문제를 POMDP로 설계하는 방법을 제안한다. 요리 중 필요한 재료가 빠진 상황에서 확인하고 가져오기, 냉장고·찬장·가전제품을 제대로 마무리하지 않은 상황을 확인하고 대응하기 같은 생활 보조 사례를 다룬다. 불완전한 센서 정보와 인식 실패를 고려하며 상태, 행동, 관찰, 보상을 정의하고 믿음 갱신식을 제시한다.
+It proposes a way to design a home assistive robot's decision problem as a POMDP. It deals with daily-living help cases such as checking and fetching a missing ingredient while cooking, and checking and responding when the fridge, cupboard or appliances were not properly closed or finished. It considers incomplete sensor information and recognition failures, defines states, actions, observations and rewards, and gives the belief update formula.
 
-**우리에게 추천하는 이유:** 우유가 필요한 상황, 식사가 끝났는지 모르는 상황을 상태와 관찰로 어떻게 나누고, 확인과 물건 가져오기를 어떻게 행동으로 정의할지 참고하기 좋다. 가정 내 상황이라는 점에서 세 편 중 가장 직접적이다.
+**Why it is recommended for us:** a good reference for how to split situations such as needing milk or not knowing whether the meal is over into states and observations, and how to define checking and fetching objects as actions. Being set in a home makes it the most direct of the three.
 
-**검증 범위:** 설계 틀과 시뮬레이션 검증 중심이다. 원문 4절은 정책의 타당성을 시뮬레이션으로 평가했다고 설명하고, 5절은 전체 작업·의사소통 계획기 통합을 향후 작업으로 남긴다. 실제 가정에서 모든 행동을 통합 검증한 결과로 소개하면 안 된다. 연구자가 확인한 공개 PDF의 9쪽·12쪽에서 해당 내용을 확인했다.
+**Validation scope:** centred on the design framework and simulation checks. Original section 4 explains that the policy's validity was evaluated in simulation, and section 5 leaves integrating the whole task and communication planner as future work. It must not be presented as a result validating all actions together in a real home. This was confirmed on pages 9 and 12 of the public PDF the researcher checked.
 
-## 적용 논문 2: 더 관찰할지 먼저 도울지 결정하기
+## Application paper 2: deciding whether to observe more or help first
 
 **Juan Carlos Saborío et al. (2025). Uncertainty-Resilient Active Intention Recognition for Robotic Assistants. arXiv:2508.19150v1.**
 
-- [전체 원문 HTML](https://arxiv.org/html/2508.19150v1)
-- [서지·PDF 연결](https://arxiv.org/abs/2508.19150)
+- [Full text HTML](https://arxiv.org/html/2508.19150v1)
+- [Bibliography · PDF link](https://arxiv.org/abs/2508.19150)
 
-사람이 두 종류 중 하나의 곤충 집을 조립하는 상황에서 로봇이 필요한 부품을 추정해 가져온다. 사람의 명시적 지시 없이, 부품의 존재·조립 상태를 관찰하며 의도와 필요를 추정한다. POMDP 계획기가 정보를 더 모으는 행동과 부품을 가져오는 행동을 선택한다. 인식 오류와 행동 실패 뒤에도 새 관찰과 결과로 믿음을 갱신한다.
+While a person assembles one of two kinds of insect house, the robot estimates and brings the needed parts. Without explicit instructions from the person, it estimates intent and needs by observing whether parts are present and the state of assembly. A POMDP planner chooses between actions that gather more information and actions that bring parts. Even after recognition errors and action failures, it updates its belief with new observations and outcomes.
 
-**우리에게 추천하는 이유:** “우유가 없는 것으로 보이지만 가려졌을 수도 있다”, “식사가 끝난 듯하지만 확신하지 못한다”처럼 불확실한 경우에 추가 관찰과 도움을 비교하는 구조를 참고할 수 있다. 실제 논문은 YOLO 기반 인식을 사용하며, 우리가 VLM을 인식 부분에 넣는 것은 별도의 설계 변경이다.
+**Why it is recommended for us:** the structure for comparing further observation with help in uncertain cases, like "the milk seems missing but may be hidden" or "the meal seems over but it is not certain", can be drawn on. The actual paper uses YOLO-based recognition; putting a VLM in the recognition part would be our own design change.
 
-**검증 범위:** 실제 이동 로봇에 시스템을 통합해 시연했고, 재현 가능한 정량 평가는 두 종류의 시뮬레이션으로 수행했다. 색으로 구분한 조립 부품을 다루므로 일반 가정의 식사 이해를 검증한 논문은 아니다. 계산 비용과 대기 시간이 한계로 제시된다. 원문 III–V절 및 VI절을 확인했다. 본문에는 데모 코드 연결도 있지만 이번 조사에서 해당 코드의 실행 가능성은 검증하지 않았다.
+**Validation scope:** the system was integrated into a real mobile robot and demonstrated, and reproducible quantitative evaluation was done with two kinds of simulation. It handles colour-coded assembly parts, so it is not a paper validating meal understanding in ordinary homes. Computational cost and waiting time are given as limits. Original sections III–V and VI were checked. The text also links demo code, but this research did not check whether that code runs.
 
-## 적용 논문 3: 식탁 정리와 사용자의 신뢰 고려하기
+## Application paper 3: clearing a table and considering the user's trust
 
 **Min Chen, Stefanos Nikolaidis, Harold Soh, David Hsu, Siddhartha Srinivasa (2018). Planning with Trust for Human-Robot Collaboration. ACM/IEEE HRI 2018.**
 
-- [연구실 공개 원문 PDF](https://adacomp.org/wp-content/uploads/2018/06/hri18.pdf)
+- [Lab's public full-text PDF](https://adacomp.org/wp-content/uploads/2018/06/hri18.pdf)
 - [DOI](https://doi.org/10.1145/3171221.3171264)
 
-사람과 로봇이 함께 테이블 위 물건을 치운다. 사용자가 로봇을 얼마나 신뢰하는지는 직접 보이지 않으므로 숨은 상태로 모델링하고, 사용자의 개입과 행동 결과를 통해 추정한다. 깨질 위험이 있는 물건을 바로 집을지, 낮은 위험의 물건부터 처리할지 등 장기적인 팀 성과를 고려한다.
+A person and a robot clear objects from a table together. How much the user trusts the robot is not directly visible, so it is modelled as a hidden state and estimated from the user's interventions and action outcomes. It considers long-term team performance, such as whether to pick up a fragile object right away or handle low-risk objects first.
 
-**우리에게 추천하는 이유:** “로봇이 치울 수 있다”와 “사용자가 지금 치워주길 원한다”를 구분해야 하는 문제를 생각하게 한다. 향후 사용자 개입이나 선호를 반영한 정리 실험을 설계할 때 도움이 된다. 다만 이 논문이 추정하는 것은 주로 신뢰이며, “식사 완료 여부”나 “정리 허락”과 같은 변수는 아니다. 그런 변수를 추가하는 것은 우리의 확장이다.
+**Why it is recommended for us:** it prompts thinking about the problem of distinguishing "the robot can tidy" from "the user wants it tidied now". Useful when designing future tidying experiments that reflect user interventions or preferences. But what this paper estimates is mainly trust, not variables such as "whether the meal is over" or "permission to tidy". Adding such variables is our extension.
 
-**검증 범위:** 논문은 시뮬레이션 기반 사용자 실험 201명과 실제 로봇 사용자 실험 20명을 보고한다. 정리 작업의 적절한 수행을 다루지만, 생활 영상만으로 식사 종료와 외출을 알아내는 연구로 설명하면 안 된다. 초록과 본문의 trust-POMDP 및 사용자 실험 부분을 확인했다.
+**Validation scope:** the paper reports a simulation-based user study with 201 people and a real-robot user study with 20. It deals with carrying out a tidying task appropriately, but must not be described as research that works out the end of a meal and leaving from daily-life video alone. The abstract and the text's trust-POMDP and user study parts were checked.
 
-## 권장 읽기 순서와 구현으로 이어지는 질문
+## Recommended reading order and questions leading to implementation
 
-1. 입문 논문의 사례로 “실제 상태와 관찰은 다르다”를 이해한다. 어려우면 보조 튜토리얼을 먼저 읽는다.
-2. 가정용 설계 논문으로 우리 식사 상황의 상태·행동·관찰·비용을 정리한다.
-3. 2025년 의도 인식 논문으로 사진 인식과 확률 갱신, 추가 관찰과 행동 선택을 연결하는 구조를 살핀다.
-4. 사용자 반응과 장기 신뢰까지 다룰 때 2018년 식탁 정리 논문을 읽는다.
+1. Understand "the real state and the observation differ" through the primer's examples. If it is hard, read the supporting tutorial first.
+2. Use the home design paper to set out the states, actions, observations and costs of our meal scenario.
+3. Use the 2025 intention recognition paper to look at the structure linking photo recognition and probability updates with further observation and action choice.
+4. Read the 2018 table-clearing paper when dealing with user reactions and long-term trust.
 
-제안하는 역할 분담은 다음과 같다. 아직 구현하거나 검증한 결론이 아니다.
+The proposed division of roles is below. It is not yet an implemented or validated conclusion.
 
-- 자기반성 FSM: 이 사용자의 반복되는 생활 절차와 도움 규칙을 기억한다.
-- VLM: 연속 사진에서 관찰 가능한 단서를 추출한다.
-- POMDP: 관찰 이력에 따라 가능한 상황들의 확률을 갱신하고 행동의 비용과 향후 결과를 비교한다.
-- 출력: 실제 로봇 제어 대신 “우유 가져오기”, “컵을 싱크대로 옮기기”, “기다리고 다시 관찰하기” 같은 글로 제시한다. 질문 행동을 넣는다면 응답·무응답의 관찰도 함께 모델링해야 한다.
+- Reflect FSM: remembers this user's repeated daily procedures and help rules.
+- VLM: extracts observable cues from consecutive photos.
+- POMDP: updates the probabilities of possible situations from the observation history, and compares the costs and future outcomes of actions.
+- Output: instead of real robot control, presented as text such as "fetch the milk", "move the cup to the sink", "wait and observe again". If an asking action is included, the observations of answers and non-answers must be modelled too.
 
-자기반성 FSM의 자연어 규칙을 그대로 넣거나 VLM이 말한 확신도만 이용한다고 POMDP 구현이 되지는 않는다. 상태 전이와 관찰의 확률 모형, 보상·비용, 믿음 갱신, 이를 이용한 계획 또는 정책이 필요하다. VLM이 말한 확률은 검증된 관찰 확률과 동일하다고 가정하지 않는다. 자기반성 FSM의 기억을 확률 모형에 어떻게 반영할지도 별도 설계와 검증이 필요하다.
+Putting in the reflect FSM's natural-language rules as is, or using only the confidence a VLM states, does not make a POMDP implementation. It needs probability models of state transitions and observations, rewards and costs, belief updating, and planning or a policy that uses them. Probabilities stated by a VLM are not assumed to equal validated observation probabilities. How to reflect the reflect FSM's memory in the probability model also needs separate design and checking.
 
-실제 로봇이 없어도 의사결정 실험은 가능하지만, 선택한 행동 이후의 결과와 다음 관찰을 시뮬레이션하거나 제공해야 여러 단계 계획을 평가할 수 있다. 기존 자기반성 FSM만 사용하는 방법과 POMDP를 결합한 방법에 같은 장면을 제공하고, 잘못된 도움·놓친 도움·지연을 비교하는 실험을 제안한다. 이는 원 논문의 재현 범위를 넘어서는 자기반성 FSM+POMDP 확장 실험으로 명시해야 한다.
+Decision experiments are possible without a real robot, but evaluating multi-step planning requires simulating or providing the outcomes and next observations after the chosen actions. Proposed: an experiment giving the same scenes to the method using only the existing reflect FSM and to the method combined with a POMDP, comparing wrong help, missed help and delay. This must be stated as a reflect FSM + POMDP extension experiment beyond the scope of reproducing the original paper.
 
-## 조사 기록
+## Research record
 
-- 저자·학회·출판사·연구실의 공개 자료를 우선 확인했다. 검색 결과의 수집 시각을 논문 출판 연도로 사용하지 않았다.
-- 원문에서 확인한 주장과 우리 환경으로의 적용 제안을 구분했다.
-- 별도 조사 에이전트가 가정용 설계 논문 원문과 로봇 적용 후보를 교차 확인했고, 주 에이전트가 입문 논문 및 공개 원문을 확인해 이 문서를 정리했다.
-- README, 코드, 기존 모델 결과, 공개용 ZIP은 수정하지 않았다. 새 VLM API 호출이나 실험 비용은 발생시키지 않았다.
+- Public material from authors, conferences, publishers and labs was checked first. The collection time of search results was not used as a paper's publication year.
+- Claims confirmed in the originals were kept separate from proposals for applying them to our environment.
+- A separate research agent cross-checked the home design paper's original and robot application candidates, and the main agent checked the primer and public originals and compiled this document.
+- The README, code, existing model results and public ZIP were not modified. No new VLM API calls or experiment costs were incurred.
