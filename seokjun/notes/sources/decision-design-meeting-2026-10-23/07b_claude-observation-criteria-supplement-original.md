@@ -1,22 +1,22 @@
-# Claude 답변 (4단계)
+# Claude's answer (stage 4)
 
-> 질문 본문만 보고 답했습니다. 외부 자료 확인이나 실행은 하지 않았습니다.
+> Answered from the question text only. No external material was checked or run.
 
-## 1. '싼 관측부터' → 수용 (단서 하나)
-지적하신 반례가 맞습니다. 오래된 기록으로 두 상태를 구분할 수 없다면, 싸더라도 조회할 이유가 없습니다. 제 초안은 먼저 "이 정보가 행동을 바꿀 수 있는가"를 물어 이런 경우를 일부 걸러냈습니다. 그래도 그다음 단계인 '싼 것부터'를 고정된 순서처럼 쓴 것은 과했습니다.
+## 1. "Cheap observations first" → accept (one caveat)
+The counterexample given is right. If old records cannot tell two states apart, there is no reason to query them even if cheap. My draft first asked "can this information change the action", which filtered out some such cases. Still, writing the next step, "cheapest first", as if it were a fixed order went too far.
 
-사용자 질문도 언제나 가장 비싼 수단은 아닙니다. 침실 카메라는 사생활 비용 때문에 짧은 알림 질문보다 비쌀 수 있습니다.
+Asking the user is not always the most expensive means either. A bedroom camera can cost more than a short notification question because of privacy.
 
-단서: 싼 조회만으로 일부 경우라도 판단이 끝난다면, 그 조회부터 해 보는 편이 여전히 나을 수 있습니다. 그래서 비용 순서는 기본값으로만 남깁니다.
+Caveat: if a cheap query alone can settle the judgement in at least some cases, trying it first may still be better. So the cost order remains only as a default.
 
-**수정 문장:** "관측 후보는 다섯 가지를 함께 비교해 고른다: 결정과의 관련성, 상태를 구분하는 능력(정보가 최신인지 포함), 시간 제약, 실패 가능성, 비용(시간·방해·사생활). 비용 순서는 조건이 비슷한 후보 사이에서만 쓰는 기본값이다. 이번 과제에서는 사용자 질문의 비용을 높게 잡되 정보 가치와 함께 비교하고, 질문 수는 따로 보고한다."
+**Revised sentence:** "Observation candidates are chosen by comparing five things together: relevance to the decision, power to tell states apart (including whether the information is current), time limits, chance of failure, and cost (time, disturbance, privacy). The cost order is a default used only among candidates with similar conditions. In this task, the cost of asking the user is set high but compared together with information value, and the number of questions is reported separately."
 
-## 2. 결과별 계획으로 자동 채점 → 수용
-지적하신 두 반례가 모두 맞습니다. 결과별 계획으로는 관측이 실제로 쓸모 있었는지 판단할 수 없습니다. 확인할 수 있는 것은 모델의 말과 행동이 서로 맞는지뿐입니다.
+## 2. Automatic scoring from per-result plans → accept
+Both counterexamples given are right. Per-result plans cannot show whether an observation was actually useful. What can be checked is only whether the model's words and actions agree.
 
-**수정 문장:** "결과별 계획은 감사와 오류 분석에 쓴다. 자동 판정은 두 가지로만 한정한다. ① 모든 결과에 같은 계획을 적은 자기모순 ② 결과를 받은 뒤 미리 적은 계획을 따랐는지. 관측이 실제로 유용했는지는 미리 정한 판단 기간 안에서 채점하며, 그 기간의 이후 행동까지 포함한다. 채점 방법은 두 가지다. 합성 세계에서 같은 에피소드를 관측 허용과 관측 차단으로 나눠 실행하고 이후 행동과 결과를 비교하거나, 사람이 미리 검토해 정한 관측 기준과 대조한다."
+**Revised sentence:** "Per-result plans are used for audits and error analysis. Automatic judgement is limited to two things: ① self-contradiction where the same plan is written for every result, ② whether, after receiving the result, the plan written in advance was followed. Whether an observation was actually useful is scored within a decision period set in advance, including later actions in that period. There are two scoring methods: run the same episode in a synthetic world split into observation allowed and observation blocked and compare later actions and outcomes, or compare against observation criteria reviewed and set by people in advance."
 
-단서: API 답변은 실행마다 달라질 수 있어서, 허용/차단 비교는 여러 번 반복해야 의미가 있습니다. 에피소드가 적은 초기에는 사람이 정한 기준과 대조하는 쪽이 현실적입니다.
+Caveat: API answers can vary run to run, so the allowed/blocked comparison is only meaningful if repeated several times. Early on, with few episodes, comparing against human-set criteria is more realistic.
 
-## 참고: 코드 검사
-동의합니다. 센서 값을 사실처럼 다룬 제 이전 문장은 고칩니다. 덧붙여, 센서 값이 '모름·오래됨·서로 충돌'일 때 규칙을 허용 쪽과 금지 쪽 중 어디로 처리할지 규칙마다 명세에 적어야 한다고 봅니다.
+## Note: code checks
+Agreed. I will fix my earlier sentence that treated sensor values as fact. In addition, I think each rule's specification should state whether the rule is handled on the allow side or the deny side when a sensor value is "unknown, stale or conflicting".

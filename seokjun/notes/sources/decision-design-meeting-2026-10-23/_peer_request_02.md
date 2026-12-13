@@ -1,5 +1,5 @@
-사용자 원문과 조건만으로 최초 독립 의견을 작성해 주세요. 앞선 호출은 시간 초과로 응답을 받지 못했습니다. 상대 모델의 의견·추천·초안은 여전히 제공하지 않았습니다.
+Write a first independent opinion from the original question and conditions only. The previous call timed out without a response. The other model's opinion, recommendations and draft are still not provided.
 
-한국어 2,000~3,500자 안에서 핵심을 선명하게 설명해 주세요. 중요한 내용은 문제의 성격, 필요한 정보, 추가 관측과 행동의 선택 기준, 첫 API 실험, 이후 멀티에이전트·파인튜닝·모델 변경에 관한 당신의 독립적인 판단, 참고 논문 4~6편과 그 적용 한계입니다. 확정안이 아니라 회의용 의견이며, 추천이 바뀔 조건도 적어 주세요.
+Explain the key points sharply within 2,000–3,500 Korean characters. What matters: the nature of the problem, the information needed, criteria for choosing further observation and action, the first API experiment, your independent judgement on later multi-agent setups, fine-tuning and model changes, and 4–6 reference papers and the limits of applying them. It is an opinion for a meeting, not a settled plan, so also write the conditions under which the recommendation would change.
 
-도구로 원문을 검색한 적이 없으므로 논문 제목·수상·최신 사실 중 외부 확인이 필요한 부분을 명시하세요. 독립 견해를 실제로 제시하되 상대 의견을 상상해 맞추거나 억지로 반대하지 마세요. content에는 완결된 독립 의견을, verdict에는 proposal을 넣어 주세요.
+Since originals were never searched with tools, state which paper titles, awards and recent facts need external checking. Actually present an independent view, but do not imagine and match the other's opinion or oppose it by force. Put the complete independent opinion in content and proposal in verdict.
