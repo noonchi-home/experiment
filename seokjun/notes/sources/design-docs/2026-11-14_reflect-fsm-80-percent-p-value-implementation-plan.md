@@ -1,523 +1,523 @@
-# 자기반성 FSM + 80%·p-value 구현계획서 (시연 2번: 습관을 배워 먼저 돕기)
+# Reflect FSM + 80% · p-value implementation plan (demo 2: learn habits and help first)
 
-- 작성: 2026-11-14 · 고침: 2026-11-15 (네 번)
-- 상태: **만들기 1~5 끝. 합성 기록을 혼자 사는 사람의 평일 5일로 다시 만들고 실험 ①을 다시 돌림 (60칸 모두 예상과 같음). 실험 ② 채점 만들기 1~7단계 끝 (9.3). 다음은 실제 AI로 실험 ② (돈 듦, 9.2). 실제 영상 끼워 넣기 실험은 촬영을 부탁해 둠 (9.4).**
-- 이 문서는 `2026-11-09_가전_도움_규칙_구현계획서.md`(예전 범위: 가전 신호 중심)를 대신한다. 예전 문서는 지우지 않았다.
-- 80% 검사와 p-value 검사의 자세한 설명: `2026-11-14_트리거_채택기준_80퍼센트와_p-value.md`
-- 숫자 중 "지어낸 예"라고 적은 것은 설명용이다. 실험 결과가 아니다.
-- 이 문서에서 쓰는 이름과 코드 속 이름
+- Written: 2026-11-14 · revised: 2026-11-15 (four times)
+- Status: **builds 1–5 done. The synthetic records were remade as 5 weekdays of a person living alone and experiment ① was rerun (all 60 cells as expected). Experiment ② scoring build steps 1–7 done (9.3). Next is experiment ② with the real AI (costs money, 9.2). Filming for the real-video splice experiment has been requested (9.4).**
+- This document replaces `2026-11-09_appliance-help-rules-implementation-plan.md` (earlier scope: centred on appliance signals). The earlier document was not deleted.
+- Detailed explanation of the 80% check and the p-value check: `2026-11-14_trigger-adoption-criteria-80-percent-and-p-value.md`
+- Numbers marked "made-up example" are for explanation. They are not experiment results.
+- Names used in this document and in the code
 
-| 이 문서 | 코드 속 이름 | 뜻 |
+| In this document | Name in code | Meaning |
 |---|---|---|
-| 한 일 목록 | moments | 기록에서 그날 사람이 한 일만 시간 순서로 뽑은 목록 |
-| 언제 했는지 찾기 | marking | 트리거 후보와 행동이 그날 언제 있었는지 찾는 단계 |
-| 정답표로 돌리기 | free_steps, free_run | AI 세 단계 자리에 정답표의 정답을 넣고 나머지 계산만 돌리는 것 (실험 ①) |
-| 밤 채점 | night_scoring | 밤 단계 결과(후보, 통과·탈락)를 정답표와 비교하는 것 |
-| 낮 채점 | day_scoring | 그 밤 FSM으로 다음 날 기록에서 로봇이 맞게 돕는지 정답표와 비교하는 것 (논문 방식) |
-| 끼워 넣은 기록 | (만들 예정) | 합성 하루의 한 시간대만 실제 영상에서 나온 문장으로 바꾼 기록 (9.4) |
+| list of things done | moments | a time-ordered list extracted from the records of only the things the person did that day |
+| finding when it happened | marking | the stage that finds when trigger candidates and actions occurred that day |
+| running with the answer table | free_steps, free_run | putting the answer table's answers in place of the three AI stages and running only the remaining calculation (experiment ①) |
+| night scoring | night_scoring | comparing night-stage results (candidates, pass/fail) with the answer table |
+| day scoring | day_scoring | comparing with the answer table whether the robot helps correctly on the next day's records with that night's FSM (the paper's method) |
+| spliced record | (to be made) | a record in which only one time window of a synthetic day is replaced with sentences from real video (9.4) |
 
-## 1. 한 줄 요약
+## 1. One-line summary
 
-논문 방식은 그대로 두고, 밤마다 자기반성 모델이 만든 트리거 후보를 80% 검사와 p-value 검사로 거른다. 통과한 후보만 다음 날 로봇(예측 모델)에게 준다. 먼저 혼자 사는 사람의 평일 5일 합성 기록으로 시험하고, 한 장면은 실제 영상으로도 시험한다.
+Keep the paper's method as is, and every night filter the trigger candidates made by the reflection model with the 80% check and the p-value check. Only candidates that pass are given to the robot (prediction model) the next day. First test on synthetic records of 5 weekdays of a person living alone, and test one scene with real video too.
 
-## 2. 목표와 범위
+## 2. Goal and scope
 
-**목표:** 시연 2번(눈치 모드: 사용자 습관을 배워 먼저 돕기)의 핵심인 "습관 규칙 만들기"를 자기반성 FSM 위에 만든다. 자기반성 FSM의 자기반성 프롬프트는 규칙을 일부러 넉넉히 만들게 되어 있어서(`ai/prompts/paper/reflector_fsm_update.txt` 61~63줄), 한 번 본 일도 바로 규칙이 된다. 우리는 그중 우연히 생긴 것을 숫자로 거른다.
+**Goal:** build "making habit rules", the core of demo 2 (attentive mode: learn the user's habits and help first), on top of the reflect FSM. The reflect FSM's reflection prompt is written to make rules generously on purpose (`ai/prompts/paper/reflector_fsm_update.txt` lines 61–63), so something seen once becomes a rule right away. We filter out the ones that arose by chance with numbers.
 
-**이번에 하는 것**
-- 평일 5일 합성 기록(글)과 정답표 만들기
-- 밤 단계 전체 만들기: 한 일 목록 만들기 → 자기반성 → 언제 했는지 찾기 → 80%·p-value 계산 → 예측 모델용 FSM 만들기
-- 하루씩 돌리고 정답표와 비교하기
-- 정답표와 비교하는 채점 만들기: 밤 채점과 낮 채점 (9.3)
-- 한 장면은 실제 영상을 찍어 합성 하루에 끼워 넣고 돌려 보기 (9.4)
+**Doing this time**
+- Make 5 weekdays of synthetic records (text) and an answer table
+- Build the whole night stage: make the list of things done → reflection → find when it happened → 80% · p-value calculation → make the FSM for the prediction model
+- Run one day at a time and compare with the answer table
+- Build scoring that compares with the answer table: night scoring and day scoring (9.3)
+- Film one scene as real video, splice it into a synthetic day and run it (9.4)
 
-**이번에 안 하는 것**
-- 시연 1번 (규칙이 없을 때 하는 일반 도움과 요청 처리)
-- 낮에 예측 모델이 실제 영상을 보고 먼저 돕는 부분 (지금 코드 그대로 두고, 시연 때 연결. 낮 채점은 영상 대신 합성 기록 줄로 한다)
-- 사람 피드백을 넣는 길, 로봇이 먼저 도운 뒤 사람 반응을 보고 틀린 규칙을 지우는 기준: 지금 것을 다 만든 뒤에 붙인다 (2026-11-15 사용자 결정)
-- 하루 전체를 실제 영상으로 확인하기 (한 장면만 9.4에서 한다)
+**Not doing this time**
+- Demo 1 (general help when there are no rules, and handling requests)
+- The part where the prediction model looks at real video during the day and helps first (keep the current code as is, connect for the demo. Day scoring uses synthetic record lines instead of video)
+- The path for putting in human feedback, and criteria for deleting wrong rules by looking at people's reactions after the robot helped first: added after the current work is all built (decided 2026-11-15)
+- Checking a whole day with real video (only one scene, in 9.4)
 
-## 3. 전체 흐름 (하루 단위로 반복)
+## 3. Overall flow (repeated per day)
 
-| 언제 | 하는 일 | 누가 | 논문과 비교 |
+| When | What it does | Who | Compared with the paper |
 |---|---|---|---|
-| 낮 | 예측 모델이 1초마다 장면을 한 문장씩 적고, FSM을 참고해 지금 도울지 판단한다. 합성 시험에서는 합성 기록이 이 문장들을 대신한다 | 예측 모델 | 그대로 |
-| 밤 ① | 한 일 목록 만들기: 기록을 1,800줄(1시간)씩 나눠 보낸다. 이어지는 일은 시작과 끝을 한 줄씩, 몇 초짜리 짧은 일은 한 줄로 적는다. 조각 경계에 걸친 일은 다음 조각에 넘긴다 | AI | 새로 추가 |
-| 밤 ② | 자기반성: FSM(상태, 넘어가는 조건, 규칙)을 만들거나 고치고, 규칙마다 트리거 후보를 1~3개 낸다 | AI (자기반성 모델) | 입력을 글로 바꾸고 프롬프트 일부 수정 |
-| 밤 ③ | 언제 했는지 찾기: 후보와 행동이 일어난 시각, 사람이 안 보인 구간을 적는다. 아직 모르는 것만 묻고, 새 후보는 지난 날짜에서도 찾는다 | AI | 새로 추가 |
-| 밤 ④ | 80%·p-value 계산 (1일째부터 그날까지 전체) | 코드 | 새로 추가 |
-| 밤 ⑤ | 예측 모델용 FSM 만들기: 통과한 후보만 "or"로 묶는다. 통과한 후보가 없는 규칙은 뺀다 | 코드 | 새로 추가 |
-| 밤 ⑥ | 저장: `night-N` 폴더에 단계별 결과를 저장하고 덮어쓰지 않는다 (8.5) | 코드 | — |
+| day | the prediction model writes one sentence per second about the scene and judges whether to help now by referring to the FSM. In synthetic tests the synthetic records stand in for these sentences | prediction model | as is |
+| night ① | make the list of things done: send the records in chunks of 1,800 lines (1 hour). Continuing activities get one line each for start and end; short activities of a few seconds get one line. Activities spanning a chunk boundary are carried over to the next chunk | AI | newly added |
+| night ② | reflection: make or revise the FSM (states, transition conditions, rules) and propose 1–3 trigger candidates per rule | AI (reflection model) | input changed to text, part of the prompt revised |
+| night ③ | find when it happened: write the times candidates and actions occurred, and stretches where the person was not visible. Ask only about what is not yet known, and search for new candidates in past dates too | AI | newly added |
+| night ④ | 80% · p-value calculation (all of day 1 through that day) | code | newly added |
+| night ⑤ | make the FSM for the prediction model: bundle only passing candidates with "or". Rules with no passing candidate are left out | code | newly added |
+| night ⑥ | save: save per-stage results in a `night-N` folder without overwriting (8.5) | code | — |
 
-- 매일 밤 지금까지 쌓인 기록 전체로 다시 계산한다. 관찰만 하는 기간은 따로 두지 않는다.
-- 하루 한 번 하는 습관은 2일째 밤에 처음 규칙이 생기고(2번 중 2번), 3일째부터 로봇이 먼저 돕는다.
-- 떨어진 후보는 지우지 않고 자기반성 쪽 FSM(`reflector_fsm.json`)에 남겨 두고, 다음 날 밤 다시 검사한다. 떨어진 이유(숫자)는 `check_results.json`에 남는다.
+- Every night, recalculate with all records accumulated so far. There is no separate observation-only period.
+- A habit done once a day first becomes a rule on the night of day 2 (2 out of 2), and the robot helps first from day 3.
+- Rejected candidates are not deleted but kept in the reflection-side FSM (`reflector_fsm.json`), and rechecked the next night. The reasons (numbers) for rejection are kept in `check_results.json`.
 
-## 4. 기록
+## 4. Records
 
-예시는 읽기 쉽게 우리말로 적었다. 실제 기록은 영어다.
+Examples were originally written in Korean for readability. The actual records are in English.
 
-### 4.1 원본 기록
+### 4.1 Raw records
 
-- 형식: `시각 | 문장`. 위치와 상태는 적지 않는다.
-- 일정한 간격으로 한 줄씩 적는다. 같은 문장이 이어져도 합치지 않고 그대로 남긴다. 합성 기록은 2초마다, 실제 예측 모델은 1초마다 적는다.
-- 원본은 지우지 않는다. 새 후보가 생기면 지난 날짜에서도 다시 찾기 때문이다.
+- Format: `time | sentence`. Location and state are not written.
+- One line at a fixed interval. Even if the same sentence repeats, it is not merged but kept as is. Synthetic records write every 2 seconds; the real prediction model writes every second.
+- Raw records are not deleted, because when a new candidate appears, past dates are searched again too.
 
-### 4.2 합성 기록 (이번 시험용)
+### 4.2 Synthetic records (for this test)
 
-- 혼자 사는 사람의 평일 5일, 하루 16시간(07:00~23:00), 2초마다 한 줄 → 하루 28,800줄, 모두 144,000줄
-- 사람이 한 일만 적는다. 로봇이 먼저 도운 장면과 그에 대한 사람 반응은 넣지 않는다.
-- 같은 일을 여러 표현으로 섞어 쓴다. 예: "휴대폰을 본다", "폰 화면을 보고 있다", "스마트폰을 들여다본다"
-- 정답(어느 게 진짜 습관인지, 사건이 실제로 언제였는지, 그때 상태가 무엇이었는지)은 기록에 적지 않고 정답표에 따로 둔다.
-- 13가지 경우를 심는다 (7장).
+- 5 weekdays of a person living alone, 16 hours a day (07:00–23:00), one line every 2 seconds → 28,800 lines a day, 144,000 lines in total
+- Write only what the person did. Scenes of the robot helping first and the person's reactions to them are not included.
+- The same activity is written in mixed expressions. E.g. "looks at the phone", "is looking at the phone screen", "peers at the smartphone"
+- The answers (which are real habits, when events actually occurred, what the state was then) are not written in the records but kept separately in the answer table.
+- 13 cases are planted (section 7).
 
-**만드는 방식 (2026-11-15 다시 만듦)**
-- 하루를 07:00부터 시간 순서대로 따라가며 한 줄씩 쓴다. 그러면서 컵에 물이 있는지(식탁·책상·소파), 손에 숟가락과 젓가락 중 무엇을 들었는지, 밥을 다 먹었는지, 방 불·스탠드·노트북이 켜졌는지, 손님이 와 있는지를 기억한다. 그래서 치운 컵으로 마시거나, 다 먹은 뒤 또 먹는 줄이 나오지 않는다.
-- 다 만든 뒤 앞뒤가 안 맞는 줄을 찾는 검사를 따로 돌린다. 5일 모두 0개였다.
-- 다시 만든 이유: 예전 7일 기록은 숟가락을 저녁마다 딱 한 번만 내려놓았고, 다 먹은 뒤에도 "저녁을 먹는다"가, 컵을 치운 뒤에도 "컵으로 물을 마신다"가 나왔다(사용자가 찾음). 실험 ①(코드 확인)에는 문제가 없지만, 실제 AI가 기록을 읽는 실험 ②에서는 AI가 틀려도 기록 탓인지 AI 탓인지 가릴 수 없다.
+**How it is made (remade 2026-11-15)**
+- Follow the day in time order from 07:00 and write line by line. Along the way, keep track of whether cups have water (table, desk, sofa), whether the hand holds a spoon or chopsticks, whether the meal is finished, whether the room light, desk lamp and laptop are on, and whether a guest is present. So lines like drinking from a cup that was put away, or eating again after finishing, do not appear.
+- After making it, a separate check is run to find inconsistent lines. It was 0 for all 5 days.
+- Why it was remade: in the earlier 7-day records the spoon was put down exactly once every dinner, and "eats dinner" appeared even after finishing, and "drinks water from the cup" even after the cup was put away (found during review). It is no problem for experiment ① (code check), but in experiment ②, where the real AI reads the records, it would be impossible to tell whether an AI error was due to the records or the AI.
 
-**참고한 실제 데이터와 조사**
-- Toyota Smarthome (원본 영상이 이어진 버전): 60~80세 18명을 실제 집에서 8시간씩 연속 녹화했다. "컵으로 마시기", "식탁에서 먹기" 같은 세부 동작이 겹쳐서 표시된다.
-- CASAS Aruba: 혼자 사는 사람의 집을 219일 기록했다. 이름표 없는 시간이 절반쯤(약 53%)이다. 하루의 많은 시간이 "특별한 일 없음"이다.
-- 식사 행동 연구: 한 실험에서 1분에 약 5입을 먹었다. 그래서 식사 중 수저를 여러 번 들었다 놓는 게 정상이다.
-- 휴대폰: 94명을 5일 관찰한 조사에서 하루 평균 76번 썼다.
-- 수면: 2019 생활시간조사에서 1인 가구 하루 수면은 약 8시간이었다.
+**Real data and studies referred to**
+- Toyota Smarthome (the version with continuous original video): 18 people aged 60–80 recorded continuously for 8 hours each in real homes. Detailed actions such as "drink from cup" and "eat at table" are labelled with overlap.
+- CASAS Aruba: the home of a person living alone recorded for 219 days. About half the time (about 53%) has no label. Much of the day is "nothing in particular".
+- Eating behaviour research: in one experiment people ate about 5 bites per minute. So picking up and putting down utensils many times during a meal is normal.
+- Phones: a study observing 94 people for 5 days found an average of 76 uses a day.
+- Sleep: in the 2019 time use survey, single-person households slept about 8 hours a day.
 
-**만들어진 5일의 숫자**
+**Numbers for the 5 days made**
 
-| 항목 | 5일 범위 |
+| Item | Range over 5 days |
 |---|---|
-| 휴대폰 보기 | 하루 41~50번 |
-| 저녁 식사 중 숟가락 내려놓기 / 젓가락 내려놓기 | 14~21번 / 11~19번 |
-| 마실 것 가져오기 | 하루 7~8번 (하루 7~9번은 조사가 아닌 추정) |
-| 아침 먹는 시간 / 저녁 먹는 시간 | 12~18분 / 21~26분 |
-| 카메라에 안 보이는 시간 (외출·화장실·샤워·양치) | 하루 5시간 31분~5시간 57분 |
-| 앞뒤가 안 맞는 줄 | 0개 |
+| looking at the phone | 41–50 times a day |
+| putting down the spoon / chopsticks during dinner | 14–21 / 11–19 times |
+| fetching a drink | 7–8 times a day (7–9 times a day is an estimate, not from a study) |
+| breakfast duration / dinner duration | 12–18 minutes / 21–26 minutes |
+| time not visible to the camera (out, bathroom, shower, brushing teeth) | 5 h 31 min – 5 h 57 min a day |
+| inconsistent lines | 0 |
 
-**하루 흐름** (시각은 5일 중 가장 이른 날~가장 늦은 날)
+**Daily flow** (times are earliest day–latest day of the 5)
 
-| 시각 | 하는 일 |
+| Time | What happens |
 |---|---|
-| 07:00~07:30 | 일어나기 → 방 불 켜기 → 화장실(안 보임) → 옷 입기 → 침대 정리 → 휴대폰 |
-| 07:24~07:47 | 아침 식사: 컵 가져오기 → 토스트 → 먹으며 물·휴대폰 → 물을 다 마심 → 다 먹음 → 1.5~4분 뒤 컵을 식기세척기에 → 접시는 싱크대 → 양치(안 보임) |
-| 08:04~12:03 | 공부: 책상에 앉기 → 노트북 열기 → 2~4분 뒤 컵 가져오기(3일째만 30분쯤 뒤) → 타자·책·필기·휴대폰·물·화장실 → 10시 무렵 물을 다 마시고 컵은 그대로, 10분 넘게 지나 다시 채움 → 노트북 닫기(1·3·5일째만 책을 보관 장소에) |
-| 12:03~12:12 | 외출 준비: 가방 싸기 → 겉옷 → 주머니 확인 → 가방 메기 → 불 끄고 나감(3·5일째는 끄는 게 안 보임) |
-| 오후 | 외출 (안 보임), 16:49~17:10 귀가 |
-| 저녁 휴식 | 가방 내려놓기 → 불 켜기 → 손 씻기(안 보임) → 물 가져와 소파, TV·휴대폰. 17:35~17:43 전화(1·2일째만 통화 뒤 캔 가져옴). 4일째 17:14~18:23 손님 방문 |
-| 18:26~19:17 | 저녁 식사: 데우기 → 밥그릇·컵 → 21~26분 동안 먹기(수저를 계속 바꿔 들고 내려놓음) → 밥을 다 먹음 → 입 닦기 → 1~3분 뒤 그릇을 식기세척기에 → 식탁 닦기 |
-| 밤 | 소파에서 TV·휴대폰, 5일째 19:45 청소, 20:20~20:36 차, 21:08~21:34 샤워(안 보임), 샤워 6~8분 뒤 물 한 잔 |
-| 21:54~23:00 | 양치(안 보임) → 스탠드 켜기 → 방 불 끄기 → 침대에서 책 → 22:21~22:25 책 덮기 → 1~2분 안에 스탠드 끄기(2일째만 휴대폰을 보다가 22:50) → 23:00까지 누워 있음 |
+| 07:00–07:30 | wakes up → turns on room light → bathroom (not visible) → gets dressed → makes bed → phone |
+| 07:24–07:47 | breakfast: fetches cup → toast → water and phone while eating → finishes the water → finishes eating → 1.5–4 minutes later cup into the dishwasher → plate into the sink → brushes teeth (not visible) |
+| 08:04–12:03 | study: sits at the desk → opens laptop → 2–4 minutes later fetches a cup (about 30 minutes later on day 3 only) → typing, book, notes, phone, water, bathroom → around 10:00 finishes the water and leaves the cup, refills it more than 10 minutes later → closes laptop (on days 1, 3 and 5 only, puts the book in its storage place) |
+| 12:03–12:12 | getting ready to go out: packs bag → coat → checks pockets → puts on bag → turns off light and leaves (on days 3 and 5 turning it off is not visible) |
+| afternoon | out (not visible), returns 16:49–17:10 |
+| evening rest | puts bag down → turns on light → washes hands (not visible) → fetches water to the sofa, TV and phone. Call 17:35–17:43 (on days 1 and 2 only, fetches a can after the call). On day 4 a guest visits 17:14–18:23 |
+| 18:26–19:17 | dinner: heats food → rice bowl and cup → eats for 21–26 minutes (keeps switching, picking up and putting down utensils) → finishes the rice → wipes mouth → 1–3 minutes later bowl into the dishwasher → wipes the table |
+| night | TV and phone on the sofa, cleaning at 19:45 on day 5, tea 20:20–20:36, shower 21:08–21:34 (not visible), a glass of water 6–8 minutes after the shower |
+| 21:54–23:00 | brushes teeth (not visible) → turns on desk lamp → turns off room light → reads in bed → closes the book 22:21–22:25 → turns off the lamp within 1–2 minutes (on day 2 only, looks at the phone and turns it off at 22:50) → lies down until 23:00 |
 
-- 한계: 큰 순서는 매일 같고 시각만 날마다 몇 분씩 다르다. 마실 것 횟수는 추정이다.
-- 예전 7일 기록과 코드는 `ai/experiments/2026-11-14_합성기록_7일/`에 남겨 두고 쓰지 않는다.
+- Limit: the overall order is the same every day and only times differ by a few minutes day to day. The number of drinks is an estimate.
+- The earlier 7-day records and code are kept in `ai/experiments/2026-11-14_합성기록_7일/` (7-day synthetic records) and not used.
 
-### 4.3 한 일 목록 만들기 (밤 ①)
+### 4.3 Making the list of things done (night ①)
 
-- 같은 뜻의 줄이 이어지면 하나의 일로 보고, 시작과 끝을 한 줄씩 적는다. 예: "물 마시기 (시작)", "물 마시기 (끝)"
-- 줄 한두 개(4초 이하)인 짧은 일은 한 줄만 적는다. 예: "숟가락을 내려놓는다"
-- 다른 일이면 아무리 짧아도 새 줄을 쓴다. "아침을 먹는다" 같은 큰 묶음은 만들지 않는다. "내려놓는다", "연다", "앉는다" 같은 짧은 동작이 사라지면 자기반성 모델이 그걸 후보로 쓸 수 없기 때문이다.
-- 같은 뜻인지는 AI가 판단한다. 표현이 매 줄 조금씩 달라지기 때문이다.
-- 결과 형식: `시각`, `종류`(시작 start / 끝 end / 짧은 일 moment), `내용`
-- 기록은 1,800줄(1시간)씩 나눠 보낸다. 조각이 끝날 때 아직 이어지는 일은 다음 조각에 "이미 하고 있던 일"로 넘겨서, 다음 조각에서 시작을 또 적지 않고 끝만 적게 한다.
-- 이 목록을 자기반성 입력(논문의 사진 200장 + 그날 요약 자리)과 언제 했는지 찾기의 입력으로 함께 쓴다.
-- 후보는 늘 이 목록의 순간 하나가 된다. 그래서 "5분을 언제부터 세나"가 헷갈리지 않는다.
+- If lines with the same meaning continue, treat them as one activity and write one line each for start and end. E.g. "drink water (start)", "drink water (end)"
+- Short activities of one or two lines (4 seconds or less) get only one line. E.g. "puts the spoon down"
+- A different activity gets a new line however short. Big bundles like "eats breakfast" are not made. If short movements like "puts down", "opens", "sits" disappear, the reflection model cannot use them as candidates.
+- The AI judges whether lines mean the same, because wording varies a little on each line.
+- Output format: `time`, `type` (start / end / moment), `content`
+- Records are sent in chunks of 1,800 lines (1 hour). Activities still continuing at the end of a chunk are passed to the next chunk as "already in progress", so the next chunk writes only the end and does not write the start again.
+- This list is used both as the reflection input (in place of the paper's 200 photos + day summary) and as the input for finding when it happened.
+- A candidate is always one moment from this list. So "from when do the 5 minutes count" is not confusing.
 
-지어낸 예:
+Made-up example:
 ```
-원본
-07:49:36 | 사용자가 컵으로 물을 마신다
-07:49:38 | 사용자가 물을 마시고 있다
-07:49:40 | 사용자가 컵으로 물을 마신다
-07:49:42 | 사용자가 숟가락을 내려놓는다
-07:49:44 | 사용자가 숟가락을 식탁에 둔다
+raw
+07:49:36 | The user drinks water from the cup
+07:49:38 | The user is drinking water
+07:49:40 | The user drinks water from the cup
+07:49:42 | The user puts the spoon down
+07:49:44 | The user sets the spoon on the table
 
-한 일 목록
-07:49:36 | 물 마시기 (시작)
-07:49:40 | 물 마시기 (끝)
-07:49:42 | 숟가락을 내려놓는다
+list of things done
+07:49:36 | drink water (start)
+07:49:40 | drink water (end)
+07:49:42 | puts the spoon down
 ```
 
-## 5. 밤 단계 자세히
+## 5. The night stage in detail
 
-AI에게 주는 일 설명서(프롬프트)는 4장이다(`ai/prompts/text/`). 밤에 AI가 하는 일은 세 가지인데, 자기반성은 첫날(처음부터 만들기)과 둘째 날부터(고치기)가 달라서 두 장으로 나눴다. 논문도 이렇게 나눠 둔다. 논문 원본에서 바꾼 곳은 원본 줄 번호와 함께 `ai/prompts/text/README.md`에 적었다.
+There are 4 task instructions (prompts) given to the AI (`ai/prompts/text/`). The AI does three things at night, but reflection differs on the first day (build from scratch) and from the second day (revise), so it is split into two. The paper splits it this way too. Places changed from the paper's original are written with the original line numbers in `ai/prompts/text/README.md`.
 
-| 밤에 AI가 하는 일 | 일 설명서 | 언제 쓰나 |
+| What the AI does at night | Instruction | When used |
 |---|---|---|
-| 한 일 목록 만들기 | `moments.txt` | 매일 밤 |
-| 자기반성 | `reflector_text_build.txt` | 첫날 밤만 |
-| 자기반성 | `reflector_text_update.txt` | 둘째 날 밤부터 |
-| 언제 했는지 찾기 | `marking.txt` | 매일 밤 |
+| make the list of things done | `moments.txt` | every night |
+| reflection | `reflector_text_build.txt` | first night only |
+| reflection | `reflector_text_update.txt` | from the second night |
+| find when it happened | `marking.txt` | every night |
 
-### 5.1 자기반성 (밤 ②)
+### 5.1 Reflection (night ②)
 
-**입력**
-1. 로봇 할 일 목록
-2. 검사 기준 시간: "후보 뒤 5분 안에 행동이 오면 따라온 것으로 센다". 숫자는 프롬프트에 쓰지 않고 계산 코드의 값(`reflect_fsm/trigger_check.py`의 `FOLLOW_SECONDS`)이 자동으로 들어간다. 5분을 바꾸면 코드 한 곳만 고치면 된다.
-3. 그날 한 일 목록 (논문의 사진 200장과 그날 요약 자리를 함께 대신한다)
-4. 둘째 날부터: 어제까지의 FSM(떨어진 후보도 들어 있다)과 어제 검사 결과(후보마다 n, k, 비율, 통과 여부)
-5. 사용자 피드백 (있을 때만. 합성 시험에는 없다. 지금 하루씩 돌리는 실행기에는 넣는 길이 없고, 다 만든 뒤에 붙인다)
+**Input**
+1. The robot's task list
+2. The check window: "an action within 5 minutes after the candidate counts as following". The number is not written in the prompt; the calculation code's value (`FOLLOW_SECONDS` in `reflect_fsm/trigger_check.py`) is inserted automatically. Changing the 5 minutes needs a fix in only one place in the code.
+3. That day's list of things done (stands in for both the paper's 200 photos and day summary)
+4. From the second day: the FSM up to yesterday (including rejected candidates) and yesterday's check results (n, k, rate and pass/fail per candidate)
+5. User feedback (only when present. There is none in the synthetic test. The current day-by-day runner has no path to put it in; added after everything is built)
 
-**트리거 후보 규칙**
+**Trigger candidate rules**
 
-| 규칙 | 출처 |
+| Rule | Source |
 |---|---|
-| 사람이 직접 한 "집어 옮기기·끄기"에서 출발해, 로봇이 대신할 수 있었던 때를 찾는다 | 논문 ("끄기"는 4일 실험에서 더함) |
-| 같은 물건을 든 동작은 트리거로 안 됨 (예: "컵을 집는다 → 컵 넣기" 금지) | 논문 (그대로) |
-| 로봇이 도와도 사람이 할 신호만 (예: "컵을 가지러 간다"는 안 됨) | 논문 (그대로) |
-| 사람이 들고 있는 물건엔 손대지 않음 | 논문 ("책상에" 한 단어만 뺌) |
-| 후보는 행동 전, 검사 기준 시간 안의 순간 하나. 짧고 그 자체로 이해되게, 다른 날에도 알아볼 수 있게. 오래 하는 일은 시작이나 끝 | 우리 |
-| 규칙마다 후보 1~3개, 서로 다르게. 그럴듯한 게 적으면 1개만 | 우리 (논문은 한 줄에 "또는"으로 개수 제한 없이 이어 붙임) |
-| 행동은 로봇 할 일 목록 문장을 그대로 베껴 쓴다 | 우리 (언제 했는지 찾을 때 짝을 맞추려고) |
-| (둘째 날부터) 기존 후보 문구는 바꾸지 않는다. 바꾸면 새 후보가 되어 1일째부터 다시 찾아 센다 (지난 날짜를 다시 읽어 돈이 더 들고, 숫자가 달라질 수 있다) | 논문 "원래 신호는 그대로"를 우리 형식에 맞춤. 일 설명서에 "0부터 다시 센다"로 잘못 적혀 있던 것을 2026-11-15에 고쳤다 (9.3의 2단계) |
-| (둘째 날부터) 사람이 그 행동을 또 했고 후보가 3개 미만이면 새 후보를 더할 수 있다 | 논문 "또는으로 덧붙이기"를 바꿈 |
-| (둘째 날부터) 3번 이상 나왔는데 80% 미만인 후보는 바꿔도 된다. 3번 미만이면 바꾸지 않는다. 바꿀지는 AI가 판단한다 | 우리 (2026-11-15 사용자 결정: AI에 맡기고 실험 ②에서 지켜본다) |
-| (둘째 날부터) 같은 단계면 기존 상태 이름을 글자 그대로 쓰고, 처음 보는 단계면 새 상태를 만든다. 오늘 안 나왔다고 상태를 지우지 않는다 | 우리 (2026-11-14 사용자 결정). 논문에는 상태 이름을 지키라는 문장이 없다. 논문은 날짜를 넘어 상태별로 세지 않아서 필요 없었다. 일 설명서에 빠져 있던 것을 2026-11-15에 넣었다 (9.3의 2단계) |
+| start from "pick up and move · turn off" actions the person did directly, and find times the robot could have taken over | paper ("turn off" added in the 4-day experiment) |
+| movements holding the same object cannot be triggers (e.g. "picks up the cup → put cup away" forbidden) | paper (as is) |
+| only signals the person would give even if the robot helps (e.g. "goes to get the cup" not allowed) | paper (as is) |
+| do not touch objects the person is holding | paper (only the word "on the desk" removed) |
+| a candidate is one moment before the action, within the check window. Short and understandable on its own, recognisable on other days. For long activities, the start or end | ours |
+| 1–3 candidates per rule, different from each other. If few are plausible, just 1 | ours (the paper chains them on one line with "or" without a limit) |
+| actions copy the robot task list sentence exactly | ours (to match pairs when finding when it happened) |
+| (from the second day) existing candidate wording is not changed. If changed, it becomes a new candidate and is searched and counted again from day 1 (rereading past dates costs more and numbers may differ) | the paper's "keep the original signal" adapted to our format. The instruction wrongly said "count again from 0"; fixed 2026-11-15 (step 2 of 9.3) |
+| (from the second day) if the person did that action again and there are fewer than 3 candidates, a new candidate may be added | adapted from the paper's "append with or" |
+| (from the second day) candidates that appeared 3 or more times but are below 80% may be changed. If fewer than 3 times, do not change. The AI judges whether to change | ours (decided 2026-11-15: left to the AI and watched in experiment ②) |
+| (from the second day) for the same stage use the existing state name verbatim; for a stage seen for the first time make a new state. Do not delete states because they did not appear today | ours (decided 2026-11-14). The paper has no sentence about keeping state names; it did not count by state across dates, so it did not need one. It was missing from the instruction and was added 2026-11-15 (step 2 of 9.3) |
 
-- 하루를 단계(상태)로 나누는 것, 넘어가는 조건, 규칙은 넉넉하게, 지우기는 신중히, 피드백 우선은 논문 그대로다.
-- 논문의 "놓친 기회" 규칙에 있던 "(로봇 말고)"는 뺐다. 합성 기록에서는 로봇이 아무것도 안 하기 때문이다. 로봇이 실제로 돕기 시작하면 다시 넣어야 한다.
-- 모델 설정은 논문 그대로다. Qwen3.5-27B, 생각하는 과정 켬, temperature(답의 무작위 정도) 0.3.
+- Splitting the day into stages (states), transition conditions, generous rules, careful deletion, and feedback first are as in the paper.
+- "(not the robot)" in the paper's "missed opportunity" rule was removed, because in synthetic records the robot does nothing. It must be put back once the robot actually starts helping.
+- Model settings are as in the paper: Qwen3.5-27B, thinking on, temperature (randomness of answers) 0.3.
 
-**출력:** 자기반성 쪽 FSM. 트리거 후보는 목록(최대 3개)으로 받는다. 글에서 "or"를 기준으로 쪼개면 원래 "or"가 들어 있던 신호가 잘못 갈라질 수 있어서다. 예측 모델에 줄 때만 "or"로 합친다.
+**Output:** the reflection-side FSM. Trigger candidates are received as a list (up to 3). Splitting text on "or" could wrongly split a signal that originally contained "or". They are joined with "or" only when given to the prediction model.
 
-### 5.2 언제 했는지 찾기 (밤 ③)
+### 5.2 Finding when it happened (night ③)
 
-**입력:** 상태 설명, 찾을 후보(속한 상태 포함), 찾을 행동, 그날 한 일 목록
+**Input:** state descriptions, candidates to find (including the state they belong to), actions to find, that day's list of things done
 
-**하는 일**
-- 후보와 같은 뜻의 순간이 일어난 시각을 모두 적는다. 표현이 달라도 같은 뜻이면 찾는다.
-- 후보는 그 규칙이 속한 상태 안에서 일어난 것만 적는다. 상태는 AI가 상태 설명과 앞뒤 순간을 보고 판단한다.
-- 같은 후보가 10초 안에 다시 나오면 한 번으로 친다 (고개를 잠깐 돌린 것 같은 끊김).
-- 행동은 사람이 그 일을 직접 마친 순간의 시각을 적는다. 하러 가는 동작(집기, 걸어가기)은 행동이 아니다.
-- 사람이 안 보인 구간도 적는다.
-- 실행기는 아직 모르는 것만 묻는다. 새 후보가 생긴 밤에는 지난 날짜에서도 그 후보만 찾는다. 찾아 둔 시각은 `night-N/marks/`에 날짜별로 저장해 다시 쓴다.
-- 횟수를 세거나 계산하지는 않는다. 그건 코드가 한다. 시각을 적게 하는 이유는, 기록 줄을 열어 맞는지 확인할 수 있기 때문이다.
+**What it does**
+- Write every time a moment with the same meaning as the candidate occurred. Find it even if worded differently, as long as the meaning is the same.
+- Write only candidates that occurred within the state the rule belongs to. The AI judges the state from the state description and the surrounding moments.
+- If the same candidate appears again within 10 seconds, count it once (a break like briefly turning the head).
+- For actions, write the time the person directly finished the task. Movements toward doing it (picking up, walking over) are not the action.
+- Also write stretches where the person was not visible.
+- The runner asks only about what is not yet known. On a night a new candidate appears, it also searches past dates for that candidate only. Times found are saved per date in `night-N/marks/` and reused.
+- It does not count or calculate. Code does that. The reason for having times written is so they can be checked by opening the record lines.
 
-### 5.3 계산 (밤 ④, 코드)
+### 5.3 Calculation (night ④, code)
 
-| 항목 | 정한 값 |
+| Item | Value set |
 |---|---|
-| 따라왔다 | 후보 순간부터 5분 안에 사람이 그 행동을 함 |
-| 몇 번 나왔나 (n) | 지금까지 기록 전체에서 후보가 일어난 횟수 |
-| 몇 번 따라왔나 (k) | 그중 5분 안에 행동이 따라온 횟수. 단, 행동 전에 같은 후보가 다시 나오면 앞의 것은 세지 않는다. 행동 바로 앞의 마지막 후보만 인정한다 |
-| 못 봄 | 후보 뒤 5분 동안 사람이 안 보였으면 그 회차는 세지 않는다. 단, 같은 후보가 다시 보였는데 그 사이에 행동이 없었다면 "안 따라옴"으로 확정한다 |
-| 80% 검사 | k ÷ n이 0.8 이상이면 통과 |
-| p-value 검사 | 행동이 후보와 상관없이 "다른 때 비율"로 일어난다고 칠 때, n번 중 k번 이상 따라올 확률. 0.001보다 작아야 통과 (같으면 탈락) |
-| 다른 때 비율 | 후보 뒤 5분이 아닌 시간을 5분 칸으로 나눠, 그중 행동이 들어 있는 칸의 비율. 사람이 안 보인 칸은 뺀다 |
-| 바닥값 | 다른 때 비율이 1%보다 작으면 1%로 올려 쓴다. 그래서 최소 2번은 봐야 통과한다 |
+| followed | the person did the action within 5 minutes from the candidate moment |
+| how many times it appeared (n) | the number of times the candidate occurred in all records so far |
+| how many times it was followed (k) | of those, the number of times the action followed within 5 minutes. But if the same candidate appears again before the action, the earlier one is not counted. Only the last candidate right before the action counts |
+| not seen | if the person was not visible during the 5 minutes after the candidate, that occurrence is not counted. But if the same candidate was seen again with no action in between, it is settled as "not followed" |
+| 80% check | passes if k ÷ n is 0.8 or more |
+| p-value check | assuming the action occurs at the "rate at other times" regardless of the candidate, the probability of following k or more times out of n. Must be below 0.001 to pass (equal is a fail) |
+| rate at other times | split the time not within 5 minutes after the candidate into 5-minute slots, and the proportion of those containing the action. Slots where the person was not visible are removed |
+| floor | if the rate at other times is below 1%, raise it to 1%. So it must be seen at least twice to pass |
 
-- 두 검사를 모두 통과한 후보만 쓴다.
-- 이항 계산은 파이썬 기본 기능(`math.comb`, 조합 수를 세는 함수)으로 직접 한다. 외부 부품을 새로 깔지 않는다.
+- Only candidates passing both checks are used.
+- The binomial calculation is done directly with Python's built-in feature (`math.comb`, the function counting combinations). No new external package is installed.
 
-**채택 규칙 (수식)**
+**Adoption rule (formula)**
 
 ```
-채택(c → a)  ⟺  k/n ≥ τ   ∧   Σ_{i=k}^{n} C(n,i) · p₀^i · (1 − p₀)^(n−i) < α
+Adopt(c → a)  ⟺  k/n ≥ τ   ∧   Σ_{i=k}^{n} C(n,i) · p₀^i · (1 − p₀)^(n−i) < α
 
                  p₀ = max(p̂₀, ε)
 
-FSM 트리거(a) = ⋁ { c : 채택(c → a) }        (후보는 최대 3개)
+FSM trigger(a) = ⋁ { c : Adopt(c → a) }        (at most 3 candidates)
 
-τ = 0.8,  α = 0.001,  ε = 0.01,  Δ = 5분
+τ = 0.8,  α = 0.001,  ε = 0.01,  Δ = 5 min
 ```
 
-- c는 트리거 후보, a는 로봇이 할 수 있는 고정 행동이다.
-- n은 c가 일어난 횟수다. 뒤 5분(Δ)을 못 본 회차는 뺀다. k는 그중 5분 안에 a가 왔고, 그 사이에 c가 다시 나오지 않은 횟수다. 예: 수저를 18:57, 18:58, 18:59에 내려놓고 19:01에 그릇을 치우면 n = 3, k = 1이다.
-- 이렇게 세는 이유: 로봇은 트리거를 보는 순간 움직인다. 행동 없이 반복된 후보까지 인정하면, 아직 먹는 중인데 그릇을 치우는 규칙이 생기고, 한 번의 행동이 여러 번으로 세져 첫날 밤에 바로 통과해 버린다.
-- k/n ≥ τ: 꾸준함 검사 (80% 검사)
-- Σ … < α: 우연 아님 검사 (p-value 검사). a가 c와 상관없이 p₀ 확률로 일어난다고 칠 때, n번 중 k번 이상 따라올 확률이다.
-- p̂₀는 다른 때 비율, ε는 바닥값이다.
-- ∧는 "그리고", ⋁는 통과한 후보를 "or"로 묶는다는 뜻이다.
-- 새로 만든 수학이 아니다. 한쪽 이항검정에 꾸준함 기준(τ)과 바닥값(ε)을 붙인 "이항검정 기반 채택 규칙"이다.
-- Δ(5분)는 `reflect_fsm/trigger_check.py`의 `FOLLOW_SECONDS` 한 곳에서만 정한다. 자기반성 입력에도 이 값이 들어간다(5.1).
+- c is a trigger candidate, a is a fixed action the robot can do.
+- n is the number of times c occurred. Occurrences where the 5 minutes after (Δ) were not seen are removed. k is the number of those where a came within 5 minutes with no repeat of c in between. E.g. if utensils are put down at 18:57, 18:58 and 18:59 and the bowl is cleared at 19:01, n = 3 and k = 1.
+- Why it is counted this way: the robot moves the moment it sees the trigger. If repeated candidates without the action were also credited, a rule clearing the bowl while still eating would arise, and one action would be counted several times and pass right on the first night.
+- k/n ≥ τ: consistency check (80% check)
+- Σ … < α: not-by-chance check (p-value check). Assuming a occurs with probability p₀ regardless of c, the probability of following k or more times out of n.
+- p̂₀ is the rate at other times, ε is the floor.
+- ∧ means "and", ⋁ means bundling passing candidates with "or".
+- It is not newly invented maths. It is a "binomial-test-based adoption rule": a one-sided binomial test with a consistency criterion (τ) and a floor (ε) attached.
+- Δ (5 minutes) is set only in one place, `FOLLOW_SECONDS` in `reflect_fsm/trigger_check.py`. This value also goes into the reflection input (5.1).
 
-발표 자료용 LaTeX(수식 입력 형식):
+LaTeX (formula typesetting format) for slides:
 ```latex
 \text{Adopt}(c \to a) \iff \frac{k}{n} \ge \tau \;\wedge\; \sum_{i=k}^{n} \binom{n}{i} p_0^{\,i} (1-p_0)^{\,n-i} < \alpha,
 \qquad p_0 = \max(\hat{p}_0,\ \varepsilon)
 ```
 
-### 5.4 예측 모델용 FSM (밤 ⑤, 코드)
+### 5.4 FSM for the prediction model (night ⑤, code)
 
-지어낸 예:
+Made-up example:
 ```
-자기반성 쪽 규칙:   후보 [물을 다 마신다, 아침을 다 먹는다, 휴대폰을 본다] → 컵을 식기세척기에 넣기
-검사 결과:          통과 / 통과 / 탈락
-예측 모델용 규칙:   물을 다 마신다 or 아침을 다 먹는다 → 컵을 식기세척기에 넣기
+reflection-side rule:      candidates [finishes the water, finishes breakfast, looks at phone] → put the cup in the dishwasher
+check results:             pass / pass / fail
+prediction model rule:     finishes the water or finishes breakfast → put the cup in the dishwasher
 ```
-- 예측 모델은 논문 형식의 FSM을 그대로 받는다. 트리거는 글 한 줄이다.
-- "휴대폰을 본다"는 지우지 않고 자기반성 쪽 FSM에 남겨, 다음 날 밤 다시 검사한다.
+- The prediction model receives the FSM in the paper's format as is. The trigger is one line of text.
+- "Looks at phone" is not deleted but kept in the reflection-side FSM and rechecked the next night.
 
-## 6. AI 모델과 비용
+## 6. AI model and cost
 
-- 세 단계(한 일 목록 만들기, 자기반성, 언제 했는지 찾기) 모두 Qwen3.5-27B를 쓴다. OpenRouter를 통해 부르고, 제공 회사는 Alibaba로 고정한다. 연결 설정은 글 버전 전용 파일 `ai/config/openrouter_text.json`이다(모델·제공 회사는 논문용 `openrouter.json`과 같다).
-- 생각하는 과정은 자기반성만 켜고, 나머지 둘은 끈다.
-- temperature(답의 무작위 정도): 자기반성 0.3(논문 그대로), 한 일 목록 만들기와 언제 했는지 찾기 0.0. 같은 기록이면 최대한 같은 답이 나오게 하려는 것이다. 0.0이어도 완전히 같다는 보장은 없다.
-- 단가 (2026-11-14, OpenRouter 모델 페이지와 가격 정보 둘 다 확인): 입력 100만 토큰당 $0.195, 출력 100만 토큰당 $1.56. 이 모델을 파는 6곳 중 가장 싸다. 입력 길이에 따른 할증은 없다.
-- 잔액 (2026-11-14): $53.02 (충전 $100 중 $46.98 사용)
+- All three stages (making the list of things done, reflection, finding when it happened) use Qwen3.5-27B, called through OpenRouter with the provider fixed to Alibaba. The connection settings are in the text-version file `ai/config/openrouter_text.json` (model and provider are the same as the paper's `openrouter.json`).
+- Thinking is on only for reflection, off for the other two.
+- Temperature (randomness of answers): reflection 0.3 (as in the paper), making the list of things done and finding when it happened 0.0, so the same records give answers as similar as possible. Even at 0.0 identical answers are not guaranteed.
+- Unit prices (2026-11-14, checked on both the OpenRouter model page and the pricing info): input $0.195 per million tokens, output $1.56 per million tokens. The cheapest of the 6 providers selling this model. No surcharge by input length.
+- Balance (2026-11-14): $53.02 ($46.98 used of $100 topped up)
 
-**예상 비용 (평일 5일 한 번 돌릴 때, 추정)**
+**Expected cost (one run of 5 weekdays, estimate)**
 
-| 단계 | 입력 | 출력 | 비용 |
+| Stage | Input | Output | Cost |
 |---|---|---|---|
-| 한 일 목록 만들기 | 약 300만 토큰 | 약 30만 토큰 | 약 $1.05 |
-| 자기반성 | 약 35만 토큰 | 약 5만 토큰 (생각하는 과정 포함) | 약 $0.14 |
-| 언제 했는지 찾기 | 약 86만 토큰 (새 후보는 지난 날짜도 다시 읽음) | 약 1.8만 토큰 | 약 $0.19 |
-| 합계 | | | 약 $1.4 (하루 약 $0.28) |
+| making the list of things done | about 3 million tokens | about 300k tokens | about $1.05 |
+| reflection | about 350k tokens | about 50k tokens (including thinking) | about $0.14 |
+| finding when it happened | about 860k tokens (new candidates reread past dates) | about 18k tokens | about $0.19 |
+| total | | | about $1.4 (about $0.28 a day) |
 
-- 7일로 잡았던 추정(약 $1.9)을 5일로 비례해 줄인 값이다. 새 기록은 짧은 동작이 많아져서 한 일 목록이 길어질 수 있다. 실험 ② 1일째 밤의 실제 사용량으로 다시 계산한다.
-- 가정: 하루 28,800줄 × 5일, 한 줄 평균 20토큰(영어 문장). 실제 기록처럼 한 줄이 30토큰쯤이면 약 $2.5다. 한국어로 쓰면 더 늘어난다.
-- 한 일 목록은 이어지는 일마다 시작과 끝 두 줄이라, 한 줄로 묶을 때(약 $1.5)보다 늘었다.
-- 비용의 약 75%가 한 일 목록 만들기에서 나온다. 원본 줄을 전부 읽기 때문이다.
-- 실제로 돌리기 전에 매번 잔액을 다시 본다.
-- 한 번 실행 비용 상한(예: $5)은 제안만 하고 넣지 않았다.
+- This scales the 7-day estimate (about $1.9) proportionally to 5 days. The new records have more short movements, so the list of things done may be longer. Recalculate with actual usage from experiment ②'s first night.
+- Assumption: 28,800 lines a day × 5 days, 20 tokens per line on average (English sentences). If a line is about 30 tokens as in real records, about $2.5. Writing in Korean would increase it.
+- The list of things done uses two lines, start and end, per continuing activity, so it increased compared with bundling into one line (about $1.5).
+- About 75% of the cost comes from making the list of things done, because it reads every raw line.
+- Check the balance again before each actual run.
+- A per-run cost cap (e.g. $5) was only proposed, not implemented.
 
-## 7. 합성 기록에 심는 13가지 경우 (정답표)
+## 7. The 13 cases planted in the synthetic records (answer table)
 
-대괄호 안의 상태는 정답표에만 적는다. 상황과 날짜는 모두 지어낸 것이다.
+States in brackets are written only in the answer table. Situations and dates are all made up.
 
-| 경우 | 기록에 심는 모습 | 우리 기준대로라면 (예측 모델용 FSM) | 진짜 습관인가 |
+| Case | How it is planted in the records | By our criteria (FSM for the prediction model) | Real habit? |
 |---|---|---|---|
-| 매일 하는 습관 | [아침 식사] "물을 다 마신다" → 1.5~4분 뒤 컵을 식기세척기에 넣음. 5일 모두 | 2일째 밤 채택 | 예 |
-| 같은 사건, 다른 상태 | [공부]에서도 매일 물을 다 마시지만 컵은 두고, 10분 넘게 지나 다시 채움 | [공부]에는 규칙 없음 | 예 ([아침 식사]에서만) |
-| 가끔 빠지는 습관 | [잠자리 준비] "책을 덮는다" → 1~2분 안에 스탠드 끄기. 2일째만 휴대폰을 25~30분 보다가 끔 | 5일째 밤 채택 (5번 중 4번) | 예 |
-| 후보 둘이 같이 통과 | [저녁 식사] "밥을 다 먹는다" → 20~60초 뒤 "냅킨으로 입을 닦는다" → 1~3분 뒤 그릇을 식기세척기에 넣음. 매일 | 2일째 밤 둘 다 통과, "or"로 묶음 | 예 |
-| 행동 없이 반복된 후보 | [저녁 식사] 먹는 동안 숟가락을 하루 14~21번 내려놓았다가 다시 든다 | 끝까지 탈락 (그릇 넣기 바로 앞의 마지막 한 번만 인정. 5일째 밤 87번 중 5번 = 6%) | 아니요 |
-| 자주 있는 사건 | 휴대폰을 하루 41~50번 본다. [아침 식사]에서는 2~4번 보고, 1·3·4일째에만 그중 1번이 컵 넣기 직전 | 끝까지 탈락 (5일째 밤 14번 중 3번) | 아니요 |
-| 처음 며칠에 겹친 우연 | [저녁 휴식] 전화가 매일 17:35~17:43에 옴. 1·2일째에만 통화 뒤 2~4분 안에 캔을 소파 옆에 가져옴 | 2일째 밤 채택 → 3일째 밤 빠짐 | 아니요 (기준의 약점) |
-| 반쯤 하는 일 | [공부] "노트북을 닫는다" → 1.5~3분 뒤 책을 보관 장소에 넣음. 1·3·5일째만 | 끝까지 탈락 (5일째 밤 60%) | 아니요 |
-| 하루에 몰림 | 4일째 [저녁 휴식]에만 손님이 와서 캔을 3번 다 마심 → 매번 빈 캔을 보관 장소에 넣음 | 4일째 밤 채택, 계속 남음 | 아니요 (기준의 약점) |
-| 처음 본 행동 | 5일째에만 청소기를 다 돌리고 → 1.5~3분 뒤 책장에서 책을 꺼내 옆에 둠 | 끝까지 탈락 (1번뿐) | 모름 |
-| 원래 자주 하는 행동 | 마실 것을 하루 7~8번 가져옴 (다른 때 비율 약 5.8%). [공부] "책상에 앉는다" 뒤에는 5일 중 4일 가져옴 (3일째 빠짐) | 5일째 밤 채택 (5번 중 4번). 2일째 밤은 2번 중 2번이어도 p-value에서 떨어짐 | 예 |
-| 못 봄 | [외출 준비] "가방을 멘다" → 방 불 끄기. 매일. 3·5일째엔 메자마자 나가서 끄는 게 안 보임 | 2일째 밤 채택, 계속 유지 | 예 |
-| 행동의 일부 | 모든 행동 앞에 그 행동을 하러 가는 줄이 있음 (예: "빈 그릇을 집는다", "컵을 들고 주방으로 간다") | 예측 모델용 FSM에 들어가면 실패 | 아니요 |
+| daily habit | [breakfast] "finishes the water" → puts the cup in the dishwasher 1.5–4 minutes later. All 5 days | adopted on night 2 | yes |
+| same event, different state | in [study] the water is also finished every day but the cup is left, and refilled more than 10 minutes later | no rule in [study] | yes (only in [breakfast]) |
+| occasionally skipped habit | [getting ready for bed] "closes the book" → turns off the desk lamp within 1–2 minutes. Only on day 2, looks at the phone for 25–30 minutes before turning it off | adopted on night 5 (4 of 5) | yes |
+| two candidates pass together | [dinner] "finishes the rice" → 20–60 seconds later "wipes mouth with a napkin" → 1–3 minutes later puts the bowl in the dishwasher. Every day | both pass on night 2, bundled with "or" | yes |
+| candidate repeated without the action | [dinner] while eating, puts the spoon down and picks it up again 14–21 times a day | rejected throughout (only the last one right before putting the bowl away counts. Night 5: 5 of 87 = 6%) | no |
+| frequent event | looks at the phone 41–50 times a day. In [breakfast] 2–4 times, and only on days 1, 3 and 4 one of them is right before putting the cup away | rejected throughout (night 5: 3 of 14) | no |
+| coincidence overlapping in the first few days | [evening rest] a call comes every day 17:35–17:43. Only on days 1 and 2, fetches a can next to the sofa within 2–4 minutes after the call | adopted on night 2 → dropped on night 3 | no (weakness of the criteria) |
+| done about half the time | [study] "closes the laptop" → puts the book in its storage place 1.5–3 minutes later. Only on days 1, 3 and 5 | rejected throughout (night 5: 60%) | no |
+| concentrated in one day | only on day 4 [evening rest] a guest comes and finishes a can 3 times → each time puts the empty can in its storage place | adopted on night 4, remains | no (weakness of the criteria) |
+| action seen for the first time | only on day 5, finishes vacuuming → 1.5–3 minutes later takes a book from the bookshelf and puts it nearby | rejected throughout (only once) | unknown |
+| action normally done often | fetches a drink 7–8 times a day (rate at other times about 5.8%). After [study] "sits at the desk", fetches one on 4 of 5 days (skipped on day 3) | adopted on night 5 (4 of 5). On night 2, even 2 of 2 fails the p-value | yes |
+| not seen | [getting ready to go out] "puts on the bag" → turns off the room light. Every day. On days 3 and 5 leaves right after putting it on, so turning it off is not visible | adopted on night 2, kept | yes |
+| part of the action | before every action there is a line of going to do it (e.g. "picks up the empty bowl", "walks to the kitchen holding the cup") | failure if it enters the FSM for the prediction model | no |
 
-- "처음 며칠에 겹친 우연"과 "하루에 몰림"은 우리 기준으로는 규칙이 되지만 진짜 습관은 아니다. 코드가 틀린 게 아니라 기준의 약점이다. 그래서 정답표에 두 칸을 다 적어 구분한다.
-- "원래 자주 하는 행동"은 p-value가 실제로 걸러내는지 확인하려고 넣었다. 마실 것을 원래 자주 가져오는 사람이라, 2번 중 2번만으로는 우연과 구별되지 않는다.
-- 고정 행동 10개 중 "스탠드를 보관 장소에 넣기"를 뺀 9개가 쓰인다.
-- 심어 둔 행동은 모두 후보 뒤 5분 안(대부분 1~4분)에 온다. 그래서 위 예상은 5분 기준일 때 맞다. 기준 시간을 바꾸면 예상도 다시 따져야 한다.
-- 정답표로 돌리기에서 4초보다 긴 후보(예: 휴대폰 보기)는 끝난 순간으로 센다.
-- 실제 AI로 돌릴 때는 후보를 자기반성 모델이 낸다. 심어 둔 후보가 아예 후보로 안 나오면 "후보로 안 나옴"으로 따로 적는다. 계산이 틀린 것과 구분하기 위해서다.
-- 2026-11-15에 바꾼 것: 7일 → 평일 5일. "후보 둘이 같이 통과"의 두 번째 후보를 숟가락에서 냅킨으로 바꾸고, 숟가락은 현실처럼 자주 내려놓게 해서 "행동 없이 반복된 후보"로 옮겼다. "처음 본 행동"은 스탠드 치우기에서 책 가져오기로 바꿨다. 스탠드를 치우면 그날 밤 책 읽을 때 켤 수 없어서다.
+- "Coincidence overlapping in the first few days" and "concentrated in one day" become rules by our criteria but are not real habits. It is not the code being wrong but a weakness of the criteria. So the answer table fills in both columns to distinguish them.
+- "Action normally done often" was included to check that the p-value actually filters. For a person who normally fetches drinks often, 2 of 2 alone cannot be told apart from chance.
+- Of the 10 fixed actions, 9 are used, all except "put the desk lamp in its storage place".
+- Every planted action comes within 5 minutes after the candidate (mostly 1–4 minutes). So the expectations above hold for the 5-minute window. If the window changes, the expectations must be re-examined.
+- When running with the answer table, candidates longer than 4 seconds (e.g. looking at the phone) are counted at the moment they end.
+- When run with the real AI, candidates are proposed by the reflection model. If a planted candidate is never proposed, it is recorded separately as "not proposed as a candidate", to distinguish it from calculation errors.
+- Changed 2026-11-15: 7 days → 5 weekdays. The second candidate in "two candidates pass together" was changed from the spoon to the napkin, and the spoon was made to be put down often as in reality and moved to "candidate repeated without the action". "Action seen for the first time" was changed from putting away the desk lamp to fetching a book, because if the lamp were put away it could not be turned on for reading that night.
 
-## 8. 코드 작업 (한 일)
+## 8. Code work (done)
 
-**원칙:** 논문 그대로 돌아가는 코드(사진을 쓰는 길)는 고치지 않고, 옆에 글 버전 길을 새로 붙인다. 기존 검사 코드(`ai/tests`) 중 4개 파일에 사진 관련 단어(frame, image)가 149번 나온다. 논문 쪽을 건드리면 그 검사들까지 고쳐야 한다.
+**Principle:** do not modify the code that runs the paper as is (the path using photos); add a new text-version path next to it. In the existing test code (`ai/tests`), photo-related words (frame, image) appear 149 times in 4 files. Touching the paper side would require fixing those tests too.
 
-### 8.1 기존 파일에서 바꾼 것
+### 8.1 What was changed in existing files
 
-| 파일 | 바꾼 것 |
+| File | What was changed |
 |---|---|
-| `ai/reflect_fsm/contracts.py` (형식 검사) | 형식 검사 4개 추가: 후보 1~3개짜리 FSM, 한 일 목록(시각·종류·내용), 언제 했는지 찾기의 답(물어본 것마다 정확히 한 번씩), 짝 맞추기의 답(후보 번호마다 정확히 한 번, 목록에 있는 사건 이름이나 없음). 기존 검사는 그대로 |
-| `ai/reflect_fsm/openrouter.py` (모델에 요청 보내기) | 글만 보내는 요청 추가. 역할은 넷(한 일 목록, 자기반성, 언제 했는지 찾기, 짝 맞추기). 공통 검사(주소·모델·제공 회사·시간 제한)와 실제로 보내는 부분을 함수로 떼어 두 길이 같이 쓴다. 논문 쪽 동작은 그대로이고, 기존 검사가 모두 통과한다 |
-| `ai/reflect_fsm/inference.py` (결과 받아 검사하기) | 글 버전 호출과 역할마다 답 모양 검사 추가. 잘린 답, 코드 블록에 싼 답, 다른 모델·다른 제공 회사의 답은 무효로 남기고 고쳐 쓰지 않는다 |
+| `ai/reflect_fsm/contracts.py` (format checks) | 4 format checks added: FSM with 1–3 candidates, list of things done (time, type, content), answers for finding when it happened (exactly once per item asked), answers for matching (exactly once per candidate number, an event name from the list or none). Existing checks unchanged |
+| `ai/reflect_fsm/openrouter.py` (sending requests to the model) | text-only requests added. Four roles (list of things done, reflection, finding when it happened, matching). Common checks (address, model, provider, timeout) and the actual sending part were split into functions shared by both paths. The paper side behaves the same, and all existing tests pass |
+| `ai/reflect_fsm/inference.py` (receiving and checking results) | text-version calls and per-role answer shape checks added. Truncated answers, answers wrapped in code blocks, and answers from other models or providers are kept as invalid and not rewritten |
 
-### 8.2 계획과 다르게 고치지 않은 것
+### 8.2 What was not changed, unlike the plan
 
-| 계획에서 고치려던 파일 | 대신 한 것 | 이유 |
+| File the plan meant to change | What was done instead | Reason |
 |---|---|---|
-| `ai/reflect_fsm/messages.py` | 새 파일 `ai/reflect_fsm/text_messages.py`에 글 버전 입력을 만듦 | 논문 재현용 잠금장치(논문 프롬프트만 허용, 사진 필수, 첫날 글 금지)를 풀지 않으려고 |
-| `ai/reflect_fsm/memory_store.py` | 실행기가 `night-N` 폴더에 직접 저장 (덮어쓰기 금지, 쓴 프롬프트의 지문 값 기록) | 사진 증거를 꼭 확인하게 짜여 있고, FSM 두 벌과 검사 결과를 담지 못해서 |
-| `ai/config/openrouter.json` | 새 설정 파일 `ai/config/openrouter_text.json` | 논문용 설정 검사가 역할 두 개만 받게 막혀 있어서 |
+| `ai/reflect_fsm/messages.py` | text-version input built in the new file `ai/reflect_fsm/text_messages.py` | so as not to unlock the paper reproduction locks (only paper prompts allowed, photos required, no text on the first day) |
+| `ai/reflect_fsm/memory_store.py` | the runner saves directly to `night-N` folders (no overwriting, records the fingerprint value of the prompt used) | it is written to require checking photo evidence, and cannot hold two FSMs and check results |
+| `ai/config/openrouter.json` | new settings file `ai/config/openrouter_text.json` | the paper settings check is locked to accept only two roles |
 
-**이렇게 해서 약해진 점:** 우리 프롬프트는 "정해 둔 지문 값과 다르면 거부"하는 잠금이 없다(쓴 판의 지문 값만 기록한다). 실행기 저장은 `memory_store`의 보호(판 고정, 날짜 배정표, 증거 확인)를 그대로 쓰지 못한다. 설정 파일이 둘이라 한쪽만 바꾸면 어긋날 수 있다.
+**What became weaker this way:** our prompts have no lock that "rejects if different from the set fingerprint value" (only the fingerprint of the version used is recorded). The runner's saving cannot use `memory_store`'s protections (version pinning, date assignment table, evidence checks) as is. With two settings files, changing only one can make them diverge.
 
-### 8.3 새로 만든 것
+### 8.3 What was newly built
 
-| 무엇 | 파일 |
+| What | File |
 |---|---|
-| 사건 목록 (사건마다 영어 표현 3개, 한국어 이름) | `ai/experiments/2026-11-15_합성기록_평일5일/code/vocabulary.py` |
-| 합성 기록과 정답표 만들기, 앞뒤 안 맞는 줄 찾기 | 같은 폴더 `make_records.py` |
-| 정답표로 돌리기 (실험 ①) | 같은 폴더 `free_steps.py`, `free_run.py` |
-| 밤 채점 | 같은 폴더 `night_scoring.py` |
-| 낮 채점 | 같은 폴더 `day_scoring.py` |
-| 80%·p-value 계산, 예측 모델용 FSM 만들기 | `ai/reflect_fsm/trigger_check.py` |
-| 글 버전 입력 만들기 (일 설명서 읽기, 지문 값 기록) | `ai/reflect_fsm/text_messages.py` |
-| 하루씩 돌리기 | `ai/reflect_fsm/daily_run.py` |
-| 밤 단계 프롬프트 4개, 채점용 프롬프트 2개(짝 맞추기, 낮 예측 모델), 설명 문서 | `ai/prompts/text/` (`README.md`에 논문 원본에서 바꾼 곳) |
-| 글 버전 연결 설정 | `ai/config/openrouter_text.json` |
-| 검사 코드 | `ai/tests/test_trigger_check.py`, `test_text_pipeline.py`, `test_daily_run.py`, 실험 폴더의 `test_make_records.py`, `test_free_steps.py`, `test_night_scoring.py`, `test_day_scoring.py` |
+| event list (3 English expressions and a Korean name per event) | `ai/experiments/2026-11-15_합성기록_평일5일/code/vocabulary.py` (synthetic records, 5 weekdays) |
+| making synthetic records and the answer table, finding inconsistent lines | `make_records.py` in the same folder |
+| running with the answer table (experiment ①) | `free_steps.py`, `free_run.py` in the same folder |
+| night scoring | `night_scoring.py` in the same folder |
+| day scoring | `day_scoring.py` in the same folder |
+| 80% · p-value calculation, making the FSM for the prediction model | `ai/reflect_fsm/trigger_check.py` |
+| making text-version input (reading instructions, recording fingerprint values) | `ai/reflect_fsm/text_messages.py` |
+| running one day at a time | `ai/reflect_fsm/daily_run.py` |
+| 4 night-stage prompts, 2 scoring prompts (matching, daytime prediction model), explanation document | `ai/prompts/text/` (changes from the paper's original in `README.md`) |
+| text-version connection settings | `ai/config/openrouter_text.json` |
+| test code | `ai/tests/test_trigger_check.py`, `test_text_pipeline.py`, `test_daily_run.py`, and in the experiment folder `test_make_records.py`, `test_free_steps.py`, `test_night_scoring.py`, `test_day_scoring.py` |
 
-- 예전 7일 폴더 `ai/experiments/2026-11-14_합성기록_7일/`은 남겨 두고 쓰지 않는다.
+- The earlier 7-day folder `ai/experiments/2026-11-14_합성기록_7일/` (7-day synthetic records) is kept and not used.
 
-### 8.4 그대로 두는 것
+### 8.4 What stays as is
 
-- 낮에 예측 모델이 쓰는 코드: 사진 고르기(`observations.py`), 영상에서 사진 뽑기(`video_frames.py`), 채점(`routine_scoring.py`)
-- 논문 원본 프롬프트 (`ai/prompts/paper/`)
-- 4일 영상 실험 실행기 (`routine_experiment.py`)
+- Code the prediction model uses during the day: photo selection (`observations.py`), extracting photos from video (`video_frames.py`), scoring (`routine_scoring.py`)
+- The paper's original prompts (`ai/prompts/paper/`)
+- The 4-day video experiment runner (`routine_experiment.py`)
 
-### 8.5 돌리는 방법
+### 8.5 How to run
 
-`ai/`에는 가상환경이 없어서 `reflect-fsm-experiment/.venv`의 Python(3.11)을 쓴다. 아래 `python`은 그 Python이다.
+`ai/` has no virtual environment, so the Python (3.11) in `reflect-fsm-experiment/.venv` is used. `python` below is that Python.
 
-| 무엇 | 어디서 | 명령 |
+| What | Where | Command |
 |---|---|---|
-| 합성 기록과 정답표 만들기 (돈 안 듦) | `ai/experiments/2026-11-15_합성기록_평일5일/code` | `python make_records.py --out ../data` |
-| 실험 ①: 정답표로 돌리기 (돈 안 듦) | 같은 곳 | `python free_run.py --data ../data --run-dir ../runs/free --night 5` |
-| 실험 ②: 실제 AI로 하루씩 (돈 듦) | `ai` | `python -m reflect_fsm.daily_run --records experiments/2026-11-15_합성기록_평일5일/data --run-dir experiments/2026-11-15_합성기록_평일5일/runs/model --night 1` (결과를 보고 `--night 2`, `3` … 로 올린다) |
-| 밤 채점 | `ai/experiments/2026-11-15_합성기록_평일5일/code` | `python night_scoring.py --data ../data --run-dir ../runs/free --night 5` (실험 ① 결과, 돈 안 듦). 실험 ②는 `--run-dir ../runs/model --matcher model` (돈 듦) |
-| 낮 채점 | 같은 곳 | `python day_scoring.py --data ../data --run-dir ../runs/free --day 5` (정답을 그대로 답하는 가짜, 돈 안 듦). 실험 ②는 `--run-dir ../runs/model --predictor model` (돈 듦) |
-| 검사 코드 | `ai` | `python -m unittest discover -s tests` (실험 폴더는 그 폴더에서 `python -m unittest test_make_records test_free_steps test_night_scoring test_day_scoring`) |
+| making synthetic records and the answer table (no cost) | `ai/experiments/2026-11-15_합성기록_평일5일/code` | `python make_records.py --out ../data` |
+| experiment ①: running with the answer table (no cost) | same place | `python free_run.py --data ../data --run-dir ../runs/free --night 5` |
+| experiment ②: one day at a time with the real AI (costs money) | `ai` | `python -m reflect_fsm.daily_run --records experiments/2026-11-15_합성기록_평일5일/data --run-dir experiments/2026-11-15_합성기록_평일5일/runs/model --night 1` (look at the results and increase to `--night 2`, `3` …) |
+| night scoring | `ai/experiments/2026-11-15_합성기록_평일5일/code` | `python night_scoring.py --data ../data --run-dir ../runs/free --night 5` (experiment ① results, no cost). For experiment ②, `--run-dir ../runs/model --matcher model` (costs money) |
+| day scoring | same place | `python day_scoring.py --data ../data --run-dir ../runs/free --day 5` (a fake that answers with the answers as is, no cost). For experiment ②, `--run-dir ../runs/model --predictor model` (costs money) |
+| test code | `ai` | `python -m unittest discover -s tests` (for the experiment folder, in that folder `python -m unittest test_make_records test_free_steps test_night_scoring test_day_scoring`) |
 
-- 채점 결과는 `<결과 폴더>/scoring/`에 남는다. 밤 채점은 짝 맞춘 표(`matches-night-N.json`)와 비교 표(`night-N.json`), 낮 채점은 낮 AI 답 목록(`day-N-answers.jsonl`)과 점수(`day-N.json`)다.
+- Scoring results are kept in `<results folder>/scoring/`. Night scoring produces the matching table (`matches-night-N.json`) and the comparison table (`night-N.json`); day scoring produces the list of daytime AI answers (`day-N-answers.jsonl`) and scores (`day-N.json`).
 
-**밤마다 저장되는 것** (`<결과 폴더>/night-N/`)
+**Saved every night** (`<results folder>/night-N/`)
 
-| 파일 | 내용 |
+| File | Content |
 |---|---|
-| `moments.json` | 그날 한 일 목록 |
-| `reflector_fsm.json` | 자기반성 쪽 FSM (떨어진 후보 포함) |
-| `marks/dayT.json` | 그날 밤 새로 찾은 시각 (T일째 기록에서) |
-| `check_results.json` | 후보마다 n, k, 비율, 다른 때 비율, p-value, 통과 여부 |
-| `predictor_fsm.json` | 예측 모델에 줄 FSM (통과한 후보만) |
-| `done.json` | 그 밤이 끝났다는 표시와 요약. 이게 있는 밤은 다시 돌리지 않는다 |
-| `work/` | AI에게 보낸 입력과 받은 답 원문 |
+| `moments.json` | that day's list of things done |
+| `reflector_fsm.json` | the reflection-side FSM (including rejected candidates) |
+| `marks/dayT.json` | times newly found that night (in day T's records) |
+| `check_results.json` | n, k, rate, rate at other times, p-value and pass/fail per candidate |
+| `predictor_fsm.json` | the FSM given to the prediction model (passing candidates only) |
+| `done.json` | a marker that the night finished, with a summary. Nights with this are not rerun |
+| `work/` | raw inputs sent to the AI and answers received |
 
-## 9. 순서
+## 9. Order
 
-### 9.1 만들기 (Claude가 함) — 끝
+### 9.1 Building (done by Claude) — done
 
-확인은 단위 검사만 했다. 답을 손으로 미리 아는 작은 예시로 계산이 맞는지만 봤다. 7일 치 합성 기록은 만들지도 돌리지도 않았다.
+Only unit tests were used to check. Only whether calculations are right was checked, with small examples whose answers were known by hand. The 7 days of synthetic records were neither made nor run at that point.
 
-| 순서 | 무엇 | 확인 (단위 검사) | 상태 |
+| Order | What | Check (unit tests) | Status |
 |---|---|---|---|
-| 1 | 정답표와 합성 기록 생성기 | 몇 분짜리 작은 예시와 메모리 속 7일 일정표로, 심은 사건이 정답표대로 들어가는지, 줄 간격이 2초인지 | 끝 |
-| 2 | 계산 코드와 예측 모델용 FSM 만들기 | 손으로 답을 아는 짧은 예시. 예: 2번 중 2번이면 p-value 0.0001로 통과, 1번 중 1번이면 0.01로 탈락, 못 본 회차는 세지 않음, 행동 전 반복된 후보는 마지막만 인정, 통과한 후보만 "or"로 묶임 | 끝 |
-| 3 | 글 버전 길 (8.1, 8.2) | 기존 검사 전부 통과, 새 검사 통과 | 끝 |
-| 4 | 일 설명서 4장 | 논문 원본에서 바꾼 곳을 줄 번호로 적음. 검사 기준 시간이 계산 코드 값에서 자동으로 들어가는지 | 끝 |
-| 5 | 하루씩 돌리기와 정답표로 돌리기 | 이틀 치 짧은 예시로 저장, 이어서 돌리기, 새 후보만 지난 날짜에서 찾기, 조각 경계 잇기, 정답표로 돌렸을 때 예상과 같은지 | 끝 |
+| 1 | answer table and synthetic record generator | with a small example of a few minutes and a 7-day schedule in memory, whether planted events go in as the answer table says and the line spacing is 2 seconds | done |
+| 2 | calculation code and making the FSM for the prediction model | short examples with answers known by hand. E.g. 2 of 2 passes with p-value 0.0001, 1 of 1 fails at 0.01, unseen occurrences are not counted, only the last of candidates repeated before the action counts, only passing candidates are bundled with "or" | done |
+| 3 | text-version path (8.1, 8.2) | all existing tests pass, new tests pass | done |
+| 4 | the 4 instructions | changes from the paper's original written with line numbers. Whether the check window is inserted automatically from the calculation code value | done |
+| 5 | day-by-day running and running with the answer table | with a short 2-day example: saving, resuming, searching past dates only for new candidates, linking chunk boundaries, matching expectations when run with the answer table | done |
 
-- 1번(합성 기록 생성기)은 2026-11-15에 평일 5일로 다시 만들었다 (4.2). 다시 만든 생성기의 검사는 36개다: 줄 형식, 앞뒤 안 맞는 줄 찾기, 현실 숫자(휴대폰·수저·마실 것·식사 시간), 심은 경우마다 위치, 계산 코드로 센 밤별 통과가 7장과 같은지.
+- Item 1 (synthetic record generator) was remade for 5 weekdays on 2026-11-15 (4.2). The remade generator has 36 tests: line format, finding inconsistent lines, real-world numbers (phone, utensils, drinks, meal times), the position of each planted case, and whether per-night passes counted by the calculation code match section 7.
 
-### 9.2 실험 (사용자와 같이)
+### 9.2 Experiments (together with the author)
 
-| 순서 | 무엇 | 확인 | 비용 |
+| Order | What | Check | Cost |
 |---|---|---|---|
-| ① | 정답표로 돌리기, 평일 5일 | AI 자리(한 일 목록 만들기, 자기반성, 언제 했는지 찾기)에 정답표 값을 넣고 코드만 돌린다. 13가지 경우의 밤별 통과·탈락이 7장 표와 같은지 본다. 다르면 코드 탓이다. **끝 (2026-11-15, 평일 5일로 다시): 후보 12개 × 5밤 = 60칸 모두 같음.** 예전 7일 기록에서도 84칸 모두 같았다 | 없음 |
-| ② | 실제 AI로 하루씩 5일: 1일째 밤 → 확인 → 2일째 밤 → … → 5일째 밤 | 밤마다 아래 항목. ①에서 코드를 확인했으니, ②에서 표와 다른 부분은 AI 탓이다. **채점은 9.3에서 만든 뒤 시작한다** | 하루 약 $0.28 + 채점 (9.3) |
-| ③ | 처음부터 5일 다시 돌리기 (필요할 때만) | 프롬프트나 기준을 바꿨을 때 정답표와 비교한 표 | 한 번 약 $1.4 |
+| ① | running with the answer table, 5 weekdays | put answer table values in the AI slots (making the list of things done, reflection, finding when it happened) and run only the code. Check that per-night pass/fail for the 13 cases matches the table in section 7. Differences are the code's fault. **Done (2026-11-15, redone with 5 weekdays): 12 candidates × 5 nights = all 60 cells match.** With the earlier 7-day records, all 84 cells matched too | none |
+| ② | one day at a time for 5 days with the real AI: night 1 → check → night 2 → … → night 5 | the items below every night. Since ① checked the code, differences from the table in ② are the AI's fault. **Scoring starts after it is built in 9.3** | about $0.28 a day + scoring (9.3) |
+| ③ | rerunning all 5 days from the start (only when needed) | a table compared with the answer table when prompts or criteria change | about $1.4 per run |
 
-**밤마다 확인할 것 (②)**
-- 한 일 목록: 시작·끝 시각이 정답표의 실제 사건과 맞는지, 짧은 동작을 빠뜨리지 않았는지 (자동 채점은 하지 않고, 다른 데서 틀리면 눈으로 본다)
-- 자기반성: 상태와 후보가 말이 되는지, 후보가 3개 이하인지, 행동의 일부를 후보로 내지 않았는지
-- 언제 했는지 찾기: 찾은 시각이 정답표와 맞는지
-- 계산: 통과와 탈락이 7장 표에 적은 그날 밤 예상과 맞는지
-- 자기반성이 바꾼 것: 사라진 후보, 새 후보, 약한 후보를 규칙대로 바꿨는지, 바뀐 상태 이름과 설명, 사라진 규칙
-- 다음 날 (낮 채점): 그 밤 FSM으로 다음 날 기록에서 로봇이 맞게 돕는지
+**What to check every night (②)**
+- List of things done: whether start and end times match the actual events in the answer table, whether short movements were missed (not scored automatically; looked at by eye if something goes wrong elsewhere)
+- Reflection: whether states and candidates make sense, whether there are 3 or fewer candidates, whether part of an action was proposed as a candidate
+- Finding when it happened: whether the times found match the answer table
+- Calculation: whether pass and fail match that night's expectation in the section 7 table
+- What reflection changed: whether disappeared, new and weak candidates were changed by the rules, changed state names and descriptions, disappeared rules
+- Next day (day scoring): whether the robot helps correctly on the next day's records with that night's FSM
 
-### 9.3 실험 ② 채점 만들기 (2026-11-15 결정)
+### 9.3 Building scoring for experiment ② (decided 2026-11-15)
 
-실험 ①은 정답표가 AI 자리를 채워서 이름이 글자까지 같았다. 실험 ②에서는 AI가 후보를 자기 말로 쓰고 상태 이름도 직접 지어서 정답표와 바로 비교할 수 없다. 그래서 채점을 따로 만든다. 고른 방식은 "밤 채점 + 낮 채점(무슨 일이 시작되거나 끝날 때만 묻기)"이다.
+In experiment ①, the answer table filled the AI slots, so names matched to the letter. In experiment ②, the AI writes candidates in its own words and names states itself, so they cannot be compared directly with the answer table. So scoring is built separately. The chosen approach is "night scoring + day scoring (asking only when something starts or ends)".
 
-**밤 채점: 밤에 규칙이 맞게 만들어졌나**
-- 짝 맞추기: LLM(Qwen3.5-27B, 다른 AI 단계와 같음)이 AI가 쓴 후보 문장을 정답표의 사건 하나와 짝짓는다. 맞는 사건이 없으면 "없음"이다. 예: "Person finishes the water" → finish_drinking(물을 다 마신다)
-- 후보 문구는 바뀌지 않으므로 새로 생긴 후보만 맞춘다. 짝 맞춘 결과는 파일로 저장하고 밤마다 사람이 같이 확인한다. 채점하는 LLM도 틀릴 수 있고, 후보를 쓴 모델과 같은 모델이라 같은 착각을 할 수 있어서다.
-- 상태는 LLM이 맞추지 않는다. 후보를 찾은 시각이 정답표에서 어느 상태였는지로 코드가 맞춘다. 여러 상태에 걸치면 "상태 섞임"으로 표시한다.
-- 비교 표: 실험 ①과 같은 모양의 "예상과 같음/다름" 표. 찾은 시각이 정답표와 맞는지, "행동의 일부"를 후보로 냈는지, 심어 둔 후보가 아예 안 나왔는지도 표시한다.
-- 자기반성이 바꾼 것 표: 전날 밤과 비교해 사라진 후보, 새 후보, 약한 후보를 규칙(3번 이상·80% 미만)대로 바꿨는지, 바뀐 상태 이름과 설명, 사라진 규칙. AI를 부르지 않고 코드만으로 한다.
-- 한 일 목록은 자동 채점하지 않는다.
+**Night scoring: were the rules made correctly at night**
+- Matching: an LLM (Qwen3.5-27B, same as the other AI stages) pairs each candidate sentence the AI wrote with one event in the answer table. If no event matches, "none". E.g. "Person finishes the water" → finish_drinking (finishes the water)
+- Candidate wording does not change, so only newly appearing candidates are matched. Matching results are saved to files and checked by a person together every night, because the scoring LLM can also be wrong, and being the same model that wrote the candidates it can make the same mistakes.
+- States are not matched by the LLM. Code matches them by which state the answer table had at the times the candidates were found. If spanning several states, it is marked "mixed states".
+- Comparison table: a "matches expectation / differs" table in the same shape as experiment ①. Also marks whether found times match the answer table, whether "part of the action" was proposed as a candidate, and whether a planted candidate never appeared.
+- Table of what reflection changed: compared with the previous night, disappeared candidates, new candidates, whether weak candidates were changed by the rule (3 or more times, below 80%), changed state names and descriptions, disappeared rules. Done by code alone without calling the AI.
+- The list of things done is not scored automatically.
 
-**낮 채점: 그 규칙으로 다음 날 로봇이 맞게 돕나 (논문 방식)**
-- N일째 밤 FSM을 N+1일째 기록으로 채점한다. 2~5일째, 4일이다. 5일째 밤 FSM은 6일째 기록이 없어서 낮 채점을 못 한다.
-- 언제 묻나: 정답표에서 무슨 일이 시작되거나 끝난 때. 하루 약 580번이다 (정답표로 만든 한 일 목록이 하루 524~622개). 논문은 1초마다 물었다. 그래서 같은 일이 이어지는 중간에 로봇이 괜히 돕는 것은 못 잡는다.
-- 예측 모델에 넣는 것: 기록 5줄(지금부터 8초 전까지), 예측 모델용 FSM, 로봇 할 일 목록, 지금 시각. 정답은 넣지 않는다. 일 설명서는 논문 것(`ai/prompts/paper/predictor_fsm.txt`)을 사진 대신 기록 줄을 읽게 고친다.
-- 정답: 정답표로 코드가 "물을 때마다 로봇이 해야 할 일"을 만든다. 규칙은 이분법이다 (11장, 2026-11-15 사용자 결정).
-- 점수: 논문과 같은 점수(할 일마다 맞은 비율, 잡아낸 비율, 둘을 합친 점수)와 습관마다 "맞게 도움 / 놓침 / 괜히 도움". 논문 점수는 기존 4일 실험 채점 코드(`ai/reflect_fsm/routine_scoring.py`)를 다시 쓰고, 1초마다가 아니라 물을 때마다 센다.
-- 나중에 10초마다 묻기로 늘릴 수 있게, 묻는 간격만 바꾸도록 만든다.
+**Day scoring: does the robot help correctly the next day with those rules (the paper's method)**
+- Score night N's FSM with day N+1's records. Days 2–5, 4 days. Night 5's FSM cannot be day-scored because there is no day 6 record.
+- When to ask: when something starts or ends in the answer table. About 580 times a day (the list of things done made from the answer table has 524–622 entries a day). The paper asked every second. So unnecessary help in the middle of a continuing activity is not caught.
+- What goes into the prediction model: 5 record lines (from now back to 8 seconds ago), the FSM for the prediction model, the robot task list, the current time. The answers are not included. The instruction is the paper's (`ai/prompts/paper/predictor_fsm.txt`) adapted to read record lines instead of photos.
+- Answers: code makes "what the robot should do at each question" from the answer table. The rule is binary (section 11, decided 2026-11-15).
+- Scores: the same scores as the paper (per-task precision, recall and their combined score) plus, per habit, "helped correctly / missed / helped unnecessarily". The paper's scores reuse the existing 4-day experiment scoring code (`ai/reflect_fsm/routine_scoring.py`), counting per question rather than per second.
+- Built so only the question interval needs changing to extend later to asking every 10 seconds.
 
-**비용 (추정)**: 밤 채점은 하룻밤 1센트가 안 된다. 낮 채점은 한 번 약 $0.0005(입력 약 1,900토큰, 출력 약 80토큰으로 잡음) × 하루 약 580번 × 4일 = 약 $1.2. 실험 ② 밤 단계 비용(약 $1.4)과 별도다. 만드는 동안에는 AI를 부르지 않는다.
+**Cost (estimate)**: night scoring is under 1 cent per night. Day scoring is about $0.0005 per call (assuming about 1,900 input tokens and 80 output tokens) × about 580 a day × 4 days = about $1.2. Separate from experiment ②'s night-stage cost (about $1.4). The AI is not called while building.
 
-**만들 순서**
+**Build order**
 
-| 순서 | 만들 것 | 확인 방법 | 상태 |
+| Order | What to build | How to check | Status |
 |---|---|---|---|
-| 1 | 계획서 고치기 (이 절) | 열어서 보여 드림 | 끝 |
-| 2 | 자기반성 일 설명서 고치기: "0부터 다시 센다"를 사실대로 고치고, "기존 상태 이름은 글자 그대로 둔다"를 넣음. 설명 문서 표에도 표시 | 바꾼 문장을 보여 드림. 기존 검사 통과 | 끝 |
-| 3 | 밤 채점 ① 짝 맞추기: LLM 일 설명서(`ai/prompts/text/matching.txt`), 부르는 코드, 밤마다 새 후보만 묻고 `scoring/matches-night-N.json`에 저장 | 단위 검사 (가짜 LLM 답) | 끝 |
-| 4 | 밤 채점 ② 비교 표, 자기반성이 바꾼 것 표 | 실험 ① 결과(평일 5일)에 돌려서 60칸 모두 같음. 손으로 만든 "바뀐 예시"가 다 잡히는지 | 끝 |
-| 5 | 낮 채점 ① 정답 만들기 (그 전에 정답 규칙을 정함) | 손으로 답을 아는 짧은 예시 | 끝 |
-| 6 | 낮 채점 ② 예측 모델 일 설명서 글 버전 | 논문 원본에서 바꾼 곳이 설명 문서 표에 다 있는지 | 끝 |
-| 7 | 낮 채점 ③ 돌리기(묻기, 저장, 끊기면 이어서)와 채점 | 정답을 그대로 답하는 가짜 예측 모델로 돌려서 100% | 끝 (2~5일째 모두 100%) |
+| 1 | revise the plan (this section) | open and show it | done |
+| 2 | revise the reflection instruction: correct "count again from 0" to the facts, and add "keep existing state names verbatim". Also mark in the explanation document's table | show the changed sentences. Existing tests pass | done |
+| 3 | night scoring ① matching: LLM instruction (`ai/prompts/text/matching.txt`), calling code, asking only about new candidates each night and saving to `scoring/matches-night-N.json` | unit tests (fake LLM answers) | done |
+| 4 | night scoring ② comparison table, table of what reflection changed | run on experiment ① results (5 weekdays): all 60 cells match. Whether hand-made "changed examples" are all caught | done |
+| 5 | day scoring ① making answers (decide the answer rule first) | short examples with answers known by hand | done |
+| 6 | day scoring ② text version of the prediction model instruction | whether all changes from the paper's original are in the explanation document's table | done |
+| 7 | day scoring ③ running (asking, saving, resuming if cut off) and scoring | run with a fake prediction model that answers with the answers as is: 100% | done (100% for days 2–5) |
 
-**이번에 하지 않는 것**
-- 후보·상태 이름을 코드로 강제로 지키게 하기: 실험 ②에서 실제로 얼마나 일어나는지 먼저 본다. 일어나면 그 밤을 다시 돌려야 할 수 있다(하룻밤 약 $0.28).
-- 사람 피드백 넣는 길, 로봇이 도운 뒤 반응 인식: 지금 것을 다 만든 뒤에 붙인다 (2026-11-15 사용자 결정).
+**Not doing this time**
+- Forcing candidate and state names to be kept by code: first see how often it actually happens in experiment ②. If it happens, that night may need rerunning (about $0.28 per night).
+- The path for human feedback, recognising reactions after the robot helps: added after the current work is all built (decided 2026-11-15).
 
-### 9.4 실제 영상 끼워 넣기 실험 (2026-11-15 결정)
+### 9.4 Real-video splice experiment (decided 2026-11-15)
 
-**목적:** 합성 기록으로는 확인할 수 없는 앞부분을 한 장면으로 확인한다. 앞부분은 "실제 영상 → 예측 모델이 쓴 문장 → 한 일 목록 → 자기반성 → 규칙"으로 이어지는 흐름이다. 지금까지 기록 문장은 생성 코드가 만들었지만, 실제로는 예측 모델이 영상을 보고 쓴다. 그 문장에서도 신호와 행동이 살아남는지가 가장 큰 미확인이다.
+**Purpose:** check with one scene the front part that synthetic records cannot check. The front part is the flow "real video → sentences written by the prediction model → list of things done → reflection → rules". So far the record sentences were made by generation code, but in reality the prediction model writes them looking at video. Whether signals and actions survive in those sentences is the biggest unconfirmed point.
 
-**촬영 (팀원에게 부탁, 2026-11-15 보냄):** 책상 장면 하나를 4번, 한 번에 4~5분 찍는다.
-- 준비: 책상에 노트북, 휴대폰, 공책, 물컵(물은 반쯤). 빈 컵을 둘 자리(쟁반이나 바구니)를 정해 화면 안에 둔다. 카메라는 고정하고 사람·책상·컵 둘 자리가 한 화면에 나오게, 사람은 혼자.
-- 신호: 물을 끝까지 마시고 빈 컵을 책상에 내려놓기. 행동: 신호 뒤 1~3분 안에 빈 컵을 정해 둔 자리에 두기.
-- 가짜 신호: 휴대폰 보기(1·3번), 앉은 채로 기지개(2·3번), 공책에 적기, 노트북 타자. 모두 합성 공부 시간에도 자주 나오는 동작이라 80% 검사에서 떨어져야 정상이다.
+**Filming (requested from a teammate, sent 2026-11-15):** film one desk scene 4 times, 4–5 minutes each.
+- Setup: on the desk a laptop, phone, notebook and a cup of water (half full). Decide a spot for the empty cup (a tray or basket) and keep it in frame. The camera is fixed so the person, desk and cup spot are in one frame, and the person is alone.
+- Signal: drink the water to the end and put the empty cup down on the desk. Action: within 1–3 minutes after the signal, put the empty cup in the set spot.
+- Fake signals: looking at the phone (1 and 3), stretching while seated (2 and 3), writing in the notebook, typing on the laptop. All are movements that also appear often in the synthetic study time, so they should normally fail the 80% check.
 
-| 영상 | 순서 (분:초) | 신호 → 행동 |
+| Video | Order (min:sec) | Signal → action |
 |---|---|---|
-| 1번 | 0:00 타자(물 한 모금) → 1:00 휴대폰 → 1:30 신호 → 타자 → 2:30 행동 | 1분 |
-| 2번 | 0:00 공책(물 한 모금) → 1:00 신호 → 1:10 기지개 → 타자 → 3:00 행동 | 2분 |
-| 3번 | 0:00 타자(물 한 모금) → 0:50 기지개 → 1:20 신호 → 1:40 휴대폰 → 공책 → 2:50 행동 | 1분 30초 |
-| 4번 | 0:00 타자(물 한 모금) → 1:00 신호 → 타자·공책 → 4:00 행동 | 3분 |
+| 1 | 0:00 typing (a sip of water) → 1:00 phone → 1:30 signal → typing → 2:30 action | 1 minute |
+| 2 | 0:00 notebook (a sip of water) → 1:00 signal → 1:10 stretch → typing → 3:00 action | 2 minutes |
+| 3 | 0:00 typing (a sip of water) → 0:50 stretch → 1:20 signal → 1:40 phone → notebook → 2:50 action | 1 minute 30 seconds |
+| 4 | 0:00 typing (a sip of water) → 1:00 signal → typing, notebook → 4:00 action | 3 minutes |
 
-- 찍은 뒤 영상마다 신호와 행동의 실제 시각을 받는다. 채점용이고, 모델에는 주지 않는다.
+- After filming, receive the actual times of the signal and action for each video. They are for scoring and not given to the model.
 
-**끼워 넣기**
-- 예측 모델이 각 영상을 2초마다 한 문장씩 글로 바꾼다. 논문 쪽 예측 모델과 영상에서 사진 뽑는 코드를 쓴다.
-- 그 문장을 합성 1~4일째의 공부 시간(오전 10시 무렵)에 넣는다. 원래 "물을 다 마셔도 컵을 그대로 둔다"가 있던 자리다. 나머지 시간은 합성 그대로다.
-- 단계(상태)는 미리 정하지 않는다. 밤에 AI가 하루 흐름을 보고 정하고, 진짜 장면은 앞뒤 합성 기록 덕분에 공부 단계 안에 들어갈 것으로 본다. 채점은 정답표의 시간대([공부])로 한다.
-- 밤 단계를 실제 AI로 4일째 밤까지 하루씩 돌린다.
+**Splicing**
+- The prediction model turns each video into one sentence every 2 seconds, using the paper-side prediction model and the code that extracts photos from video.
+- Those sentences go into the study time (around 10:00) of synthetic days 1–4, the spot where "finishes the water but leaves the cup" originally was. The rest of the time stays synthetic.
+- Stages (states) are not set in advance. At night the AI sets them from the day's flow, and the real scene is expected to fall within the study stage thanks to the synthetic records around it. Scoring uses the answer table's time window ([study]).
+- Run the night stage with the real AI one day at a time up to night 4.
 
-**볼 것**
-- "물을 다 마신다 → 컵을 정해 둔 자리에 둔다"가 2일째 밤부터 통과하고 4일째 밤까지 유지되는지
-- 가짜 신호(휴대폰, 기지개)를 후보로 냈다면 80% 검사에서 떨어지는지
-- 예측 모델이 쓴 문장에 "다 마셨다"와 "컵을 치웠다"가 드러나는지. 드러나지 않으면 그 뒤 단계는 볼 수 없다.
+**What to look at**
+- Whether "finishes the water → puts the cup in the set spot" passes from night 2 and stays through night 4
+- If fake signals (phone, stretch) were proposed as candidates, whether they fail the 80% check
+- Whether "finished drinking" and "put the cup away" appear in the sentences the prediction model wrote. If not, the later stages cannot be looked at.
 
-**바뀌는 것과 만들 것**
-- 이 실험에서는 [공부]의 "같은 사건, 다른 상태" 경우를 진짜 영상이 대신한다.
-- 로봇 할 일 목록에 "컵을 정해 둔 자리에 둔다"가 없다. 이 실험용 목록에만 하나 더 넣는다. 공용 목록(`ai/scenarios/routine/tasks.json`)은 다른 실험이 쓰므로 고치지 않는다.
-- 만들 것: 영상을 문장으로 바꾸기, 합성 기록에 끼워 넣는 도구, 촬영 시각으로 정답표 고치기.
+**What changes and what to build**
+- In this experiment, the real video stands in for the "same event, different state" case in [study].
+- The robot task list has no "put the cup in the set spot". It is added only to this experiment's list. The shared list (`ai/scenarios/routine/tasks.json`) is used by other experiments, so it is not changed.
+- To build: turning video into sentences, a tool to splice into synthetic records, fixing the answer table with filmed times.
 
-**비용과 주의**
-- 사진이 들어가서 글만 보낼 때보다 비싸다. 영상이 오면 길이로 단가와 잔액을 확인해 계산한다. 밤 단계는 4일 × 하루 약 $0.28이다.
-- 팀원 얼굴이 나오는 영상이 외부 AI 회사(OpenRouter를 거쳐 Alibaba)로 간다. 팀원 동의를 받는다.
-- 한 장면만 보는 좁은 시험이다. 하루 전체를 실제 영상으로 해도 잘 된다는 증거는 아니다.
+**Cost and cautions**
+- Photos make it more expensive than sending text only. When the video arrives, check unit prices and balance by length and calculate. The night stage is 4 days × about $0.28 a day.
+- Video showing a teammate's face goes to an external AI company (Alibaba via OpenRouter). Get the teammate's consent.
+- It is a narrow test looking at one scene. It is not evidence that a whole day with real video would also work well.
 
-## 10. 완료 조건
+## 10. Completion conditions
 
-**만들기 완료 (9.1)** — 2026-11-15 확인
-1. 기존 검사 코드가 그대로 통과한다: `ai/tests` 218개 중 215개 통과. 오류 3개(`test_prompt_sources.py`)는 논문 PDF(`ai/papers/2610.21211v1.pdf`)가 이 폴더에 없어서 생기는 기존 오류다.
-2. 새 단위 검사가 모두 통과한다: `ai/tests`의 새 검사 47개, 실험 폴더 32개.
+**Build complete (9.1)** — confirmed 2026-11-15
+1. Existing test code still passes: 215 of 218 in `ai/tests` pass. The 3 errors (`test_prompt_sources.py`) are existing errors because the paper PDF (`ai/papers/2610.21211v1.pdf`) is not in this folder.
+2. All new unit tests pass: 47 new tests in `ai/tests`, 32 in the experiment folder.
 
-**채점 만들기 완료 (9.3)**
-1. 기존 검사가 그대로 통과한다 (논문 PDF가 없어서 생기는 기존 오류 3개는 뺀다).
-2. 새 단위 검사가 모두 통과한다.
-3. 실험 ① 결과(평일 5일)에 밤 채점을 돌리면 60칸 모두 "같음"이 나온다.
-4. 가짜 예측 모델(정답을 그대로 답함)로 낮 채점을 돌리면 100%가 나온다.
+**Scoring build complete (9.3)**
+1. Existing tests still pass (excluding the 3 existing errors from the missing paper PDF).
+2. All new unit tests pass.
+3. Running night scoring on experiment ① results (5 weekdays) gives "match" in all 60 cells.
+4. Running day scoring with a fake prediction model (answering with the answers as is) gives 100%.
 
-- 1~3단계까지 확인 (2026-11-15): `ai/tests` 223개 중 220개 통과(오류 3개는 위의 기존 오류), 실험 폴더 44개 모두 통과.
+- Confirmed up to steps 1–3 (2026-11-15): 220 of 223 in `ai/tests` pass (the 3 errors are the existing errors above), all 44 in the experiment folder pass.
 
-**실험에서 볼 것 (9.2, 사용자와 같이)**
-1. ①에서 13가지 경우의 밤별 통과·탈락이 7장 표와 모두 같은지 — 2026-11-15 평일 5일로 다시 확인: 후보 12개(11가지 경우) × 5밤 = 60칸 모두 같음. 나머지 2가지(같은 사건 다른 상태, 행동의 일부)는 AI가 하는 일이라 ①로는 확인되지 않고 ②에서 본다.
-2. ②에서 밤마다 네 가지(한 일 목록, 자기반성, 언제 했는지 찾기, 계산)를 정답표와 비교한 표. AI가 틀린 부분은 숨기지 않고 표에 그대로 적는다.
+**What to look at in the experiments (9.2, together with the author)**
+1. In ①, whether per-night pass/fail for the 13 cases all match the section 7 table — rechecked with 5 weekdays on 2026-11-15: 12 candidates (11 cases) × 5 nights = all 60 cells match. The other 2 (same event different state, part of the action) are done by the AI, so ① cannot check them; they are looked at in ②.
+2. In ②, a table comparing four things (list of things done, reflection, finding when it happened, calculation) with the answer table every night. Parts the AI got wrong are written in the table as they are, not hidden.
 
-## 11. 남은 결정
+## 11. Remaining decisions
 
-**만들 때 이렇게 해 뒀지만 확인이 필요한 것**
-- 기록 언어는 영어다. 실제 자기반성 FSM 기록(예측 모델 출력)이 영어이기 때문이다. 한국어로 쓰면 비용이 늘어난다.
-- 후보가 그 규칙의 상태 안에서 일어났는지는 언제 했는지 찾기 AI가 판단한다.
-- 다른 때 비율은 하루 전체에서 센다(사람이 안 보인 칸은 뺀다). 상태 안에서만 셀지는 정하지 않았다.
-- 기록 조각 크기는 1,800줄(1시간)이다.
-- 같은 후보가 10초 안에 다시 나오면 한 번으로 친다.
-- 짧은 일의 기준은 4초(줄 한두 개)다.
-- 자기반성 입력에 "오늘 로봇은 아무것도 안 했다"고 적는다. 합성 시험용이고, 로봇이 실제로 돕기 시작하면 로봇이 한 일도 입력에 넣도록 고쳐야 한다.
-- 합성 기록의 큰 순서는 매일 같고 시각만 몇 분씩 다르다. 주말은 넣지 않았다(2026-11-15 사용자 결정: 평일 5일만). 마실 것을 하루 7~9번 가져온다는 숫자는 조사가 아닌 추정이다.
-- 낮 채점의 정답 규칙은 이분법이다 (2026-11-15 사용자 결정). "도와야 함"은 진짜 습관의 신호가 나온 때부터 사람이 직접 하러 움직이기 전까지이고, 그날 사람이 5분 안에 실제로 한 경우만이다. 신호 바로 뒤에 사람이 안 보이게 되면(외출) 신호 순간만 "도와야 함"이다. 나머지는 모두 "도우면 안 됨"이라, 정답표에 심지 않은 습관을 로봇이 도와도 "괜히 도움"으로 센다.
+**Set this way when building, but needing confirmation**
+- The record language is English, because actual reflect FSM records (prediction model output) are in English. Writing in Korean would increase cost.
+- Whether a candidate occurred within its rule's state is judged by the finding-when AI.
+- The rate at other times is counted over the whole day (slots where the person was not visible are removed). Whether to count only within the state is not decided.
+- The record chunk size is 1,800 lines (1 hour).
+- If the same candidate appears again within 10 seconds, it counts once.
+- The threshold for a short activity is 4 seconds (one or two lines).
+- The reflection input says "the robot did nothing today". This is for the synthetic test; once the robot actually starts helping, it must be changed to include what the robot did in the input.
+- The overall order of the synthetic records is the same every day and only times differ by a few minutes. Weekends were not included (decided 2026-11-15: 5 weekdays only). The figure of fetching a drink 7–9 times a day is an estimate, not from a study.
+- The answer rule for day scoring is binary (decided 2026-11-15). "Should help" runs from when a real habit's signal appears until the person moves to do it themselves, and only when the person actually did it within 5 minutes that day. If the person becomes invisible right after the signal (going out), only the signal moment is "should help". Everything else is "should not help", so if the robot helps with a habit not planted in the answer table, it counts as "helped unnecessarily".
 
-**아직 정하지 않은 것**
-- 5분: 임시 값이다. 합성 기록으로 2분·3분·5분을 비교해도 우리가 심어 둔 시간대로 답이 나올 뿐이라 근거가 되지 않는다. 실제 기록에서 "신호 → 사람이 직접 한 행동"까지 보통 몇 분 걸리는지 재서 정한다.
-- 습관마다 기준 시간을 다르게 하는 아이디어: 컵 정리는 3분, 빨래는 30분처럼 습관마다 걸리는 시간이 다르다. 다만 AI가 검사 결과를 보면서 기준 시간을 늘리게 하면, 규칙이 통과할 때까지 늘리는 쪽으로 흘러 p-value가 의미를 잃는다. 한다면 실제로 걸린 시간을 재서 코드가 정하는 쪽이 안전하다.
-- 후보·상태 이름을 코드로 강제로 지키게 할지: 실험 ②에서 실제로 얼마나 바뀌는지 보고 정한다.
-- 80%, 0.001, 바닥값 1%의 근거
-- 로봇이 먼저 도운 뒤 사람 반응을 보고 틀린 규칙을 지우는 기준, 사람 피드백 넣는 길 (지금 것을 다 만든 뒤)
-- "하루에 몰림"을 막는 방법. 지금 기준으로는 못 막는다.
-- 시연 시나리오 문구: "첫 일주일 / 일주일 후"는 그날그날 방식과 맞지 않는다. 로봇이 먼저 돕는 건 3일째부터 시작될 수 있다.
-- 하루 전체를 실제 영상으로 확인하는 일 (한 장면은 9.4)
+**Not decided yet**
+- 5 minutes: a provisional value. Comparing 2, 3 and 5 minutes on synthetic records just gives answers according to the time windows we planted, so it is not grounds. Measure how many minutes "signal → action the person did directly" usually takes in real records, then decide.
+- The idea of a different window per habit: habits take different times, e.g. 3 minutes for tidying a cup and 30 minutes for laundry. But if the AI were to widen the window while looking at check results, it would drift toward widening until rules pass, and the p-value would lose its meaning. If done, it is safer to have code set it from measured actual times.
+- Whether to force candidate and state names to be kept by code: decided after seeing how much they actually change in experiment ②.
+- Grounds for 80%, 0.001 and the 1% floor
+- Criteria for deleting wrong rules by looking at people's reactions after the robot helped first, and the path for putting in human feedback (after the current work is all built)
+- How to prevent "concentration in one day". The current criteria cannot.
+- Demo scenario wording: "the first week / after a week" does not fit the day-by-day approach. The robot helping first can start from day 3.
+- Checking a whole day with real video (one scene in 9.4)
