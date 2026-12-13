@@ -1,5 +1,7 @@
 # Synthetic Logs, 5 Weekdays — Rebuilding the Day So It Hangs Together (2026-11-15)
 
+**Method source:** self-reflection FSM is our re-implementation of the PAM paper's method (Lee, Park et al., [arXiv 2610.21211](https://arxiv.org/abs/2610.21211)), not the authors' official code. Details: [`references/`](../../references/).
+
 ## Summary
 
 I rebuilt 5 weekdays of a person living alone as consistent 16-hour logs. The calculation check run with the answer key matched expectations in all 60 cells. I ran the real AI only through the first night; because problems kept recurring with the 16-hour logs, I decided to shorten each day to a 1-hour morning.

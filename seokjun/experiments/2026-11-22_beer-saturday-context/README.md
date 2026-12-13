@@ -4,6 +4,8 @@ I gave the nightly learning steps of our team server (noonchi) three weeks of sy
 
 These runs were made **before** the fixes of 2026-11-25 (see "Code"). I will rerun the experiment with the fixed code and add the results here.
 
+**Method source:** the team server's nightly steps build on self-reflection FSM, our re-implementation of the PAM paper's method (Lee, Park et al., [arXiv 2610.21211](https://arxiv.org/abs/2610.21211)), not the authors' official code. Details: [`references/`](../../references/).
+
 ## Why I ran this experiment
 
 - Demo scenario 2 of our project: on Saturday evenings the person watches TV with a beer. The robot should learn to bring a beer and to clear the can, but **only on Saturday evenings**, not every evening and not on Saturday afternoons.

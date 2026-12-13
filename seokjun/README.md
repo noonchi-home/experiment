@@ -15,7 +15,7 @@ While looking for research on when a robot should help, I read a KAIST paper (Co
 
 | Term | Meaning |
 |---|---|
-| Self-reflection FSM | The method the paper proposes. The robot reads photos together with its habit memory to decide whether to help, and at the end of each day revises the memory using that day's log |
+| Self-reflection FSM | Our re-implementation of the method in the PAM paper (Procedural Assistance Memory), written from the paper and its appendix; not the authors' official code (sources: [`references/`](references/)). The robot reads photos together with its habit memory to decide whether to help, and at the end of each day revises the memory using that day's log |
 | Habit memory (FSM) | A rule table that splits the day into stages such as "sits at the table → eating → finished eating" and attaches "when this → this help" rules to each stage |
 | Trigger | The signal for the robot to start helping. An action or appliance signal that appears just before the person does that task |
 | (Nightly) self-reflection | The step after the day ends in which the AI reads that day's log and revises the habit memory |
