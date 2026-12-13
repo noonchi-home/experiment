@@ -92,8 +92,8 @@ I stopped here and decided to spend the remaining time on habit-based judgment.
 
 From the [`code/`](code/) folder:
 
-- Rule-based planner: `python -X utf8 planner.py 본` (or `연습` for the practice problems).
-- AI planner, for example: `python -X utf8 run_llm.py --방법 바로 --판 설명 --문제 연습 --반복 1 --모델 deepseek-flash --생각 켬`. It reads `DEEPSEEK_API_KEY` from the environment.
+- Rule-based planner: `python -X utf8 planner.py 본` (`본` = main problems; or `연습` = practice problems).
+- AI planner, for example: `python -X utf8 run_llm.py --방법 바로 --판 설명 --문제 연습 --반복 1 --모델 deepseek-flash --생각 켬` (options: `--방법` method, `바로` direct; `--판` board, `설명` description; `--문제` problems, `연습` practice; `--반복` repeats; `--모델` model; `--생각 켬` thinking on). It reads `DEEPSEEK_API_KEY` from the environment.
 - Scoring: `python -X utf8 score.py 본` writes `data/결과표_본.md`.
 
 The problems and the house are in [`data/problems/`](data/problems/), the answer key in [`data/answer-key/`](data/answer-key/).
