@@ -1,81 +1,81 @@
-# 실험 계획: 공개 사진(V-COCO) 70장으로 «하나만 고르기» (검사 받기 전, 2026-12-02)
+# Test plan: "pick one" on 70 public photos (V-COCO) (before review, 2026-12-02)
 
-사용자 지시: 「너가 알아서 dataset 가져오고 알아서 목록 헷갈리게 만들면되잖아」. 돌리기 전에 검사를 받는다(`docs/keyword-pipeline.md` 8절).
+The dataset and a confusing list were to be chosen by me. The plan is reviewed before the run (`docs/keyword-pipeline.md`, Section 8, in the app repository).
 
-## 사진
+## Photos
 
-- **V-COCO**(COCO 2014 사진에 사람마다 동작 26가지를 사람이 표시한 공개 정답, github.com/s-gupta/v-coco)의 시험 묶음(사람 7,768명)에서 뽑았다.
-- 사람이 든 물건 종류와 사람 위치는 COCO 2014 물체 표시(`instances_val2014.json`)에서 가져왔다.
-- 무리마다 10명씩, 정해 둔 씨앗(20261202)으로 무작위로 뽑았다. 조건은 둘이다.
-  - 사람 상자가 사진 넓이의 5%를 넘을 것(너무 작은 사람 뺌)
-  - «그냥 앉아 있음»은 의자·소파·벤치에 앉은 사람만
-- 사진마다 그 사람 둘레로 잘라(좌우 40%, 위아래 25% 여유) 보낸다. 사진은 COCO 공개 주소에서 받으며, 이 폴더에는 주소와 정답만 둔다(`../data/vcoco-set-labels.json`).
+- Taken from the test split (7,768 people) of **V-COCO** (COCO 2014 photos where each person's actions, 26 kinds, are marked by hand; github.com/s-gupta/v-coco).
+- The kind of object held and the person's position come from the COCO 2014 object annotations (`instances_val2014.json`).
+- 10 people per group, drawn at random with a fixed seed (20261202), under two conditions:
+  - the person's box covers more than 5% of the photo (very small people left out)
+  - "just sitting" only for people sitting on a chair, sofa or bench
+- Each photo is cropped around that person (40% margin left and right, 25% above and below) before sending. The photos are downloaded from the public COCO addresses; this folder keeps only the addresses and labels (`../data/vcoco-set-labels.json`).
 
-## 무리와 정답 규칙 (V-COCO 표시로 정함)
+## Groups and label rules (from the V-COCO marks)
 
-| 정답 | V-COCO 표시 |
+| Answer | V-COCO marks |
 |---|---|
-| drinking (마시는 중) | drink = 1 |
-| holding_cup (마실 것을 들고만 있음) | hold = 1이고 든 물건이 컵·병·와인잔, drink·eat = 0 |
-| eating (먹는 중) | eat = 1, drink = 0 |
-| using_laptop (노트북·컴퓨터 쓰는 중) | work_on_computer = 1, 위 셋 = 0 |
-| talking_on_phone (통화 중) | talk_on_phone = 1, 위 넷 = 0 |
-| reading (읽는 중) | read = 1, 위 다섯 = 0 |
-| just_sitting (그냥 앉아 있음) | sit = 1, 위 여섯과 hold = 0 |
+| drinking | drink = 1 |
+| holding_cup (only holding something to drink) | hold = 1 and the object is a cup, bottle or wine glass; drink = eat = 0 |
+| eating | eat = 1, drink = 0 |
+| using_laptop (laptop or computer) | work_on_computer = 1, the three above = 0 |
+| talking_on_phone | talk_on_phone = 1, the four above = 0 |
+| reading | read = 1, the five above = 0 |
+| just_sitting | sit = 1, the six above and hold = 0 |
 
-헷갈리게 만든 곳:
-- 마심 / 들고만 있음 / 먹음 / 통화: 손이 얼굴 근처에 있는 장면들
-- 노트북 씀 / 읽음 / 그냥 앉아 있음: 앉아서 앞을 보는 장면들
+Where it is made confusing:
+- drinking / only holding / eating / phone call: scenes with a hand near the face
+- using a laptop / reading / just sitting: scenes of sitting and looking ahead
 
-## 모델에게 묻는 말 (영어로 보낼 것을 옮김)
+## The question to the model (sent in English)
 
-> 이 사진 한가운데 있는 사람이 지금 하고 있는 것을 가장 잘 나타내는 것 하나만 이 목록에서 골라라: drinking, holding_cup, eating, using_laptop, talking_on_phone, reading, just_sitting, other. JSON으로만 답하라: {"activity": "<하나>"}
+> Pick the one item from this list that best describes what the person in the middle of this photo is doing now: drinking, holding_cup, eating, using_laptop, talking_on_phone, reading, just_sitting, other. Answer with JSON only: {"activity": "<one>"}
 
-정답 힌트 없음, 온도 0, 생각하기 끔. 모델은 앞 시험과 같은 다섯 개(Qwen3-VL-8B, 30B-A3B, 235B-A22B, gpt-5.4-mini, gpt-5.5). 사진마다 한 번씩.
+No answer hints, temperature 0, thinking off. The same five models as the earlier tests (Qwen3-VL-8B, 30B-A3B, 235B-A22B, gpt-5.4-mini, gpt-5.5). Each photo once.
 
-## 미리 걸러 둔 사진 (돌리기 전에 정함)
+## Photos filtered in advance (decided before the run)
 
-V-COCO 정답이 사람이 붙인 것이어도 틀리거나 애매한 것이 있다. 모음 사진(작은 그림)을 보고 아래 13장을 «애매함»으로 정했다. 결과는 **70장 전체**와 **애매함을 뺀 57장** 둘 다 낸다. 결과를 본 뒤에는 이 목록을 바꾸지 않는다.
+Even hand-made V-COCO labels can be wrong or unclear. After looking at a contact sheet of thumbnails, the 13 photos below were marked "unclear". Results are given for **all 70 photos** and for **the 57 without the unclear ones**. This list is not changed after seeing the results.
 
-| 번호 | 정답 | 애매한 까닭 |
+| No. | Answer | Why unclear |
 |---|---|---|
-| 10 | using_laptop | 노트북만 보이고 사람이 거의 안 보임 |
-| 05 | using_laptop | 노트북 옆에 있지만 쓰는지 불분명 |
-| 33 | reading | 종이를 든 손만 보임 |
-| 57 | holding_cup | 든 것이 컵이 아니라 원반처럼 보임 |
-| 53 | holding_cup | 컵보다 케이크가 눈에 띔 |
-| 54, 58 | holding_cup | 여러 사람이 있어 누구인지 불분명 |
-| 64, 66 | drinking | 여러 사람이 있거나 마시는지 불분명 |
-| 28 | just_sitting | 여러 사람이 있어 누구인지 불분명 |
-| 13, 14 | eating | 먹는 장면이 안 보임 |
-| 41 | talking_on_phone | 전화가 안 보임 |
+| 10 | using_laptop | only the laptop is visible, the person hardly at all |
+| 05 | using_laptop | next to a laptop, but unclear whether using it |
+| 33 | reading | only a hand holding paper is visible |
+| 57 | holding_cup | the object looks like a disc, not a cup |
+| 53 | holding_cup | a cake stands out more than the cup |
+| 54, 58 | holding_cup | several people, unclear who |
+| 64, 66 | drinking | several people, or unclear whether drinking |
+| 28 | just_sitting | several people, unclear who |
+| 13, 14 | eating | no eating visible |
+| 41 | talking_on_phone | no phone visible |
 
-## 채점
+## Scoring
 
-- 모델마다 무리별 맞은 수 / 10, 전체 맞은 수.
-- **잘못 고른 «마심»:** 정답이 drinking이 아닌데 drinking을 고른 수(우리에게 가장 위험한 오답). 특히 holding_cup·eating·talking_on_phone에서.
-- 헷갈림 표: 정답 무리 × 고른 무리.
+- Per model: correct per group / 10, and correct overall.
+- **Wrong "drinking":** picks of drinking when the answer is not drinking (the error that matters most to us), especially on holding_cup, eating and talking_on_phone.
+- Confusion table: answer group × picked group.
 
-## 비용
+## Cost
 
-사진 70장 × 모델 5개 = 350번. 앞 시험(사진 4장 × 5개 = 20번, 0.06~2.5센트)으로 보면 1달러 안쪽. 돌리기 전과 뒤에 OpenRouter 잔액을 잰다(지금 33.09달러).
+70 photos × 5 models = 350 calls. Judging by the earlier test (4 photos × 5 = 20 calls, 0.06–2.5 cents), under one dollar. The OpenRouter balance is read before and after the run (now $33.09).
 
-## 한계
+## Limitations
 
-- 대부분 집 밖·행사 사진이다. 우리 집 카메라(손에 든 폰, 집 안)와 다르다.
-- V-COCO 정답 자체가 틀린 것이 섞여 있을 수 있다(위에서 걸렀지만 작은 그림으로 본 것이다).
-- 실제로 쓸 Qwen3-VL-4B는 없다.
+- Most photos are outdoors or at events, unlike our home camera (a hand-held phone, indoors).
+- Some V-COCO labels may be wrong (filtered above, but from thumbnails).
+- Qwen3-VL-4B, which we will actually use, is not available.
 
-## 파일
+## Files
 
-- `../code/vcoco-pools.py`: V-COCO 표시로 무리를 나눈다.
-- `../code/vcoco-sample.py`: 무리마다 10명을 뽑아 사진을 받고 자른다.
-- `../data/vcoco-set-labels.json`: 뽑은 70명(번호, 정답, 든 물건, COCO 사진 번호·주소). 사진은 두지 않는다.
+- `../code/vcoco-pools.py`: splits people into groups from the V-COCO marks.
+- `../code/vcoco-sample.py`: draws 10 people per group, downloads and crops the photos.
+- `../data/vcoco-set-labels.json`: the 70 people drawn (number, answer, object held, COCO photo id and address). No photos.
 
-## 돌리기 전 고침 (2026-12-02, 사용자 「해」 직전)
+## Changes before the run (2026-12-02, just before approval)
 
-- 사용자가 말이 안 되는 4장(28 그냥 앉아 있음, 33 읽는 중, 48 통화 중, 70 마시는 중)을 뺐다.
-- 사용자 「한 50개만 더」로 50장을 더했다(71~120, 씨앗 20261203, `../code/vcoco-sample2.py`). 조건을 좁혔다: 사람 상자가 사진 넓이의 10% 넘게, 사진 속 사람 3명 이하. 마심 8, 나머지 무리 7씩.
-- **시험 사진 116장**: 마심 17, 들고만 있음 17, 먹음 17, 노트북 17, 통화 16, 읽음 16, 그냥 앉아 있음 16.
-- **애매함으로 걸러 둔 21장** (돌리기 전에 정함, 결과를 보고 바꾸지 않음): 위 표의 13장 가운데 남은 11장(05, 10, 13, 14, 41, 53, 54, 57, 58, 64, 66)과 새로 더한 50장 가운데 10장(71, 74, 78 «마심»인데 들고만 있는 듯 / 82, 88, 92, 96 얼굴 없이 손·물건만 / 83 «들고만 있음»인데 입에 무언가를 댐 / 111 «읽음»인데 스노보드 / 118 «그냥 앉아 있음»인데 컴퓨터를 쓰는 듯).
-- 결과는 **116장 전체**와 **걸러 둔 21장을 뺀 95장** 둘 다 낸다.
+- 4 photos that made no sense were removed (28 just sitting, 33 reading, 48 phone call, 70 drinking).
+- 50 more photos were added (71–120, seed 20261203, `../code/vcoco-sample2.py`) under narrower conditions: the person's box covers more than 10% of the photo, at most 3 people in the photo. 8 drinking, 7 for each other group.
+- **Test photos, 116:** drinking 17, only holding 17, eating 17, laptop 17, phone call 16, reading 16, just sitting 16.
+- **21 photos filtered as unclear** (decided before the run, not changed after seeing the results): the 11 of the 13 above that remain (05, 10, 13, 14, 41, 53, 54, 57, 58, 64, 66), and 10 of the 50 new ones (71, 74, 78 labelled drinking but seemingly only holding / 82, 88, 92, 96 only hands and objects, no face / 83 labelled only holding but something is at the mouth / 111 labelled reading but a snowboard / 118 labelled just sitting but seemingly using a computer).
+- Results are given for **all 116 photos** and for **the 95 without the 21 filtered ones**.

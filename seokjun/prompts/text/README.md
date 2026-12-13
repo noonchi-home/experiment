@@ -1,64 +1,64 @@
-# 글 버전 프롬프트 (`prompts/text`)
+# Text-version prompts (`prompts/text`)
 
-밤 단계에서 AI에게 주는 시스템 프롬프트 4개(자기반성 2개, 시각 찾기 1개, 덩어리 만들기 1개)다. 실행할 때마다 쓴 파일의 지문 값(sha256)을 기록에 남긴다(`reflect_fsm/text_messages.py`). 논문 원본(`prompts/paper/`)은 고치지 않는다. 계획: `../../../설계문서/2026-11-14_자기반성FSM_80퍼센트_p-value_구현계획서.md`
+The 4 system prompts given to the AI in the night step (2 for self-reflection, 1 for time marking, 1 for chunking). Every run records the fingerprint (sha256) of the files it used (`reflect_fsm/text_messages.py`). The paper's originals (`prompts/paper/`) are never edited. Plan: the implementation plan of 2026-11-14 for self-reflection FSM with 80% and a p-value (kept locally, not in this repository).
 
-| 파일 | 단계 | 받는 것 | 내는 것 | 논문 원본 |
+| File | Step | Receives | Returns | Paper original |
 |---|---|---|---|---|
-| `reflector_text_build.txt` | 첫날 밤 자기반성 | 로봇 할 일 목록, 그날 기록(기록 간격대로 한 줄씩) | 후보 FSM (규칙마다 트리거 후보 1~3개) | `reflector_fsm_build.txt`를 고침 |
-| `reflector_text_update.txt` | 다음 날부터 자기반성 | 로봇 할 일 목록, 그날 기록(기록 간격대로 한 줄씩), 지금까지의 FSM, 검사 결과, 피드백 | 후보 FSM | `reflector_fsm_update.txt`를 고침 |
-| `chunking.txt` | 하루 기록을 덩어리로 바꾸기 (2026-11-18 새로, 실제 영상 실험) | 그날 기록(기록 간격대로 한 줄씩) | 하는 일 덩어리 목록 (시작, 끝, 한 문장) | 없음 (새로 씀). 같은 일이 이어지는 줄과 방금 한 일을 다시 말하는 줄을 한 덩어리로 묶는다. 예시 문장은 우리 기록에 없는 장면(수건 개기)으로 썼다 |
-| `marking.txt` | 후보 시각 찾기 | 상태 설명, 찾을 후보(상태 포함), 찾을 행동, 그날 기록(기록 간격대로 한 줄씩) | 후보와 행동이 일어난 시각, 사람이 안 보인 구간 | 없음 (새로 씀) |
+| `reflector_text_build.txt` | first-night self-reflection | the robot's task list, the day's record (one line per record interval) | a candidate FSM (1–3 trigger candidates per rule) | edited from `reflector_fsm_build.txt` |
+| `reflector_text_update.txt` | self-reflection from the next day on | the robot's task list, the day's record (one line per record interval), the FSM so far, the check results, feedback | a candidate FSM | edited from `reflector_fsm_update.txt` |
+| `chunking.txt` | turn a day's record into chunks (new on 2026-11-18, real-video experiment) | the day's record (one line per record interval) | a list of activity chunks (start, end, one sentence) | none (newly written). Lines continuing the same activity, and lines repeating what was just done, are grouped into one chunk. The example sentences use a scene not in our records (folding towels) |
+| `marking.txt` | find the times of candidates | state descriptions, the candidates to find (with their state), the tasks to find, the day's record (one line per record interval) | the times the candidates and tasks happened, spans when the person was not visible | none (newly written) |
 
-## 논문 원본에서 바꾼 곳
+## Where the paper's originals were changed
 
-줄 번호는 논문 원본 파일의 줄이다. 적지 않은 줄은 원문 그대로다(같은 물건 트리거 금지, 로봇이 도와도 사람이 할 신호만 트리거로, 상태 나누기, 전이, 첫 상태 정하기 등).
+Line numbers are lines of the paper's original file. Lines not listed are unchanged (no trigger on the same object, only signals the person would show even if the robot helped count as triggers, splitting states, transitions, choosing the first state, etc.).
 
 ### `reflector_text_build.txt` ← `prompts/paper/reflector_fsm_build.txt`
 
-| 원본 줄 | 바꾼 것 | 이유 |
+| Original line | Change | Reason |
 |---|---|---|
-| 1 | observing → reading a record of | 사진 대신 글 기록을 읽는다 |
-| 5~7 | 책상 → 집 전체(침대와 스탠드, 창문 커튼, 식탁, 식기세척기·냉장고 있는 주방, TV와 옆 탁자가 있는 소파, 책상), 보관 장소와 식기세척기 | 합성 기록의 집에 맞춤. 커튼·냉장고·TV는 아침 1시간 기록(2026-11-16)에 맞춰 더함 |
-| 11~12 | 불 끄기·커튼 열기 도움 추가, pick-and-place 뒤에 switch-off·opening 추가 | 할 일 목록에 방 불·스탠드 끄기(4일 실험과 같음)와 커튼 열기(2026-11-16)가 있다 |
-| 14~17 | 영상 → 로봇 할 일 목록 + 검사 기준 시간 + 그날 기록(줄마다 자세·하는 일·주변 물건, 방금 한 일을 몇 줄 더 말함, 한 가지 일이 여러 줄) | 글 버전. 검사 기준 시간은 아래 "정해 둔 숫자" 참고 |
-| 20 | training video → today's record | 글 버전 |
-| Task 절 끝 (새 줄) | 규칙마다 후보 1~3개, 밤마다 숫자로 검사해 통과한 것만 로봇에게 간다는 설명 | 우리가 더하는 75%·p-value 단계 (2026-11-18까지 80%) |
-| 30 | 규칙 = (트리거 후보들, 행동) | 후보 목록 |
-| 34 | (trigger, action) pair → rule | 후보 목록 |
-| 44~50 | video → record, switch-off 행동도 다시 적게 함 | 글 버전, 4일 실험과 같음 |
-| 51~54 | 행동은 할 일 목록에서 그대로 베껴 쓴다 (물건·목적지 설명 문장은 뺌) | 시각 찾기에서 행동 문장이 정확히 같아야 짝을 맞출 수 있다 |
-| 54 다음 (새 줄) | 후보 쓰는 법: 행동 전 검사 기준 시간 안의 순간, 기록의 순간 하나, 짧고 그 자체로 이해되게, 이어지는 일은 시작이나 끝 | 후보를 순간 하나로 정하기로 했다. 기준 시간보다 앞선 순간은 검사에서 반드시 떨어진다 |
-| 64 | video → record | 글 버전 |
-| 72~73 | "on the desk" 삭제 | 책상만 있는 집이 아니다 |
-| 79~85 | trigger(한 줄) → triggers(1~3개), action은 할 일 목록 그대로 (`Turn off the <object>.`, `Open the <object>.` 꼴 포함) | 후보 목록, 4일 실험의 행동 꼴 |
-| 95 | `"trigger"` → `"triggers": [...]` | 후보 목록 |
+| 1 | observing → reading a record of | reads a text record instead of photos |
+| 5–7 | desk → the whole home (bed and desk lamp, window curtains, dining table, kitchen with a dishwasher and fridge, sofa with a TV and side table, desk), storage places and the dishwasher | fits the home of the synthetic records. Curtains, fridge and TV were added for the morning-hour records (2026-11-16) |
+| 11–12 | lights-off and curtain-opening help added; switch-off and opening added after pick-and-place | the task list has turning off the room light and desk lamp (as in the four-day experiment) and opening the curtains (2026-11-16) |
+| 14–17 | video → the robot's task list + the check window + the day's record (each line gives posture, activity and nearby objects; what was just done is repeated for a few lines; one activity spans several lines) | text version. For the check window see "Fixed numbers" below |
+| 20 | training video → today's record | text version |
+| end of the Task section (new line) | 1–3 candidates per rule; explains that every night they are checked with numbers and only those that pass go to the robot | the 75% and p-value step we add (80% until 2026-11-18) |
+| 30 | rule = (trigger candidates, action) | candidate list |
+| 34 | (trigger, action) pair → rule | candidate list |
+| 44–50 | video → record; switch-off actions are written out again too | text version, as in the four-day experiment |
+| 51–54 | actions are copied verbatim from the task list (sentences describing objects and destinations removed) | time marking can only pair actions if the sentences are exactly the same |
+| after 54 (new lines) | how to write a candidate: a moment within the check window before the action, a single moment in the record, short and self-explanatory, the start or end of an ongoing activity | candidates were set to be single moments. A moment earlier than the window always fails the check |
+| 64 | video → record | text version |
+| 72–73 | "on the desk" removed | the home is not just a desk |
+| 79–85 | trigger (one line) → triggers (1–3), action verbatim from the task list (including the forms `Turn off the <object>.` and `Open the <object>.`) | candidate list, the action forms of the four-day experiment |
+| 95 | `"trigger"` → `"triggers": [...]` | candidate list |
 
 ### `reflector_text_update.txt` ← `prompts/paper/reflector_fsm_update.txt`
 
-| 원본 줄 | 바꾼 것 | 이유 |
+| Original line | Change | Reason |
 |---|---|---|
-| 1, 5~7, 11~12 | build와 같음 | |
-| 14~19 | 입력: 영상 + 요약 → 로봇 할 일 목록, 검사 기준 시간, 그날 기록(로봇은 오늘 아무것도 하지 않음), 지금까지의 FSM, 검사 결과, 피드백 | 글 버전 + 검사 결과를 자기반성에 넣기로 했다 |
-| 22~23 | video, summary → record, check results | 같은 이유 |
-| Task 절 끝 (새 줄) | build와 같은 후보 설명 | |
-| 33, 36 | build의 30, 34줄과 같음 | |
-| 44~52 | video/summary → record, switch-off 포함, 행동은 할 일 목록 그대로 | build와 같음 |
-| 59, 61 | video/summary → record, switch-off 포함 | 글 버전 |
-| 60 다음 (새 줄) | 기존 상태 이름(id)은 글자 그대로 둔다. 오늘 본 단계가 이미 있는 상태면 그 상태를 쓴다(설명은 다듬어도 됨). 이름을 바꾸면 그 안의 후보가 모두 새 후보가 된다 | 같은 단계는 어제 이름을 쓰기로 했다(2026-11-14). 검사 결과가 "상태 이름 + 후보 문구" 한 쌍에 묶여 있다. 논문에는 없는 문장이다(논문은 날짜를 넘어 상태별로 세지 않음) |
-| 65 다음 (새 줄) | 기존 후보 문구는 절대 바꾸지 않는다 (바꾸면 새 후보가 되어 지난 날짜를 모두 다시 찾아야 한다) | 원문 69줄 "원래 신호는 그대로 두라"를 후보 목록에 맞게. 처음에는 "0부터 다시 센다"로 적었는데, 실제 코드는 지난 날짜를 다시 찾아 세서 2026-11-15에 고쳤다 |
-| 66~69 | "or로 덧붙이기" → "후보가 3개 미만이면 새 후보 추가 (행동 전 검사 기준 시간 안의 순간)" | 후보 목록 |
-| 69 다음 (새 줄) | 검사 결과 쓰는 법: 3번 이상 나왔는데 75% 미만이면 바꿔도 됨, 3번 미만이면 바꾸지 않음, 최대 3개 | 계속 떨어지는 후보를 바꿀 수 있게 하기로 했다 |
-| 72~73 | video → record | 글 버전 |
-| 79~95 | build와 같음 | |
+| 1, 5–7, 11–12 | same as build | |
+| 14–19 | input: video + summary → the robot's task list, the check window, the day's record (the robot did nothing today), the FSM so far, the check results, feedback | text version + the check results were put into self-reflection |
+| 22–23 | video, summary → record, check results | same reason |
+| end of the Task section (new line) | the same candidate explanation as build | |
+| 33, 36 | same as build lines 30 and 34 | |
+| 44–52 | video/summary → record, switch-off included, actions verbatim from the task list | same as build |
+| 59, 61 | video/summary → record, switch-off included | text version |
+| after 60 (new line) | existing state names (ids) are kept letter for letter. If a stage seen today already exists as a state, that state is used (its description may be polished). Renaming a state turns all its candidates into new ones | the same stage keeps yesterday's name (2026-11-14). Check results are tied to the pair "state name + candidate wording". This sentence is not in the paper (the paper does not count per state across days) |
+| after 65 (new line) | existing candidate wording is never changed (a change makes it a new candidate, and all past days must be searched again) | the original line 69, "keep the original signal", adapted to candidate lists. At first it said "counts restart from 0", but the real code searches past days again and counts, so it was corrected on 2026-11-15 |
+| 66–69 | "append with or" → "if there are fewer than 3 candidates, add a new one (a moment within the check window before the action)" | candidate list |
+| after 69 (new lines) | how to use the check results: appeared 3+ times but under 75% → may be replaced; appeared fewer than 3 times → not replaced; at most 3 | it was decided that candidates that keep failing can be replaced |
+| 72–73 | video → record | text version |
+| 79–95 | same as build | |
 
-## 정해 둔 숫자와 가정 (확인 필요)
+## Fixed numbers and assumptions (to be confirmed)
 
-- **검사 기준 시간:** 프롬프트 글에는 숫자를 쓰지 않는다. 계산에 쓰는 값을 자기반성 입력에 자동으로 넣는다(`reflect_fsm/text_messages.py`). 기본은 5분(`reflect_fsm/trigger_check.py`의 `FOLLOW_SECONDS`)이고, 실행할 때 `--window-seconds`로 바꿀 수 있다(실제 영상 실험은 하루가 5분이라 1분, 2026-11-18). 밤마다 `done.json`에 적고, 한 실행 폴더 안에서 섞이지 않게 막는다. 5분 자체는 임시 값이다.
-- **기록 한 줄 간격:** 세 프롬프트의 「one line every {line_step}」 자리에 기록의 실제 간격을 코드가 넣는다(2초 기록이면 「2 seconds」, 1초 기록이면 「second」). 전에는 「2 seconds」로 적혀 있었다(2026-11-18 바꿈).
-- **후보를 바꿀 수 있는 기준:** 3번 이상 나왔고 75% 미만(통과 기준과 같은 숫자). 계획서에는 "계속 떨어지는 후보"라고만 적었다. 통과 기준과 함께 80%였는데, 2026-11-18 사용자 결정으로 둘 다 75%로 낮췄다(`reflect_fsm/trigger_check.py`의 `RATE_MIN`). 4번 중 3번 따라온 정답 신호를 80% 미만이라고 AI가 버렸기 때문이다.
-- **시각 찾기:** 같은 후보가 10초 안에 다시 나오면 한 번으로 친다 (고개를 잠깐 돌린 것 같은 끊김).
-- **하루 길이:** 아침 합성 기록은 1시간(2초 간격 1,800줄), 실제 영상 실험은 5분쯤(1초 간격 280~300줄). 자기반성과 시각 찾기에 기록을 통째로 넣는다(2026-11-16).
-- **기록 문장 모양:** 한 줄이 장면 전체(자세, 하는 일, 주변 물건)를 적고, 방금 한 일을 몇 초 동안 다시 말한다. 실제 예측 모델 관찰 문장(`artifacts/routine_vllm_fsm_2026-11-04`)이 그렇다. 그래서 자기반성과 시각 찾기의 입력 설명에 이 모양을 적고, 시각 찾기에는 "방금 한 일을 다시 말하는 줄은 앞의 그 순간이니 다시 세지 않는다"를 넣었다(2026-11-16).
-- **할 일 찾기 (`marking.txt`):** 할 일은 로봇 입장에서 쓴 문장이라, 사람이 직접 같은 결과를 만들었으면 말이 달라도 센다. 장소 이름이 다른 경우("사람 옆" = 그 사람이 있는 곳에서 손 닿는 곳)와 물건 이름이 다르거나 더 구체적인 경우(같은 물건일 때만)를 적었다. 답의 시각은 기록에 있는 줄의 시각만 받는다(`reflect_fsm/contracts.py`의 `validate_marks`). 이 집의 가구·전등 이름은 일부러 넣지 않았다. 실험 ② 1일째(2026-11-16)에 식탁·책상에 컵을 놓은 4번과 "천장 불 끄기"를 "사람 옆에 컵 놓기", "방 불 끄기"로 찾지 못해서 넣었다. 할 일의 시각은 사람이 그 일을 하러 그쪽으로 걸어가기 시작한 줄이다. AI는 먼저 일을 해낸 순간을 찾고, 거기서 거꾸로 올라가 걸어가기 시작한 첫 줄을 찾는다(처음에 「출발한 첫 줄」만 찾게 했더니 커튼·불 끄기에서 2~4초 늦게 짚어서 2026-11-16 바꿈). 손 뻗기·집기는 넣지 않았다(2026-11-17 사용자 결정). 전에는 일을 해낸 순간을 썼는데, 그러면 "커튼 쪽으로 감"처럼 이미 하러 가는 동작이 매번 몇 초 뒤 행동이 따라오는 신호로 검사를 통과했다(2026-11-16 실험 ②). 논문 본문의 "신호는 사용자가 그 일을 시작하기 전에 나와야 한다"를 셈하는 법으로 지키려는 것이다.
-- **"로봇은 오늘 아무것도 하지 않았다":** 합성 기록 시험용이다. 로봇이 실제로 돕기 시작하면 로봇이 한 일도 입력에 넣도록 고쳐야 한다.
-- **집 설명(Environment):** 합성 기록의 집에 맞췄다. 실제 집이 다르면 바꾼다.
+- **Check window:** no number is written in the prompt text. The value used in the calculation is inserted into the self-reflection input automatically (`reflect_fsm/text_messages.py`). The default is 5 minutes (`FOLLOW_SECONDS` in `reflect_fsm/trigger_check.py`), changeable at run time with `--window-seconds` (1 minute for the real-video experiment, whose days are 5 minutes long; 2026-11-18). It is written to `done.json` every night and prevented from mixing within one run folder. The 5 minutes itself is a provisional value.
+- **Record line interval:** the code inserts the record's real interval into "one line every {line_step}" in three prompts ("2 seconds" for a 2-second record, "second" for a 1-second record). It used to say "2 seconds" (changed 2026-11-18).
+- **When a candidate may be replaced:** appeared 3+ times and under 75% (the same number as the pass bar). The plan only said "candidates that keep failing". It was 80% along with the pass bar, and on 2026-11-18 both were lowered to 75% (`RATE_MIN` in `reflect_fsm/trigger_check.py`), because the AI had discarded a correct signal followed 3 times out of 4 for being under 80%.
+- **Time marking:** if the same candidate appears again within 10 seconds, it counts once (a break such as briefly turning the head).
+- **Day length:** the synthetic morning record is 1 hour (1,800 lines at 2-second intervals); the real-video experiment about 5 minutes (280–300 lines at 1-second intervals). The whole record goes into self-reflection and time marking (2026-11-16).
+- **Record sentence form:** each line describes the whole scene (posture, activity, nearby objects) and repeats what was just done for a few seconds. The real prediction model's observation sentences (`artifacts/routine_vllm_fsm_2026-11-04`) look like that. So the input descriptions of self-reflection and time marking state this form, and time marking says "a line repeating what was just done is that earlier moment, so do not count it again" (2026-11-16).
+- **Finding tasks (`marking.txt`):** tasks are written from the robot's point of view, so they count even in other words when the person produced the same result themselves. Cases with a different place name ("next to the person" = within reach of where that person is) and a different or more specific object name (only for the same object) are written out. Answer times are accepted only if they are times of lines in the record (`validate_marks` in `reflect_fsm/contracts.py`). This home's furniture and light names were deliberately left out. They were added because on day 1 of experiment ② (2026-11-16), 4 cups put on the dining table or desk and "turning off the ceiling light" were not found as "put the cup next to the person" and "turn off the room light". A task's time is the line where the person starts walking over to do it. The AI first finds the moment the task was done, then goes back to the first line where the walking started (at first it was asked only for "the first line of setting off", but it marked curtains and lights 2–4 s late, so this changed on 2026-11-16). Reaching and grabbing were not included (decided 2026-11-17). Earlier, the moment the task was done was used, but then movements already on the way to the task, such as "goes towards the curtains", passed the check every time as signals followed by the action a few seconds later (2026-11-16, experiment ②). This keeps the paper's "the signal must appear before the user starts the task" in the counting.
+- **"The robot did nothing today":** for the synthetic-record tests. Once the robot really starts helping, its actions must be put into the input too.
+- **Home description (Environment):** fitted to the home of the synthetic records. Change it if the real home differs.

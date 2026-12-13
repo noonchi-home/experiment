@@ -1,104 +1,103 @@
-# 그래프 DB 비교 실험 — 다시 재기 계획 (2판)
+# Graph DB comparison — remeasuring plan (version 2)
 
-작성: 2026-12-03 · 상태: **사용자 확인함 (2026-12-03)**
+Written: 2026-12-03 · Status: **approved (2026-12-03)**
 
-## 0. 한 줄 목표
+## 0. Goal in one line
 
-실제 운영과 같은 모습(리눅스 서버 한 대 안에 NOONCHI 컨테이너와 Neo4j 컨테이너가 나란히)에서,
-**지금처럼 SQLite에 기록을 쌓을 때와 Neo4j를 하나 더 띄워 옮길 때 무엇이 나아지고 무엇을 내주는지** 잰다.
+In the same shape as real operation (a NOONCHI container and a Neo4j container side by side on one Linux server), measure **what gets better and what is given up when records move from SQLite, as now, into an extra Neo4j container**.
 
-## 1. 실제 운영 모습 (근거)
+## 1. Real operation (evidence)
 
-| 무엇 | 실제 | 근거 |
+| What | Real | Evidence |
 |---|---|---|
-| 서버 | AWS EC2 g6e.2xlarge 한 대: CPU 8개, 메모리 64GiB, GPU L40S 48GB | 구현명세서 20.6절, 로봇 저장소 `docs/deploy.md` |
-| CPU가 하는 일 | NOONCHI 서버 전체(물체 찾기 YOLO도 Docker 안에서 CPU로 돎, PAM 판단, 밤 반성) | 구현명세서 20.6절, 로봇 저장소 `deploy/Dockerfile` |
-| YOLO가 도는 때 | 폰 화면이 들어오는 동안만. 0.1초마다 물체 모양 찾기, 3장마다 한 번 관절 찾기 | 로봇 저장소 `.env.example`(`ENGINE_FRAME_MS` 100, `BRAIN_POSE_EVERY` 3) |
-| 밤 반성 | 매일 23:30. 폰이 없으면 판단을 부르지 않는다 | 로봇 저장소 `.env.example`(`REFLECT_AT`, `PAM_LIVE_MS`) |
-| 기록 DB | SQLite. Neo4j는 아직 코드에 없다 | 로봇 저장소 README 80줄, 저장소 전체 검색 |
+| Server | one AWS EC2 g6e.2xlarge: 8 CPUs, 64 GiB memory, L40S 48 GB GPU | implementation spec section 20.6, robot repository `docs/deploy.md` |
+| CPU work | the whole NOONCHI server (the object detector YOLO also runs on the CPU inside Docker, PAM decisions, nightly reflection) | implementation spec section 20.6, robot repository `deploy/Dockerfile` |
+| When YOLO runs | only while phone frames arrive. Object detection every 0.1 s, pose detection every 3 frames | robot repository `.env.example` (`ENGINE_FRAME_MS` 100, `BRAIN_POSE_EVERY` 3) |
+| Nightly reflection | 23:30 every day. No decisions are called without a phone | robot repository `.env.example` (`REFLECT_AT`, `PAM_LIVE_MS`) |
+| Records database | SQLite. Neo4j is not in the code yet | robot repository README line 80, search of the whole repository |
 
-그래서 **낮 질문(A·B·H, 50밀리초 안)은 YOLO가 CPU를 쓰는 동안**, **밤 질문(C~G, 1분 안)은 CPU가 한가할 때** 답해야 한다.
+So **day questions (A, B, H, within 50 ms) must be answered while YOLO uses the CPU**, and **night questions (C–G, within 1 minute) when the CPU is idle**.
 
-## 2. 1판에서 바꾸는 것
+## 2. What changes from version 1
 
-| 번호 | 1판의 문제 | 2판에서 |
+| No. | Problem in version 1 | In version 2 |
 |---|---|---|
-| ① | SQLite는 윈도우에서 바로, Neo4j는 리눅스 가상 컴퓨터 안에서 돌았다(조건이 다름) | 셋 다 같은 리눅스(Docker)에서 컨테이너로 잰다 |
-| ② | 질문 한 번에 무조건 드는 시간(오가는 시간)이 질문 시간과 섞였다 | 저장소마다 **빈 질문**(`SELECT 1`, `RETURN 1`)을 먼저 재서 따로 보여 준다 |
-| ③ | YOLO와 CPU를 나눠 쓰는 상황을 안 쟀다 | 낮 질문은 **한가할 때**와 **실제 YOLO가 돌 때** 둘 다 잰다 |
-| ④ | 메모리를 저장소마다 다른 자로 쟀다 | 두 컨테이너를 **같은 자**(Docker가 컨테이너마다 세는 메모리)로 잰다 |
-| ⑤ | 씨앗(만든 1년치 기록) 한 벌 | 씨앗 세 벌(1·2·3) |
-| ⑥ | 저장소마다 질문 코드를 다듬은 정도가 달랐을 수 있다 | 다듬기 규칙(5절)을 정하고 시도한 것을 모두 기록한다 |
-| ⑦ | Neo4j를 끌 때 10초 넘으면 강제로 꺼져 디스크 숫자가 틀릴 수 있다 | 끌 때 120초까지 기다린다 |
-| ⑧ | AI 시험이 중간에 멈추면 보고서에 AI 칸이 빠진다 | 보고서가 중간 기록 파일(`ai.jsonl`)을 직접 읽는다 |
+| ① | SQLite ran directly on Windows, Neo4j inside a Linux virtual machine (different conditions) | all three are measured as containers on the same Linux (Docker) |
+| ② | the fixed cost of every call (the round trip) was mixed into the question time | each store's **empty question** (`SELECT 1`, `RETURN 1`) is measured first and shown separately |
+| ③ | sharing the CPU with YOLO was not measured | day questions are measured both **idle** and **while the real YOLO runs** |
+| ④ | memory was measured with a different ruler per store | both containers are measured with **the same ruler** (the memory Docker counts per container) |
+| ⑤ | one seed (one generated year of records) | three seeds (1, 2, 3) |
+| ⑥ | the question code may have been tuned to different degrees per store | tuning rules are set (section 5) and every attempt is recorded |
+| ⑦ | Neo4j is killed if it takes more than 10 s to stop, which can make the disk numbers wrong | wait up to 120 s when stopping |
+| ⑧ | if the AI test stops midway, the report loses its AI column | the report reads the intermediate record file (`ai.jsonl`) directly |
 
-## 3. 재는 곳 (이 노트북)
+## 3. Where it is measured (this laptop)
 
-- 이 노트북: CPU 논리 코어 8개, 메모리 15.7GiB. Docker가 쓰는 리눅스 가상 컴퓨터: CPU 8개, 메모리 약 7.6GiB.
-- 컨테이너 셋을 같은 Docker 네트워크에 띄운다.
+- This laptop: 8 logical CPU cores, 15.7 GiB memory. The Linux virtual machine Docker uses: 8 CPUs, about 7.6 GiB memory.
+- The three containers run on the same Docker network.
 
-| 컨테이너 | 무엇 | 실제 운영에서 대응하는 것 |
+| Container | What | Counterpart in real operation |
 |---|---|---|
-| 측정 컨테이너 | Node 22(로봇 서버 이미지와 같은 바탕 `node:22.15.0-bookworm-slim`) + 측정 코드 + SQLite 저장소 가·나 | NOONCHI 서버 컨테이너 |
-| Neo4j 컨테이너 | neo4j:5.26 | 그림의 Neo4j |
-| 부하 컨테이너 | 로봇 저장소의 YOLO 코드를 그대로 써서 사진을 0.1초마다 분석(관절은 3장마다) | 폰 화면이 들어올 때의 NOONCHI CPU 사용 |
+| measuring container | Node 22 (the same base as the robot server image, `node:22.15.0-bookworm-slim`) + measuring code + SQLite stores A and B | the NOONCHI server container |
+| Neo4j container | neo4j:5.26 | Neo4j in the diagram |
+| load container | runs the robot repository's YOLO code as is on photos every 0.1 s (pose every 3 frames) | NOONCHI's CPU use while phone frames arrive |
 
-- Neo4j 메모리 설정은 기본값에 맡기지 않고 정해서 준다(5절 ④).
-- 잴 때는 노트북의 다른 프로그램을 닫는다. 측정 중 노트북 CPU 사용률을 같이 기록해 흔들린 구간을 찾는다.
-- **이 노트북 숫자는 실제 서버 숫자가 아니다.** 보고서 맨 위에 그렇게 적는다. 최종 숫자는 나중에 실제와 같은 EC2에서 한 번 더 잰다(따로 허락받는다).
+- Neo4j's memory settings are set explicitly, not left at the defaults (section 5 ④).
+- Other programs on the laptop are closed while measuring. The laptop's CPU use is recorded during measuring to find disturbed stretches.
+- **These laptop numbers are not real server numbers.** The top of the report says so. The final numbers are measured once more later on an EC2 like the real one (with separate approval).
 
-## 4. 잴 것
+## 4. What is measured
 
-| 무엇 | 어떻게 | 기간·씨앗 |
+| What | How | Periods and seeds |
 |---|---|---|
-| 빈 질문 시간 | 저장소마다 `SELECT 1` / `RETURN 1`을 질문과 같은 방법으로(연습 20번 버리고 200번, 3회) | 모든 조건에서 |
-| 질문 속도 (한가할 때) | 1판과 같다: 질문 8개, 시작점 20개 × 200번, 연습 20번, 3회 반복하며 매번 다시 열기. 가운데 값과 느린 쪽 5% 값 | 씨앗 1: 3·6·9·12달 / 씨앗 2·3: 12달 |
-| 낮 질문 속도 (YOLO 돌 때) | 부하 컨테이너를 켠 채 A·B·H만 같은 방법으로 | 씨앗 1: 12달 |
-| 같은 답인지 | 1판과 같다. 하나라도 다르면 그 기간은 재지 않고 멈춘다 | 모든 조건 |
-| 넣는 시간 | 1판과 같다(옛 데이터 지우기 제외, 통계·색인 준비 포함) | 씨앗 1: 3·6·9·12달 |
-| 디스크 | 1판과 같다(데이터 파일만, Neo4j는 기간마다 빈 저장소에서 시작) | 씨앗 1: 3·6·9·12달 |
-| 메모리 | 두 컨테이너 모두 Docker가 세는 메모리를 「프로그램이 잡은 것」과 「파일 캐시」로 나눠 적는다. 저장소를 열지 않은 빈 측정 컨테이너도 같이 잰다 | 씨앗 1: 12달 |
-| Neo4j 메모리 설정 내려 보기 | 프로그램 메모리·캐시를 (2GiB·1GiB) → (1GiB·512MiB) → (512MiB·256MiB)로 줄이며 12달 질문 속도를 잰다. 속도가 떨어지지 않는 가장 작은 설정을 찾는다 | 씨앗 1: 12달, Neo4j만 |
-| 질문 코드 길이 | 1판과 같다 | — |
-| AI 질문 짜기 | 1판과 같다(유료, **따로 허락받는다**) | 씨앗 1: 12달 |
+| empty-question time | each store's `SELECT 1` / `RETURN 1`, the same way as the questions (20 warm-up runs discarded, then 200, 3 rounds) | in every condition |
+| question speed (idle) | as in version 1: 8 questions, 20 start points × 200 runs, 20 warm-up runs, 3 rounds reopening every time. Median and slowest-5% value | seed 1: 3, 6, 9, 12 months / seeds 2 and 3: 12 months |
+| day question speed (while YOLO runs) | only A, B and H, the same way, with the load container on | seed 1: 12 months |
+| same answers | as in version 1. If any answer differs, that period is not measured and the run stops | every condition |
+| insert time | as in version 1 (excluding deleting old data, including preparing statistics and indexes) | seed 1: 3, 6, 9, 12 months |
+| disk | as in version 1 (data files only; Neo4j starts from an empty store for each period) | seed 1: 3, 6, 9, 12 months |
+| memory | for both containers, Docker's count split into "held by the program" and "file cache". An empty measuring container that opens no store is measured too | seed 1: 12 months |
+| lowering Neo4j memory | measure 12-month question speed while lowering program memory and cache from (2 GiB, 1 GiB) → (1 GiB, 512 MiB) → (512 MiB, 256 MiB). Find the smallest setting with no slowdown | seed 1: 12 months, Neo4j only |
+| question code length | as in version 1 | — |
+| AI-written questions | as in version 1 (paid, **separate approval**) | seed 1: 12 months |
 
-결과를 어떻게 판정할지(무엇이 이기면 그래프 DB를 쓰는 근거인지)는 1판과 같이 **결과를 본 뒤에** 정한다.
+How to judge the results (what result would justify using a graph DB) is decided **after seeing the results**, as in version 1.
 
-## 5. 공평 규칙
+## 5. Fairness rules
 
-1. 세 저장소에 같은 기록 줄, 같은 시작점, 같은 시각을 준다. 미리 계산해 넣어 두는 것은 없다.
-2. 시간은 「묻고 답을 받기까지」를 잰다. 빈 질문 시간은 따로 보여 주고, 빼서 보여 주는 값도 함께 적는다.
-3. 질문 코드 다듬기:
-   - 측정 전에 모든 질문을 저장소마다 실행 계획 보기 명령(SQLite `EXPLAIN QUERY PLAN`, Neo4j `PROFILE`)으로 한 번씩 본다.
-   - 12달 가운데 값이 시간 예산을 넘거나 가장 빠른 저장소의 10배를 넘는 질문은, 그 저장소에서 **고쳐 쓰기를 3번까지** 시도한다. 저장소마다 같은 횟수다.
-   - 시도한 것과 결과를 모두 결정 기록에 남긴다. 고친 뒤에도 같은 답 검사를 통과해야 한다.
-4. Neo4j 메모리 설정은 4절 「내려 보기」의 가장 큰 설정으로 본 측정을 한다. 이 노트북의 Docker 메모리(약 7.6GiB) 안에 세 컨테이너가 같이 들어가야 하기 때문이다.
+1. All three stores get the same record lines, the same start points and the same times. Nothing is precomputed and stored.
+2. Time is measured from "ask" to "answer received". The empty-question time is shown separately, along with values with it subtracted.
+3. Tuning the question code:
+   - Before measuring, every question is looked at once per store with the plan command (SQLite `EXPLAIN QUERY PLAN`, Neo4j `PROFILE`).
+   - A question whose 12-month median exceeds its time budget or is more than 10× the fastest store may be **rewritten up to 3 times** on that store. The same number of tries for every store.
+   - Every attempt and its result goes into the decision log. Rewritten questions must still pass the same-answer check.
+4. The main measurement uses the largest Neo4j memory setting of "lowering" in section 4, because all three containers must fit together in this laptop's Docker memory (about 7.6 GiB).
 
-## 6. 완료 조건과 확인 방법
+## 6. Completion conditions and how to check them
 
-| 완료 조건 | 확인 방법 |
+| Condition | How to check |
 |---|---|
-| 세 저장소가 모두 같은 Docker 리눅스에서 돈다 | 보고서 조건 줄에 컨테이너 이미지·CPU·메모리 한도를 찍는다 |
-| 빈 질문 시간이 저장소마다 있다 | 보고서 표의 「빈 질문」 행 |
-| 모든 기간·씨앗에서 같은 답 검사를 통과했다 | 같은 답 기록 파일(`same-answer.json`)에 다른 답 0개 |
-| 부하 조건에서 부하가 실제로 걸렸다 | 부하 컨테이너의 초당 분석 장수와 CPU 사용률을 같이 기록 |
-| 메모리를 같은 자로 쟀다 | 두 컨테이너 모두 같은 항목(프로그램이 잡은 것·파일 캐시)이 보고서에 있다 |
-| 씨앗 세 벌의 12달 결과가 있다 | 보고서의 씨앗별 표와 흔들린 폭 |
-| 질문 다듬기 기록이 있다 | 결정 기록에 질문·저장소별 시도 |
+| all three stores run on the same Docker Linux | the report's conditions line prints the container images, CPUs and memory limits |
+| each store has an empty-question time | the "empty question" row of the report table |
+| the same-answer check passed in every period and seed | 0 different answers in the same-answer file (`same-answer.json`) |
+| the load really applied in the load condition | the load container's photos per second and CPU use are recorded alongside |
+| memory was measured with the same ruler | the report has the same items (held by the program, file cache) for both containers |
+| 12-month results exist for three seeds | the report's per-seed table and spread |
+| the question-tuning record exists | per-question, per-store attempts in the decision log |
 
-## 7. 시간 (추정)
+## 7. Time (estimate)
 
-| 일 | 시간 |
+| Work | Time |
 |---|---|
-| 코드 고치기와 검사 (컨테이너 셋, 빈 질문, 부하, 메모리 자, 고칠 것 ⑦⑧) | 구독 작업, 몇 시간 |
-| 질문 다듬기 | 30분~1시간 |
-| 측정: 씨앗 1 전체 | 약 80분 (1판 추정) |
-| 측정: 씨앗 2·3의 12달 | 각 약 30분 |
-| 측정: YOLO 돌 때 낮 질문, Neo4j 메모리 내려 보기 | 약 40분 |
-| **측정 합계** | **약 3시간** (추정, 노트북 상태에 따라 달라짐) |
+| code changes and checks (three containers, empty question, load, memory ruler, fixes ⑦⑧) | subscription work, a few hours |
+| question tuning | 30 min – 1 hour |
+| measuring: all of seed 1 | about 80 min (version 1 estimate) |
+| measuring: 12 months of seeds 2 and 3 | about 30 min each |
+| measuring: day questions while YOLO runs, lowering Neo4j memory | about 40 min |
+| **measuring total** | **about 3 hours** (estimate; depends on the laptop's state) |
 
-## 8. 아직 확인 못 한 것
+## 8. Not yet confirmed
 
-- 로봇 저장소의 YOLO 코드를 서버 전체 없이 따로 떼어 돌릴 수 있는지. 안 되면 같은 모델 파일로 같은 분석을 하는 작은 스크립트를 쓴다.
-- 부하에 쓸 사진: 실제 집 사진은 쓰지 않고, 공개 자료나 트윈 화면을 쓴다.
-- 이 노트북의 Docker 메모리(약 7.6GiB)로 Neo4j 2GiB·1GiB 설정과 YOLO 부하가 같이 들어가는지.
+- Whether the robot repository's YOLO code can run on its own without the whole server. If not, write a small script that does the same detection with the same model file.
+- Photos for the load: not real home photos; public data or twin screens.
+- Whether the Neo4j 2 GiB / 1 GiB setting and the YOLO load fit together in this laptop's Docker memory (about 7.6 GiB).

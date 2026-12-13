@@ -138,9 +138,9 @@ The adoption test went into the team server (noonchi). Habit learning as describ
 
 ## Sources
 
-- `seokjun/notes/sources/설계문서/2026-11-09_가전_관찰에서_도움_규칙_만들기.md` (making help rules from appliance observations: first criteria, results of the 50 virtual logs)
-- `seokjun/notes/sources/설계문서/2026-11-14_트리거_채택기준_80퍼센트와_p-value.md` (trigger adoption criteria, 80% and p-value: basis for the numbers, properties confirmed by calculation, the 8 questions for other AIs)
-- `seokjun/notes/sources/설계문서/2026-11-14_자기반성FSM_80퍼센트_p-value_구현계획서.md` (self-reflection FSM 80% / p-value implementation plan: night-step flow, how to count, formula)
+- `seokjun/notes/sources/design-docs/2026-11-09_appliance-help-rules-from-observation.md` (making help rules from appliance observations: first criteria, results of the 50 virtual logs)
+- `seokjun/notes/sources/design-docs/2026-11-14_trigger-adoption-criteria-80-percent-and-p-value.md` (trigger adoption criteria, 80% and p-value: basis for the numbers, properties confirmed by calculation, the 8 questions for other AIs)
+- `seokjun/notes/sources/design-docs/2026-11-14_reflect-fsm-80-percent-p-value-implementation-plan.md` (self-reflection FSM 80% / p-value implementation plan: night-step flow, how to count, formula)
 - `seokjun/experiments/2026-11-12_adoption-criteria-realism-test/runs/결과표.md` (results table)
 - `seokjun/experiments/2026-11-16_synthetic-logs-morning-1-hour/README.md`
 - `seokjun/reflect_fsm/trigger_check.py` (header description and threshold values), `seokjun/prompts/text/README.md` (the 75% adjustment)

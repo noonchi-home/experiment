@@ -83,8 +83,8 @@ Seconds with a sitting line, compared with the true seated spans (109 s in total
 
 | Folder / file | Contents |
 |---|---|
-| `notes/e2e-2026-12-03/` | This experiment's original record (Korean) and every run folder listed above |
-| `notes/keyword-video-2026-12-01/` | Answer timelines, day-by-day answers and answer FSMs (evaluator only), and the first World State keyword logs of the five videos |
+| `notes/e2e-2026-12-03/` | This experiment's original record and every run folder listed above |
+| `notes/keyword-video-2026-12-01/` | Answer timelines, day-by-day answers and answer FSMs (evaluator only; kept in Korean as written), and the first World State keyword logs of the five videos (Korean model output) |
 | `notes/keyword-video-2026-12-02/` | The first slide-style run (photo facts only + 5-day replay with DeepSeek) and the plan to compare Korean and English prompts |
 | `code/app/` | Changed noonchi code (`src/`, `scripts/`, `tests/`, `docs/`) |
 

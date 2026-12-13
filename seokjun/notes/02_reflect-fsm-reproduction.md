@@ -114,9 +114,9 @@ The division of roles proposed in the survey document was: self-reflection FSM r
 
 ## Sources
 
-- Faithfulness check: `seokjun/notes/sources/논문충실도_검증보고서.md`
-- Reproduction scope and mapping to the paper: `seokjun/notes/sources/자기반성FSM_실험/실험범위와논문대응.md`
-- Sentences changed in the prompts: `seokjun/notes/sources/자기반성FSM_실험/아침상황_원문변경표.md`
-- POMDP survey: `seokjun/notes/sources/자기반성FSM_실험/POMDP_로봇논문_조사_2026-10-26.md`
+- Faithfulness check: `seokjun/notes/sources/paper-fidelity-check-report.md`
+- Reproduction scope and mapping to the paper: `seokjun/notes/sources/reflect-fsm-experiment/experiment-scope-and-paper-mapping.md`
+- Sentences changed in the prompts: `seokjun/notes/sources/reflect-fsm-experiment/morning-scenario-original-change-table.md`
+- POMDP survey: `seokjun/notes/sources/reflect-fsm-experiment/pomdp-robot-paper-survey-2026-10-26.md`
 - Records of the two fixes: the October 24–26 experiment log (not in this repository) (October 24 entries "초기 기억의 의미를 다시 확인함" (Rechecked the meaning of the initial memory) and "발표 범위 변경: 식탁 착석부터 시작" (Presentation scope change: start from sitting at the table); October 25 entry "GitHub 공개 전 논문 충실도 검증" (Paper faithfulness check before GitHub release))
 - Paper limitations: section "4. 논문의 한계" (Limitations of the paper) of `seokjun/paper-explainer.md` in the experiment repository; the memory that starts at the table: section "5. 우리는 어떤 환경에 적용했는가?" (What environment did we apply it to?) of the same document

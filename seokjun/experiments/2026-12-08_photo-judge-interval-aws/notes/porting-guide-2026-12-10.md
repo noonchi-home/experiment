@@ -1,6 +1,6 @@
 # Porting guide: YOLO photo keywords into the noonchi app (2026-12-10)
 
-Korean version: `옮기기-안내-2026-12-10.md`. Results behind the numbers: `간격실험-결과-2026-12-09.md`, `yolo-vs-qwen-summary-2026-12-09.md`.
+Results behind the numbers: `interval-results-2026-12-09.md`, `yolo-vs-qwen-summary-2026-12-09.md`.
 
 This guide is for moving the YOLO photo-keyword pipeline of this folder into the app repo (`noonchi-home/noonchi`, checked against main `6f9b1761`). It lists what runs where, every file and setting, the data formats, the judge-side patch, where the data is, and how to check that a port gives the same numbers.
 

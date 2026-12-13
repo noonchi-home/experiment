@@ -120,8 +120,8 @@ From the cup experiment design Codex wrote, I adopted the following principles. 
 
 ## Sources
 
-- Initial problem and conditions: `seokjun/notes/sources/의사결정_설계회의_2026-10-23/00_사용자문제_독립입력.md`
-- The two AIs' opinions and the results of their cross-feedback: `seokjun/notes/sources/의사결정_설계회의_2026-10-23/09_두모델_회의보고서.md` (the original independent opinions are 01 and 05 in the same folder; the cross-reviews are 06–08)
-- Whether to train: `seokjun/notes/sources/학습여부_검토_2026-10-23/answer.md`, `claude_review.md`, `review_evidence.json`
-- Paper survey: `seokjun/notes/sources/research/선제판단_기초연구_20261023.md`, `seokjun/notes/sources/research/선제판단_최근연구_20261023.md`, `seokjun/notes/sources/research/선제판단_목표인식_20261023.md`, `seokjun/notes/sources/research/논문검증_KnowNo_SayCan.md`, `seokjun/notes/sources/research/컵_선제행동_직접관련논문_20261023.md`
-- Cup decision design and review changes: `seokjun/notes/sources/컵_선제판단_논문과실험설계.md`, `seokjun/notes/sources/설계문서/2026-10-23_컵_선제행동_판단설계.md`, `seokjun/notes/sources/research/컵_선제판단_검토_20261023/`
+- Initial problem and conditions: `seokjun/notes/sources/decision-design-meeting-2026-10-23/00_problem-statement-independent-input.md`
+- The two AIs' opinions and the results of their cross-feedback: `seokjun/notes/sources/decision-design-meeting-2026-10-23/09_two-model-meeting-report.md` (the original independent opinions are 01 and 05 in the same folder; the cross-reviews are 06–08)
+- Whether to train: `seokjun/notes/sources/learning-need-review-2026-10-23/answer.md`, `claude_review.md`, `review_evidence.json`
+- Paper survey: `seokjun/notes/sources/research/proactive-judgment-foundational-research-20261023.md`, `seokjun/notes/sources/research/proactive-judgment-recent-research-20261023.md`, `seokjun/notes/sources/research/proactive-judgment-goal-recognition-20261023.md`, `seokjun/notes/sources/research/paper-check-knowno-saycan.md`, `seokjun/notes/sources/research/cup-proactive-action-related-papers-20261023.md`
+- Cup decision design and review changes: `seokjun/notes/sources/cup-proactive-judgment-paper-and-experiment-design.md`, `seokjun/notes/sources/design-docs/2026-10-23_cup-proactive-action-judgment-design.md`, `seokjun/notes/sources/research/cup-proactive-judgment-review-20261023/`

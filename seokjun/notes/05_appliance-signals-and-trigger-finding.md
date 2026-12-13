@@ -120,10 +120,10 @@ These November 10 decisions were made only in conversation, and the direction ch
 
 ## Sources
 
-- `seokjun/notes/sources/설계문서/2026-11-08_작업계획기_가전도움_설계정리.md` (task planner and appliance-help design summary: ch. 5 the two kinds of appliance signals and the paper's original trigger rules, ch. 7 action-notation test, ch. 12 points to align with the November 6 meeting)
-- `seokjun/notes/sources/설계문서/2026-11-09_가전_관찰에서_도움_규칙_만들기.md` (making help rules from appliance observations: the trigger question, counting under the same name, opportunities and the five outcomes, reaction-correction table, fridge test)
-- `seokjun/notes/sources/설계문서/2026-11-09_가전_도움_FSM_팀원설명.md` (appliance-help FSM explained for teammates: repeated motions are not used as end signals)
-- `seokjun/notes/sources/설계문서/2026-11-09_가전_도움_규칙_구현계획서.md` (appliance-help rule implementation plan: section 4, boundary values)
+- `seokjun/notes/sources/design-docs/2026-11-08_task-planner-appliance-help-design-summary.md` (task planner and appliance-help design summary: ch. 5 the two kinds of appliance signals and the paper's original trigger rules, ch. 7 action-notation test, ch. 12 points to align with the November 6 meeting)
+- `seokjun/notes/sources/design-docs/2026-11-09_appliance-help-rules-from-observation.md` (making help rules from appliance observations: the trigger question, counting under the same name, opportunities and the five outcomes, reaction-correction table, fridge test)
+- `seokjun/notes/sources/design-docs/2026-11-09_appliance-help-fsm-team-explainer.md` (appliance-help FSM explained for teammates: repeated motions are not used as end signals)
+- `seokjun/notes/sources/design-docs/2026-11-09_appliance-help-rules-implementation-plan.md` (appliance-help rule implementation plan: section 4, boundary values)
 - `seokjun/notes/sources/ai-collab/fridge_fsm_pair_result_2026-11-08.md`, `seokjun/preliminary/2026-11-08_fridge-door-two-scenes/` (requests and responses for the two fridge scenes)
 - `seokjun/notes/sources/ai-collab/codex_trigger_design_2026-11-09.md`, `codex_trigger_rules_revision_2026-11-09.md`, `codex_trigger_time_outcomes_2026-11-09.md` (the order in which the November 9 documents were revised)
 - `seokjun/preliminary/2026-11-10_appliance-signals-4-weeks/input/`, `seokjun/preliminary/2026-11-10_appliance-signals-4-weeks/answer-key/예상정답_읽는법.md` (the 4-week log and the answer key)

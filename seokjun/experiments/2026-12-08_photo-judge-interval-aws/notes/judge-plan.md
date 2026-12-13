@@ -1,116 +1,116 @@
-# 판정 AI 시험 계획: 우리 키워드로 «지금 상태»를 맞히는가 (2026-12-07, 검사 전)
+# Judge AI test plan: does it get the "current state" from our keywords? (2026-12-07, before review)
 
-이 문서를 검토한 뒤에만 돌린다. 채점 규칙은 돌리기 전에 정하고 결과를 보고 바꾸지 않는다.
-정한 것과 까닭은 `decisions.md`에 적는다.
+Run only after this document is reviewed. The scoring rules are set before running and not changed after seeing results.
+Decisions and their reasons go in `decisions.md`.
 
-## 1. 질문
+## 1. Question
 
-판정 AI(실제 앱의 낮 판단 AI, `src/brain/userfsm/pick.ts`)가 **우리 사진 키워드**(3회차 얼린 것)만 보고 사람의 지금 상태
-(«마시는 중», «마시기 끝», «TV 보는 중» 등)를 고르면, **정답 키워드**를 줬을 때만큼 맞히는가?
+If the judge AI (the real app's daytime judge AI, `src/brain/userfsm/pick.ts`) picks the person's current state
+("drinking", "finished drinking", "watching TV" etc.) from **our photo keywords** alone (frozen in round 3), does it do as well as when given the **answer keywords**?
 
-- 정답 키워드 = 사람이 영상을 보고 적은 키워드 정답(`answers/<영상>.json`). 키워드가 완벽할 때 판정 AI가 낼 수 있는 점수(위 끝)다.
-- 우리 키워드 = `runtime/pilot-out/final-r3/keywords-3d/<영상>.txt`(맞힌 줄 72 − 헛줄 10 = 62).
-- 둘의 차이가 «키워드가 모자라서 잃는 점수»다.
+- Answer keywords = keyword answers a person wrote by watching the video (`answers/<video>.json`). This is the score the judge AI can reach when the keywords are perfect (the upper end).
+- Our keywords = `runtime/pilot-out/final-r3/keywords-3d/<video>.txt` (72 hit lines − 10 false lines = 62).
+- The difference between the two is "the score lost because the keywords fall short".
 
-판정 기준(돌리기 전에 정함): 우리 키워드 점수가 정답 키워드 점수보다 **10점 넘게 낮지 않으면** «이 키워드로 판정 AI가 충분히 판단한다».
-차이의 95% 범위 아래 끝이 −10점보다 위면 «충분», 범위가 −10점을 걸치면 «모름», 범위 전체가 아래면 «모자람». (판단 AI 크기 실험과 같은 틀)
+Verdict rule (set before running): if our keyword score is **not more than 10 points lower** than the answer keyword score, "the judge AI judges well enough with these keywords".
+If the lower end of the 95% range of the difference is above −10 points, "enough"; if the range straddles −10, "unknown"; if the whole range is below, "falls short". (The same frame as the judge AI size experiment.)
 
-## 2. 바꾸는 것과 고정하는 것
+## 2. What changes and what stays fixed
 
-- **바꾸는 것: 키워드 하나**(정답 키워드 / 우리 키워드).
-- **고정하는 것:**
-  - 판정 AI 모델: `qwen/qwen3.5-35b-a3b`. 실제 앱 서버 기본값과 같은 모델이다(main `deploy/compose.yaml` 172행 `Qwen/Qwen3.5-35B-A3B-FP8`, 12-04 실험 결정). OpenRouter API로 부른다. GPU 서버는 켜지 않는다.
-  - 서버 회사 하나로 고정: **DeepInfra, FP8 압축**(입력 100만 토큰 $0.14, 출력 $1.00, 12-07 OpenRouter 목록). 다른 회사로 넘기기 끔(`allow_fallbacks: false`).
-  - 온도 0, 생각하기 끔(`reasoning: {enabled: false}`), 답 길이 한도 300(12-07, 처음 2048).
-  - 시험용 앱 사본(3절)의 지시문·상태·트리거 목록, 정답 FSM, 판단 간격 2초, 관찰 창 10초.
-- 열쇠는 환경변수 `OPENROUTER_API_KEY`에서만 읽고 `Authorization` 헤더로만 보낸다. 밖으로 나가는 것은 키워드 글과 지시문뿐이다(사진·얼굴 없음).
+- **What changes: one thing, the keywords** (answer keywords / our keywords).
+- **Fixed:**
+  - Judge AI model: `qwen/qwen3.5-35b-a3b`. The same model as the real app server's default (main `deploy/compose.yaml` line 172 `Qwen/Qwen3.5-35B-A3B-FP8`, decided in the 12-04 experiment). Called through the OpenRouter API. The GPU server is not started.
+  - One provider fixed: **DeepInfra, FP8 quantization** ($0.14 per million input tokens, $1.00 output, OpenRouter list 12-07). Fallback to other providers off (`allow_fallbacks: false`).
+  - Temperature 0, thinking off (`reasoning: {enabled: false}`), answer length limit 300 (12-07; 2048 at first).
+  - The test app copy's (section 3) instructions, state and trigger lists, answer FSM, 2-second decision interval, 10-second observation window.
+- The key is read only from the environment variable `OPENROUTER_API_KEY` and sent only in the `Authorization` header. Only keyword text and instructions leave this PC (no photos or faces).
 
-## 3. 시험용 앱 사본: 우리 낱말을 살리고 앱이 읽게 고친다 (12-07 결정)
+## 3. Test app copy: keep our words and make the app read them (decided 12-07)
 
-앱 main(666cefb9)을 받아 아래만 고친 사본을 쓴다. 고친 곳 전체 = `../code/pilot/judge-app.patch`(받은 그대로와의 차이).
+A copy of app main (666cefb9) with only the changes below. The full set of changes = `../code/pilot/judge-app.patch` (difference from the copy as received).
 
-| 고친 곳 | 내용 | 사용자 말 |
-|---|---|---|
-| 관계 목록(`vocab.ts`) | carrying(들고 걸어감)·looking_at(바라봄) 더함 | «왜 빼냐», «낱말 살리고» |
-| 신호 코드(`triggers.ts`) | 장소로 읽는 값은 방 이름·안 보임·모름뿐(모르는 2칸 줄 `{person}{standing_at}`·`{cup_2}{moving_up}`이 가짜 «사람 나타남»을 안 냄) | 같음 |
-| 신호 코드 | 바라봄 신호 6개: TV 보기·읽기·노트북 쓰기 시작·멈춤(`{person}{looking_at}{tv·book·laptop}` 시작·끝) | «추가할 만한 것 추가» |
-| 신호 코드·목록 | 맥주 뺌: 마실 그릇 무리의 beer_can, 말 신호 «asked for beer», 행동 «bring beer»·«clear beer can» | 12-07 결정 |
-| 상태 목록(`lists.ts`) | 요리·설거지·휴대폰 쓰기·몸단장 뺌. 남음: 마시기·먹기·TV 보기·노트북 쓰기·읽기·쉬기 | 12-07 결정 |
-| 지시문(`pick.ts` 영어판) | 관계 설명에 carrying·looking_at·가구 없는 standing_at·moving_up·moving_down, «cup_N은 컵·병 번호»(캔 뺌) | «낱말 살리고» |
+| Changed place | Content |
+|---|---|
+| relation list (`vocab.ts`) | add carrying (walking while holding) and looking_at (looking at) |
+| signal code (`triggers.ts`) | the only values read as places are room names, not visible and unknown (unknown 2-slot lines such as `{person}{standing_at}` and `{cup_2}{moving_up}` no longer produce a fake "person appeared") |
+| signal code | 6 looking-at signals: start and stop of watching TV, reading and using a laptop (start and end of `{person}{looking_at}{tv, book, laptop}`) |
+| signal code and lists | beer removed: beer_can from the drinking-container group, the speech signal "asked for beer", the actions "bring beer" and "clear beer can" (decided 12-07) |
+| state list (`lists.ts`) | cooking, dishwashing, using a phone and grooming removed. Left: drinking, eating, watching TV, using a laptop, reading, resting (decided 12-07) |
+| instructions (`pick.ts`, English version) | relation descriptions for carrying, looking_at, standing_at without furniture, moving_up and moving_down; "cup_N numbers cups and bottles" (cans removed) |
 
-판정 AI에 주는 글은 앱 낱말로: `dining_chair` → `chair`, 손에서 싱크대 조리대에 놓은 컵·병 → `{cup_N}{inside}{sink}`, 이름 바꿈 줄은 뺌.
-방·TV: 사람 방 = 정답 방(answers/rooms.json), 물건 방 = 놓인 가구의 도면 방 또는 손에 있으면 사람 방, TV = kw-tv 정답 시각의 켜짐·꺼짐.
-시각 모양은 앱과 같게, `(new)`는 앱 TriggerPicker가 붙인다. 정답 키워드도 같은 변환기로 만든다.
+The text given to the judge AI uses the app's words: `dining_chair` → `chair`, a cup or bottle placed from the hand onto the sink counter → `{cup_N}{inside}{sink}`, rename lines are removed.
+Rooms and TV: person's room = the answer room (answers/rooms.json), object's room = the plan room of the furniture it is placed on, or the person's room if in hand, TV = on/off at the answer times of kw-tv.
+The time format is the same as the app's; `(new)` is added by the app's TriggerPicker. The answer keywords are made with the same converter.
 
-답 모양(지시문 «# Answer» 절, 실행기 `--answer`): full = 앱 그대로(장면 한 문장·이유 한 문장 먼저), bare = 답만, basis = 활동마다 근거 줄만 낱말로. 답 길이 한도 300토큰(12-07 결정).
-먹기용 음식 낱말 라면(ramen)은 사진 AI 낱말 목록에 더했으나(run_models.py) 시험 영상에 먹는 장면이 없어 이번 얼린 키워드는 그대로다.
+Answer shape (the instructions' "# Answer" section, runner `--answer`): full = as in the app (one sentence of scene and one of reason first), bare = the answer only, basis = only the basis lines per activity, in the vocabulary. Answer length limit 300 tokens (decided 12-07).
+The food word ramen, for eating, was added to the photo AI's vocabulary (run_models.py), but the test videos have no eating scenes, so the frozen keywords this time are unchanged.
 
-## 4. 시험지
+## 4. Test set
 
-| 영상 | 길이 | 판단 수(2초마다) | 그날 FSM | 정답 상태(원래 영상 초, `../data/answers/states.json`) |
+| Video | Length | Decisions (every 2 s) | FSM of the day | Answer states (original video seconds, `../data/answers/states.json`) |
 |---|---|---|---|---|
-| kw-water2 | 49초 | 24 | FSM 3 | 모름 0–22, 마시는 중 23–44, 마시기 끝 45–46, 모름 47–48 |
-| kw-tv | 46.6초 | 23 | FSM 2 | 모름 0–18, TV 보는 중 19–33, TV 보기 끝 34–44, 모름 45–46 |
-| kw-reenter | 93초 | 46 | FSM 1 | 모름 0–21, 마시는 중 22–34, 모름 35–50, 마시는 중 51–86, 끝 87–88, 모름 89–92 |
+| kw-water2 | 49 s | 24 | FSM 3 | unknown 0–22, drinking 23–44, finished drinking 45–46, unknown 47–48 |
+| kw-tv | 46.6 s | 23 | FSM 2 | unknown 0–18, watching TV 19–33, finished watching TV 34–44, unknown 45–46 |
+| kw-reenter | 93 s | 46 | FSM 1 | unknown 0–21, drinking 22–34, unknown 35–50, drinking 51–86, finished 87–88, unknown 89–92 |
 
-- **«끝» 뜻을 앱 main 지시문에 맞춤(12-07):** 끝 = 그 활동이 남긴 것을 치움(컵을 싱크대에 놓음, TV 끔). 자리 뜸·한 모금 사이는 끝이 아니다.
-  그래서 옛 정답(`gt-spans.json`, «자리 뜨면 끝»)에서 끝 시각만 컵 치운 때로 옮겼다. 사람이 안 보이면 모름.
-- «둘 다 맞음»: 따르는 중·TV 켜지는 중(옛 정답 그대로), kw-reenter 51–68초(돌아와 컵이 식탁에 있지만 아직 안 마심: 마시는 중·모름 둘 다).
-- [Current state]: 그 판단 2초 전까지의 정답 상태 중 «모름»이 아닌 마지막 것(없으면 idle).
-- FSM은 `answer-fsm.json`의 FSM 1·2·3 그대로.
+- **"Finished" aligned with the app main instructions (12-07):** finished = clearing away what the activity left (putting the cup in the sink, turning off the TV). Leaving the seat or a pause between sips is not finished.
+  So in the old answers (`gt-spans.json`, "finished when leaving the seat") only the finish times were moved to when the cup was cleared away. Unknown when the person is not visible.
+- "Both right": pouring and the TV turning on (as in the old answers), kw-reenter 51–68 s (back with the cup on the table but not drinking yet: both drinking and unknown).
+- [Current state]: the last answer state other than "unknown" up to 2 s before that decision (idle if none).
+- FSMs are FSM 1, 2 and 3 of `answer-fsm.json` as they are.
 
-## 5. 채점
+## 5. Scoring
 
-- 판정 AI 답은 활동마다 상태 하나를 담은 목록이다. 정답 활동(마시기 또는 TV 보기)의 상태가 목록에 있으면 그것, 없으면 «모름»으로 센다.
-  정답에 없는 다른 활동(예: using_phone ongoing)을 답한 판단 수는 따로 센다.
-- **주 점수: 균형 정답률** = 상태(모름 / 하는 중 / 끝)마다 맞힌 비율을 낸 뒤 평균. 늘 «모름»만 답하는 판정 AI가 높게 나오지 않게 한다.
-- 늦음 허용: 정답 상태가 바뀐 뒤 2초(판단 한 번) 안의 판단은 바뀌기 전·뒤를 둘 다 맞음으로 센다.
-- 답 실패(JSON 아님, 목록에 없는 상태, 잘린 답)는 «모름»으로 세고 개수를 따로 적는다.
-- 각 키워드를 **3번씩** 돌린다(온도 0이어도 서버 계산이 흔들릴 수 있다). 3번 평균을 점수로, 3번이 서로 다른 답을 낸 판단 수를 같이 낸다.
-- 차이(우리 − 정답 키워드)의 95% 범위: 같은 판단끼리 짝지어 10초 구간 단위로 다시 뽑기 10,000번.
-- 같이 내는 것(판정에는 안 씀): 영상마다 점수, 상태별 헷갈림 표(정답 × 답), 판정 AI가 고른 트리거와 근거 줄, 틀린 판단마다 그때 키워드 글.
+- The judge AI's answer is a list holding one state per activity. If the answer activity's (drinking or watching TV) state is in the list, that is used; otherwise it counts as "unknown".
+  Decisions that answered another activity not in the answers (e.g. using_phone ongoing) are counted separately.
+- **Main score: balanced accuracy** = the share right per state (unknown / ongoing / finished), averaged. This keeps a judge AI that always answers "unknown" from scoring high.
+- Lateness allowance: decisions within 2 s (one decision) after the answer state changes count as right for both the state before and after.
+- Answer failures (not JSON, a state not in the list, a cut-off answer) count as "unknown", with their number recorded separately.
+- Each keyword set is run **3 times** (server computation can wobble even at temperature 0). The score is the mean of the 3, reported with the number of decisions where the 3 runs answered differently.
+- 95% range of the difference (ours − answer keywords): pair up the same decisions and resample in 10-second blocks 10,000 times.
+- Also reported (not used for the verdict): score per video, confusion table per state (answer × reply), the triggers and basis lines the judge AI picked, and the keyword text at each wrong decision.
 
-## 6. 실행 순서
+## 6. Order of work
 
-1. 변환기(`../code/pilot/judge_text.py`)·채점기(`../code/pilot/judge_score.py`)·실행기(`../code/pilot/judge_run.ts`, 앱 main TriggerPicker·FsmLlm 그대로) 만들기. 시험 먼저.
-2. (없앰) 지시문은 안 바꾼다(3절).
-3. 예비: kw-water2를 정답 키워드로 한 번(24번 호출). 답 모양·생각하기 끔·서버 회사 고정이 되는지, 한 번 토큰 수를 보고 멈춰서 보고한다.
-4. 본 실험: 키워드 2가지 × 3영상(93판단) × 3번 = 558번. 실행마다 결과 폴더를 따로 쓴다(`runtime/pilot-out/judge/<키워드>-run<번호>/`).
-5. 채점, 결과표, decisions.md에 적고 커밋.
+1. Build the converter (`../code/pilot/judge_text.py`), the scorer (`../code/pilot/judge_score.py`) and the runner (`../code/pilot/judge_run.ts`, using the app main's TriggerPicker and FsmLlm as they are). Tests first.
+2. (Dropped) The instructions are not changed (section 3).
+3. Trial: kw-water2 once with the answer keywords (24 calls). Check that the answer shape, thinking off and the fixed provider work, look at the token count of one call, then stop and report.
+4. Main experiment: 2 keyword sets × 3 videos (93 decisions) × 3 runs = 558 calls. A separate result folder per run (`runtime/pilot-out/judge/<keywords>-run<number>/`).
+5. Score, results table, record in decisions.md and commit.
 
-## 7. 비용
+## 7. Cost
 
-- 한 번 호출: 입력 약 3,000토큰(지시문 약 2,500 + 관찰 글) × $0.14/100만 + 출력 약 200토큰 × $1.00/100만 ≈ $0.0006.
-- 본 실험 558번 ≈ **$0.35**, 예비 포함 약 $0.4. 예비에서 실제 토큰 수로 다시 계산한다.
-- **예비 실제(12-07):** 24번에 $0.0102(입력 65,135·출력 5,278토큰, 생각 토큰 0, 회사 DeepInfra만). 558번이면 약 $0.24.
-- OpenRouter 잔액 $29.17(12-07 조회). 상한 $3: 넘을 것 같으면 멈추고 말한다.
+- One call: about 3,000 input tokens (about 2,500 of instructions + observation text) × $0.14/million + about 200 output tokens × $1.00/million ≈ $0.0006.
+- Main experiment, 558 calls ≈ **$0.35**, about $0.4 with the trial. Recalculated from the real token counts after the trial.
+- **Trial actual (12-07):** $0.0102 for 24 calls (65,135 input and 5,278 output tokens, 0 thinking tokens, DeepInfra only). About $0.24 for 558 calls.
+- OpenRouter balance $29.17 (checked 12-07). Cap $3: stop and report if it looks like going over.
 
-## 8. 한계 (결과에 같이 적을 것)
+## 8. Limits (to state with the results)
 
-- 영상 3개, 한 사람, 한 집. 모두 키워드 규칙을 고칠 때 이미 본 영상이다(3회차).
-- TV 신호는 정답 시각(사람이 적은 것)으로 넣었다. 실제 가전 신호의 늦음은 없다.
-- 방은 정답 방이다(두 키워드 같음, 방은 비교하는 것이 아님). 실제 로봇이 방을 틀리면 결과가 더 나쁠 수 있다.
-- «끝»은 컵을 싱크대에 놓은 순간 1~2초뿐이라 판단 1~2번으로만 잰다. 끝 점수는 우연에 크게 흔들린다.
-- 시험용 앱 사본은 실제 앱과 다르다(3절). 결과를 실제 앱에 쓰려면 팀 앱에 같은 것을 고쳐야 한다.
-- OpenRouter의 35B-A3B FP8은 실제 로봇 서버(vLLM)와 같은 압축이라도 계산 결과가 조금 다를 수 있다. 응답 시간은 로봇 속도와 상관없어 재지 않는다.
-- [Current state]를 정답으로 넣으므로 «앞 판단이 틀리면 뒤도 틀리는» 실제 흐름은 재지 않는다. 트리거로 FSM이 움직이는 실제 흐름도 이번엔 안 돌린다.
-- 정답 키워드도 사람이 0.1~0.5초 단위로 적은 것이라 완벽하지 않다.
+- 3 videos, one person, one home. All were already seen while fixing the keyword rules (round 3).
+- The TV signal was fed at the answer times (written by a person). There is no lag of a real appliance signal.
+- Rooms are the answer rooms (the same for both keyword sets; rooms are not what is compared). If a real robot gets the room wrong, results may be worse.
+- "Finished" is only the 1–2 s when the cup is put in the sink, so it is measured by only 1–2 decisions. The finished score swings a lot by chance.
+- The test app copy differs from the real app (section 3). Using the results in the real app needs the same changes in the team app.
+- OpenRouter's 35B-A3B FP8 can compute slightly differently from the real robot server (vLLM) even with the same quantization. Response time is unrelated to robot speed and is not measured.
+- [Current state] is fed from the answers, so the real flow where "one wrong decision makes the next wrong too" is not measured. The real flow where triggers move the FSM is not run this time either.
+- The answer keywords were also written by a person in 0.1–0.5-second steps and are not perfect.
 
-## 9. 정할 것
+## 9. To decide
 
-- (정함 12-07) TV 신호·방은 자동으로 넣는다(3절).
-2. **지시문 언어:** 영어판(실제 서버와 같음) — 권함. 나쁜 점: 한국어판 결과는 모른다.
-3. **서버 회사:** DeepInfra FP8($0.14/$1.00) — 권함(실제 서버와 같은 FP8, 그중 싼 곳). 나쁜 점: Darkbloom은 더 싸지만($0.065/$0.75) 압축이 FP4라 실제 서버와 더 다르다.
+- (Decided 12-07) TV signals and rooms are fed in automatically (section 3).
+2. **Instruction language:** the English version (the same as the real server) — recommended. Downside: results for the Korean version are unknown.
+3. **Provider:** DeepInfra FP8 ($0.14/$1.00) — recommended (the same FP8 as the real server, and the cheapest among those). Downside: Darkbloom is cheaper ($0.065/$0.75) but its quantization is FP4, so it differs more from the real server.
 
-## 10. 바뀐 시험: 신호 채점 + «볼 것» (12-07, 검사 전)
+## 10. Revised test: signal scoring + "look" (12-07, before review)
 
-정오 설계(main README «FSM-Gated»): 판정 AI = 키워드 글에서 신호 하나와 근거 줄을 고른다, 상태·로봇 행동은 규칙표(FSM).
-더함: YOLO가 못 보거나 이상하게 적었다 싶으면 판정 AI가 «볼 것»을 적고, 그때만 사진 AI(VLM)가 직접 본다.
-이번에는 1단계만 한다: 판정 AI가 «볼 것»을 맞는 곳에 적는지. 실제로 사진을 보는 2단계(팀 GPU 서버 VLM)는 1단계 결과를 보고 정한다.
+The team design (main README "FSM-Gated"): the judge AI = picks one signal and its basis lines from the keyword text; states and robot actions come from a rule table (FSM).
+Added: when it seems YOLO could not see something or wrote it oddly, the judge AI writes a "look", and only then does the photo AI (VLM) look directly.
+This time only stage 1: whether the judge AI writes a "look" in the right places. Stage 2, actually looking at the photo (VLM on the team GPU server), is decided after the stage 1 results.
 
-### 10.1 판정 AI에 더하는 것
+### 10.1 What is added to the judge AI
 
-지시문 «# Answer» 절을 아래로 바꾼다(실행기 `--answer look`). 나머지 지시문(할 일 1 상태·2 신호·3 근거)은 시험용 앱 사본 그대로.
+The instructions' "# Answer" section is replaced with the following (runner `--answer look`). The rest of the instructions (task 1 state, 2 signal, 3 basis) are as in the test app copy.
 
 ```
 # Looking at the photo
@@ -125,30 +125,27 @@
 - Answer with one JSON object only (no explanation, no markdown):
 {"basis": {...}, "state": [...], "trigger": "<trigger or none>", "evidence": <evidence or null>, "look": "<question or null>"}
 ```
-(한국어: 사진 AI는 가끔 틀리고, 그 낱말로 못 적는 것도 있다. 줄이 이상하면 — 몇 초 안에 끝났다 다시 시작한 관계, 사라졌다 다시 나온 물건,
-종류가 바뀐 물건, 서로 어긋나는 줄 — 또는 신호를 고르는 데 줄로 알 수 없는 것이 필요하면 «look»에 가장 새 사진에 대한 짧은 질문 하나를 적고,
-아니면 null. 사진 보기는 느리니 답이 신호를 바꿀 수 있을 때만 묻는다.)
 
-### 10.2 신호 채점 (주 채점)
+### 10.2 Signal scoring (main scoring)
 
-- 신호 정답 = `../data/answers/signals.json`: 정답 키워드에 시험용 앱의 신호 코드를 돌린 것. kw-water2 13개, kw-tv 9개, kw-reenter 28개 = 50개.
-- 실행기는 앱처럼 신호 시각 = 그 변화가 적힌 줄의 시각으로 받는다(TriggerPicker offsetMinutes 0).
-- 맞음 = 같은 이름의 신호가 정답 시각 ±2초 안(정답 신호 하나에 하나만). 정답에 짝이 없는 신호 = 가짜 신호.
-- 점수: 잡음 = 맞은 정답 신호 ÷ 50, 가짜 신호 수. 두 가지로 따로 낸다:
-  ① 앱이 실제로 낸 신호(판정 AI가 고른 것 + 고르지 않았을 때 코드 안전망), ② 판정 AI가 스스로 고른 신호만.
-- 판정 기준: 우리 키워드의 ① 잡음이 정답 키워드보다 10점 넘게 낮지 않으면 «충분»(차이의 95% 범위, 같은 영상 10초 구간 다시 뽑기 10,000번).
-- 상태 채점(5절)은 참고로 같이 낸다.
+- Signal answers = `../data/answers/signals.json`: the test app's signal code run on the answer keywords. kw-water2 13, kw-tv 9, kw-reenter 28 = 50.
+- Like the app, the runner takes the signal time = the time of the line where the change was written (TriggerPicker offsetMinutes 0).
+- Right = a signal of the same name within ±2 s of the answer time (one per answer signal). A signal with no partner in the answers = a fake signal.
+- Score: caught = right answer signals ÷ 50, and the number of fake signals. Reported two ways:
+  ① signals the app actually emitted (picked by the judge AI + the code's safety net when it did not pick), ② only signals the judge AI picked itself.
+- Verdict rule: "enough" if our keywords' ① caught is not more than 10 points below the answer keywords' (95% range of the difference, resampling 10-second blocks of the same video 10,000 times).
+- State scoring (section 5) is reported alongside for reference.
 
-### 10.3 «볼 것» 채점
+### 10.3 "Look" scoring
 
-- 볼 곳 = 우리 키워드로 신호 코드만 돌렸을 때 정답과 다른 곳(12-07, 돈 0):
-  kw-water2 44~46초(싱크대에 넣음 놓침, 사람 사라짐이 먼저), kw-tv 8~9초(TV 바라봄 깜빡임), kw-tv 37~40초(소파 일어남 3초 늦음, 바라봄 깜빡임),
-  kw-reenter 13~15초(가짜 일어남·앉음), 52~53초(읽기 깜빡임), 78초(가짜 컵 듦·내려놓음). 6곳.
-- 잡음 = 볼 곳마다 그 시각부터 4초 안 판단에서 «look»을 한 번이라도 적었나(6곳 중 몇 곳).
-- 헛물음 = 볼 곳 밖에서 적은 «look» 수, 그리고 정답 키워드로 돌렸을 때 적은 «look» 수(정답 키워드는 틀린 줄이 없으니 모두 헛물음).
+- Places to look = where running only the signal code on our keywords differs from the answers (12-07, no cost):
+  kw-water2 44–46 s (putting it in the sink missed; person disappearing comes first), kw-tv 8–9 s (looking at the TV flickers), kw-tv 37–40 s (getting up from the sofa 3 s late, looking at flickers),
+  kw-reenter 13–15 s (fake getting up and sitting down), 52–53 s (reading flickers), 78 s (fake cup lifted and put down). 6 places.
+- Caught = for each place to look, whether a "look" was written at least once in the decisions within 4 s from that time (how many of the 6).
+- False questions = the number of "look"s written outside the places to look, and the number written when run with the answer keywords (the answer keywords have no wrong lines, so all of those are false questions).
 
-### 10.4 실행
+### 10.4 Running
 
-- 키워드 2가지 × 3영상(93판단) × 3번 = 558번 호출, 답 길이 한도 300토큰. 예비(24번)로 본 값으로 약 $0.2. 상한 $3.
-- 실행마다 결과 폴더 따로(`runtime/pilot-out/judge/look-<키워드>-run<번호>/`).
-- 바뀌는 코드: 실행기에 `--answer look`, 신호 시각(offsetMinutes 0), 채점기에 신호·«볼 것» 채점(시험 먼저).
+- 2 keyword sets × 3 videos (93 decisions) × 3 runs = 558 calls, answer length limit 300 tokens. About $0.2 by the trial's numbers (24 calls). Cap $3.
+- A separate result folder per run (`runtime/pilot-out/judge/look-<keywords>-run<number>/`).
+- Code that changes: `--answer look` in the runner, signal time (offsetMinutes 0), signal and "look" scoring in the scorer (tests first).

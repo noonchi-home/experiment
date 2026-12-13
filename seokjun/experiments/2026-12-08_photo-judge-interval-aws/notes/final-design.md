@@ -1,207 +1,207 @@
-# 사진 키워드 최종안 (2026-12-06, 검토 전)
+# Photo keywords: final design (2026-12-06, before review)
 
-YOLO(물건·사람 윤곽), RTMW(몸·손·얼굴 관절 133점), Gaze-LLE(시선)가 사진마다 낸 결과에서, 판단 AI가 읽을 키워드 줄 `{주어}{관계}{대상}`을 만드는 규칙입니다.
-모든 판단은 사진 속 위치(픽셀)가 아니라 **집 안 3D(미터)**로 합니다. 카메라 자리와 깊이는 VGGT(영상에서 카메라 길과 깊이를 구하는 모델)로 구하고, 집 도면(트윈 `mokryeon_180b`)에 맞춥니다.
+Rules that turn what YOLO (object and person outlines), RTMW (133 body, hand and face keypoints) and Gaze-LLE (gaze) produce for each photo into keyword lines `{subject}{relation}{target}` for the judge AI to read.
+Every judgment is made in **3D inside the home (metres)**, not by position in the photo (pixels). Camera position and depth come from VGGT (a model that recovers the camera path and depth from video), fitted to the home floor plan (twin `mokryeon_180b`).
 
-- 키워드 11개: 잡고 있음, 놓여 있음, 올라가는 중, 내려가는 중, 옮김, 입에 댐, 바라봄, 앉음(누움), 서 있음, 사람 안 보임
-- 뺀 것: 손 뻗음, 싱크대 안, 기울임(까닭은 `final-plan.md` 결정 5)
-- 규칙은 개발 영상 kw-water2에서만 맞추고, 채점 영상 3개(kw-sink, kw-tv, kw-reenter)는 규칙을 얼린 뒤 채점만 합니다.
-- 계획과 진행 체크는 `final-plan.md`, 결정과 그 까닭은 `decisions.md`, 정답은 `../data/answers/`에 있습니다.
+- 11 keywords: holding, placed on, moving up, moving down, carrying, mouth on, looking at, sitting (lying), standing, person not visible
+- Dropped: reaching, in the sink, tilting (reasons in decision 5 of `final-plan.md`)
+- Rules are tuned only on the development video kw-water2; the 3 scoring videos (kw-sink, kw-tv, kw-reenter) are only scored after the rules are frozen.
+- The plan and progress checklist are in `final-plan.md`, decisions and their reasons in `decisions.md`, answers in `../data/answers/`.
 
 ---
 
-## 1. 지키는 원칙 11개
+## 1. The 11 principles
 
-| 번호 | 원칙 |
+| No. | Principle |
 |---|---|
-| 1 | 같은 규칙을 모든 영상에. 코드에 영상 이름, 초, 장면 예외가 없다 |
-| 2 | 숫자는 물리 단위(초, m, 도)로 쓰고 근거를 적는다. 근거는 ① 결정 ② 정오 코드에 있는 값 ③ 개발 영상에서 공식으로 잰 값(예: 흔들림의 2배) 중 하나. 결과를 보고 맞춘 값은 안 쓴다 |
-| 3 | 물건은 손으로만 움직인다. 손이 안 닿은 물건의 자리와 놓인 곳은 고정 |
-| 4 | 잡고 있음 = 손이 닿아 있음. 놓여 있음은 물건 자리로만 정하고, 잡고 있음과 같이 나올 수 있다 |
-| 5 | 들어 올림과 내려놓음은 물건의 높이 변화로 판정한다 |
-| 6 | **모르면 줄을 안 낸다.** 카메라 자리를 모르면 3D 줄 없음. 다만 12-06에 정한 두 가지는 이렇게 한다: 두 눈이 안 보이면 머리 방향으로 **가구만** 바라봄을 낸다(작은 물건은 안 냄), 무릎이 안 보이는 동안은 **마지막 자세를 그대로** 둔다(처음부터 무릎이 안 보이면 자세 줄 없음) |
-| 7 | 사진 5장(0.5초) 이어져야 시작, 5장 안 나와야 끝 |
-| 8 | 채점 영상은 규칙을 얼리기 전에 결과를 열어 보지 않는다 |
-| 9 | 규칙과 판정 방식은 없이 바꾸지 않는다 |
-| 10 | 손을 떠난 물건은 공중에 있을 수 없다. 손가락이 확실히 떨어지면 그 자리에 놓인 것. 물건이 안 보이는 동안은 잡은 채로 둔다. 물건은 보이는데 잡은 손이 안 보이면 «떨어짐»으로 센다(12-07) |
-| 11 | **물건은 갑자기 생기거나 없어지지 않는다.** YOLO가 못 찾은 사진에서도 물건은 있다. 물건 기억이 사진마다 «이번 사진에서 이 물건의 윤곽»을 하나 정하고 모든 키워드가 그것만 본다: 찾았으면 YOLO 윤곽, 못 찾았으면 든 물건은 마지막 윤곽을 손이 움직인 만큼 옮기고(손이 카메라에서 멀어진 만큼 작게), 안 든 물건은 집 안 자리를 지금 카메라로 다시 그린다(사진 밖이면 없음). 손도 안 보이면 윤곽 없음(잡고 있음은 원칙 10대로 유지). 새 숫자 없음(12-07) |
+| 1 | The same rules for every video. No video names, seconds or scene exceptions in the code |
+| 2 | Numbers are in physical units (seconds, m, degrees) with their basis written down. The basis is one of ① a decision ② a value in the team code ③ a value measured by formula on the development video (e.g. twice the jitter). No values fitted after seeing results |
+| 3 | Objects move only by hand. The position and support of an object no hand touched stay fixed |
+| 4 | Holding = a hand is touching. Placed on is decided by the object's position alone and can appear together with holding |
+| 5 | Lifting and putting down are judged by the object's change in height |
+| 6 | **If unknown, emit no line.** No 3D lines if the camera position is unknown. Two exceptions decided on 12-06: if both eyes are not visible, looking at is emitted by head direction for **furniture only** (not small objects); while the knees are not visible, **the last posture is kept** (no posture line if the knees are never visible from the start) |
+| 7 | A line starts after 5 photos (0.5 s) in a row and ends after 5 photos without it |
+| 8 | Scoring-video results are not opened before the rules are frozen |
+| 9 | Rules and judging methods are not changed without approval |
+| 10 | An object that has left the hand cannot be in mid-air. Once the fingers are clearly off, it is placed where it is. While the object is not visible, it stays held. If the object is visible but the holding hand is not, it counts as "off" (12-07) |
+| 11 | **Objects do not suddenly appear or vanish.** An object exists even in photos where YOLO did not find it. For each photo, the object memory sets one "outline of this object in this photo", and every keyword looks only at that: the YOLO outline if found; if not found, for a held object the last outline moved as far as the hand moved (smaller as the hand moves away from the camera), and for an object not held its place in the home redrawn from the current camera (none if outside the photo). If the hand is not visible either, no outline (holding is kept by principle 10). No new numbers (12-07) |
 
-## 2. 사진마다 쓰는 공통 재료
+## 2. Shared material for every photo
 
-- **카메라 자리:** VGGT 카메라 길을 도면에 맞춘 것. 모델과 같은 0.1초 사진마다 있다(같은 사진 고르는 함수 `sample_frames_n`을 씀).
-- **깊이:** 사진 속 한 점이 카메라에서 몇 m 떨어져 있는지. 사진 속 점 → 깊이 → 집 안 (x, y, 높이). 깊이 확신이 낮거나 투명한 물건 위면 «모름».
-- **손의 3D 자리:** 손 21점 가운데의 깊이로 구한다. 손은 불투명해서 깊이가 잘 나온다.
-- **잡은 물건의 움직임 = 잡은 손의 3D 자리.** 컵이든 투명한 병이든 같은 규칙이다. 손이 가려지면(뒤돌아 있음) 어깨와 엉덩이로 가슴 높이를 «추정»한다. 추정은 «옮김»에만 쓴다.
-- **안 잡은 물건의 3D 자리:** 처음 놓였을 때 한 번 정하고 고정한다(원칙 3).
-- **이번 사진의 물건 윤곽:** 원칙 11. 입에 댐·바라봄은 이 윤곽만 본다(`objects.py`의 `view`).
-- **잡은 물건 높이:** «손 높이 − 쥔 높이»(쥔 높이를 모르면 손 높이). 가구 위에 놓여 있어도 같은 식이다(가구 높이로 바꾸면 놓임 판정이 한 장씩 깜빡일 때 높이가 튐). 물건이 안 보이는 사진은 모름(손이 물건을 놓고 떠났는지 알 수 없음). 올라감·내려감은 이 높이로 잰다(12-07).
+- **Camera position:** the VGGT camera path fitted to the floor plan. Available for every 0.1-second photo, the same ones the models see (uses the same photo-picking function `sample_frames_n`).
+- **Depth:** how many metres a point in the photo is from the camera. Point in photo → depth → (x, y, height) in the home. "Unknown" if depth confidence is low or the point is on a transparent object.
+- **3D position of the hand:** from the depth at the centre of the 21 hand points. Hands are opaque, so depth comes out well.
+- **Movement of a held object = 3D position of the holding hand.** The same rule for a cup or a transparent bottle. If the hand is hidden (back turned), chest height is "estimated" from the shoulders and hips. Estimates are used only for "carrying".
+- **3D position of an object not held:** set once when it is first placed, then fixed (principle 3).
+- **This photo's object outline:** principle 11. Mouth on and looking at look only at this outline (`view` in `objects.py`).
+- **Height of a held object:** "hand height − grip height" (hand height if the grip height is unknown). The same formula even while it rests on furniture (switching to furniture height would make the height jump when the placed judgment flickers for single photos). Unknown in photos where the object is not visible (it cannot be told whether the hand put it down and left). Moving up and down are measured with this height (12-07).
 
-### 2.1 같은 물건 잇기 (`objects.py` (12-07))
+### 2.1 Keeping the same object (`objects.py`, 12-07)
 
-사진마다 YOLO 상자를 물건 이름(cup_1)에 붙이는 방법이다. 세 단계뿐이고, YOLO가 붙인 종류 이름(cup·bottle)은 짝짓기에 쓰지 않는다.
+How each photo's YOLO boxes get attached to object names (cup_1). There are only three steps, and the class names YOLO gives (cup, bottle) are not used for matching.
 
-1. **(가) 예상:** 물건마다 이번 사진에서 있을 수 있는 상자를 먼저 그린다.
-   - 마지막에 본 상자 그대로
-   - 손에 안 든 물건: 집 안 자리를 지금 카메라로 다시 그린 상자(카메라가 움직인 만큼)
-   - 잡은 물건: 마지막 윤곽을 잡은 손이 움직인 만큼 옮긴 상자, 그리고 잡은 손 손가락 끝 3개 이상이 닿은 상자
-2. **(나) 짝짓기:** YOLO 상자를 예상과 가장 많이 겹치는(IoU 0.3 이상) 물건에 하나씩, 겹침이 큰 짝부터 붙인다. 손가락 끝이 닿은 상자는 겹침 0.3으로 친다(다른 물건 예상과 더 겹치면 그 물건 것). YOLO 이름은 그 물건의 표로만 더한다. 남은 상자가 이미 짝지은 물건 자리면 그 물건 표만 더하고, 어느 예상과도 안 겹치면 후보. 후보가 5장 이어지면 새 이름.
-3. **(다) 잡음·손 뗌:** 3.1절. 한 손은 물건 하나만 잡는다: 잡은 물건이 안 보이는데 그 손이 다른 물건을 잡으면 그것이 잡고 있던 물건이다(둘을 합친다).
+1. **(a) Prediction:** for each object, first draw the boxes it could have in this photo.
+   - the last box seen, as is
+   - object not in hand: its place in the home redrawn from the current camera (as far as the camera moved)
+   - held object: the last outline moved as far as the holding hand moved, and boxes touched by 3 or more fingertips of the holding hand
+2. **(b) Matching:** each YOLO box goes to the object whose prediction it overlaps most (IoU 0.3 or more), largest overlaps first. A box touched by fingertips counts as overlap 0.3 (it goes to another object if it overlaps that object's prediction more). The YOLO name only adds to that object's votes. A leftover box at the place of an already matched object only adds to that object's votes; one overlapping no prediction becomes a candidate. A candidate seen 5 photos in a row gets a new name.
+3. **(c) Grabbing and letting go:** section 3.1. One hand holds only one object: if a held object is not visible and that hand grabs another object, that is the object it was holding (the two are merged).
 
-- 지운 것(12-07): 화면 자리 잇기와 집 안 자리 잇기 두 갈래, 손에 든 물건이 손 옆 상자를 먼저 가져감, 다른 빈손으로 손 바꿈 특례, 손에 안 든 물건 자리 상자를 안 가져감(12-07 덧댐), 최근 상자 겹침(0.5초·0.5), 같은 종류 화면 거리(긴 변 × 1.0·0.3), 집 안 거리(0.5m), 손만 닿음/손에 듦 나눔(긴 변 × 0.3 움직임), 든 손 5장 안 보이면 놓음, YOLO 가구 상자로 놓인 면.
-
----
-
-## 3. 키워드마다
-
-### 3.1 잡고 있음 `{person}{holding}{물건}`
-
-- **뜻:** 손이 물건에 닿아 있음. 공중이든 식탁 위든 상관없다.
-- **입력:** RTMW 손가락 끝 5개, YOLO 물건 윤곽
-- **규칙:**
-  - 시작: 손가락 끝 3개 이상이 윤곽에 닿은 사진이 5장(0.5초) 이어짐(윤곽 밖으로 물건 긴 변의 5% 안까지). 시각은 첫 장. 식탁 위든 공중이든 같다. 물건이 안 보이는 장은 세지 않음(12-07: 한 장 스친 손을 잡음으로 치던 것을 원칙 7대로)
-  - 떨어짐: 물건이 보이는 사진에서 잡은 손이 안 보이거나, 손가락 끝 0개이고 손 가운데가 물건 상자에서 «물건 긴 변 × 0.3»보다 멂
-  - 끝: 원칙 10. 떨어짐이 5장 이어짐. 물건이 안 보이는 사진은 세지 않는다(잡은 채)
-  - 잡은 손이 떨어졌을 때 다른 손 손가락 끝 3개 이상이 닿아 있으면 그 손이 잡은 손
-  - 손 뗌도 시각은 떨어진 첫 장(원칙 7)이라, 떨어짐을 세는 동안은 손에 없는 물건으로 본다: 놓임은 그 자리 가구, 높이·손 자리는 안 씀
-- **모를 때:** 물건이 안 보이면 끝내지 않고 이어 간다.
-- **약점:** 손이 물건 바로 옆에 머물러 있으면 늦게 끝난다.
-- **개발 영상 예:** 컵 1.5~7.3초, 21.9~46.0초(39.0~43.6초는 등을 돌려 안 보이지만 계속 잡고 있음), 물병 12.6~21.5초.
-- **알고 있는 틀림(옛 코드):** 물병 뚜껑을 닫는 19.2초에 잡고 있음이 끝나서, 19.2~20.9초에 «식탁에 놓임»이라는 헛줄이 났다. 새 끝 조건으로 막았다(12-07, 헛줄 없어짐).
-- **고친 틀림(12-07 물건 잇기 새 틀):** ① 싱크대 컵: 사람이 나간 뒤 다시 보인 컵에 손이 없어 47.1초에 손 뗌(정답 46.0초, 1.1초 늦음, 전에는 끝까지 잡고 있음). ② 14.4초 «컵»이라 찍힌 물병 상자가 손을 따라 옮긴 물병 예상과 겹쳐 물병에 붙음(가짜 cup_2 없어짐).
-
-### 3.2 놓여 있음 `{물건}{placed_on}{가구}`
-
-- **뜻:** 물건이 가구 윗면에 있음. 싱크볼 안도 «싱크대 위에 놓여 있음».
-- **입력:** 물건의 3D 자리, 도면의 가구 윗면
-- **규칙:**
-  - 안 잡은 물건(잡았어도 손이 떨어져 있는 동안 포함): 고정된 자리가 윗면 사각형 안이면 놓여 있음.
-  - 잡은 물건: «손 높이 − 쥔 높이»가 윗면 높이 ± 놓임 허용 안이면 놓여 있음. 이때 잡고 있음과 같이 나온다.
-  - 쥔 높이: 잡는 순간의 «손 높이 − 윗면 높이». 잡을 때마다 잰다.
-  - 처음부터 손에 들고 나온 물건은 쥔 높이를 모른다. 그래서 원칙 10(손을 떠나면 놓임)으로만 정한다.
-  - 손 아래 윗면은 손의 평면 자리가 윗면 사각형(넓힘만큼 넓힘) 안인 가구.
-- **숫자:** 놓임 허용, 윗면 넓힘(아래 4절)
-- **모를 때:** 카메라 자리를 모르거나 손 자리가 «추정»이면 줄을 안 낸다.
-- **개발 영상 예:** 컵 식탁 5.6~22.2초, 28.8~33.3초, 싱크대 44.8초~끝. 물병 식탁 21.0초~끝.
-
-### 3.3 올라가는 중·내려가는 중 `{물건}{moving_up}` / `{물건}{moving_down}`
-
-- **뜻:** 잡은 물건의 높이가 바뀌는 동안
-- **입력:** 잡은 물건 높이(2절: 손 높이 − 쥔 높이, 물건이 보이는 사진만)
-- **규칙:**
-  - 사진마다 «지금 높이 − 0.5초 전 높이»가 높이 문턱을 넘으면 움직이는 중이다.
-  - 줄의 시작과 끝은 실제로 높이가 바뀐 사진까지로 자른다.
-  - 0.5초 창이 «이어짐 확인»을 대신하므로 원칙 7(5장 규칙)의 예외다.
-- **모를 때:** 손 높이를 못 구하거나 «추정»이면 줄을 안 낸다. 손 높이는 잡은 손이 떨어져 있지 않고 물건이 보이는 사진에서만 쓴다. 바닥 아래(높이 0 미만)로 나온 손 높이는 깊이가 틀린 것이라 모름(12-07, kw-water2 20.6초 −0.22m).
-- **약점:** 걸을 때 손 높이가 0.5초에 0.066m 넘게 출렁여 헛줄이 난다(kw-water2 2.1~3.5초, 36.6~40.2초). 따르기 전에 병을 컵 위로 조금 내리는 것처럼 높이 차이가 작으면 못 잡을 수 있다.
-- **개발 영상 예:** 컵 올라감 22.4~23.0초(식탁 → 입), 내려감 27.8~28.8초(입 → 식탁). 물병 올라감 13.0~13.6초, 내려감 20.4~21.0초.
-
-### 3.4 옮김 `{person}{carrying}{물건}`
-
-- **뜻:** 잡은 물건을 다른 곳으로 가져가는 동안
-- **입력:** 잡은 손의 3D 평면 자리(«추정» 포함)
-- **규칙:** 잡은 순간의 자리에서 평면으로 옮김 문턱보다 멀어지면 옮기는 중이다. 가구 위에 놓여 있는 물건은 옮기는 중이 아니다(손을 들어 올리면 거기서 다시 잼). 손을 모르면 어깨·엉덩이 점의 집 안 자리로 추정.
-- **약점:** 뒤돌아 걸을 때는 «추정» 자리라 덜 정확하다. 멀어진 뒤에는 손을 뗄 때까지 이어져 끝이 늦다(kw-water2 4.8초 → 7.6초, 43.6초 → 끝까지).
-- **개발 영상 예:** 컵 1.5~4.8초(들고 들어옴), 35.8~43.6초(부엌으로). 물병을 식탁 위에서 몸 쪽으로 0.5m 가져온 13.0~13.6초도 옮김으로 친다(12-06 확정).
-
-### 3.5 입에 댐 `{person}{mouth_on}{물건}`
-
-- **뜻:** 잡은 그릇이 입에 닿음
-- **입력:** RTMW 입 점, YOLO 윤곽
-- **규칙:** **잡고 있는(손이 닿은) 물건만** 본다. 입 가운데가 그 물건의 이번 사진 윤곽(원칙 11, 못 찾았으면 기억으로 그린 윤곽) 안이면 입에 댐. 숫자 없음(12-06, 전에는 손 거리 1.05·윤곽 여유 0.13).
-- **모를 때:** 입 점이 안 보이면 줄을 안 낸다.
-- **개발 영상 예:** 23.4~27.9초. 이 규칙으로 24.3~27.7초 한 줄(시작 0.9초 늦음, 헛줄 없음).
-- **약점:** 입 점이 윤곽 바로 밖에 찍히면 안 나온다(kw-water2 시작 0.9초 늦음). 손에 감싸여 물건 일부만 찾으면 그 윤곽이 입에 안 닿는다: 책 읽기 영상(read_193230597, 병 마심 8.5~10.0초)은 원칙 11로 8.3~9.3초를 잡지만, 병을 거꾸로 세운 9.3~10.0초는 YOLO가 병 바닥 쪽만 찾아 비고, 병을 내리는 10.2~10.8초에 한 줄이 더 나옴.
-- **알고 있는 틀림(옛 코드):** 10.3~11.0초에 식탁 위 컵 옆으로 얼굴을 숙인 것을 입에 댐으로 냈다. «잡고 있는 물건만» 조건으로 막는다.
-
-### 3.6 바라봄 `{person}{looking_at}{대상}`
-
-- **뜻:** 시선이 그것에 닿음. 가장 중요한 것은 «TV를 보고 있나»(12-06).
-- **입력:** Gaze-LLE 시선 점과 «화면 안» 점수, RTMW 눈, 윤곽
-- **규칙:**
-  - 화면 안 점수가 0.5 이상이고, 시선 점이 물건 윤곽이나 가구 안이면 바라봄.
-  - 두 눈이 보이면 물건과 가구 모두 대상이 된다.
-  - 두 눈이 안 보이면(뒤돌아 있음) 가구만 대상이 된다. 머리 방향으로 대충 판단하는 것이다(12-06).
-- **약점:**
-  - 뒷모습에서 «가구를 봄» 헛줄이 날 수 있다. 예: kw-water2 41.5초 «오븐 봄».
-  - 뒷모습에서 Gaze-LLE가 맞는지는 아직 재 본 적이 없다.
-- **채점:** 너그럽게 한다. 맞는 대상이 둘이면 둘 다 정답에 적고 하나만 맞혀도 맞음. 보는 곳이 뻔하지 않은 시간은 채점에서 뺀다.
-- **개발 영상 예:** 뚜껑 열 때 물병 13.4~15.0초, 따를 때 컵이나 물병 15.4~17.2초. 채점 영상 kw-tv는 소파에 뒤돌아 앉아 TV를 본다(11.0~37.0초). 머리를 원래 크기로 16장 잘라 본 결과 두 눈은 안 보였고, 23.2~24.0초에만 카메라 쪽으로 고개를 돌려 얼굴이 보였다(전부를 본 것은 아님).
-
-### 3.7 앉음·누움 `{person}{sitting_on}{가구}`
-
-- **뜻:** 자세와 그 자세로 있는 가구
-- **입력:** RTMW 어깨, 엉덩이, 무릎. 엉덩이의 3D 자리.
-- **규칙:**
-  - 정오 코드(`src/world/pose.ts`) 그대로: 몸통이 60° 넘게 기울면 누움, 허벅지가 45° 넘게 기울면 앉음.
-  - 정오 코드의 «허벅지가 사진에서 몸통 길이 × 0.5보다 짧으면(카메라 쪽을 향함) 자세 모름»도 그대로 쓴다. 모름이면 마지막 자세 유지.
-  - 앉은 가구 = 엉덩이 3D가 도면의 의자·소파·안락의자·침대 바닥 사각형(넓힘만큼 넓힘) 안에 있는 것, 여럿이면 가운데가 가까운 것. 누우면 `{person}{lying_on}{가구}`(팀 판단 글 이름).
-  - kw-water2 잰 값(12-07): 앉은 11~31초 엉덩이 집 안 자리가 모두 «식탁 의자 1» 사각형 안(가운데에서 0.34~0.46m, 엉덩이가 식탁에 가려 깊이는 식탁 앞 끝).
-  - 무릎이 안 보이는 동안은 마지막 자세를 그대로 둔다(12-06).
-- **모를 때:** 처음부터 무릎이 안 보이면 줄을 안 낸다.
-- **잰 값:** kw-water2에서 앉아 있는 동안 허벅지 각도 중간값 74°, 서 있을 때 1~2°. 앉은 동안 202장 중 76장만 무릎 점수가 «보임»이었다.
-- **약점:** kw-tv처럼 무릎이 화면 밖으로 아예 잘리면 걷던 자세가 이어질 수 있다. 시험 결과를 보고 «어깨 높이로 대신 판단»을 정한다(12-06).
-- **개발 영상 예:** 식탁 의자에 앉음 11.4~31.6초.
-
-### 3.8 서 있음 `{person}{standing_at}`
-
-- **뜻:** 몸이 서 있음(걷는 중 포함). 어느 가구 앞인지는 안 본다(12-06).
-- **입력:** RTMW 어깨, 엉덩이, 무릎(앉음과 같음).
-- **규칙:** 정오 코드(`src/world/pose.ts`) 자세가 «서 있음»이면(몸통 60° 이하, 허벅지 45° 이하) 서 있음. 무릎이 안 보이는 동안은 마지막 자세를 그대로 둔다.
-- **모를 때:** 처음부터 무릎이 안 보이면 줄을 안 낸다.
-- **바꾼 까닭:** 전에는 «가구 앞에 섬»(발목 3D가 가구에서 0.8m 안)이었다. 영상 4개 모두 서 있을 때 발목이 가려 채점 구간이 0개였고, 0.8m도 근거가 없었다.
-- **잃는 것:** «어느 가구 앞»이 없다. 팀 코드의 «냉장고 앞에 섬» 신호(`src/brain/keyword/triggers.ts`)와 «싱크대에 서서 컵 놓음»(`src/world/state/scene-graph.ts`)에는 못 쓴다.
-- **약점:** 앉았다 일어난 뒤 무릎이 계속 화면 밖이면 «앉음»이 이어진다(kw-water2 32.4~47.0초, kw-sink 38.6~51.6초, kw-reenter 77.0~88.4초). 앉음과 같이 시험 결과를 보고 «어깨 높이로 대신 판단»을 정한다.
-
-### 3.9 사람 안 보임 `{person}{not_visible}`
-
-- **뜻:** 사람이 화면에 없음
-- **규칙:** 사람 감지가 5장 이어 없으면 시작.
-- **개발 영상 예:** 0.0~1.0초, 47.0~49.0초. 채점 영상 kw-reenter는 35.2~50.2초에 방을 나갔다 돌아온다.
+- Removed (12-07): the two branches of screen-position matching and home-position matching, a held object taking the box next to the hand first, the special case for switching to the other empty hand, not taking boxes at the places of objects not in hand (12-07 patch), recent box overlap (0.5 s, 0.5), same-class screen distance (long side × 1.0, 0.3), home distance (0.5 m), the split between hand-only touch and in hand (movement of long side × 0.3), letting go when the holding hand is not visible for 5 photos, placed surfaces from YOLO furniture boxes.
 
 ---
 
-## 4. 숫자표
+## 3. Keyword by keyword
 
-근거 종류: ① 결정 ② 정오 코드에 있는 값 ③ 개발 영상에서 공식으로 잰 값
+### 3.1 Holding `{person}{holding}{object}`
 
-| 이름 | 값 | 단위 | 근거 | 어디에 |
+- **Meaning:** a hand is touching the object, whether in mid-air or on the table.
+- **Input:** RTMW's 5 fingertips, YOLO object outline
+- **Rules:**
+  - Start: 5 photos (0.5 s) in a row with 3 or more fingertips touching the outline (up to 5% of the object's long side outside the outline). The time is the first photo. The same on the table or in mid-air. Photos where the object is not visible are not counted (12-07: a hand brushing past for one photo used to count as holding; now it follows principle 7)
+  - Off: in a photo where the object is visible, the holding hand is not visible, or 0 fingertips touch and the hand centre is farther from the object box than "object long side × 0.3"
+  - End: principle 10. Off for 5 photos in a row. Photos where the object is not visible are not counted (still held)
+  - If the holding hand goes off while 3 or more fingertips of the other hand touch, that hand becomes the holding hand
+  - Letting go is also timed at the first off photo (principle 7), so while off is being counted, the object is treated as not in hand: placed on is the furniture there, and height and hand position are not used
+- **If unknown:** if the object is not visible, holding continues rather than ending.
+- **Weak point:** if the hand stays right next to the object, holding ends late.
+- **Development video example:** cup 1.5–7.3 s and 21.9–46.0 s (at 39.0–43.6 s the back is turned and it is not visible, but it is still held), bottle 12.6–21.5 s.
+- **Known error (old code):** holding ended at 19.2 s while the bottle cap was being closed, giving a false line "placed on the table" at 19.2–20.9 s. Prevented by the new end condition (12-07; the false line is gone).
+- **Fixed errors (12-07, new object-keeping frame):** ① sink cup: the cup seen again after the person left had no hand, so it was let go at 47.1 s (answer 46.0 s, 1.1 s late; before, it stayed held to the end). ② At 14.4 s, a bottle box labelled "cup" overlapped the bottle's prediction moved along with the hand and was attached to the bottle (the fake cup_2 is gone).
+
+### 3.2 Placed on `{object}{placed_on}{furniture}`
+
+- **Meaning:** the object is on a furniture top. Inside the sink bowl also counts as "placed on the sink".
+- **Input:** the object's 3D position, furniture tops from the floor plan
+- **Rules:**
+  - Object not held (including while the holding hand is off): placed on if its fixed position is inside the top rectangle.
+  - Held object: placed on if "hand height − grip height" is within the top height ± the placement tolerance. It then appears together with holding.
+  - Grip height: "hand height − top height" at the moment of grabbing. Measured at every grab.
+  - The grip height of an object carried in from the start is unknown, so it is decided only by principle 10 (placed once it leaves the hand).
+  - The top under the hand is the furniture whose top rectangle (widened by the widening) contains the hand's floor position.
+- **Numbers:** placement tolerance, top widening (section 4 below)
+- **If unknown:** no line if the camera position is unknown or the hand position is "estimated".
+- **Development video example:** cup on the table 5.6–22.2 s and 28.8–33.3 s, in the sink 44.8 s to the end. Bottle on the table 21.0 s to the end.
+
+### 3.3 Moving up, moving down `{object}{moving_up}` / `{object}{moving_down}`
+
+- **Meaning:** while the height of a held object changes
+- **Input:** held object height (section 2: hand height − grip height, only in photos where the object is visible)
+- **Rules:**
+  - In each photo, it is moving if "current height − height 0.5 s ago" exceeds the height threshold.
+  - The start and end of the line are trimmed to the photos where the height actually changed.
+  - The 0.5-second window replaces the "continuity check", so this is an exception to principle 7 (the 5-photo rule).
+- **If unknown:** no line if the hand height cannot be found or is "estimated". Hand height is used only in photos where the holding hand is not off and the object is visible. A hand height below the floor (height under 0) means wrong depth, so it is unknown (12-07; kw-water2 at 20.6 s, −0.22 m).
+- **Weak point:** while walking, hand height sways more than 0.066 m in 0.5 s, giving false lines (kw-water2 2.1–3.5 s, 36.6–40.2 s). Small height differences, such as lowering the bottle slightly over the cup before pouring, may be missed.
+- **Development video example:** cup up 22.4–23.0 s (table → mouth), down 27.8–28.8 s (mouth → table). Bottle up 13.0–13.6 s, down 20.4–21.0 s.
+
+### 3.4 Carrying `{person}{carrying}{object}`
+
+- **Meaning:** while a held object is taken somewhere else
+- **Input:** the holding hand's 3D floor position (including "estimated")
+- **Rules:** carrying once it is farther than the carrying threshold, on the floor plane, from where it was grabbed. An object resting on furniture is not being carried (measuring restarts there when the hand lifts it). If the hand is unknown, estimate from the home position of the shoulder and hip points.
+- **Weak point:** when walking with the back turned, the position is "estimated" and less accurate. Once far enough, it lasts until the hand lets go, so it ends late (kw-water2 4.8 s → 7.6 s, 43.6 s → to the end).
+- **Development video example:** cup 1.5–4.8 s (carried in), 35.8–43.6 s (to the kitchen). Bringing the bottle 0.5 m towards the body over the table at 13.0–13.6 s also counts as carrying (confirmed 12-06).
+
+### 3.5 Mouth on `{person}{mouth_on}{object}`
+
+- **Meaning:** a held container touches the mouth
+- **Input:** RTMW mouth points, YOLO outline
+- **Rules:** look **only at objects being held (hand touching)**. Mouth on if the mouth centre is inside that object's outline in this photo (principle 11; if not found, the outline drawn from memory). No numbers (12-06; before, hand distance 1.05 and outline margin 0.13).
+- **If unknown:** no line if the mouth points are not visible.
+- **Development video example:** 23.4–27.9 s. This rule gives one line at 24.3–27.7 s (start 0.9 s late, no false lines).
+- **Weak point:** if the mouth point falls just outside the outline, nothing comes out (kw-water2 start 0.9 s late). If the hand wraps the object so only part of it is found, that outline does not reach the mouth: in the reading video (read_193230597, drinking from the bottle 8.5–10.0 s), principle 11 catches 8.3–9.3 s, but at 9.3–10.0 s with the bottle upended YOLO found only the bottom of the bottle, leaving a gap, and one more line appears at 10.2–10.8 s while the bottle is lowered.
+- **Known error (old code):** at 10.3–11.0 s, bending the face down beside the cup on the table was emitted as mouth on. Prevented by the "only objects being held" condition.
+
+### 3.6 Looking at `{person}{looking_at}{target}`
+
+- **Meaning:** the gaze lands on it. Most important is "is the person watching TV" (12-06).
+- **Input:** Gaze-LLE gaze point and "in frame" score, RTMW eyes, outlines
+- **Rules:**
+  - Looking at if the in-frame score is 0.5 or more and the gaze point is inside an object outline or a piece of furniture.
+  - If both eyes are visible, both objects and furniture are targets.
+  - If both eyes are not visible (back turned), only furniture is a target: a rough judgment by head direction (12-06).
+- **Weak points:**
+  - From behind, false "looking at furniture" lines can appear. E.g. kw-water2 at 41.5 s, "looking at the oven".
+  - Whether Gaze-LLE is right from behind has not been measured yet.
+- **Scoring:** lenient. If two targets are right, both are written in the answers and getting one counts as right. Times when where the person looks is not obvious are excluded from scoring.
+- **Development video example:** the bottle while opening the cap 13.4–15.0 s, the cup or bottle while pouring 15.4–17.2 s. In the scoring video kw-tv, the person sits on the sofa with the back to the camera watching TV (11.0–37.0 s). Cropping the head at original size in 16 photos, both eyes were never visible; only at 23.2–24.0 s did the head turn towards the camera and the face show (not every photo was looked at).
+
+### 3.7 Sitting, lying `{person}{sitting_on}{furniture}`
+
+- **Meaning:** the posture and the furniture where it is held
+- **Input:** RTMW shoulders, hips, knees. The 3D position of the hips.
+- **Rules:**
+  - As in the team code (`src/world/pose.ts`): lying if the torso tilts more than 60°, sitting if the thighs tilt more than 45°.
+  - The team code's "posture unknown if the thigh in the photo is shorter than torso length × 0.5 (pointing at the camera)" is also used as is. If unknown, the last posture is kept.
+  - The furniture sat on = the chair, sofa, armchair or bed whose floor rectangle (widened by the widening) on the plan contains the 3D hips; if several, the one with the nearest centre. Lying gives `{person}{lying_on}{furniture}` (the team's decision-text name).
+  - Measured on kw-water2 (12-07): while sitting at 11–31 s, the hips' home position was always inside the "dining chair 1" rectangle (0.34–0.46 m from the centre; the hips are hidden by the table, so the depth is the table's front edge).
+  - While the knees are not visible, the last posture is kept (12-06).
+- **If unknown:** no line if the knees are never visible from the start.
+- **Measured values:** on kw-water2, median thigh angle 74° while sitting, 1–2° while standing. Only 76 of the 202 sitting photos had knee scores of "visible".
+- **Weak point:** if the knees are cut out of the frame entirely, as in kw-tv, a walking posture can carry on. Whether to "judge by shoulder height instead" will be decided after seeing the test results (12-06).
+- **Development video example:** sitting on the dining chair 11.4–31.6 s.
+
+### 3.8 Standing `{person}{standing_at}`
+
+- **Meaning:** the body is upright (including walking). Which furniture it is in front of is not considered (12-06).
+- **Input:** RTMW shoulders, hips, knees (as for sitting).
+- **Rules:** standing if the team code's (`src/world/pose.ts`) posture is "standing" (torso 60° or less, thighs 45° or less). While the knees are not visible, the last posture is kept.
+- **If unknown:** no line if the knees are never visible from the start.
+- **Why it changed:** it used to be "standing in front of furniture" (3D ankles within 0.8 m of the furniture). In all 4 videos the ankles were hidden while standing, so there were 0 scoring spans, and 0.8 m had no basis either.
+- **What is lost:** there is no "in front of which furniture". It cannot be used for the team code's "standing at the fridge" signal (`src/brain/keyword/triggers.ts`) or "standing at the sink, put down the cup" (`src/world/state/scene-graph.ts`).
+- **Weak point:** if the knees stay out of the frame after standing up, "sitting" carries on (kw-water2 32.4–47.0 s, kw-sink 38.6–51.6 s, kw-reenter 77.0–88.4 s). As with sitting, whether to "judge by shoulder height instead" will be decided after the test results.
+
+### 3.9 Person not visible `{person}{not_visible}`
+
+- **Meaning:** the person is not in the frame
+- **Rules:** starts when no person is detected for 5 photos in a row.
+- **Development video example:** 0.0–1.0 s, 47.0–49.0 s. In the scoring video kw-reenter the person leaves the room at 35.2–50.2 s and comes back.
+
+---
+
+## 4. Number table
+
+Kinds of basis: ① decision ② value in the team code ③ value measured by formula on the development video
+
+| Name | Value | Unit | Basis | Where |
 |---|---|---|---|---|
-| 관절 «보임» 점수 (`KPT_THR`) | 2.5 | RTMW 점수 | ① 12-05 (가려진 점 1.1~2.4, 보이는 손 4.4~9) | 모든 관절 |
-| 시선 «화면 안» 점수 (`INOUT_THR`) | 0.5 | 점수 | ① 12-05 | 바라봄 |
-| 이어짐 | 5 | 장(0.5초) | ① 12-05 | 모든 키워드 시작·끝 |
-| 잡기 시작 손가락 끝 수 | 3 | 개 | ③ 책 읽기 영상: 든 때 3.8~5.0개, 놓인 때 0개 | 잡고 있음 |
-| 윤곽 닿음 여유 | 5 | 물건 긴 변의 % | ③ 같은 측정 | 잡고 있음 |
-| 손이 멀어짐 (`HAND_NEAR`) | 0.3 | 물건 긴 변의 배 | ① 12-06 | 잡고 있음 끝, 원칙 10 |
-| 상자 겹침 (`MATCH_IOU`) | 0.3 | IoU | 근거 기록 없음: 12-05부터 후보 잇기(`CAND_IOU`)에 쓰던 값을 그대로 씀. ①②③ 중 무엇인지 확인 필요 | 같은 물건 잇기(2.1절) |
-| 높이 비교 창 | 0.5 | 초 | ① 12-06 | 올라감·내려감 |
-| 높이 문턱 | 0.066 | m | ③ 가만히 든 손 높이의 0.5초 흔들림 가장 큰 값 0.033 × 2 (kw-water2 컵을 입에 댄 24~27초, 24쌍, 12-06) | 올라감·내려감 |
-| 놓임 허용 | 0.063 | m | ③ 놓인 물건에 손을 댄 채 손 높이가 가운데 값에서 벗어난 가장 큰 값 0.031 × 2 (kw-water2 컵 29~33초, 41장, 12-06) | 놓여 있음 |
-| 옮김 문턱 | 그 영상 윗면 넓힘 + 0.205 (kw-water2 0.405, kw-tv 0.40, kw-reenter 0.385) | m | ③ 도면 맞춤 어긋남(= 윗면 넓힘) + 손 평면 자리가 가운데에서 벗어난 가장 큰 값 0.103 × 2 (kw-water2 컵 29~33초, 12-06) | 옮김 |
-| 윗면 넓힘 | kw-water2 0.20, kw-tv 0.195, kw-reenter 0.18 (kw-sink 뺌) | m | ③ 그 영상 도면 가구 짝 어긋남의 가운데 값(kw-reenter는 두 토막 12짝 합쳐서) (12-06). 코드는 영상 폴더 `camera_path.json`의 «맞은 짝»에서 읽음(`world3d.widening`) | 놓여 있음, 앉음, 옮김 |
-| 누움 몸통 각도 | 60 | 도 | ② `src/world/pose.ts` | 자세 |
-| 앉음 허벅지 각도 | 45 | 도 | ② `src/world/pose.ts` | 자세 |
-| 짧은 허벅지 | 0.5 | 몸통 길이의 배 | ② `src/world/pose.ts` (`THIGH_MIN`) | 자세 모름 |
+| Keypoint "visible" score (`KPT_THR`) | 2.5 | RTMW score | ① 12-05 (hidden points 1.1–2.4, visible hands 4.4–9) | all keypoints |
+| Gaze "in frame" score (`INOUT_THR`) | 0.5 | score | ① 12-05 | looking at |
+| Continuity | 5 | photos (0.5 s) | ① 12-05 | start and end of every keyword |
+| Fingertips to start holding | 3 | count | ③ reading video: 3.8–5.0 while held, 0 while placed | holding |
+| Outline touch margin | 5 | % of the object's long side | ③ same measurement | holding |
+| Hand moving away (`HAND_NEAR`) | 0.3 | × the object's long side | ① 12-06 | end of holding, principle 10 |
+| Box overlap (`MATCH_IOU`) | 0.3 | IoU | no recorded basis: the value used for candidate matching (`CAND_IOU`) since 12-05, reused. Which of ①②③ it is needs checking | keeping the same object (section 2.1) |
+| Height comparison window | 0.5 | s | ① 12-06 | moving up and down |
+| Height threshold | 0.066 | m | ③ largest 0.5-second jitter of a still holding hand's height, 0.033 × 2 (kw-water2, cup at the mouth 24–27 s, 24 pairs, 12-06) | moving up and down |
+| Placement tolerance | 0.063 | m | ③ largest deviation of hand height from the median with the hand on a placed object, 0.031 × 2 (kw-water2 cup 29–33 s, 41 photos, 12-06) | placed on |
+| Carrying threshold | that video's top widening + 0.205 (kw-water2 0.405, kw-tv 0.40, kw-reenter 0.385) | m | ③ floor-plan fitting error (= top widening) + largest deviation of the hand's floor position from the median, 0.103 × 2 (kw-water2 cup 29–33 s, 12-06) | carrying |
+| Top widening | kw-water2 0.20, kw-tv 0.195, kw-reenter 0.18 (kw-sink excluded) | m | ③ median error of furniture pairs on that video's plan (kw-reenter: 12 pairs over two segments combined) (12-06). The code reads it from the "matched pairs" in the video folder's `camera_path.json` (`world3d.widening`) | placed on, sitting, carrying |
+| Lying torso angle | 60 | degrees | ② `src/world/pose.ts` | posture |
+| Sitting thigh angle | 45 | degrees | ② `src/world/pose.ts` | posture |
+| Short thigh | 0.5 | × torso length | ② `src/world/pose.ts` (`THIGH_MIN`) | posture unknown |
 
-## 5. 채점 (`../code/pilot/score_keywords.py`)
+## 5. Scoring (`../code/pilot/score_keywords.py`)
 
-- **맞힘:** 같은 주어·관계·대상의 줄이 정답 구간 길이의 절반 이상 겹치면 맞힘. 바라봄은 정답 대상 중 하나만 맞아도 맞음.
-- **시각 차이:** 시작·끝 차이(초). 정답을 0.2초 간격으로 봤으므로 0.2초 안은 0으로 친다.
-- **헛줄:** 정답과 하나도 안 겹치는 줄. 채점에서 빼는 구간(unknown)은 세지 않는다. 사람이 손대지 않은 배경 물건의 줄도 세지 않는다.
-- **이름:** 주된 물건(정답에 있는 물건)만 채점한다. 정답 물건마다 짝지은 우리 이름이 있으면 통과. 같은 시간에 나온 같은 종류 다른 이름(싱크대 옆 다른 컵 같은 배경 물건)은 판정에 안 쓴다. 진짜 쪼개짐은 새 이름 줄이 채점에서 빠져 놓침으로 드러난다(12-07). 약점: 정답 구간 절반이 안 되게 짧게 쪼개진 것은 안 드러남.
-- **가구 이름 맞추기:** 도면 이름 `sink_counter`는 `sink`로, `dining_chair`는 `chair`로, `coffee_table`은 `dining_table`로 바꿔서 비교한다.
-- **합격선:** 맞힘 80% 이상, 시각 차이 중간값 0.5초 이하, 헛줄 1분당 1개 이하, 정답 물건마다 짝 이름 있음.
-- **새 규칙 넣기 전 kw-water2:** 맞힘 13/29(45%), 시각 차이 중간값 0.3초, 헛줄 1분당 2.4개, 이름 쪼개짐 있음 → 미달.
-- **새 규칙 넣은 뒤 kw-water2(12-07, 정답 31줄):** 맞힘 26/31(84%) ✅, 시각 차이 중간값 0.3초 ✅, 헛줄 8개 = 1분당 9.8개 ❌(올라감·내려감 6, 옮김 1, 잡고 있음 1), 컵 이름 7개·물병 이름 3개 ❌ → 미달. 키워드마다: 잡고 있음 3/3, 놓여 있음 4/5, 올라감 2/4, 내려감 4/5, 옮김 2/3, 입에 댐 1/1, 바라봄 5/5, 앉음 1/1, 서 있음 2/2, 사람 안 보임 2/2.
+- **Hit:** a line with the same subject, relation and target overlapping at least half of the answer span's length.
+- **Time difference:** difference in start and end (s). The answers were made from photos 0.2 s apart, so differences within 0.2 s count as 0.
+- **False line:** a line that does not overlap any answer at all. Excluded spans (unknown) are not counted. Lines for background objects the person never touched are not counted either.
+- **Names:** only the main objects (objects in the answers) are scored. It passes if each answer object has a matched name of ours. Other names of the same kind appearing at the same time (background objects such as another cup by the sink) are not used for judging. Real splits show up as misses because the new name's lines drop out of scoring (12-07). Weak point: splits shorter than half an answer span do not show.
+- **Matching furniture names:** plan names are mapped before comparing: `sink_counter` to `sink`, `dining_chair` to `chair`, `coffee_table` to `dining_table`.
+- **Pass bar:** hits 80% or more, median time difference 0.5 s or less, at most 1 false line per minute, a matched name for every answer object.
+- **kw-water2 before the new rules:** hits 13/29 (45%), median time difference 0.3 s, 2.4 false lines per minute, names split → fail.
+- **kw-water2 after the new rules (12-07, 31 answer lines):** hits 26/31 (84%) ✅, median time difference 0.3 s ✅, 8 false lines = 9.8 per minute ❌ (moving up/down 6, carrying 1, holding 1), 7 cup names and 3 bottle names ❌ → fail. Per keyword: holding 3/3, placed on 4/5, up 2/4, down 4/5, carrying 2/3, mouth on 1/1, looking at 5/5, sitting 1/1, standing 2/2, person not visible 2/2.
 
-- **물건 잇기 새 틀 뒤 kw-water2(12-07):** 맞힘 28/31(90%) ✅, 시각 차이 중간값 0.3초 ✅, 헛줄 7개 = 1분당 8.6개 ❌(올라감·내려감 6: 컵 2.1~3.2·3.2~3.5·32.4~32.6·36.6~37.3·45.5~46.4, 물병 15.5~15.7 / 잡고 있음 1: 컵 11.8~12.4), 컵 이름 5개·물병 이름 4개(싱크대 쪽 cup_2~5·bottle_2~4) ❌ → 미달. 키워드마다: 잡고 있음 3/3, 놓여 있음 5/5, 올라감 2/4, 내려감 5/5, 옮김 2/3, 입에 댐 1/1, 바라봄 5/5, 앉음 1/1, 서 있음 2/2, 사람 안 보임 2/2.
+- **kw-water2 after the new object-keeping frame (12-07):** hits 28/31 (90%) ✅, median time difference 0.3 s ✅, 7 false lines = 8.6 per minute ❌ (moving up/down 6: cup 2.1–3.2, 3.2–3.5, 32.4–32.6, 36.6–37.3, 45.5–46.4, bottle 15.5–15.7 / holding 1: cup 11.8–12.4), 5 cup names and 4 bottle names (cup_2–5 and bottle_2–4 around the sink) ❌ → fail. Per keyword: holding 3/3, placed on 5/5, up 2/4, down 5/5, carrying 2/3, mouth on 1/1, looking at 5/5, sitting 1/1, standing 2/2, person not visible 2/2.
 
-- **잡음도 5장 뒤 kw-water2(12-07):** 맞힘 28/31(90%) ✅, 시각 차이 중간값 0.15초 ✅, 헛줄 5개 = 1분당 6.1개 ❌(올라감 4: 컵 3.1~3.2·36.6~37.3·45.5~46.4, 물병 15.5~15.7 / 내려감 1: 컵 3.2~3.5), 이름 ✅(실제 컵·물병은 끝까지 cup_1·bottle_1 하나씩. 옛 채점 «물건마다 이름 하나»로는 싱크대 주변 다른 물건까지 세어 ❌였음) → 헛줄만으로 미달. 없어진 헛줄: 컵 잡고 있음 11.8~12.4, 컵 내려감 32.4~32.6.
+- **kw-water2 after holding also needs 5 photos (12-07):** hits 28/31 (90%) ✅, median time difference 0.15 s ✅, 5 false lines = 6.1 per minute ❌ (up 4: cup 3.1–3.2, 36.6–37.3, 45.5–46.4, bottle 15.5–15.7 / down 1: cup 3.2–3.5), names ✅ (the real cup and bottle stayed cup_1 and bottle_1 to the end. Under the old scoring, "one name per object", other objects around the sink were counted too and it was ❌) → fails on false lines alone. False lines removed: cup holding 11.8–12.4, cup down 32.4–32.6.
 
-- **물건 높이 바꾼 뒤 kw-water2(12-07):** 맞힘 27/31(87%) ✅, 시각 차이 중간값 0.3초 ✅, 헛줄 2개 = 1분당 2.4개 ❌, 이름 ✅ → 헛줄만으로 미달. 없어진 헛줄 3개: 컵 3.1~3.2 올라감·3.2~3.5 내려감(컵이 안 보이던 3.1·3.2초 손 높이 1.13 → 1.28), 물병 15.5~15.7 올라감(15.5초 한 장만 식탁 높이 0.75로 바뀜). 남은 헛줄: 컵 36.6~37.3 올라감(들고 걸으며 손이 0.09m 올라감, 사진에도 팔이 조금 올라감), 컵 45.5~45.7 올라감(싱크대 안 컵을 쥔 손이 0.08m 올라감). 새로 놓친 줄: 물병 내려감 15.0~15.4(손 높이로는 0.06m 내려가 문턱 0.066 아래. 전에는 15.5초 한 장이 식탁 높이로 바뀐 덕에 잡혔음).
+- **kw-water2 after changing object height (12-07):** hits 27/31 (87%) ✅, median time difference 0.3 s ✅, 2 false lines = 2.4 per minute ❌, names ✅ → fails on false lines alone. 3 false lines removed: cup up 3.1–3.2 and down 3.2–3.5 (hand height 1.13 → 1.28 at 3.1 and 3.2 s while the cup was not visible), bottle up 15.5–15.7 (only the single photo at 15.5 s switched to table height 0.75). Remaining false lines: cup up 36.6–37.3 (the hand rises 0.09 m while walking with it; the arm rises slightly in the photos too), cup up 45.5–45.7 (the hand gripping the cup in the sink rises 0.08 m). Newly missed line: bottle down 15.0–15.4 (by hand height it drops 0.06 m, under the 0.066 threshold. Before, it was caught thanks to the single photo at 15.5 s switching to table height).
 
-## 6. 알고 있는 한계
+## 6. Known limits
 
-- 영상 4개, 한 사람, 한 집이다. 합격해도 «다른 집, 다른 사람에서도 된다»고는 말할 수 없다.
-- 카메라 자리는 VGGT로 나중에 구한 것이다. 실제 폰 앱은 AR로 실시간으로 구한다. 이 차이는 따지지 않기로 했다(12-06).
-- 투명한 물병은 깊이가 잘 안 나온다. 그래서 잡은 손의 자리로 대신한다.
-- 판단 AI(Qwen3.5-35B-A3B)가 기울임 없이도 «물을 따름»을 알아내는지는 판단 AI 시험에서 따로 본다.
+- 4 videos, one person, one home. Even a pass cannot say "it works in other homes with other people".
+- The camera position was recovered afterwards with VGGT. The real phone app gets it in real time with AR. This difference was set aside (12-06).
+- Depth does not come out well on transparent bottles, so the holding hand's position is used instead.
+- Whether the judge AI (Qwen3.5-35B-A3B) can tell "pouring water" without tilting is checked separately in the judge AI test.

@@ -1,7 +1,5 @@
 # Photo reading: YOLO vs Qwen (2026-12-09)
 
-Korean version: `사진읽기비교-정리-2026-12-09.md`.
-
 ## Summary
 
 - **On the water-drinking video (kw-water2), given the same keyword definitions and the same photos, the two were equally accurate.** Of the 31 answer keyword lines, YOLO got 18 and Qwen got 18. Median time error was 0.4 s for both.
@@ -90,7 +88,7 @@ Without the home map, from the photos alone, Qwen found 5 of 5 placed_on lines a
 |---|---|
 | Plan | `yolo-vs-qwen-plan.md` |
 | Qwen with the same definitions: code and results | `../code/pilot/qwen_rules.py`, `../runs/qwen-rules-2026-12-09/` |
-| App scene graph Qwen results (speed, keywords) | `사진읽기비교-결과-지금Qwen-2026-12-09.md`, `../runs/yq-scene-2026-12-09/` |
+| App scene graph Qwen results (speed, keywords) | `photo-reading-results-current-qwen-2026-12-09.md`, `../runs/yq-scene-2026-12-09/` |
 | App runner patch | `../code/pilot/qwen-scene.patch` |
-| Keyword scoring sheet | `키워드-채점표-지금Qwen-2026-12-09.md` |
+| Keyword scoring sheet | `키워드-채점표-지금Qwen-2026-12-09.md` (keyword scoring sheet, current Qwen; scorer output kept as written) |
 | 0.2 s re-check | `../runs/interval-2026-12-09/recheck/` |

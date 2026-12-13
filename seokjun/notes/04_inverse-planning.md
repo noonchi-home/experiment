@@ -114,7 +114,7 @@ Inverse planning scored lowest, so I didn't go on to the video experiment. **I d
 ## Sources
 
 - Excerpt from the claude.ai conversation (saved November 2; the content is summarized rather than quoted): an excerpt of a claude.ai conversation (not in this repository)
-- Research direction and comparison conditions: `seokjun/notes/sources/개인별선호모델_연구방향.md`; video list: `seokjun/preliminary/2026-11-02_drink-handoff-videos/video_inventory_2026-11-02.json`
+- Research direction and comparison conditions: `seokjun/notes/sources/personal-preference-model-research-direction.md`; video list: `seokjun/preliminary/2026-11-02_drink-handoff-videos/video_inventory_2026-11-02.json`
 - Settled scope and action list: `seokjun/notes/sources/ai-collab/codex_to_claude_2026-11-03.md`, `seokjun/notes/sources/ai-collab/claude_discussion_2026-11-03.md`
-- Comparison of computation methods and cost estimate: `seokjun/notes/sources/역계획_설계초안_2026-11-04.md`
-- Scoring-method tests, the 15-scene results, and the decision to drop inverse planning: `seokjun/notes/sources/ai-collab/역계획실험_2026-11-06_결과_정리.md`, `seokjun/experiments/2026-11-06_intent-inference-comparison/README.md`
+- Comparison of computation methods and cost estimate: `seokjun/notes/sources/inverse-planning-design-draft-2026-11-04.md`
+- Scoring-method tests, the 15-scene results, and the decision to drop inverse planning: `seokjun/notes/sources/ai-collab/inverse-planning-experiment-2026-11-06-results.md`, `seokjun/experiments/2026-11-06_intent-inference-comparison/README.md`

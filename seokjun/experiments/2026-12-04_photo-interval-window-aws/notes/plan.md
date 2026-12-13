@@ -1,125 +1,125 @@
-# 사진 간격 × 모으는 양: 최적값 찾기 (2026-12-04, 돌리기 전에 고정 — 초안, 석준 검토 전)
+# Photo interval × window: finding the best values (2026-12-04, fixed before the run — draft, before review)
 
-## 묻는 것
+## Question
 
-사진 AI와 판단 AI를 Qwen3.5-35B-A3B(FP8) 하나로 고정했을 때, **사진을 몇 초마다 찍고(간격)**, **판단 글에 사진 몇 장 분량의 줄을 담는가(모으는 양)**를 얼마로 하면 판단이 가장 정확하고 가벼운가. 지금 값(간격 2초, 모으는 시간 10초)은 코드 기본값이고 시험해서 정한 값이 아니다.
+With Qwen3.5-35B-A3B (FP8) fixed as both the photo model and the judge, **how often should a photo be taken (interval)** and **how many photos' worth of lines should the judgment text hold (window)** for the judge to be most accurate and lightest? The current values (2 s interval, 10 s window) are code defaults, not values chosen by testing.
 
-## 고정하는 것
+## Fixed
 
-| 항목 | 값 |
+| Item | Value |
 |---|---|
-| 모델 | 사진 AI·판단 AI 모두 Qwen3.5-35B-A3B-FP8, GPU 메모리 0.92, 혼자 |
-| 영상 | 5개를 **원래 속도(1.0배)**로 돌린다(석준 결정 12-04). 마시기가 3~4초로 짧아 어렵지만 로봇이 실제로 보는 속도다 |
-| 사진 AI | 사진 1장씩, 생각 끔, 온도는 서버 기본값, YOLO는 CPU |
-| 판단 AI | 판단 글이 2초마다 만들어지고 글마다 1번 부른다(사진 간격과 별개, `--every 2000`) |
-| 프롬프트·글 만드는 규칙 | 12-04에 **두 곳만 고치고 시작한다**(아래 «먼저 고친 것»). 나머지는 이번에 안 바꾼다 |
-| 사진 AI 단계 | **다시 묻기 없음**(`VLM_MAX_ATTEMPTS=1`, 형식이 틀리면 그 사진은 «분석 없음»), 답 제한 시간 10초(`VLM_TIMEOUT_MS=10000`), 영상이 끝난 뒤 기다리는 시간 `--tail 12`(영상 중에 찍은 사진은 10초 안에 다 끝난다. 끊기는 건 끝난 뒤에 찍힌 사진뿐이다) |
-| TV | 가전 신호(켜짐 15초·꺼짐 34초, 원래 영상 초)를 `{tv_living}{screen_on 또는 screen_off}{living}` 줄로 자동으로 넣는다. 사진 AI가 본 TV 줄은 이 줄로 바꾼다(`keyword-text-rebuild.ts --tv 15,34`) |
+| Model | Qwen3.5-35B-A3B-FP8 for both the photo model and the judge, GPU memory 0.92, alone |
+| Videos | the 5 videos at **original speed (1.0×)** (decided 12-04). Drinking lasts only 3–4 s, which is hard, but it is the speed the robot really sees |
+| Photo model | one photo per call, thinking off, temperature at the server default, YOLO on the CPU |
+| Judge | the judgment text is built every 2 s and the judge is called once per text (independent of the photo interval, `--every 2000`) |
+| Prompts and text rules | **only two places are fixed before starting** on 12-04 (see "Fixed first" below). Nothing else changes this time |
+| Photo stage | **no re-ask** (`VLM_MAX_ATTEMPTS=1`; a malformed answer leaves that photo "not analysed"), answer timeout 10 s (`VLM_TIMEOUT_MS=10000`), waiting time after the video ends `--tail 12` (photos taken during the video all finish within 10 s; only photos taken after the end are cut) |
+| TV | the appliance signal (on at 15 s, off at 34 s, original video) is written automatically as a `{tv_living}{screen_on or screen_off}{living}` line. TV lines the photo model saw are replaced by this line (`keyword-text-rebuild.ts --tv 15,34`) |
 
-## 먼저 고친 것 (12-04, 돌리기 전)
+## Fixed first (12-04, before the run)
 
-| 무엇 | 어디 |
+| What | Where |
 |---|---|
-| 사진 AI 다시 묻기 끄는 설정 추가(`VLM_MAX_ATTEMPTS`) | `exp/kw-numbered` 2c64c8c4 |
-| 판단 글 다시 만들기에 `--window-ms`(모으는 시간), `--tv`(TV 신호), `--slow` 추가. 모으는 시간 4·10·30초로 글 줄 수 평균 4.2·5.7·12.1줄, TV 줄이 켜짐 15초·꺼짐 34초(1.5배 영상에서 22.5·51초)에 바뀌는 것을 확인 | `exp/kw-numbered` c0f52172 |
-| 판단 지시문: 글에 안 나오는 `placed_on`·`inside` 안내를 지우고, 안내하던 `turned_on·turned_off`를 글에 실제로 나오는 `screen_on·screen_off`로 맞춤(영어판·한국어판) | `exp/judge-model-size` ef88694f |
-| 판단 지시문: «관찰은 최근 약 10초»라는 숫자를 «최근»으로(모으는 시간을 바꾸는 실험이라 숫자를 못 박으면 거짓 안내가 된다) | `exp/judge-model-size` 위 커밋 다음 |
+| A setting to turn off photo-model re-asks (`VLM_MAX_ATTEMPTS`) | `exp/kw-numbered` 2c64c8c4 |
+| `--window-ms` (window time), `--tv` (TV signal) and `--slow` added to the judgment-text rebuild. Checked: windows of 4, 10 and 30 s give 4.2, 5.7 and 12.1 lines on average, and the TV line changes at on 15 s and off 34 s (22.5 and 51 s in the 1.5× video) | `exp/kw-numbered` c0f52172 |
+| Judge prompt: removed the hints about `placed_on` and `inside`, which never appear in the text, and changed the hinted `turned_on / turned_off` to `screen_on / screen_off`, which do (English and Korean versions) | `exp/judge-model-size` ef88694f |
+| Judge prompt: "the observation covers about the last 10 seconds" changed to "recent" (the experiment changes the window, so a fixed number would be a false hint) | `exp/judge-model-size`, the commit after the one above |
 
-지시문 관련 시험 3개 파일 중 `keyword-text-recorded.test.ts`의 07번 1개가 실패하는데, 고치기 전 원본 파일에서도 같이 실패해서 이번 수정과 관계없다(원인은 안 봤다).
+Of the 3 test files related to the prompt, one test (07 in `keyword-text-recorded.test.ts`) fails, but it fails on the original file before the change too, so it is unrelated (cause not checked).
 
-## 시험지 규칙 (원래 속도)
+## Exam rules (original speed)
 
-늦음 허용 4초는 실제 시간이라 속도가 달라도 영상 4초로 그대로 쓴다(바뀐 뒤 4초 안이면 바뀌기 전 상태도 정답). 모든 칸에 같은 4초를 쓴다.
+The 4-second lateness allowance is real time, so it stays 4 s of video at any speed (within 4 s after a change, the state before the change is also correct). The same 4 s is used in every cell.
 
-## 바꾸는 것
+## What changes
 
-1. **간격**: 2초, 1.5초, 1초, 0.5초. 영상 5개 × 3번, 사진 AI를 새로 부른다(2초도 다시 돌린다: 다시 묻기를 뺐으니 지난 결과와 조건이 다르다).
-2. **모으는 양 N장**: 3, 5, 8, 12, 20장. 판단 글에 담기는 시간은 N × 간격(초)이다(2초 간격이면 6·10·16·24·40초, 0.5초 간격이면 1.5·2.5·4·6·10초). 같은 사진 AI 기록에서 판단 글만 다시 만들어 얻는다(사진 AI를 다시 부르지 않는다).
+1. **Interval:** 2 s, 1.5 s, 1 s, 0.5 s. 5 videos × 3 runs, with fresh photo-model calls (2 s is rerun too: with re-asks removed, the conditions differ from last time).
+2. **Window of N photos:** 3, 5, 8, 12, 20. The time covered by the judgment text is N × interval (6, 10, 16, 24, 40 s at a 2 s interval; 1.5, 2.5, 4, 6, 10 s at 0.5 s). Obtained by rebuilding only the judgment text from the same photo-model records (the photo model is not called again).
 
-20칸(간격 4 × N 5). 모으는 양은 «미끄러지는 창»이다(판단 AI는 계속 2초마다 읽고, 읽을 때마다 최근 N장 분량의 줄을 본다).
+20 cells (4 intervals × 5 N). The window slides: the judge keeps reading every 2 s and each time sees the lines of the last N photos.
 
-## 시험지
+## Exam
 
-- 칸마다(간격 × N) 그 간격의 사진 AI 기록으로 판단 글을 만들고, 그 글 하나하나를 문제로 한다.
-- 정답표는 `answer-timeline.json`(12-03과 같다). 판단 AI는 정답이 아니라 **로봇이 알고 있는 지금 상태**를 이어 받는다(12-03과 같은 닫힌 고리).
-- **«마신 뒤» 구간에서는 «모름»도 정답이다.** 로봇은 «모름» 한 번에 상태를 바꾸지 않는다(`run.ts`: 같은 상태를 두 번 연속 말해야 맞춘다. «모름»은 상태 목록에 없어 `unknown_state`만 남는다). 석준 결정(12-04): 진짜로 애매하면 모름이 정답.
-- 지난 시험지·숫자와는 비교하지 않는다(사진 AI 기록이 다르다).
+- For each cell (interval × N), judgment text is built from the photo-model records of that interval, and each text is one question.
+- The answer table is `answer-timeline.json` (the same as 12-03). The judge carries over **the current state as the robot knows it**, not the answer (the same closed loop as 12-03).
+- **In the "drinking done" span, "unknown" is also correct.** The robot does not change state on a single "unknown" (`run.ts`: the same state must be named twice in a row to align; "unknown" is not in the state list, so only `unknown_state` is left). Decided 12-04: if it is really unclear, unknown is correct.
+- No comparison with earlier exams or numbers (the photo-model records differ).
 
-## 세는 것
+## What is counted
 
-주 지표:
-1. **사건 잡음**: 사건 12개(마시기 10 = 마시는 중 5 + 마신 뒤 5, TV 2)에서 그 상태를 한 번이라도 말했나. 사건이 시작된 뒤 다음 사건 전까지. 늦게 맞혀도 잡음.
-2. **오경보**: 정답이 «모름»인데 활동 상태를 말한 문제 수. 두 번 연속이면 로봇 상태가 실제로 바뀌므로 따로 센다.
-3. **맞은 문제 / 정답 문제 수**.
+Main measures:
+1. **Episodes caught:** of the 12 episodes (drinking 10 = ongoing 5 + done 5, TV 2), whether the state was named at least once between the episode's start and the next episode. A late correct answer still catches it.
+2. **False alarms:** questions where the answer is "unknown" but an activity state was named. Two in a row actually change the robot's state, so they are counted separately.
+3. **Correct questions / number of questions.**
 
-부 지표:
-4. 판단 시간(중간값·95%), 판단 글 길이(줄 수).
-5. 사진 AI: 한 장 처리 시간(중간값·95%·최대), 반영된 사진, 버려진 사진(형식 오류·시간 초과·대기열 초과를 나눠서), 호출 수.
-6. **늦음**(둘째 축): 사건 시작부터 판단 AI가 처음 맞게 말한 때까지 초. 정답 판정은 늦어도 정답 그대로이고, 늦음은 표와 그래프로만 보인다.
+Secondary measures:
+4. Judgment time (median, 95%), judgment text length (lines).
+5. Photo model: time per photo (median, 95%, max), photos used, photos dropped (split into malformed, timeout, queue overflow), number of calls.
+6. **Lateness** (second axis): seconds from the episode start to the judge's first correct answer. A late answer still counts as correct; lateness is shown only in tables and figures.
 
-## 최적을 고르는 규칙 (결과 보기 전에 고정 — 제안, 검토 필요)
+## Rule for choosing the best (fixed before seeing the results — proposal, to be reviewed)
 
-1. 후보 칸 = 사건 잡음이 가장 많은 칸보다 1개 이내로 적고, 오경보가 가장 적은 칸보다 2문제 이내로 많고, 버려진 사진이 5% 이하인 칸.
-2. 후보 중 늦음 중간값이 가장 빠른 칸보다 4초 넘게 느린 칸은 뺀다(늦음이 점수에 안 보여서 가장 긴 간격이 이기는 것을 막는다).
-3. 남은 칸 중 사진 AI 호출이 가장 적은 칸(간격이 가장 긴 칸), 같으면 N이 가장 작은 칸.
-4. 후보가 없으면 «지금 값(2초, 5장)이 가장 낫다»고 적는다.
-5. 사건이 12개뿐이라 1개 차이는 우연일 수 있다는 한계를 같이 적는다.
+1. Candidate cells = cells within 1 episode of the most episodes caught, within 2 questions of the fewest false alarms, and with at most 5% of photos dropped.
+2. Among the candidates, drop cells whose median lateness is more than 4 s slower than the fastest (so that the longest interval does not win just because lateness does not show in the score).
+3. Of the remaining cells, take the one with the fewest photo-model calls (the longest interval); on a tie, the smallest N.
+4. If there is no candidate, write "the current values (2 s, 5 photos) are best".
+5. With only 12 episodes, a difference of 1 may be chance; this limit is written down too.
 
-## 돌리는 순서와 시간
+## Run order and time
 
-1. 간격 4개 × 영상 5개 × 3번 돌린다(실시간, 원래 속도라 간격마다 약 24분). **(추정)**
-2. 칸마다 판단 글을 다시 만들고, 1번째 판으로 20칸 전부 판단 AI에게 푼다(칸당 약 4분). **(추정)**
-3. 위 규칙의 후보 칸(최대 5칸)만 2·3번째 판도 푼다.
-4. 서버 합계 약 4시간, 약 $11. **(추정: 시간당 $2.76)**
+1. 4 intervals × 5 videos × 3 runs (real time, original speed, about 24 minutes per interval). **(estimate)**
+2. Rebuild the judgment text for each cell, and have the judge solve all 20 cells for run 1 (about 4 minutes per cell). **(estimate)**
+3. Solve runs 2 and 3 only for the candidate cells of the rule above (at most 5).
+4. About 4 hours of server time in total, about $11. **(estimate: $2.76 per hour)**
 
-## 먼저 확인해야 하는 것 (아직 못 했다)
+## To check first (not done yet)
 
-- 판단 글의 «모으는 시간»(`windowMs`)을 바꿀 때 «지금만 맞는 값은 10초 안의 답만 쓴다»(`FACT_FRESH_MS`)가 그대로 남는지, 따로 바꿔야 하는지.
-- 사진 AI 호출의 최대 시도 횟수(`maxAttempts`)를 호출하는 쪽이 넘기는지(안 넘기면 설정을 추가해야 한다).
-- 월드 기록에서 판단 글만 다시 만드는 코드가 이 기록으로 되는지(`keyword-text-rebuild.ts`).
-- «분석 없음» 사진이 «같은 값이 연속 두 번이면 확정»의 연속을 끊는지.
+- When the window (`windowMs`) of the judgment text changes, whether "facts valid only now use answers within 10 s" (`FACT_FRESH_MS`) stays as it is or must change too.
+- Whether the caller passes the maximum number of attempts (`maxAttempts`) to the photo-model call (if not, a setting must be added).
+- Whether the code that rebuilds only the judgment text from the world records works with these records (`keyword-text-rebuild.ts`).
+- Whether a "not analysed" photo breaks the streak of "confirmed when the same value appears twice in a row".
 
-## 서버 확인 결과 (12-04, 영상 `water`, 간격 2초, 원래 속도)
+## Server check (12-04, video `water`, 2 s interval, original speed)
 
-- 사진 호출 23개가 모두 첫 시도였다(시도 번호 1만). 다시 묻기가 꺼졌다. 형식이 틀린 사진 1장은 그대로 버려졌다.
-- 영상이 끝난 뒤 +8.1·+10.1·+12.1초에 보낸 호출 3개가 «멈춤»으로 끊겼다. 영상 중에 찍은 사진(마지막이 끝 0.1초 전)은 모두 답이 왔다.
-- 성공한 답 시간은 중간값 3.96초, 최대 7.09초(지난 35B-A3B 값 4.02초와 같은 수준).
-- 영상이 끝난 뒤 첫 줄과 마지막 줄의 start·end 줄 차이는 2줄이었다. 시험지는 끝난 뒤 첫 줄만 쓴다(12-03과 같은 규칙).
-- 원래 속도 영상 5개를 서버에 올렸고(`/srv/exp/kw/runtime/videos/kw-<이름>.mp4`), 사진 AI 설정 두 줄을 서버 코드에도 적용했다.
-- 아직 모르는 것: 1초·0.5초 간격에서 답이 10초를 넘어 시간 초과로 버려지는 비율, 형식 오류 중 «Unexpected end of JSON input»(답이 중간에 끊김, 35B-A3B 861개 중 8개)의 원인.
+- All 23 photo calls were first attempts (attempt number 1 only): re-asks are off. One malformed photo was simply dropped.
+- 3 calls sent +8.1, +10.1 and +12.1 s after the end of the video were cut as "stopped". Every photo taken during the video (the last one 0.1 s before the end) got an answer.
+- Successful answers took a median of 3.96 s, max 7.09 s (on par with the earlier 35B-A3B value of 4.02 s).
+- The start/end lines of the first and last text after the end of the video differed by 2 lines. The exam uses only the first text after the end (the same rule as 12-03).
+- The 5 original-speed videos were put on the server (`/srv/exp/kw/runtime/videos/kw-<name>.mp4`), and the two photo-model settings were applied to the server code as well.
+- Still unknown: the share of answers over 10 s dropped as timeouts at 1 s and 0.5 s intervals, and the cause of the malformed answers "Unexpected end of JSON input" (answer cut off midway; 8 of 861 for 35B-A3B).
 
-## 최종 검토 반영 (12-04, 사진 단계를 시작한 뒤 · 결과를 열기 전에 고정)
+## Final review changes (12-04, after the photo stage started, fixed before opening the results)
 
-1. **판단 AI와 사진 AI가 같은 GPU를 쓰는 것을 따로 쟀다는 한계.** 20칸 비교가 끝나 뽑힌 후보 1~2칸은 판단 AI를 **실시간으로 같이 돌려** 영상 5개 × 1번씩 확인한다(판단 시간·밀림·버려진 사진을 같이 잰다).
-2. **모으는 시간(N × 실제 간격)이 사진 AI 답 시간 중간값보다 짧은 칸은 표와 그림에 «×»로 참고 표시만 하고 후보에서 빼지 않는다**(석준 결정 12-04: 예상을 믿지 않고 20칸을 다 잰다). 사진 AI의 답이 도착하기 전에 줄이 글에서 빠질 것이라는 예상이 맞았는지는 이 표시와 결과를 비교해 확인한다. 중간값은 간격마다 이번 실험에서 잰 값이다(35B는 지난 실험에서 4.02초). 2초보다 짧은 칸(판단 AI가 읽는 간격보다 짧음)은 읽는 사이의 줄을 못 본다.
-3. **가로축은 이름이 아니라 «실제로 찍힌 간격 중간값»**(`capturedAtMs`)이다. YOLO가 CPU에서 한 장에 약 0.33초 걸려 계속 차 있어서(대기 2장) 짧은 간격은 설정값과 다를 수 있다. 서버 확인에서 2초 설정은 실제 2.04초(2.00~2.17초)였다.
-4. **최적을 고르는 순서:** 1번째 판으로 20칸 전부 판단 AI에게 푼다 → 규칙 1~3으로 후보를 뽑는다(사건 잡음이 많은 순서로 최대 5칸) → 그 칸만 2·3번째 판을 푼다 → **3판 평균**으로 규칙 1~3을 다시 적용해 고른다.
-5. **채점 코드는 사진 단계 결과를 열기 전에 만들어 커밋한다**(`scripts/judge-size/score_cells.py`).
-6. **마시기 10개 기준 표를 같이 낸다.** TV 2개는 신호가 자동이라 거의 항상 맞아서 칸을 가르지 못한다. 사건이 적어 1개 차이는 우연일 수 있다는 한계를 결과 맨 앞에 쓴다.
-7. 이 결과는 «지금 프롬프트에서의 최적»이다(프롬프트 충돌 가설·쓸모없는 줄은 안 고쳤다). 한 사람, 영상 5개, 이 서버·이 모델에서의 값이다.
-8. 석준 결정(12-04): 비용은 신경 쓰지 않는다. 20칸 전부가 아니라 **후보 칸만** 2·3번째 판을 푼다(석준 결정 12-04).
-10. **판단 시간 경고:** 최종으로 고른 칸의 «혼자 잰» 판단 시간 중간값이 2초(판단 AI를 부르는 간격)를 넘으면 결과에 경고를 쓴다. 후보에서 빼지는 않는다.
-9. **판단 AI 풀기:** 1차(20칸 × 1판)는 판단 AI 4개를 병렬로 돌려 빠르게 점수만 얻는다. 병렬이라 이 판단 시간은 «병렬 측정»으로 표시한다. 후보 칸의 2·3번째 판은 혼자(순서대로) 돌려 판단 시간을 깨끗하게 잰다(`sequential.flag`).
+1. **Limit: the judge and the photo model sharing one GPU was measured separately.** After the 20-cell comparison, the 1–2 chosen cells are checked with the judge **running live alongside**, 5 videos × 1 run each (judgment time, backlog and dropped photos measured together).
+2. **Cells whose window (N × real interval) is shorter than the photo model's median answer time are only marked "×" in tables and figures, not removed from the candidates** (decided 12-04: do not trust the expectation; measure all 20 cells). Whether the expectation that lines drop out of the text before the photo model's answer arrives was right is checked by comparing this mark with the results. The median is the value measured in this experiment for each interval (35B was 4.02 s in the earlier experiment). Cells shorter than 2 s (shorter than the judge's reading interval) cannot see the lines between readings.
+3. **The horizontal axis is not the setting's name but "the median interval actually captured"** (`capturedAtMs`). YOLO takes about 0.33 s per photo on the CPU and is always busy (queue of 2), so short intervals may differ from the setting. In the server check, the 2 s setting was actually 2.04 s (2.00–2.17 s).
+4. **Order of choosing the best:** the judge solves all 20 cells for run 1 → candidates are picked with rules 1–3 (at most 5 cells, in order of episodes caught) → runs 2 and 3 are solved only for those cells → rules 1–3 are applied again to **the mean of the 3 runs**.
+5. **The scoring code is written and committed before opening the photo-stage results** (`scripts/judge-size/score_cells.py`).
+6. **A table based on the 10 drinking episodes is given too.** The 2 TV episodes are almost always right because the signal is automatic, so they cannot separate the cells. The limit that a difference of 1 episode may be chance goes at the top of the results.
+7. This result is "the best with the current prompt" (the prompt-conflict hypothesis and the useless lines were not fixed). It holds for one person, 5 videos, this server and this model.
+8. Decided 12-04: cost is not a concern. Runs 2 and 3 are solved **only for the candidate cells**, not all 20 (decided 12-04).
+10. **Judgment time warning:** if the "measured alone" median judgment time of the finally chosen cell exceeds 2 s (the judge's call interval), a warning is written in the results. It is not removed from the candidates.
+9. **Solving with the judge:** round 1 (20 cells × 1 run) runs 4 judges in parallel to get scores quickly. Because of the parallelism, these judgment times are marked "measured in parallel". Runs 2 and 3 of the candidate cells run alone (in order) to measure judgment time cleanly (`sequential.flag`).
 
-## 이번에 고치지 않고 목록에 남기는 것
+## Left on the list, not fixed this time
 
-1. (12-04 고침) 프롬프트가 `{컵}{inside}{sink}`·`{컵}{placed_on}{table}` 줄이 있다고 안내하는데 글 만드는 코드(`text.ts`)는 이 줄을 쓰지 않았다.
-2. 프롬프트의 «마신 뒤는 다른 활동이 시작되기 전까지 이어진다»와 «활동을 가릴 수 없으면 모름»이 부딪힐 수 있다(가설).
-3. 글에 `{cup_1}{contents_unknown}{kitchen}` 같은 쓸모없는 줄이 반복된다.
-4. 판단 AI가 «물 따르기»를 «요리 중»으로 답한 사례(1건). 영상 장면을 직접 적어 넣으면 시험 영상에 맞춰지는 오염이 된다. 일반 정의만 넣는다.
-5. 시험지 정답의 57%가 «모름»이라 사건이 적다. 영상을 더 찍어 사건을 늘린다.
-6. 이미 올린 보고서 두 곳의 «다시 물은 횟수»가 «멈춤»(영상이 끝날 때 끊긴 호출)까지 세어 틀렸다(35B-A3B 97 → 57, 9B 195 → 117). 올리려면 «올려» 필요.
+1. (fixed 12-04) The prompt said that `{cup}{inside}{sink}` and `{cup}{placed_on}{table}` lines exist, but the text-writing code (`text.ts`) never wrote them.
+2. The prompt's "drinking done lasts until another activity starts" and "unknown if the activity cannot be told" may conflict (hypothesis).
+3. Useless lines such as `{cup_1}{contents_unknown}{kitchen}` repeat in the text.
+4. One case where the judge answered "pouring water" as "cooking". Writing the video scenes into the prompt would tailor it to the test videos (contamination); only general definitions go in.
+5. 57% of the exam's answers are "unknown", so there are few episodes. More videos would add episodes.
+6. The "re-asks" in two reports already uploaded were wrong because they counted "stopped" calls (cut off when the video ended) (35B-A3B 97 → 57, 9B 195 → 117). Uploading the fix needs approval.
 
-## 규칙
+## Rules
 
-- 결과를 본 뒤 위 기준을 바꾸지 않는다. 바꾸면 이유와 전후 숫자를 둘 다 적는다.
-- 사진 AI 기록은 간격마다 폴더를 따로 둔다.
+- The criteria above are not changed after seeing the results. If they are changed, the reason and the numbers before and after are both written down.
+- The photo-model records of each interval are kept in their own folder.
 
-## 기준을 바꾼 기록 (12-04, 1번째 판 20칸 결과를 본 뒤)
+## Record of a criterion change (12-04, after seeing the round-1 results for the 20 cells)
 
-- **바꾸기 전 기준(규칙 1의 끝):** 간격마다 «버려진 사진(모든 원인)»이 5% 이하.
-- **바꾸기 전 숫자:** 간격별 버려진 사진 2초 5.76%(답 모양 깨짐 19장 + 시간 초과 5장 / 417장), 1.5초 6.10%, 1초 19.60%, 0.5초 52.76%. 4개 간격이 모두 5%를 넘어 **후보가 0칸**이 됐다(규칙대로면 «지금 값이 가장 낫다»).
-- **바꾼 이유:** 이 규칙은 «간격이 너무 짧아 사진 AI가 못 따라가는 것»을 거르려고 만들었다. 그런데 이번 실험은 답 모양이 깨져도 다시 묻지 않으므로(석준 결정) 2초 간격에서도 답 모양 깨짐만으로 4.6%(19/417)가 버려진다. 규칙을 세울 때 다시 묻던 지난 실험의 1.1~2.7%를 기준으로 삼은 내 실수다. 답 모양 깨짐은 간격과 무관해서(2초 19장, 1.5초 6장, 1초·0.5초 0장) 간격을 가르지 못한다.
-- **바뀐 기준:** «시간 초과로 버려진 사진이 5% 이하». 시간 초과 비율은 2초 1.2%(5/417), 1.5초 5.0%(27/541), 1초 19.6%(155/791), 0.5초 52.8%(785/1488). 이 기준으로 1초와 0.5초 간격은 후보에서 빠진다. 표에는 두 비율을 다 적는다.
-- **바뀐 것은 이 한 줄뿐이다.** 사건 잡음·오경보 기준은 그대로다. 위 «바꾸기 전 기준»을 그대로 쓰면 결론은 «후보 없음 → 지금 값(2초, 5장)»이다. 바꾼 기준과 결론이 같은지는 결과에서 함께 적는다.
-- **2·3번째 판을 풀 칸:** 규칙 1 후보가 2칸뿐이라 이웃 칸과 비교할 수 없어서, 시간 초과 5% 이하인 칸을 사건 잡음 순서(같으면 오경보가 적은 순서)로 5칸까지 채웠다: 2초×20장, 2초×5장, 2초×8장, 1.5초×3장, 1.5초×12장. 최종 고르기는 이 5칸의 3판 평균으로 규칙 1~3을 다시 적용한다.
+- **Criterion before (end of rule 1):** at most 5% "dropped photos (any cause)" per interval.
+- **Numbers before:** dropped photos per interval: 2 s 5.76% (19 malformed + 5 timeouts / 417), 1.5 s 6.10%, 1 s 19.60%, 0.5 s 52.76%. All 4 intervals were over 5%, leaving **0 candidate cells** (by the rule, "the current values are best").
+- **Why it changed:** this rule was meant to filter out "intervals too short for the photo model to keep up". But this experiment does not re-ask malformed answers (decided), so malformed answers alone drop 4.6% (19/417) even at 2 s. My mistake: the rule was based on the 1.1–2.7% of the earlier experiment, which did re-ask. Malformed answers do not depend on the interval (2 s 19, 1.5 s 6, 1 s and 0.5 s 0), so they cannot separate intervals.
+- **New criterion:** "at most 5% of photos dropped for timeout". Timeout shares: 2 s 1.2% (5/417), 1.5 s 5.0% (27/541), 1 s 19.6% (155/791), 0.5 s 52.8% (785/1488). By this criterion the 1 s and 0.5 s intervals drop out of the candidates. Both shares are given in the tables.
+- **Only this one line changed.** The episodes-caught and false-alarm criteria stay. Under the "criterion before", the conclusion is "no candidate → current values (2 s, 5 photos)". Whether the new criterion leads to the same conclusion is reported in the results.
+- **Cells for runs 2 and 3:** rule 1 left only 2 candidates, too few to compare with neighbouring cells, so cells with at most 5% timeouts were added in order of episodes caught (on a tie, fewer false alarms first), up to 5 cells: 2 s×20, 2 s×5, 2 s×8, 1.5 s×3, 1.5 s×12. The final choice applies rules 1–3 again to the mean of the 3 runs of these 5 cells.

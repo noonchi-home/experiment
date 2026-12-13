@@ -1,24 +1,24 @@
-# 새 모델 사전 시험 코드
+# New model pilot code
 
-계획: `../../notes/pilot-plan.md`, 정답: `answers.json`(= `../../notes/pilot-answers-draft.md`, 확인 전).
-영상은 `runtime/pilot-videos/`, 결과는 `runtime/pilot-out/`(둘 다 공유 안 함).
+Plan: `../../notes/pilot-plan.md`, answers: `answers.json` (= `../../notes/pilot-answers-draft.md`, not yet checked).
+Videos are in `runtime/pilot-videos/`, results in `runtime/pilot-out/` (neither shared).
 
-| 파일 | 하는 일 | 어디서 |
+| File | What it does | Where |
 |---|---|---|
-| `run_models.py` | 0.1초마다 사진에 YOLO26-l-seg+TrackTrack, RTMW, Gaze-LLE를 돌려 `raw/<영상>.jsonl`, 시간·메모리를 `run.json`, 세 모델 자기 그리기 함수로 그린 `overlay/<영상>.mp4`(더한 것은 눈→시선 화살표 하나) | GPU 서버 |
-| `score.py` | 정답과 비교해 `결과표.md` | 이 PC |
-| `fake_raw.py` | 모델 없이 가짜 결과를 만들어 채점 코드만 확인 | 이 PC |
-| `keywords.py` | 물건 이름 잇기(`objects.py`, 손 계산 `hands.py`, 설정 `keywords_rules.py`) → 사진마다 키워드 → 5장 start·end 줄을 `keywords/<영상>.txt`·`.json` | 이 PC |
-| `draw_names.py` | 합친 영상: YOLO 윤곽(투명도 0.2)·RTMW 관절(점수 2.5 미만 안 그림)·시선 + 우리 물건 이름·든 손 선·지나온 길·지금 키워드를 `keywords/<영상>-all(-h264).mp4`. ultralytics·rtmlib이 필요해 `runtime/pilot-venv`(CPU, 1.3GB)로 돌린다 | 이 PC |
-| `vggt_cam.py` | 영상만으로 카메라 길: VGGT-1B로 사진마다 카메라 자세·깊이, YOLO 가구 윤곽 안 점의 3D 가운데 → `cams.npz`·`dets.json` | 서버 |
-| `vggt_align.py` | 카메라 길을 트윈 도면에 맞춤(가구 짝짓기, 바닥 = 식탁 윗면 + 트윈 식탁 높이) → `camera_path.png`·`camera_path.json`·`twin_pose.npz`. 확인: `vggt_check.py`(도면 가구를 사진에 다시 그림), `vggt_stable.py`(가만히 있는 컵 자리 흔들림) | 이 PC |
-| `world3d.py` | 집 안 자리로 같은 물건 잇기(정오 방식): 광선 → 트윈 가구 윗면·바닥, 오래 안 본 물건은 집 안 자리 0.5m 안, 사라짐은 그 자리가 보일 때만, 공중의 든 물건은 놓지 않음. `keywords.py`·`draw_names.py`에 `--world <twin_pose.npz 폴더>` | 이 PC |
-| `tests/` | `python -m unittest discover -s tests -t .` (이 폴더에서) | 이 PC |
+| `run_models.py` | runs YOLO26-l-seg + TrackTrack, RTMW and Gaze-LLE on a photo every 0.1 s; writes `raw/<video>.jsonl`, time and memory to `run.json`, and `overlay/<video>.mp4` drawn with each model's own drawing function (the only addition is one eye → gaze arrow) | GPU server |
+| `score.py` | compares with the answers and writes `결과표.md` (results table) | this PC |
+| `fake_raw.py` | makes fake results without the models, to check only the scoring code | this PC |
+| `keywords.py` | object naming (`objects.py`, hand calculation `hands.py`, settings `keywords_rules.py`) → keywords per photo → start and end lines over 5 photos, into `keywords/<video>.txt` and `.json` | this PC |
+| `draw_names.py` | combined video: YOLO outlines (opacity 0.2), RTMW keypoints (not drawn below score 2.5) and gaze + our object names, holding-hand lines, paths travelled and current keywords, into `keywords/<video>-all(-h264).mp4`. Needs ultralytics and rtmlib, so it runs in `runtime/pilot-venv` (CPU, 1.3 GB) | this PC |
+| `vggt_cam.py` | camera path from the video alone: camera pose and depth per photo with VGGT-1B, and the 3D centre of the points inside YOLO furniture outlines → `cams.npz`, `dets.json` | server |
+| `vggt_align.py` | fits the camera path to the twin floor plan (furniture pairing, floor = table top + twin table height) → `camera_path.png`, `camera_path.json`, `twin_pose.npz`. Checks: `vggt_check.py` (redraws plan furniture onto the photos), `vggt_stable.py` (jitter of a still cup's position) | this PC |
+| `world3d.py` | keeps the same object by its place in the home (a teammate's method): ray → top surfaces of twin furniture or the floor; an object not seen for a while is matched within 0.5 m of its place in the home; disappearing counts only when that place is visible; held objects in mid-air are never placed. `--world <twin_pose.npz folder>` for `keywords.py` and `draw_names.py` | this PC |
+| `tests/` | `python -m unittest discover -s tests -t .` (from this folder) | this PC |
 
-## 순서
+## Order
 
-1. 서버: 영상과 이 폴더를 올리고 `pip install -r requirements.txt` 후 `python run_models.py --videos <영상 폴더> --out <결과 폴더> [--only <영상 이름>]`.
-2. 서버: `raw/`·`overlay/`·`run.json`을 내려받고 서버를 중지한다.
-3. 이 PC: `python score.py`.
-4. 이 PC: `python keywords.py --out <결과 폴더>`, 그림은 `runtime/pilot-venv/Scripts/python.exe draw_names.py --out <결과 폴더> --video <영상 이름>`. 계획: `../../notes/plan-keyword-rules.md`.
-5. 카메라 자리가 없는 영상: 서버 `vggt_cam.py --video <영상> --every 0.25 --out <폴더>` → 이 PC `vggt_align.py --res <폴더> --slow 1` → `keywords.py --out <결과 폴더> --world <폴더>`(→ `keywords-3d/`), 그림은 `draw_names.py ... --world <폴더>`.
+1. Server: upload the videos and this folder, `pip install -r requirements.txt`, then `python run_models.py --videos <video folder> --out <result folder> [--only <video name>]`.
+2. Server: download `raw/`, `overlay/` and `run.json`, then stop the server.
+3. This PC: `python score.py`.
+4. This PC: `python keywords.py --out <result folder>`; drawings with `runtime/pilot-venv/Scripts/python.exe draw_names.py --out <result folder> --video <video name>`. Plan: `../../notes/plan-keyword-rules.md`.
+5. Videos with no known camera position: server `vggt_cam.py --video <video> --every 0.25 --out <folder>` → this PC `vggt_align.py --res <folder> --slow 1` → `keywords.py --out <result folder> --world <folder>` (→ `keywords-3d/`); drawings with `draw_names.py ... --world <folder>`.

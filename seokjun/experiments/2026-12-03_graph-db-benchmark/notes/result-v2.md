@@ -1,73 +1,73 @@
-# 그래프 DB 비교 2판: 측정 결과 (2026-12-03)
+# Graph DB comparison, version 2: measured results (2026-12-03)
 
-측정 기록 원본(질문마다 잰 시간 줄)은 저장소에 넣지 않았다. 아래는 측정 코드가 만든 종합 보고서를 그대로 옮기고, 7·8절을 더한 것이다.
+The raw measurement records (one timed line per question) are not in the repository. Below is the summary report written by the measuring code, copied as is, with sections 7 and 8 added.
 
-## 1. 조건
+## 1. Conditions
 
-- Docker: CPU 8개, 메모리 7.6GiB, 서버 29.4.3. 측정 코드는 컨테이너 안에서 돌았다.
-- 이미지: 측정 컨테이너 `node:22.15.0-bookworm-slim`(로봇 서버 이미지와 같음), Neo4j `neo4j:5.26`.
-- 기록: 만든 기록 365일 729,622줄. 시작점 20개, 연습 20번, 200번, 3회.
-- **이 노트북 숫자는 실제 서버 숫자가 아니다.** 같은 노트북에서 저장소끼리 견준 값이고, 서로 견주는 데만 쓴다.
+- Docker: 8 CPUs, 7.6 GiB memory, server 29.4.3. The measuring code ran inside a container.
+- Images: measuring container `node:22.15.0-bookworm-slim` (the same as the robot server image), Neo4j `neo4j:5.26`.
+- Records: generated records, 365 days, 729,622 lines. 20 start points, 20 warm-up runs, 200 runs, 3 rounds.
+- **These laptop numbers are not real server numbers.** They compare the stores on the same laptop and are only for comparing them with each other.
 
-## 2. 빈 질문 가운데 값 (밀리초, 12달): 질문 뒤에 잰 값 (괄호 = 질문 앞에 잰 값)
+## 2. Empty-question median (ms, 12 months): measured after the questions (in brackets = measured before the questions)
 
-| 실행 | 가 (기록 표) | 나 (SQLite 점·선 표) | 다 (Neo4j) |
+| Run | A (events table) | B (SQLite graph) | C (Neo4j) |
 |---|---|---|---|
-| seed1 | 0.003 (앞 0.002) | 0.004 (앞 0.004) | 2.53 (앞 13.8) |
-| seed2 | 0.002 (앞 0.002) | 0.002 (앞 0.002) | 2.10 (앞 8.17) |
-| seed3 | 0.001 (앞 0.001) | 0.002 (앞 0.002) | 1.35 (앞 5.24) |
-| yolo | 0.003 (앞 0.003) | 0.003 (앞 0.003) | 1.83 (앞 9.29) |
+| seed1 | 0.003 (before 0.002) | 0.004 (before 0.004) | 2.53 (before 13.8) |
+| seed2 | 0.002 (before 0.002) | 0.002 (before 0.002) | 2.10 (before 8.17) |
+| seed3 | 0.001 (before 0.001) | 0.002 (before 0.002) | 1.35 (before 5.24) |
+| yolo | 0.003 (before 0.003) | 0.003 (before 0.003) | 1.83 (before 9.29) |
 
-## 3. 씨앗별 12달 가운데 값 (밀리초) — 씨앗 1 / 2 / 3, 흔들린 폭 = 가장 큰 값 ÷ 가장 작은 값
+## 3. 12-month median per seed (ms) — seed 1 / 2 / 3, spread = largest ÷ smallest
 
-| 질문 | 가 (기록 표) | 나 (SQLite 점·선 표) | 다 (Neo4j) |
+| Question | A (events table) | B (SQLite graph) | C (Neo4j) |
 |---|---|---|---|
-| A 한 칸 찾기 | 0.019 / 0.015 / 0.009 (×2.1) | 0.027 / 0.014 / 0.012 (×2.3) | 9.69 / 8.61 / 5.43 (×1.8) |
-| B 여러 겹 칸 | 0.044 / 0.037 / 0.025 (×1.7) | 0.106 / 0.045 / 0.062 (×2.4) | 9.97 / 9.31 / 5.12 (×1.9) |
-| C 이어진 활동 세기 | 0.337 / 0.279 / 0.221 (×1.5) | 0.519 / 0.280 / 0.385 (×1.9) | 14.2 / 9.77 / 7.87 (×1.8) |
-| D 자리 떠난 시간 | 5.14 / 3.57 / 3.12 (×1.6) | 4.49 / 1.64 / 4.84 (×2.9) | 13.6 / 12.1 / 10.9 (×1.2) |
-| E 놓친 도움 | 5.01 / 4.10 / 4.41 (×1.2) | 58.6 / 17.1 / 19.5 (×3.4) | 57.4 / 29.2 / 21.6 (×2.7) |
-| F 트리거 점검 | 195 / 166 / 138 (×1.4) | 280 / 86.4 / 96.2 (×3.2) | 266 / 125 / 99.7 (×2.7) |
-| G 「왜」 거슬러 찾기 | 4.08 / 4.21 / 3.98 (×1.1) | 18.5 / 4.76 / 4.58 (×4.0) | 6.80 / 6.59 / 4.41 (×1.5) |
-| H 같이 있던 물건 | 3.42 / 1.82 / 3.03 (×1.9) | 13.4 / 2.20 / 2.98 (×6.1) | 15.6 / 10.6 / 7.50 (×2.1) |
+| A one cell | 0.019 / 0.015 / 0.009 (×2.1) | 0.027 / 0.014 / 0.012 (×2.3) | 9.69 / 8.61 / 5.43 (×1.8) |
+| B nested cells | 0.044 / 0.037 / 0.025 (×1.7) | 0.106 / 0.045 / 0.062 (×2.4) | 9.97 / 9.31 / 5.12 (×1.9) |
+| C count linked activities | 0.337 / 0.279 / 0.221 (×1.5) | 0.519 / 0.280 / 0.385 (×1.9) | 14.2 / 9.77 / 7.87 (×1.8) |
+| D time away | 5.14 / 3.57 / 3.12 (×1.6) | 4.49 / 1.64 / 4.84 (×2.9) | 13.6 / 12.1 / 10.9 (×1.2) |
+| E missed help | 5.01 / 4.10 / 4.41 (×1.2) | 58.6 / 17.1 / 19.5 (×3.4) | 57.4 / 29.2 / 21.6 (×2.7) |
+| F trigger check | 195 / 166 / 138 (×1.4) | 280 / 86.4 / 96.2 (×3.2) | 266 / 125 / 99.7 (×2.7) |
+| G trace "why" | 4.08 / 4.21 / 3.98 (×1.1) | 18.5 / 4.76 / 4.58 (×4.0) | 6.80 / 6.59 / 4.41 (×1.5) |
+| H objects together | 3.42 / 1.82 / 3.03 (×1.9) | 13.4 / 2.20 / 2.98 (×6.1) | 15.6 / 10.6 / 7.50 (×2.1) |
 
-## 4. 낮 질문(A·B·H): 한가할 때 vs YOLO 돌 때 (가운데 값 / 느린 쪽 5%, 예산 안 비율)
+## 4. Day questions (A, B, H): idle vs while YOLO runs (median / slowest 5%, share within budget)
 
-| 질문 | 조건 | 가 (기록 표) | 나 (SQLite 점·선 표) | 다 (Neo4j) |
+| Question | Condition | A (events table) | B (SQLite graph) | C (Neo4j) |
 |---|---|---|---|---|
-| A | 한가할 때 | 0.019 / 0.048, 100.0% | 0.027 / 0.060, 100.0% | 9.69 / 20.8, 100.0% |
+| A | idle | 0.019 / 0.048, 100.0% | 0.027 / 0.060, 100.0% | 9.69 / 20.8, 100.0% |
 | A | YOLO | 0.017 / 0.030, 100.0% | 0.021 / 0.032, 100.0% | 10.3 / 36.4, 99.0% |
-| B | 한가할 때 | 0.044 / 0.089, 100.0% | 0.106 / 0.477, 100.0% | 9.97 / 22.5, 100.0% |
+| B | idle | 0.044 / 0.089, 100.0% | 0.106 / 0.477, 100.0% | 9.97 / 22.5, 100.0% |
 | B | YOLO | 0.040 / 0.080, 100.0% | 0.066 / 0.246, 100.0% | 7.99 / 25.1, 99.8% |
-| H | 한가할 때 | 3.42 / 14.3, 100.0% | 13.4 / 427, 62.5% | 15.6 / 47.4, 95.7% |
+| H | idle | 3.42 / 14.3, 100.0% | 13.4 / 427, 62.5% | 15.6 / 47.4, 95.7% |
 | H | YOLO | 5.86 / 18.7, 100.0% | 4.51 / 245, 74.3% | 17.4 / 47.5, 95.7% |
 
-- 부하: 초당 2장(가운데 값), 장당 430밀리초(가운데 값), CPU 684%(가운데 값, 100% = 코어 1개).
+- Load: 2 photos per second (median), 430 ms per photo (median), CPU 684% (median; 100% = one core).
 
-## 5. Neo4j 메모리 내려 보기 (8개 질문 가운데 값 밀리초, 괄호 = 첫 설정 대비 몇 배)
+## 5. Lowering Neo4j memory (median ms of the 8 questions, in brackets = times the first setting)
 
-- 재지 않음
+- Not measured
 
-## 6. 메모리 (같은 자: 컨테이너 cgroup memory.stat의 프로그램(2판 anon, 1판 rss) · 파일 캐시(2판 file, 1판 cache), MiB = 2^20바이트. Neo4j 파일 캐시는 컨테이너를 마지막으로 다시 켠 뒤 처음 읽힌 쪽만 센다)
+## 6. Memory (same ruler: program (v2 anon, v1 rss) and file cache (v2 file, v1 cache) from the container's cgroup memory.stat, MiB = 2^20 bytes. Neo4j's file cache counts only what was first read after the container was last restarted)
 
-| 실행 | 저장소 | 메모리 |
+| Run | Store | Memory |
 |---|---|---|
-| seed1 | 가 (기록 표) | 프로그램 19.7 · 파일 캐시 201.5 (빈 컨테이너 빼면 9.0 · 201.2) [cgroup 1판] |
-| seed1 | 나 (SQLite 점·선 표) | 프로그램 15.2 · 파일 캐시 334.4 (빈 컨테이너 빼면 4.5 · 334.1) [cgroup 1판] |
-| seed1 | 다 (Neo4j) | 프로그램 2748.5 · 파일 캐시 56.2 [cgroup 1판] |
+| seed1 | A (events table) | program 19.7 · file cache 201.5 (minus the empty container: 9.0 · 201.2) [cgroup v1] |
+| seed1 | B (SQLite graph) | program 15.2 · file cache 334.4 (minus the empty container: 4.5 · 334.1) [cgroup v1] |
+| seed1 | C (Neo4j) | program 2748.5 · file cache 56.2 [cgroup v1] |
 
-## 7. 질문 코드 길이 (씨앗 1 측정의 code-length.json, 질문 8개 합)
+## 7. Question code length (code-length.json of the seed 1 run, sum of the 8 questions)
 
-| 저장소 | 줄 수 | 글자 수 |
+| Store | Lines | Characters |
 |---|---|---|
-| 가 (기록 표) | 188 | 8,062 |
-| 나 (SQLite 점·선 표) | 158 | 7,442 |
-| 다 (Neo4j) | 111 | 4,325 |
+| A (events table) | 188 | 8,062 |
+| B (SQLite graph) | 158 | 7,442 |
+| C (Neo4j) | 111 | 4,325 |
 
-## 8. 읽을 때 조심할 점
+## 8. Cautions when reading
 
-- 씨앗 1·2는 노트북 메모리가 모자란 때 쟀다. 측정 중 스왑 들어옴: 씨앗 1 128쪽, 씨앗 2 8,924쪽, 씨앗 3 41쪽, YOLO 실행 29쪽. 씨앗 1·2 값이 씨앗 3보다 큰 것은 이 때문일 수 있다. 셋 가운데 씨앗 3이 가장 깨끗하다.
-- 같은 까닭으로 씨앗 1의 넣는 시간도 틀어졌다. 12달 가 넣기가 시험 측정 14.8초, 본 측정 41.1초.
-- Neo4j 메모리 내려 보기는 사용자 결정으로 재지 않았다.
-- AI 질문 짜기(유료)는 아직 하지 않았다.
-- 판정 기준(무엇이 이기면 그래프 DB를 쓰는 근거인지)은 아직 정하지 않았다.
+- Seeds 1 and 2 were measured while the laptop was short of memory. Swap-ins during measuring: seed 1 128 pages, seed 2 8,924 pages, seed 3 41 pages, the YOLO run 29 pages. This may be why seeds 1 and 2 are larger than seed 3. Of the three, seed 3 is the cleanest.
+- For the same reason, seed 1's insert times were also off. Inserting 12 months into A took 14.8 s in the trial run and 41.1 s in the main run.
+- Lowering Neo4j memory was not measured (decided).
+- AI-written questions (paid) were not done yet.
+- The verdict criteria (what result would justify using a graph DB) were not decided yet.

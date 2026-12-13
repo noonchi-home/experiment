@@ -1,94 +1,94 @@
-# 간격 실험 조건표 (준비 작업 13번, 2026-12-08)
+# Interval experiment condition table (prep task 13, 2026-12-08)
 
-사진 AI와 판정 AI를 GPU(L40S) 한 장에 같이 올렸을 때, 사진을 몇 초마다 보고(사진 간격) 판정 AI를 언제 부르면(판정 방식)
-사람의 변화를 가장 빨리·정확하게 알아채는지 찾는다. 본 실행(18번)은 허락을 받은 뒤에 한다.
+When the photo AI and the judge AI share one GPU (L40S), find how often to look at photos (photo interval) and when to call the judge AI (decision mode)
+to notice the person's changes fastest and most accurately. The main run (task 18) is done after approval.
 
-## 조건 19가지
+## 19 conditions
 
-| 묶음 | 사진 간격(초) | 판정 방식 | 개수 |
+| Group | Photo interval (s) | Decision mode | Count |
 |---|---|---|---|
-| 기준: 사진만 | 0.1 | 안 부름 | 1 |
-| 기준: 판정만 | 사진 안 봄 | 끝나자마자 다음, 2초마다 | 2 |
-| 본 조건 | 0.1, 0.2, 0.5, 1.0 | 끝나자마자 다음, 2초마다, 2.5초마다, 새 줄이 생기면 바로 | 16 |
+| Baseline: photos only | 0.1 | not called | 1 |
+| Baseline: judging only | no photos | right after the last, every 2 s | 2 |
+| Main conditions | 0.1, 0.2, 0.5, 1.0 | right after the last, every 2 s, every 2.5 s, as soon as a new line appears | 16 |
 
-- 판정 방식
-  - 끝나자마자 다음: 판단이 끝나면 바로 다음 판단(약 0.8초마다).
-  - 2초마다: 지금 앱과 같음.
-  - 새 줄이 생기면 바로: 키워드 줄이 새로 생길 때만 부름(판단 중이면 끝난 뒤).
-- 영상: kw-water2·kw-tv·kw-reenter·kw-s3(합 5분 5초). 조건마다 네 영상을 실제 시간대로 흘린다.
-- 판정 AI: 최종 방식(신호 여러 개 + 근거 줄 베끼기), 답 길이 한도 600토큰.
-- 판정 AI 서버(vLLM)는 글을 한 번에 8,192토큰까지 처리한다(12-09). 2,048토큰씩 자르면 끝 조각이 아주 짧을 때(시범: 2,053토큰 = 2,048 + 5) 처음 한 번 약 14초 멈췄다. 옛 속도 시험(12-08)과 시범 1~3은 2,048이라 속도 비교는 이 차이를 안고 본다.
-- 판단 글: 사진 간격마다 따로 미리 만든 글(speed-prompts-10-p<간격>.json, make_prompts.sh, 12-09 고침).
-  - 키워드: 0.1초는 최종 우리 키워드(prep-r7), 0.2·0.5·1초는 0.1초 사진 결과에서 그 간격 사진만 골라 다시 만든 것.
-  - 줄은 로봇이 알게 된 시각부터 보인다. 실행 중에는 사진 AI가 처리를 끝낸 마지막 사진 시각의 글을 보낸다(아직 없으면 빈 글).
-  - 사진을 안 보는 기준 조건은 0.1초 글을 지금 시각으로 보낸다.
-- 조건당 판단 수 어림
-  - 끝나자마자 다음: 400~480번(옛 속도 시험 386·477번)
-  - 2초마다: 151번
-  - 2.5초마다: 약 122번
-  - 새 줄이 생기면 바로: 200~220번(판단 글로 셈)
+- Decision modes
+  - Right after the last: the next decision starts as soon as one ends (about every 0.8 s).
+  - Every 2 s: the same as the current app.
+  - As soon as a new line appears: called only when a new keyword line appears (after the current decision if one is running).
+- Videos: kw-water2, kw-tv, kw-reenter, kw-s3 (5 min 5 s in total). Each condition streams the four videos in real time.
+- Judge AI: the final method (several signals + copying basis lines), answer length limit 600 tokens.
+- The judge AI server (vLLM) processes up to 8,192 tokens of text at once (12-09). With 2,048-token chunks, when the last chunk was very short (trial: 2,053 tokens = 2,048 + 5) it stalled for about 14 s the first time. The old speed test (12-08) and trials 1–3 used 2,048, so speed comparisons carry this difference.
+- Decision texts: texts made in advance for each photo interval (speed-prompts-10-p<interval>.json, make_prompts.sh, fixed 12-09).
+  - Keywords: for 0.1 s, our final keywords (prep-r7); for 0.2, 0.5 and 1 s, remade from only the photos at that interval out of the 0.1-second photo results.
+  - Lines are visible from the time the robot learns of them. While running, the text at the time of the last photo the photo AI has finished is sent (empty text if none yet).
+  - The baseline conditions that do not look at photos send the 0.1-second text at the current time.
+- Rough number of decisions per condition
+  - Right after the last: 400–480 (old speed test 386 and 477)
+  - Every 2 s: 151
+  - Every 2.5 s: about 122
+  - As soon as a new line appears: 200–220 (counted from the decision texts)
 
-## 재는 것
+## What is measured
 
-**속도(GPU 위에서)**
-- 사진 AI: 사진 한 장 처리 시간, 버린 사진 비율, 사진 늦음.
-- 판정 AI: 판단 한 번 시간, 판단 수.
-- GPU: 메모리, 사용률.
+**Speed (on the GPU)**
+- Photo AI: processing time per photo, share of dropped photos, photo lag.
+- Judge AI: time per decision, number of decisions.
+- GPU: memory, utilisation.
 
-**맞히는 정도(이 PC에서, accuracy.py)**
-1. 그 조건에서 실제로 처리된 사진만으로 키워드를 다시 만든다.
-2. 판단마다 그때 알던 줄만으로 판정 AI(OpenRouter의 같은 모델)에 다시 묻는다.
-3. 신호 맞음·가짜·형식 실패를 센다.
-4. 늦음을 잰다: 정답 시각부터, 그 신호를 처음 낸 판단이 끝난 시각까지.
+**Accuracy (on this PC, accuracy.py)**
+1. Remake the keywords from only the photos actually processed in that condition.
+2. For each decision, ask the judge AI again (the same model on OpenRouter) with only the lines known at that time.
+3. Count right signals, fakes and format failures.
+4. Measure lateness: from the answer time to when the first decision that emitted that signal ended.
 
-시험지는 우리 키워드·정답 키워드 두 가지다. 판정만 기준 두 조건은 사진이 없어 맞히는 정도를 재지 않는다.
+There are two test sets: our keywords and the answer keywords. The two judging-only baselines have no photos, so their accuracy is not measured.
 
-## 반복
+## Repeats
 
-- **GPU 실행은 조건마다 1번.** 조건마다 판단·사진이 수백 개라 가운데 값은 안정적이다. 대신 끝에 두 조건을 한 번 더 돌려 두 번 사이의 차이를 본다.
-  - 사진 0.1초·끝나자마자 다음
-  - 사진 0.2초·2초마다
-- **다시 묻기는 조건마다 3번.** 판정 AI는 같은 글에도 답이 조금씩 다르다.
-- **판정 AI가 멈춘 조건은 실행 끝에 한 번 더 돌린다(12-09).**
-  - 멈춤: 판단 하나가 답 길이로 볼 때(0.5초 + 답 토큰당 12ms)보다 5초 넘게 더 걸림(stalls.py). 시범에서 판단 297번 중 1번(11토큰 답에 14.8초).
-  - 다시 돈 것(redo-<조건>)으로 고르고, 처음 것도 표에 남긴다. 또 멈추면 그대로 쓰고 표에 적는다. 많아야 8개.
-  - 판정 AI 기록(10초마다 처리량·돌고 있는 요청 수)을 S3에 남겨 까닭을 본다.
+- **One GPU run per condition.** Each condition has hundreds of decisions and photos, so the medians are stable. Instead, two conditions are run once more at the end to see the difference between the two runs.
+  - photos 0.1 s, right after the last
+  - photos 0.2 s, every 2 s
+- **3 re-asks per condition.** The judge AI's answers vary a little even for the same text.
+- **Conditions where the judge AI stalled are run once more at the end of the run (12-09).**
+  - Stall: a decision takes more than 5 s longer than its answer length suggests (0.5 s + 12 ms per answer token) (stalls.py). In the trial, 1 of 297 decisions (14.8 s for an 11-token answer).
+  - The rerun (redo-<condition>) is used for choosing, and the first one is kept in the table too. If it stalls again it is used as is and noted in the table. At most 8.
+  - The judge AI log (throughput and running request count every 10 s) is kept in S3 to see the cause.
 
-## 가장 좋은 간격 고르기 (12-09, 돌리기 전에 정함 — pick_best.py)
+## Choosing the best interval (12-09, set before running — pick_best.py)
 
-본 조건 16개 가운데 차례대로 줄인다.
-1. GPU 판단 실패가 있는 조건은 뺀다.
-2. 우리 키워드로 맞힌 신호 수(다시 묻기 3번의 가운데 값): 가장 좋은 조건과 차이가 흔들림 이하면 같은 수준으로 남긴다.
-3. 가짜 신호 수: 가장 적은 조건과 차이가 흔들림 이하면 남긴다.
-4. 여유: 사진 AI·판정 AI 바쁜 시간(영상 시간 중 일한 비율) 합이 가장 적은 조건. 로봇이 다른 일을 할 자리가 남는다.
-5. 그래도 여럿이면 늦음 가운데 값이 짧은 조건.
+Narrow down the 16 main conditions in order.
+1. Drop conditions with GPU decision failures.
+2. Signals caught with our keywords (median of the 3 re-asks): keep conditions whose difference from the best condition is within the wobble, as the same level.
+3. Fake signals: keep conditions whose difference from the fewest is within the wobble.
+4. Headroom: the condition with the smallest sum of photo AI and judge AI busy time (share of video time spent working). Room is left for the robot to do other work.
+5. If several remain, the condition with the shorter median lateness.
 
-- 흔들림 = 반복 확인 두 쌍에서 같은 조건을 두 번 돌렸을 때 생긴 맞힘·가짜 차이 중 큰 값.
-- GPU 사용률은 참고로만 적는다. 사진 사이에 CPU 일이 끼어 실제보다 한가해 보인다(시범 «사진만 0.1초»: GPU 사용률 24%, 사진 AI 바쁜 시간 78%).
-- 보고서에는 고른 조건과 함께 전체 그림을 넣는다: 사진만·판정만·둘 다를 비교해 서로 얼마나 느리게 만드는지, 사진 간격마다 버린 사진·판단 시간·맞힘·늦음.
+- Wobble = the larger of the differences in hits and fakes between two runs of the same condition in the two repeat-check pairs.
+- GPU utilisation is recorded for reference only. CPU work between photos makes it look idler than it is (trial "photos only 0.1 s": GPU utilisation 24%, photo AI busy time 78%).
+- The report includes the whole picture with the chosen condition: comparing photos only, judging only and both to see how much they slow each other, and per photo interval the dropped photos, decision time, hits and lateness.
 
-## 한계 (보고서에 적음)
+## Limits (stated in the report)
 
-- 줄 켜고 끄기 규칙은 «0.5초»를 «사진 5장»으로 센다. GPU가 바빠 사진을 건너뛰면 5장이 0.5~0.7초가 되어, 사진을 많이 버리는 조건만 줄이 0.1~0.2초 늦게 켜진다.
-- 판단 글은 미리 만든 것이라, 사진을 버리는 조건(시범에서는 0.1초+끝나자마자만, 24.5%)에서는 판정 AI를 부르는 때와 보내는 글이 버리지 않은 사진으로 만든 줄을 따른다. 맞히는 정도는 실제로 처리된 사진만으로 다시 만든 줄로 재므로 영향은 부르는 때에만 있다.
-- 맞히는 정도는 GPU 답이 아니라 OpenRouter의 같은 모델에 다시 물어 잰다. 시범 두 번에서 둘이 고른 신호가 138번 중 22번(16%), 134번 중 31번(23%) 달랐다.
+- The line on/off rules count "0.5 s" as "5 photos". When the GPU is busy and skips photos, 5 photos become 0.5–0.7 s, so only in conditions that drop many photos do lines switch on 0.1–0.2 s later.
+- The decision texts are made in advance, so in conditions that drop photos (in the trial only 0.1 s + right after the last, 24.5%), when the judge AI is called and the text it is sent follow lines made from photos that were not dropped. Accuracy is measured with lines remade from only the photos actually processed, so the effect is only on when it is called.
+- Accuracy is measured not with the GPU's answers but by asking the same model on OpenRouter again. In two trials, the signals the two picked differed in 22 of 138 (16%) and 31 of 134 (23%).
 
-## 시간·비용(어림)
+## Time and cost (rough)
 
-| 일 | 시간 | 값 |
+| Task | Time | Cost |
 |---|---|---|
-| GPU 짧은 시범(15번) | 약 15분 | 약 $1 |
-| GPU 본 실행: 서버 켜기·모델 올리기 약 20분 + 21번 × 약 6.5분(19조건 + 반복 확인 2) | 약 2시간 40분 | 약 $7.4 |
-| 다시 묻기: 16조건 × 시험지 2 × 3번 ≈ 22,400번(6줄 나란히, GPU 실행과 겹쳐 돌림) | 약 1시간 15분 | 약 $6.3 |
-| 멈춘 조건 다시 돌리기: 하나에 GPU 약 7분 + 다시 묻기 | 하나에 약 7분 | 하나에 약 $0.7(많아야 8개 $5.6) |
-| 합 | 약 3시간(다시 돌리기 빼고) | 약 $15(다시 돌리기 빼고) |
+| Short GPU trial (task 15) | about 15 min | about $1 |
+| GPU main run: starting the server and loading models about 20 min + 21 × about 6.5 min (19 conditions + 2 repeat checks) | about 2 h 40 min | about $7.4 |
+| Re-asks: 16 conditions × 2 test sets × 3 runs ≈ 22,400 calls (6 lines in parallel, overlapping the GPU run) | about 1 h 15 min | about $6.3 |
+| Rerunning stalled conditions: about 7 min of GPU each + re-asks | about 7 min each | about $0.7 each (at most 8, $5.6) |
+| Total | about 3 hours (excluding reruns) | about $15 (excluding reruns) |
 
-**값의 근거**
-- GPU는 g6e.2xlarge 서울 시간당 $2.75652(AWS 가격표, 12-08 확인).
-- 다시 묻기 한 번 $0.00028: 12-08 판정 453번에 $0.128을 쓴 값.
-- 조건 하나 약 6.5분은 옛 속도 시험 기록(6.4~6.6분)이다.
+**Basis for the costs**
+- GPU: g6e.2xlarge in Seoul, $2.75652 per hour (AWS price list, checked 12-08).
+- One re-ask $0.00028: from spending $0.128 on 453 decisions on 12-08.
+- About 6.5 min per condition is from the old speed test log (6.4–6.6 min).
 
-**돈과 서버 지키기**
-- OpenRouter 남은 돈 $27.69(12-08 저녁).
-- $25를 넘을 것 같으면 멈추고 알린다.
-- GPU는 마지막 조건이 끝나면 스스로 꺼지게 한다. 꺼진 것은 AWS에서 확인한다.
+**Guarding money and the server**
+- OpenRouter balance $27.69 (evening of 12-08).
+- Stop and report if it looks like exceeding $25.
+- The GPU is set to shut itself down when the last condition ends. The shutdown is confirmed in AWS.

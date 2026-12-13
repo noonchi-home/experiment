@@ -121,7 +121,7 @@ After this I narrowed the research scope to habit judgment (the adoption test). 
 | `검토용/` (for review) | Observation windows for each signal and settings for each date. Also lists events after each day, so it is not used as model input |
 | `생성도구/` (generation tools) | Code that generated the logs, and code that re-reads all 28 days to check them (`verify.py`) |
 
-**Expected answer key (evaluator only).** In `seokjun/preliminary/2026-11-10_appliance-signals-4-weeks/answer-key/`. Never mixed into model input.
+**Expected answer key (evaluator only).** In `seokjun/preliminary/2026-11-10_appliance-signals-4-weeks/answer-key/`. Never mixed into model input. The Markdown files here and `input/시작안내.md` are written by the tools (`도구/report.py`, `생성도구/guide.py`), so they stay in Korean as generated.
 
 | Folder / file | Contents |
 |---|---|

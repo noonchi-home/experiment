@@ -1,89 +1,89 @@
-# 새 모델 사전 시험 계획 (2026-12-05 작성, 검토 전)
+# New model pilot plan (written 2026-12-05, before review)
 
-## 한 줄 요약
+## Summary in one line
 
-YOLO26-l-seg, TrackTrack, RTMW, Gaze-LLE 넷을 우리 실제 영상 7개에 돌려서, **원자 행동을 만들 재료가 제대로 나오는지**만 먼저 본다. 판단 AI(Qwen)와 원자 행동 규칙 코드는 이번에 쓰지 않는다.
+Run YOLO26-l-seg, TrackTrack, RTMW and Gaze-LLE on 7 of our real videos, and first check only **whether the material for building atomic actions comes out right**. The judge AI (Qwen) and the atomic-action rule code are not used this time.
 
-## 왜
+## Why
 
-- 사진 AI를 빼고 새 모델 넷으로 바꾸는 큰 변경이다. 하나라도 우리 영상에서 안 되면 그 위에 세울 설계가 다 바뀐다.
-- 이 PC는 메모리가 남은 것 2.5GB, GPU가 MX450 2GB라 넷을 같이 못 올린다. 그래서 AWS 서버(g6e.2xlarge, L40S 48GB)에서 한다.
-- 서버는 켜 둔 시간만큼 돈이 든다(시간당 $2.7565). 코드는 이 PC에서 다 써 두고, 서버에서는 설치와 실행만 한다.
+- Removing the photo AI and switching to four new models is a big change. If even one fails on our videos, the whole design built on it changes.
+- This PC has 2.5 GB of free memory and an MX450 2 GB GPU, so it cannot hold all four together. So it is done on the AWS server (g6e.2xlarge, L40S 48 GB).
+- The server costs money for as long as it is on ($2.7565 per hour). All code is written on this PC; the server only installs and runs.
 
-## 영상 7개
+## The 7 videos
 
-| 묶음 | 영상 | 길이 |
+| Group | Video | Length |
 |---|---|---|
-| 음료 3 | kw-reenter, kw-tv, kw-sink (원래 속도, 큰 집) | 합쳐 3분 13초 |
-| 독서 1 | read_193230597 (회의실) | 16.5초 |
-| 노트북 1 | laptop_193223629 (회의실) | 13.5초 |
-| 집 일과 2 | home_A1, home_B1 (`일과영상_2026-11-04` A1·B1, 작은 방) | 합쳐 6분 11초 |
+| Drinks, 3 | kw-reenter, kw-tv, kw-sink (original speed, large home) | 3 min 13 s in total |
+| Reading, 1 | read_193230597 (meeting room) | 16.5 s |
+| Laptop, 1 | laptop_193223629 (meeting room) | 13.5 s |
+| Home routine, 2 | home_A1, home_B1 (A1 and B1 of the 2026-11-04 routine videos, small room) | 6 min 11 s in total |
 
-합쳐 약 9분 53초, 0.1초 간격이면 사진 약 5,930장. 영상은 `runtime/pilot-videos/`(공유 안 함)에 모았다. 정답은 `pilot-answers-draft.md`(확인 전).
+About 9 min 53 s in total; at 0.1-second intervals, about 5,930 photos. The videos are gathered in `runtime/pilot-videos/` (not shared). Answers: `pilot-answers-draft.md` (not yet checked).
 
-## 모델과 설치
+## Models and installation
 
-| 모델 | 무엇 | 설치 |
+| Model | What | Installation |
 |---|---|---|
-| YOLO26-l-seg | 물건 윤곽 | `ultralytics` 8.4.63 이상, `yolo26l-seg.pt` |
-| TrackTrack | 같은 물건 번호 잇기 | `ultralytics` 안의 `tracktrack.yaml` (8.4.63 이상) |
-| RTMW | 몸·손가락·얼굴 점 133개 | `rtmlib` + `onnxruntime-gpu` (MMPose를 통째로 설치하지 않아도 되는 RTMW 실행 묶음). 모델 크기는 설치 때 확인 |
-| Gaze-LLE | 시선 | `torch.hub`의 `fkryan/gazelle`, `gazelle_dinov2_vitb14_inout` (화면 밖 점수 있음). 머리 상자는 RTMW 얼굴 점으로 만든다 |
+| YOLO26-l-seg | object outlines | `ultralytics` 8.4.63 or later, `yolo26l-seg.pt` |
+| TrackTrack | keeping the same object's id | `tracktrack.yaml` inside `ultralytics` (8.4.63 or later) |
+| RTMW | 133 body, finger and face points | `rtmlib` + `onnxruntime-gpu` (a bundle that runs RTMW without installing all of MMPose). Model size checked at install |
+| Gaze-LLE | gaze | `fkryan/gazelle` via `torch.hub`, `gazelle_dinov2_vitb14_inout` (with an off-screen score). The head box is made from RTMW face points |
 
-## 돌리는 방식
+## How it runs
 
-- 사진은 **0.1초 간격**으로 뽑는다. 결과는 사진마다 모델별 한 줄씩 그대로 저장한다(`raw/<영상>/<모델>.jsonl`).
-- 이 원본 결과는 뒤의 간격 실험에서 다시 쓸 수 있다. 0.2초는 두 장에 한 장, 0.5초는 다섯 장에 한 장을 쓰면 된다.
-- 영상마다 네 모델 결과를 겹쳐 그린 확인용 영상을 만든다(`overlay/<영상>.mp4`).
+- Photos are extracted at **0.1-second intervals**. Results are saved as is, one line per photo per model (`raw/<video>/<model>.jsonl`).
+- These raw results can be reused in the later interval experiment: 0.2 s uses every second photo, 0.5 s every fifth.
+- For each video, a check video with all four models' results drawn on top is made (`overlay/<video>.mp4`).
 
-## 재는 것과 합격선
+## What is measured and the pass bars
 
-합격선 숫자는 2026-12-05에 정했다.
+The pass-bar numbers were set on 2026-12-05.
 
-| 모델 | 재는 것 | 합격선 |
+| Model | Measured | Pass bar |
 |---|---|---|
-| YOLO26-l-seg | 음료 영상의 마시는 중 구간에서 컵·병을 찾은 사진 비율, 독서 영상에서 책, 노트북 영상에서 노트북, kw-tv에서 TV를 찾은 비율. 우리 목록 25종류마다 찾은 사진 수 | 80% 이상 |
-| TrackTrack | 영상마다 같은 컵에 붙은 번호가 바뀐 횟수 (겹쳐 그린 영상을 보고 실제 컵 수와 비교) | 영상 하나에 2번 이하 |
-| RTMW | 마시는 중 구간에서 입 점이 컵 윤곽 안이나 가까이에 있는 사진 비율, 손가락 점 확신 값 평균 | 70% 이상 |
-| Gaze-LLE | 독서 영상에서 시선 점이 책 윤곽 안에 든 비율, 노트북 영상에서 노트북, kw-tv에서 TV. 화면 밖 점수 분포 | 70% 이상 |
-| 넷 모두 (참고) | 혼자 돌릴 때 한 장 시간(ms), GPU 메모리 최대 사용량 | 합격선 없음. 2단계(Qwen과 같이 돌리기) 준비용 |
+| YOLO26-l-seg | share of photos with a cup or bottle found during drinking spans in the drink videos; the book in the reading video, the laptop in the laptop video, the TV in kw-tv. Photos found for each of our 25 kinds | 80% or more |
+| TrackTrack | times the id on the same cup changed per video (compared with the real number of cups by watching the overlay video) | 2 or fewer per video |
+| RTMW | share of photos during drinking spans with the mouth point inside or near the cup outline; mean finger point confidence | 70% or more |
+| Gaze-LLE | share with the gaze point inside the book outline in the reading video, the laptop in the laptop video, the TV in kw-tv. Distribution of the off-screen score | 70% or more |
+| All four (reference) | time per photo running alone (ms), peak GPU memory use | no bar. Preparation for stage 2 (running with Qwen) |
 
-## 결과물
+## Outputs
 
-- `raw/` 모델별 원본 결과
-- `overlay/` 겹쳐 그린 확인용 영상 7개
-- `결과표.md` 위 표의 숫자, 영상마다 한 줄
-- `run.json` 설치한 묶음 판, 모델 파일 이름, 서버 켠 시간·끈 시간
+- `raw/` raw results per model
+- `overlay/` the 7 check videos with results drawn on top
+- `결과표.md` (results table) the numbers of the table above, one line per video
+- `run.json` installed bundle versions, model file names, server on and off times
 
-## 순서
+## Order
 
-### 이 PC에서 (돈 안 듦)
+### On this PC (free)
 
-1. 사용 허가 확인: ultralytics, rtmlib·RTMW 모델 파일, Gaze-LLE 코드·모델 파일, DINOv2.
-2. 시험 코드 쓰기: 모델 돌리기, 겹쳐 그리기, 채점. 설치 목록(`requirements.txt`)도 같이 둔다.
-3. 짧은 확인: 영상 하나의 사진 3장으로 YOLO와 RTMW를 CPU에서 돌려 코드 오류를 미리 잡는다. Gaze-LLE는 이 PC 메모리로 못 올릴 수 있어서 서버에서 처음 돌린다.
+1. Check licenses: ultralytics, rtmlib and the RTMW model files, the Gaze-LLE code and model files, DINOv2.
+2. Write the test code: running the models, drawing overlays, scoring. Keep the install list (`requirements.txt`) with it.
+3. Quick check: run YOLO and RTMW on the CPU on 3 photos of one video to catch code errors early. Gaze-LLE may not fit in this PC's memory, so it first runs on the server.
 
-### 서버에서 (돈 듦)
+### On the server (costs money)
 
-4. 팀 서버를 지금 누가 쓰는지, 켜도 되는지 확인한다.
-5. 서버를 켜고, 설치하고, 모델 파일을 받는다.
-6. 예열: 영상 하나를 한 번 돌리고 그 결과는 버린다.
-7. 영상 7개를 돌린다.
-8. 결과를 내려받고 서버를 끈다. 파일 옮기는 방식은 지난 실험과 같게 하되, 실행 전에 다시 확인한다.
+4. Check who is using the team server now and whether it can be started.
+5. Start the server, install, download the model files.
+6. Warm-up: run one video once and discard the result.
+7. Run the 7 videos.
+8. Download the results and stop the server. Move files the same way as in the last experiment, but check again before running.
 
-## 시간과 비용 (추정)
+## Time and cost (estimate)
 
-- 모델 실행: 사진 5,930장 × 한 장 약 30ms(공식 숫자로 계산) ≈ 2~3분. 겹쳐 그린 영상 만들기까지 10~20분.
-- 설치·모델 받기·예열: 30~60분.
-- 서버 켠 시간 1~1.5시간 ≈ $3~4.
+- Running the models: 5,930 photos × about 30 ms each (from official numbers) ≈ 2–3 min. 10–20 min including making the overlay videos.
+- Installing, downloading models and warming up: 30–60 min.
+- Server on for 1–1.5 hours ≈ $3–4.
 
-## 이번에 하지 않는 것
+## Not done this time
 
-- 판단 AI(Qwen)와 GPU를 같이 쓸 때의 속도: 2단계에서 따로 한다.
-- 원자 행동 규칙 코드(듦·입에 댐·바라봄 등 12개): 이번 결과를 보고 만든다.
-- 간격·이어짐 기준 실험(178판): 원자 행동 코드가 생긴 뒤에 한다.
+- Speed when sharing the GPU with the judge AI (Qwen): done separately in stage 2.
+- Atomic-action rule code (12 of them: holding, mouth on, looking at, etc.): built after seeing these results.
+- Interval and continuity criteria experiment (178 versions): done after the atomic-action code exists.
 
-## 안 되면
+## If it fails
 
-- 합격선을 못 넘은 모델은 겹쳐 그린 영상에서 어디서 틀렸는지 먼저 본다(가림, 작은 물건, 흔들림 등).
-- 그다음 대신 쓸 것을 정한다. 예: YOLO는 더 큰 x 모델이나 YOLOE, 추적은 BoT-SORT, 시선은 큰 ViT-L 판.
+- For a model that misses its pass bar, first look at where it went wrong in the overlay video (occlusion, small objects, shaking etc.).
+- Then decide on a replacement. E.g. for YOLO a larger x model or YOLOE, for tracking BoT-SORT, for gaze the larger ViT-L version.
