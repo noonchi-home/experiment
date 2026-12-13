@@ -1,5 +1,7 @@
 # Composing the Robot's Atomic Actions — Can Nine Actions Break Down Household Tasks Correctly? (2026-11-11)
 
+**Report: [report.pdf](report.pdf)** (2 pages)
+
 I designed a comparison of three ways to compose the robot's nine atomic actions into tasks such as "bring the beer from the fridge to the sofa table" (asking the AI directly / having the AI write a rule table first / a classical planner), using the same 49 problems. I ran only the classical planner, and it solved all 49 (2.4 seconds). I stopped without running the two AI methods.
 
 ## Why I ran this experiment
@@ -104,6 +106,8 @@ The problems and the house are in [`data/problems/`](data/problems/), the answer
 
 | Folder / file | Contents |
 |---|---|
+| `report.tex`, `report.pdf` | Report source and PDF |
+| `code/make_report_figures.py` | Draws the report figure `figures/report_planner.pdf` from the planner run log |
 | `code/world.py` | Rules that read the house definition and the problems and step through actions according to the condition table. Shared by the classical planner and the scorer |
 | `code/planner.py` | The classical planner. Finds the shortest sequence and filters out impossible tasks in advance |
 | `code/score.py` | The scorer, which checks answers against the answer key. This is the only file that reads the answer key |
