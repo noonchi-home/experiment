@@ -6,6 +6,7 @@ This is a reader's guide to the paper, written while I was reproducing its metho
 - Authors' public materials: [authors' repository](https://github.com/DAVIAN-Robotics/PAM)
 - Versions checked: paper v1 and public repository commit `656a63ef4607177dd3b404042086486531a573f4`
 - The reproduction is not the authors' official code. It was written from the paper and its appendix.
+- In this repository the reproduction is called "self-reflection FSM". It is the paper's PAM (Procedural Assistance Memory) method under another name. Citation: [`references/pam.bib`](references/pam.bib)
 
 ## The problem the paper addresses
 

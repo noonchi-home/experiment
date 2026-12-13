@@ -2,8 +2,10 @@
 
 This project is not the authors' official implementation. It is a separate Python implementation written with reference to the paper we were given and public material.
 
-- Paper: Dohyun Lee, Minho Park et al., **An Agentic Framework for Proactive Robots with Procedural Assistance Memory**, arXiv:2610.21211v1. https://arxiv.org/abs/2610.21211
-- Authors' repository: [the authors' public repository](https://github.com/DAVIAN-Robotics/PAM)
+- Paper: Dohyun Lee, Minho Park, Jeonghoon Park, Dongyoon Hwang, Junha Hyung, Sungwon Hwang, Byungkun Lee, Jaegul Choo (KAIST AI), **An Agentic Framework for Proactive Robots with Procedural Assistance Memory**, arXiv:2610.21211v1. https://arxiv.org/abs/2610.21211
+- Authors' repository: [the authors' public repository](https://github.com/DAVIAN-Robotics/PAM) · project page: https://DAVIAN-Robotics.github.io/PAM
+- Citation (BibTeX): [`references/pam.bib`](references/pam.bib)
+- "Self-reflection FSM" is the name we use for our re-implementation of the paper's method (PAM, Procedural Assistance Memory).
 - Repository version reviewed: `656a63ef4607177dd3b404042086486531a573f4`
 - SHA-256 of the PDF we were given and reviewed: `1fe0e4954d4fefaffb1e9d1619a2e52e1918b2872ca789485ec437e95f82a364`
 - The seven prompts in `prompts/paper/` were transcribed from Appendices E and F of the paper. Their source, section and hash are in `prompts/source_map.json`. We do not present this wording as our own work.
