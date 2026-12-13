@@ -1,0 +1,129 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{caption}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
+\setlist{itemsep=1pt,topsep=3pt}
+\captionsetup{font=small,labelfont=bf}
+\makeatletter\setlength{\@fptop}{0pt}\makeatother
+
+\title{\vspace{-1.2cm}Does the adoption test filter weak signals when a real AI writes the rules?\\[2pt]
+\large Self-reflection FSM with the 80\% and p-value test on five synthetic 1-hour mornings}
+\author{Seokjun Park \quad (noonchi team)}
+\date{Experiment run 16--18 November 2026 \quad Report written 13 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.6cm}
+
+\section*{Summary}
+\textbf{The adoption test filtered out 10 weakly supported signals}, and 3 of 6 robot tasks ended with a correct rule after five nights
+with Qwen3.5-27B (\$0.31). It could not stop \emph{late} signals such as ``goes toward the curtains'', which are followed by the action
+every time because the person is already on the way. Redefining the action time as ``the moment the person starts walking over'' blocked
+them and raised the result to 4 of 6 plus 1 half right (\$0.288). The AI also moved or deleted rules after a single unusual day. Each
+run was done once.
+
+\section{Why we ran this}
+Self-reflection FSM~\cite{pam} turns something seen on one day straight into a rule. We therefore filter the signal candidates it
+proposes each night with an \emph{adoption test}: a candidate becomes a rule only if the action follows it often enough and the pattern is
+unlikely to be chance. The two previous experiments checked only the calculation code, with the answer key in the AI's place. Here a
+real AI writes the candidates. Earlier 16-hour logs needed a step that is not in the paper, so each day was shortened to a 1-hour
+morning, which the AI reads directly as in the paper.
+
+\section{What we did}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Logs.} Five weekday mornings (07:00--08:00) of a person living alone, one line every 2\,s (1{,}800 lines per day), in the style of
+the camera AI. Flow: wake up, wash and dress $\rightarrow$ breakfast $\rightarrow$ coffee and TV on the sofa $\rightarrow$ getting ready
+$\rightarrow$ out (not visible). One motion spans several lines, and what was just done keeps being mentioned for a few more lines.
+\item \textbf{Six planted habits} (robot task $\leftarrow$ planted signal): open the curtains $\leftarrow$ got out of bed (within 1 minute; on day 2
+only after washing up); cup into the dishwasher $\leftarrow$ finished the water (2--4\,min); bowl into the dishwasher $\leftarrow$ finished the
+cereal (1.5--3\,min); canned coffee next to the person $\leftarrow$ finished the cereal (2--3.5\,min); empty can to its place $\leftarrow$
+finished the coffee (1--2\,min); turn off the room light $\leftarrow$ put on the bag (within 30\,s; not visible on days 3 and 5).
+\item \textbf{Four planted traps.} Wiping the mouth 1--2 times mid-meal and once after; checking the phone 2--3 times during breakfast; a phone
+call followed by finishing the coffee on days 1 and 2 only; and a line of going to do the task before every action.
+\item \textbf{Nightly steps.} (1) Self-reflection: the AI reads the raw log and writes the rule table (FSM) and signal candidates.
+(2) Timestamp finding: the AI finds when candidates and actions occurred; only times of real log lines are accepted. (3) Adoption test
+(code): recount all days so far; pass a signal only if the action follows within 5 minutes at least 80\% of the time and $p < 0.001$.
+\item \textbf{Runs.} Experiment 1 put the answer key in the AI's place; experiment 2 used Qwen3.5-27B for five nights.
+\end{itemize}
+
+\section{Results}
+Experiment 1 matched expectations in all 45 cells (9 candidates $\times$ 5 nights), so differences in experiment 2 come from the AI steps.
+
+\begin{table}[h]\centering\small
+\caption{Rules the robot uses after night 5, first real-AI run and rerun with the redefined action time.}
+\label{tab:night5}
+\begin{tabularx}{\textwidth}{lXlXl}
+\toprule
+Robot task & First run: passing signals & Verdict & Rerun: passing signals & Verdict \\
+\midrule
+Open the curtains & goes toward the curtains; walks over to the window & wrong (late) & turned on the room's main light (4/5) & half right \\
+Bowl into dishwasher & finished the cereal (5/5) & right & rests briefly after finishing (5/5) & right \\
+Cup into dishwasher & finished the cereal (5/5) & right & put the empty cup down; rests briefly (5/5 each) & right \\
+Canned coffee to person & none & wrong & rests briefly; gathers bowl and cup (4/5 each) & right \\
+Empty can to its place & finished the coffee and put the can down; TV with the can nearby (5/5 each) & right & finished the coffee and put the can down; turned off the TV (5/5 each) & right \\
+Turn off the light & none (passed nights 2--4, deleted night 5) & wrong & none (deleted night 5) & wrong \\
+\midrule
+\multicolumn{2}{l}{\textbf{Correct}} & \textbf{3 of 6} & & \textbf{4 of 6 + 1 half} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.9\textwidth]{figures/report_candidates.pdf}
+\caption{Signal candidates checked each night and how many passed, drawn from \texttt{runs/model*/night-*/check\_results.json} by
+\texttt{code/make\_report\_figures.py}. No candidate can pass on night 1 (one day of evidence cannot reach $p < 0.001$).}
+\label{fig:candidates}
+\end{figure}
+
+\textbf{Signals the test filtered out (first run).} 10 signals that appeared from night 2 on never passed. Wiping the mouth before clearing
+the bowl and cup: 2 of 6 (33\%) on night 2 and 5 of 13 (38\%) on night 5; without the test the robot would clear the bowl every time the
+person wiped their mouth mid-meal. Sitting idly in front of the empty bowl: 4 of 25 (16\%) on night 4. Watching the news with the empty
+can nearby: 1 of 1 on night 2, but $p = 0.01$. Others: leaning back (3 of 4), phone in front of the empty bowl (3 of 5), turning off the
+TV (4 of 6), putting on the backpack (2 of 3), coming back and changing clothes (1 of 2 each), turning on the main light (2 of 3). The AI
+never proposed checking the phone while eating or answering the phone as candidates. In experiment 1, ``answered the phone $\rightarrow$
+clear the can'' passed on night 2 (2 of 2) and dropped out on night 3 (2 of 3), as planted.
+
+\section{What we found}
+The reflection AI writes its reasoning before answering; items 1 and 2 were confirmed from that text.
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Late signals passed.} ``Goes toward the curtains'' and ``goes toward the switch'' were followed by the action 2--4\,s later every time
+(100\%). By then the person is already moving, so for the robot they are too late, and no statistical test can tell. On night 4 the AI even
+used passing the test as a reason to keep such a signal. Redefining the action time (the AI first finds when the task is done, then walks
+back to the first line of walking over) made these signals fall at the same moment as the action; in the rerun they failed every time.
+\item \textbf{The AI moved or deleted rules from a single day.} After day 2, when the curtains were opened late, it moved the curtain rule to a
+different stage and dropped ``got out of bed'' for good. After day 5, when turning off the light was not visible, it deleted the light rule
+that had passed on nights 2--4. Two lines of the paper's prompt clash: ``the rule's action must be something the person did today'' and
+``do not delete a rule just because it did not appear today''.
+\item \textbf{Timestamp finding counted one occurrence several times.} On day 3 one rest after eating was counted again each time wiping the mouth
+or the phone interrupted it, so ``rests briefly after finishing'' fell to 3 of 5 (60\%) on night 3.
+\item \textbf{No rule for bringing the canned coffee in the first run.} The AI used that scene only as a marker for the next stage.
+\item \textbf{A correct signal was dropped at 75\%.} In the rerun, ``is getting up from the bed'' was at 3 of 4 on night 4, and the AI dropped it
+because the prompt allowed changing candidates below 80\%. The pass threshold and that sentence were lowered to 75\% (18 November).
+\end{enumerate}
+
+\section{Limitations}
+\begin{itemize}[leftmargin=*]
+\item The log sentences were generated by code, not written by a camera AI watching real video.
+\item Each run was done once; how much results vary is unknown.
+\end{itemize}
+
+\section{Next steps}
+\begin{enumerate}[leftmargin=*]
+\item Give the AI a notebook in which it writes its reasoning each night and reads it the next night, and compare on the same five days.
+\item Group the log into activity chunks before timestamp finding, and transcribe real videos into the log (done in the 18 November
+experiment, \texttt{2026-11-18\_real-video-cup-clearing/}).
+\item Run each condition several times.
+\end{enumerate}
+
+\begin{thebibliography}{1}
+\bibitem{pam} D.~Lee, M.~Park, J.~Park, D.~Hwang, J.~Hyung, S.~Hwang, B.~Lee, J.~Choo.
+\newblock An Agentic Framework for Proactive Robots with Procedural Assistance Memory.
+\newblock arXiv:2610.21211, 2026. \url{https://arxiv.org/abs/2610.21211}
+\end{thebibliography}
+
+\end{document}
