@@ -1,5 +1,7 @@
 # Graph DB Benchmark — Where Should the Robot Keep a Year of Records? (2026-12-03)
 
+**Report: [report.pdf](report.pdf)** (3 pages)
+
 I stored the same one-year record (365 days, 729,622 lines) in three ways and timed eight questions the robot asks about its records. On 12 months of data, the robot's current SQLite events table (store A) was the fastest on 6 of the 8 questions in the cleanest run, and it answered all three day-time questions within 50 ms every time even while YOLO was running. Neo4j (store C) held about 2.7 GiB of program memory against 15–20 MiB for the two SQLite stores, but its question code was the shortest (111 lines against 188 and 158).
 
 All numbers come from one laptop and are meant only for comparing the three stores with each other, not as real server numbers.
@@ -116,6 +118,8 @@ Across the three seeds, the largest value divided by the smallest was 1.1–2.1 
 
 | Folder / file | Contents |
 |---|---|
+| `report.tex`, `report.pdf` | Report source and PDF |
+| `code/make_report_figures.py`, `figures/report_medians.pdf` | Draws the report figure from `notes/result-v2.md` |
 | `notes/result-v2.md` | Version-2 summary report (conditions, empty question, all seeds, YOLO load, memory, code length) |
 | `notes/decisions.md` | Every design decision, query-tuning attempt and fix, in order |
 | `notes/plan.md`, `notes/plan-v2.md`, `notes/plan-v2-impl.md` | The first plan, the version-2 plan and its build order |
